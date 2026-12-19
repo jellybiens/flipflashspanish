@@ -1875,7 +1875,7 @@
          card label matches the smallest size any of them needed. */
       .setup-step .option-card:not(.option-link),
       .setup-step .cat-title {
-        font-size: var(--menu-font, 1.05rem);
+        font-size: var(--menu-font, var(--menu-base, 1.05rem));
       }
       .cat-title {
         max-width: 100%;
@@ -2161,6 +2161,7 @@
       two thirds of the way from the bottom of the cards to the bottom of the
       screen (rows 3fr | cards | 2fr | 0 | 1fr). */
       #step-category {
+        --menu-base: 1.5rem;
         display: grid;
         grid-template-rows: 3fr auto 2fr 0 1fr;
         align-items: stretch;
