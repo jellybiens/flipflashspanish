@@ -1,6 +1,6 @@
 // Offline support: the app page and icons are cached; fonts are cached as
 // they are used; search APIs always go to the network.
-const CACHE = 'flashcards-v2';
+const CACHE = 'flashcards-v3';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -21,7 +21,7 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate' || url.pathname.endsWith('index.html')) {
     // page: network first so updates arrive, cache when offline
     e.respondWith(
-      fetch(req).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put(req, c)); return r; })
+      fetch(req, { cache: 'no-store' }).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put(req, c)); return r; })
         .catch(() => caches.match(req).then((m) => m || caches.match('index.html')))
     );
     return;
