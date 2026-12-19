@@ -2740,22 +2740,22 @@
       and Spanish left-aligned either side of the centre line. */
       .ac-option {
         display: grid;
-        grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr) 52px;
+        grid-template-columns: 0.6rem minmax(0, 1fr) minmax(0, 1fr) 0.6rem;
         align-items: center;
         min-height: 2.75rem;
         cursor: pointer;
       }
       .ac-option .en {
-        padding: 0.4rem 0.9rem;
+        padding: 0.4rem 0.6rem 0.4rem 0.2rem;
         color: var(--muted);
         text-align: right;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
       }
       .ac-option .es {
-        padding: 0.4rem 0.9rem;
+        padding: 0.4rem 0.2rem 0.4rem 0.6rem;
         text-align: left;
         font-weight: 600;
-        overflow-wrap: anywhere;
+        overflow-wrap: break-word;
       }
       .ac-option .es small {
         display: block;
@@ -11011,7 +11011,7 @@
           .map(
             (c, i) =>
               `<li class="ac-option${i === ac.active ? ' is-active' : ''}" role="option" id="ac-opt-${i}" aria-selected="${i === ac.active}" data-i="${i}">` +
-              `<span></span><span class="en">${en(c)}</span><span class="es">${escapeHtml(c.es)}${c.kind === 'typed' ? '<small>use this verb</small>' : ''}</span><span class="plus" aria-hidden="true">+</span></li>`,
+              `<span></span><span class="en">${en(c)}</span><span class="es">${escapeHtml(c.es)}${c.kind === 'typed' ? '<small>use this verb</small>' : ''}</span><span></span></li>`,
           )
           .join('');
         const done = ac.shown.length
