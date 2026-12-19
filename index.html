@@ -7,35 +7,415 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <title>Spanish Flashcards</title>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var mode = 'system';
+        var theme = 'classic';
+        try {
+          var saved = JSON.parse(localStorage.getItem('spanish-flashcards:settings')) || {};
+          if (saved.mode) mode = saved.mode;
+          if (saved.theme) theme = saved.theme;
+        } catch (error) {}
+        var dark =
+          mode === 'dark' ||
+          (mode === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        root.setAttribute('data-scheme', dark ? 'dark' : 'light');
+        root.setAttribute('data-theme', theme);
+      })();
+    </script>
     <style>
-      :root {
+      /* ---- Colour themes: five palettes, each with a light and a dark version. ----
+      Chosen in Options; the scheme (light / dark) follows the Light / Dark / System setting. */
+      :root,
+      [data-theme='classic']:not([data-scheme='dark']) {
+        color-scheme: light;
         --bg-a: #eef6f2;
         --bg-b: #eef1fb;
         --bg-c: #f5f1fb;
         --ink: #2f3437;
+        --ink-rgb: 47, 52, 55;
         --muted: #6b7280;
         --card-bg: #fffdf9;
+        --surface-2: #f8f6ef;
+        --selected-bg: #eef3ff;
         --card-border: rgba(47, 52, 55, 0.1);
+        --accent-blue: #3f5fa0;
+        --accent-solid: #3f5fa0;
+        --accent-strong: #36548f;
+        --on-accent: #ffffff;
+        --accent-rgb: 63, 95, 160;
         --accent-red: #ad4f49;
         --accent-green: #3f7d5c;
-        --accent-blue: #3f5fa0;
         --accent-purple: #6d4f92;
         --highlight-bg: #fff1a8;
-        /* Muted, dark pastel tense colours (all >= 4.5:1 on the card). */
-        --tense-antepresente: #37744a; /* dark pastel green */
-        --tense-progresivo: #9e4d4d; /* dark pastel red */
-        --tense-preterito: #4f722b; /* dark pastel green, a yellower shade */
-        --tense-imperfecto: #1f7a67; /* dark pastel sea green */
-        --tense-condicional: #256e92; /* dark pastel sea blue */
-        --tense-futuro: #41609f; /* dark pastel blue */
-        --tense-imperativo: #6a4a9c; /* dark pastel purple */
         --highlight-border: #caa63a;
+        --tense-antepresente: #37744a;
+        --tense-progresivo: #9e4d4d;
+        --tense-preterito: #4f722b;
+        --tense-imperfecto: #1f7a67;
+        --tense-condicional: #256e92;
+        --tense-futuro: #41609f;
+        --tense-imperativo: #6a4a9c;
+        --score-good: #6fb68a;
+        --score-bad: #d67872;
+        --good-text: #37744a;
+        --bad-text: #b04f49;
+        --shadow-rgb: 35, 45, 55;
+        --glow-bad-rgb: 214, 120, 114;
+        --glow-good-rgb: 111, 182, 138;
+        --danger: #c4372f;
+      }
+      [data-theme='classic'][data-scheme='dark'] {
+        color-scheme: dark;
+        --bg-a: #11161b;
+        --bg-b: #141a22;
+        --bg-c: #1a1727;
+        --ink: #e8ebf0;
+        --ink-rgb: 232, 235, 240;
+        --muted: #a0a8b5;
+        --card-bg: #1d232c;
+        --surface-2: #262d38;
+        --selected-bg: #25324d;
+        --card-border: rgba(232, 235, 240, 0.14);
+        --accent-blue: #8eb0ff;
+        --accent-solid: #3f5fa0;
+        --accent-strong: #4f72bd;
+        --on-accent: #ffffff;
+        --accent-rgb: 142, 176, 255;
+        --accent-red: #ef9a94;
+        --accent-green: #7cc99a;
+        --accent-purple: #bfa4ee;
+        --highlight-bg: #4a3f12;
+        --highlight-border: #b8962f;
+        --tense-antepresente: #84d49b;
+        --tense-progresivo: #f09d9d;
+        --tense-preterito: #aed67f;
+        --tense-imperfecto: #62d6bb;
+        --tense-condicional: #72c4ee;
+        --tense-futuro: #93b3ff;
+        --tense-imperativo: #bda3f5;
+        --score-good: #5fb581;
+        --score-bad: #e07c76;
+        --good-text: #86d3a3;
+        --bad-text: #f0a09a;
+        --shadow-rgb: 0, 0, 0;
+        --glow-bad-rgb: 224, 124, 118;
+        --glow-good-rgb: 95, 181, 129;
+        --danger: #c4372f;
+      }
+      [data-theme='paper']:not([data-scheme='dark']) {
+        color-scheme: light;
+        --bg-a: #f3ead6;
+        --bg-b: #f0e5cd;
+        --bg-c: #efe2c6;
+        --ink: #3a3126;
+        --ink-rgb: 58, 49, 38;
+        --muted: #665a48;
+        --card-bg: #fbf6e9;
+        --surface-2: #f3ebd7;
+        --selected-bg: #efe4c9;
+        --card-border: rgba(58, 49, 38, 0.14);
+        --accent-blue: #1f6f6b;
+        --accent-solid: #1f6f6b;
+        --accent-strong: #185a57;
+        --on-accent: #ffffff;
+        --accent-rgb: 31, 111, 107;
+        --accent-red: #a1473a;
+        --accent-green: #3d6e43;
+        --accent-purple: #6a4a7c;
+        --highlight-bg: #f6dc8a;
+        --highlight-border: #a87d14;
+        --tense-antepresente: #3c6a3c;
+        --tense-progresivo: #964335;
+        --tense-preterito: #566620;
+        --tense-imperfecto: #1c6657;
+        --tense-condicional: #235b78;
+        --tense-futuro: #3a5689;
+        --tense-imperativo: #69427b;
+        --score-good: #5e8a54;
+        --score-bad: #bf6a4d;
+        --good-text: #3c6a3c;
+        --bad-text: #964335;
+        --shadow-rgb: 70, 50, 20;
+        --glow-bad-rgb: 191, 106, 77;
+        --glow-good-rgb: 94, 138, 84;
+        --danger: #c4372f;
+      }
+      [data-theme='paper'][data-scheme='dark'] {
+        color-scheme: dark;
+        --bg-a: #1c1812;
+        --bg-b: #201b14;
+        --bg-c: #241d16;
+        --ink: #eee3cc;
+        --ink-rgb: 238, 227, 204;
+        --muted: #b3a68e;
+        --card-bg: #2a241b;
+        --surface-2: #342d22;
+        --selected-bg: #3a3222;
+        --card-border: rgba(238, 227, 204, 0.16);
+        --accent-blue: #7fd0c8;
+        --accent-solid: #1f6f6b;
+        --accent-strong: #2a8a85;
+        --on-accent: #ffffff;
+        --accent-rgb: 127, 208, 200;
+        --accent-red: #e79a8b;
+        --accent-green: #9bcf9d;
+        --accent-purple: #c9a9dc;
+        --highlight-bg: #4a3a0d;
+        --highlight-border: #c79a2a;
+        --tense-antepresente: #9bd4a0;
+        --tense-progresivo: #eda092;
+        --tense-preterito: #c3d27e;
+        --tense-imperfecto: #76d3bd;
+        --tense-condicional: #7fc3e3;
+        --tense-futuro: #9fb8ee;
+        --tense-imperativo: #cfa9e0;
+        --score-good: #7fb27c;
+        --score-bad: #d98a6f;
+        --good-text: #9bd4a0;
+        --bad-text: #eda092;
+        --shadow-rgb: 0, 0, 0;
+        --glow-bad-rgb: 217, 138, 111;
+        --glow-good-rgb: 127, 178, 124;
+        --danger: #c4372f;
+      }
+      [data-theme='calm']:not([data-scheme='dark']) {
+        color-scheme: light;
+        --bg-a: #e6eef2;
+        --bg-b: #e9eff5;
+        --bg-c: #e8f0f0;
+        --ink: #243038;
+        --ink-rgb: 36, 48, 56;
+        --muted: #506069;
+        --card-bg: #f8fbfc;
+        --surface-2: #edf3f6;
+        --selected-bg: #dcebf2;
+        --card-border: rgba(36, 48, 56, 0.12);
+        --accent-blue: #1f6a80;
+        --accent-solid: #1f6a80;
+        --accent-strong: #185669;
+        --on-accent: #ffffff;
+        --accent-rgb: 31, 106, 128;
+        --accent-red: #9a5148;
+        --accent-green: #2f7466;
+        --accent-purple: #5c5593;
+        --highlight-bg: #fbeaa6;
+        --highlight-border: #b8963a;
+        --tense-antepresente: #2c6e55;
+        --tense-progresivo: #97504a;
+        --tense-preterito: #4b6e2e;
+        --tense-imperfecto: #1a6f67;
+        --tense-condicional: #1f6b86;
+        --tense-futuro: #3b5d99;
+        --tense-imperativo: #5f4c96;
+        --score-good: #46917f;
+        --score-bad: #c4705a;
+        --good-text: #2c6e55;
+        --bad-text: #97504a;
+        --shadow-rgb: 30, 50, 60;
+        --glow-bad-rgb: 196, 112, 90;
+        --glow-good-rgb: 70, 145, 127;
+        --danger: #c4372f;
+      }
+      [data-theme='calm'][data-scheme='dark'] {
+        color-scheme: dark;
+        --bg-a: #0e171c;
+        --bg-b: #101b22;
+        --bg-c: #131a24;
+        --ink: #e3edf1;
+        --ink-rgb: 227, 237, 241;
+        --muted: #9fb0b8;
+        --card-bg: #17232a;
+        --surface-2: #1f2e37;
+        --selected-bg: #1d3a47;
+        --card-border: rgba(227, 237, 241, 0.14);
+        --accent-blue: #7fc8dc;
+        --accent-solid: #1f6a80;
+        --accent-strong: #2d849d;
+        --on-accent: #ffffff;
+        --accent-rgb: 127, 200, 220;
+        --accent-red: #e69a90;
+        --accent-green: #86cdb9;
+        --accent-purple: #b7aeea;
+        --highlight-bg: #4a4413;
+        --highlight-border: #b9a03a;
+        --tense-antepresente: #8ad0b0;
+        --tense-progresivo: #eb9f98;
+        --tense-preterito: #b6d388;
+        --tense-imperfecto: #67d1c7;
+        --tense-condicional: #74c3e2;
+        --tense-futuro: #95b4ee;
+        --tense-imperativo: #b9aaf0;
+        --score-good: #5eb3a3;
+        --score-bad: #df8e7e;
+        --good-text: #8ad0b0;
+        --bad-text: #eb9f98;
+        --shadow-rgb: 0, 0, 0;
+        --glow-bad-rgb: 223, 142, 126;
+        --glow-good-rgb: 94, 179, 163;
+        --danger: #c4372f;
+      }
+      [data-theme='contrast']:not([data-scheme='dark']) {
+        color-scheme: light;
+        --bg-a: #ffffff;
+        --bg-b: #f6f6f6;
+        --bg-c: #eeeeee;
+        --ink: #000000;
+        --ink-rgb: 0, 0, 0;
+        --muted: #3a3a3a;
+        --card-bg: #ffffff;
+        --surface-2: #eeeeee;
+        --selected-bg: #dce6ff;
+        --card-border: rgba(0, 0, 0, 0.6);
+        --accent-blue: #0030b0;
+        --accent-solid: #0030b0;
+        --accent-strong: #001f80;
+        --on-accent: #ffffff;
+        --accent-rgb: 0, 48, 176;
+        --accent-red: #8a1c1c;
+        --accent-green: #0b5a22;
+        --accent-purple: #52248f;
+        --highlight-bg: #ffe34d;
+        --highlight-border: #000000;
+        --tense-antepresente: #0b5a22;
+        --tense-progresivo: #8a1c1c;
+        --tense-preterito: #3f5a0b;
+        --tense-imperfecto: #0a5c4c;
+        --tense-condicional: #0a4f78;
+        --tense-futuro: #1c3d9e;
+        --tense-imperativo: #52248f;
+        --score-good: #1a7f3c;
+        --score-bad: #c4271f;
+        --good-text: #0b5a22;
+        --bad-text: #8a1c1c;
+        --shadow-rgb: 0, 0, 0;
+        --glow-bad-rgb: 196, 39, 31;
+        --glow-good-rgb: 26, 127, 60;
+        --danger: #c4372f;
+      }
+      [data-theme='contrast'][data-scheme='dark'] {
+        color-scheme: dark;
+        --bg-a: #000000;
+        --bg-b: #080808;
+        --bg-c: #101010;
+        --ink: #ffffff;
+        --ink-rgb: 255, 255, 255;
+        --muted: #d0d0d0;
+        --card-bg: #0b0b0b;
+        --surface-2: #1c1c1c;
+        --selected-bg: #10285e;
+        --card-border: rgba(255, 255, 255, 0.6);
+        --accent-blue: #9fc2ff;
+        --accent-solid: #0a3fd1;
+        --accent-strong: #2d5ae0;
+        --on-accent: #ffffff;
+        --accent-rgb: 159, 194, 255;
+        --accent-red: #ff9a9a;
+        --accent-green: #8de8a6;
+        --accent-purple: #d4b8ff;
+        --highlight-bg: #3d3300;
+        --highlight-border: #ffd84d;
+        --tense-antepresente: #8de8a6;
+        --tense-progresivo: #ffb0b0;
+        --tense-preterito: #c9ec8a;
+        --tense-imperfecto: #6defd4;
+        --tense-condicional: #9adcff;
+        --tense-futuro: #bfd2ff;
+        --tense-imperativo: #e2ccff;
+        --score-good: #3ddc6e;
+        --score-bad: #ff6a5e;
+        --good-text: #8de8a6;
+        --bad-text: #ff9a9a;
+        --shadow-rgb: 0, 0, 0;
+        --glow-bad-rgb: 255, 106, 94;
+        --glow-good-rgb: 61, 220, 110;
+        --danger: #c4372f;
+      }
+      [data-theme='cvd']:not([data-scheme='dark']) {
+        color-scheme: light;
+        --bg-a: #eef3f6;
+        --bg-b: #eef0f8;
+        --bg-c: #f4f1f8;
+        --ink: #2b3035;
+        --ink-rgb: 43, 48, 53;
+        --muted: #5f6872;
+        --card-bg: #fffdfa;
+        --surface-2: #f5f4f0;
+        --selected-bg: #e6f0fa;
+        --card-border: rgba(43, 48, 53, 0.12);
+        --accent-blue: #005f93;
+        --accent-solid: #005f93;
+        --accent-strong: #004a74;
+        --on-accent: #ffffff;
+        --accent-rgb: 0, 95, 147;
+        --accent-red: #a34a00;
+        --accent-green: #005f93;
+        --accent-purple: #5b3f95;
+        --highlight-bg: #fff0a0;
+        --highlight-border: #b39200;
+        --tense-antepresente: #00638f;
+        --tense-progresivo: #9a4800;
+        --tense-preterito: #6b5c00;
+        --tense-imperfecto: #00736a;
+        --tense-condicional: #1d63a0;
+        --tense-futuro: #4a3f9c;
+        --tense-imperativo: #7a3d86;
+        --score-good: #0072b2;
+        --score-bad: #d55e00;
+        --good-text: #00598a;
+        --bad-text: #9a4300;
+        --shadow-rgb: 35, 45, 55;
+        --glow-bad-rgb: 213, 94, 0;
+        --glow-good-rgb: 0, 114, 178;
+        --danger: #c4372f;
+      }
+      [data-theme='cvd'][data-scheme='dark'] {
+        color-scheme: dark;
+        --bg-a: #10161c;
+        --bg-b: #121923;
+        --bg-c: #171826;
+        --ink: #e8ecf1;
+        --ink-rgb: 232, 236, 241;
+        --muted: #a3adb9;
+        --card-bg: #1c232c;
+        --surface-2: #252d38;
+        --selected-bg: #1f3550;
+        --card-border: rgba(232, 236, 241, 0.14);
+        --accent-blue: #6fc0f2;
+        --accent-solid: #0072b2;
+        --accent-strong: #2a8fd0;
+        --on-accent: #ffffff;
+        --accent-rgb: 111, 192, 242;
+        --accent-red: #f2a566;
+        --accent-green: #6fc0f2;
+        --accent-purple: #c3a8f0;
+        --highlight-bg: #4d4210;
+        --highlight-border: #c3a52e;
+        --tense-antepresente: #6fc7f5;
+        --tense-progresivo: #f4a561;
+        --tense-preterito: #e0cf6a;
+        --tense-imperfecto: #5fd6c9;
+        --tense-condicional: #82b8f5;
+        --tense-futuro: #b0a6f5;
+        --tense-imperativo: #e0a2e8;
+        --score-good: #56b4e9;
+        --score-bad: #e69f00;
+        --good-text: #7ccbf7;
+        --bad-text: #f4b25a;
+        --shadow-rgb: 0, 0, 0;
+        --glow-bad-rgb: 230, 159, 0;
+        --glow-good-rgb: 86, 180, 233;
+        --danger: #c4372f;
+      }
+
+      :root {
         --radius-lg: 26px;
         --radius-md: 16px;
         --shadow-card:
-          0 20px 45px -20px rgba(35, 45, 55, 0.35),
-          0 2px 8px rgba(35, 45, 55, 0.06);
-        --focus-ring: 0 0 0 3px rgba(63, 95, 160, 0.45);
+          0 20px 45px -20px rgba(var(--shadow-rgb), 0.35),
+          0 2px 8px rgba(var(--shadow-rgb), 0.06);
+        --focus-ring: 0 0 0 3px rgba(var(--accent-rgb), 0.55);
       }
 
       * {
@@ -103,7 +483,7 @@
           color 0.15s ease;
       }
       .back-button:hover {
-        background: rgba(63, 95, 160, 0.08);
+        background: rgba(var(--accent-rgb), 0.08);
         color: var(--ink);
       }
       .back-button:focus-visible {
@@ -149,7 +529,7 @@
         font-family: inherit;
         color: var(--ink);
         cursor: pointer;
-        box-shadow: 0 8px 20px -14px rgba(35, 45, 55, 0.3);
+        box-shadow: 0 8px 20px -14px rgba(var(--shadow-rgb), 0.3);
         transition:
           transform 0.18s ease,
           box-shadow 0.18s ease,
@@ -159,14 +539,14 @@
       }
       .option-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 14px 26px -14px rgba(35, 45, 55, 0.35);
+        box-shadow: 0 14px 26px -14px rgba(var(--shadow-rgb), 0.35);
       }
       .option-card:active {
         transform: translateY(0);
       }
       .option-card.is-selected {
         border-color: var(--accent-blue);
-        background: #eef3ff;
+        background: var(--selected-bg);
         color: var(--accent-blue);
       }
       .option-card:focus-visible {
@@ -315,18 +695,18 @@
         opacity: var(--glow-l, 0);
         background: radial-gradient(
           circle 250px at 0% 50%,
-          rgba(214, 104, 98, 0.3) 0%,
-          rgba(214, 104, 98, 0.16) 40%,
-          rgba(214, 104, 98, 0) 100%
+          rgba(var(--glow-bad-rgb), 0.3) 0%,
+          rgba(var(--glow-bad-rgb), 0.16) 40%,
+          rgba(var(--glow-bad-rgb), 0) 100%
         );
       }
       .swipe-glow-right {
         opacity: var(--glow-r, 0);
         background: radial-gradient(
           circle 250px at 100% 50%,
-          rgba(92, 176, 124, 0.3) 0%,
-          rgba(92, 176, 124, 0.16) 40%,
-          rgba(92, 176, 124, 0) 100%
+          rgba(var(--glow-good-rgb), 0.3) 0%,
+          rgba(var(--glow-good-rgb), 0.16) 40%,
+          rgba(var(--glow-good-rgb), 0) 100%
         );
       }
       .flip-card.dragging .swipe-glow,
@@ -383,7 +763,7 @@
         font-size: clamp(1.15rem, 3vw, 1.4rem);
         font-weight: 700;
         color: var(--word-color, var(--ink));
-        background: #f8f6ef;
+        background: var(--surface-2);
         text-align: center;
         border-top-left-radius: calc(var(--table-radius) - 1px);
         border-top-right-radius: calc(var(--table-radius) - 1px);
@@ -406,7 +786,7 @@
       /* The full table: a heavier, slightly darker rule between rows 3 and 4, to
       split the present-tense rows from the tenses below. */
       .verb-table:not(.is-single) tbody tr:nth-child(3) td {
-        border-bottom: 2px solid rgba(47, 52, 55, 0.3);
+        border-bottom: 2px solid rgba(var(--ink-rgb), 0.3);
       }
 
       /* Tiny tense title over the cells of the three bottom rows. */
@@ -483,18 +863,18 @@
       /* ---- Connected toggle-button group (pronouns, practice mode) ---- */
       .segmented {
         display: flex;
-        border: 1.5px solid rgba(47, 52, 55, 0.28);
+        border: 1.5px solid rgba(var(--ink-rgb), 0.28);
         --seg-radius: 14px;
         border-radius: var(--seg-radius); /* straight sides, softly rounded corners */
         overflow: hidden;
         background: var(--card-bg);
-        box-shadow: 0 10px 24px -16px rgba(35, 45, 55, 0.4);
+        box-shadow: 0 10px 24px -16px rgba(var(--shadow-rgb), 0.4);
       }
       .segmented-btn {
         flex: 1 1 auto;
         appearance: none;
         border: 0;
-        border-left: 1px solid rgba(47, 52, 55, 0.2); /* divider */
+        border-left: 1px solid rgba(var(--ink-rgb), 0.2); /* divider */
         border-radius: 0;
         background: transparent;
         color: var(--ink);
@@ -525,8 +905,8 @@
         border-radius: calc(var(--seg-radius) - 1.5px);
       }
       .segmented-btn:hover {
-        background: rgba(63, 95, 160, 0.1);
-        box-shadow: inset 0 0 0 2px rgba(63, 95, 160, 0.4);
+        background: rgba(var(--accent-rgb), 0.1);
+        box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.4);
       }
       .segmented-btn:focus-visible {
         outline: none;
@@ -535,16 +915,16 @@
         box-shadow: inset 0 0 0 3px var(--accent-blue);
       }
       .segmented-btn[aria-pressed='true'] {
-        background: var(--accent-blue);
-        color: #fff;
+        background: var(--accent-solid);
+        color: var(--on-accent);
         cursor: default;
       }
       .segmented-btn[aria-pressed='true']:hover {
-        background: #36548f;
+        background: var(--accent-strong);
         box-shadow: none;
       }
       .segmented-btn[aria-pressed='true']:focus-visible {
-        box-shadow: inset 0 0 0 3px #fff;
+        box-shadow: inset 0 0 0 3px var(--on-accent);
         outline: 2px solid var(--accent-blue);
         outline-offset: -5px;
       }
@@ -610,7 +990,7 @@
         .pronoun-group .segmented-btn:nth-child(4) { order: 6; } /* vosotros */
         /* The corner curve goes to whichever buttons are first and last now. */
         .pronoun-group .segmented-btn {
-          border-left: 1px solid rgba(47, 52, 55, 0.2);
+          border-left: 1px solid rgba(var(--ink-rgb), 0.2);
           border-radius: 0;
         }
         .pronoun-group .segmented-btn:nth-child(1) {
@@ -629,10 +1009,10 @@
         .pronoun-group .segmented-btn {
           border-radius: 0;
           border-left: 0;
-          border-top: 1px solid rgba(47, 52, 55, 0.2);
+          border-top: 1px solid rgba(var(--ink-rgb), 0.2);
         }
         .pronoun-group .segmented-btn:nth-child(even) {
-          border-left: 1px solid rgba(47, 52, 55, 0.2);
+          border-left: 1px solid rgba(var(--ink-rgb), 0.2);
         }
         .pronoun-group .segmented-btn:nth-child(-n + 2) {
           border-top: 0;
@@ -765,7 +1145,7 @@
           box-shadow 0.15s ease;
       }
       .link-button:hover {
-        background: rgba(63, 95, 160, 0.1);
+        background: rgba(var(--accent-rgb), 0.1);
       }
       .link-button:focus-visible {
         outline: none;
@@ -835,6 +1215,9 @@
         min-height: 82px;
         padding: 0.6rem 0.75rem 0.65rem;
       }
+      #verbs-customise-button {
+        justify-content: center;
+      }
       #vm-tense .tense-label {
         flex: 1;
         display: flex;
@@ -851,19 +1234,19 @@
         padding: 0;
         border-radius: 3px;
         overflow: hidden;
-        background: rgba(47, 52, 55, 0.14);
+        background: rgba(var(--ink-rgb), 0.14);
       }
       .cat-bar.is-empty {
-        background: rgba(47, 52, 55, 0.1); /* greyed out: nothing recorded yet */
+        background: rgba(var(--ink-rgb), 0.1); /* greyed out: nothing recorded yet */
       }
       .cat-seg {
         height: 100%;
       }
       .cat-seg.is-red {
-        background: #d67872;
+        background: var(--score-bad);
       }
       .cat-seg.is-green {
-        background: #6fb68a;
+        background: var(--score-good);
       }
       .primary-button:disabled {
         opacity: 0.45;
@@ -887,17 +1270,17 @@
         height: 22px;
         border-radius: 999px;
         overflow: hidden;
-        background: rgba(47, 52, 55, 0.08);
+        background: rgba(var(--ink-rgb), 0.08);
       }
       .confidence-seg {
         height: 100%;
         transition: width 0.6s cubic-bezier(0.3, 0.15, 0.15, 1);
       }
       .confidence-seg.is-red {
-        background: #d67872;
+        background: var(--score-bad);
       }
       .confidence-seg.is-green {
-        background: #6fb68a;
+        background: var(--score-good);
       }
       .complete-screen .confidence-caption {
         display: flex;
@@ -909,10 +1292,10 @@
         color: var(--muted);
       }
       .confidence-caption .is-red {
-        color: #b04f49;
+        color: var(--bad-text);
       }
       .confidence-caption .is-green {
-        color: #37744a;
+        color: var(--good-text);
       }
       .complete-screen .practice-heading {
         margin: 0 0 0.6rem;
@@ -950,7 +1333,7 @@
       .practice-table thead th {
         position: sticky;
         top: 0;
-        background: #f8f6ef;
+        background: var(--surface-2);
         font-size: 0.85rem;
         font-weight: 700;
         letter-spacing: 0.04em;
@@ -1016,10 +1399,10 @@
         font-size: 1.05rem;
         font-weight: 700;
         font-family: inherit;
-        color: #fff;
-        background: var(--accent-blue);
+        color: var(--on-accent);
+        background: var(--accent-solid);
         cursor: pointer;
-        box-shadow: 0 12px 24px -12px rgba(63, 95, 160, 0.6);
+        box-shadow: 0 12px 24px -12px rgba(var(--accent-rgb), 0.6);
         transition:
           transform 0.15s ease,
           box-shadow 0.15s ease;
@@ -1043,7 +1426,7 @@
         color: var(--accent-blue);
         background: var(--card-bg);
         cursor: pointer;
-        box-shadow: 0 8px 20px -14px rgba(35, 45, 55, 0.3);
+        box-shadow: 0 8px 20px -14px rgba(var(--shadow-rgb), 0.3);
         transition:
           transform 0.15s ease,
           box-shadow 0.15s ease,
@@ -1052,11 +1435,461 @@
       .secondary-button:hover {
         transform: translateY(-2px);
         border-color: var(--accent-blue);
-        box-shadow: 0 14px 26px -14px rgba(35, 45, 55, 0.35);
+        box-shadow: 0 14px 26px -14px rgba(var(--shadow-rgb), 0.35);
       }
       .secondary-button:focus-visible {
         outline: none;
         box-shadow: var(--focus-ring);
+      }
+
+
+      /* ---- Options + Customise verbs ---- */
+      .options-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 1.5rem auto 0;
+        padding: 0.7rem 1.5rem;
+        font-size: 1rem;
+      }
+      .options-link svg {
+        width: 1.1em;
+        height: 1.1em;
+      }
+      #step-category {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      #step-category .options-link {
+        align-self: center;
+      }
+      #setup-screen:has(#step-options:not([hidden])),
+      #setup-screen:has(#step-customise:not([hidden])) {
+        justify-content: flex-start;
+        padding-top: 3.75rem;
+      }
+      .options-menu,
+      .customise-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+      .options-menu h2,
+      .customise-menu h2 {
+        margin: 0 0 0.75rem;
+        font-size: clamp(0.8rem, 3.3vw, 1.05rem);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .option-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        text-align: left;
+      }
+      .option-link .chev {
+        font-size: 1.5rem;
+        line-height: 1;
+        color: var(--muted);
+      }
+      .options-menu .option-grid {
+        gap: 10px;
+      }
+      .options-menu .option-card {
+        min-height: 54px;
+        padding: 0.7rem 0.75rem;
+      }
+      .danger-button {
+        appearance: none;
+        width: 100%;
+        min-height: 54px;
+        border: 1.5px solid var(--danger);
+        border-radius: var(--radius-md);
+        padding: 0.7rem 1rem;
+        font-family: inherit;
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--danger);
+        background: var(--card-bg);
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease;
+      }
+      .danger-button:hover {
+        background: rgba(196, 55, 47, 0.08);
+      }
+      .danger-button.is-armed {
+        background: var(--danger);
+        color: #fff;
+      }
+      .danger-button:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+      .opt-status {
+        min-height: 1.2em;
+        margin: 0.5rem 0 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .theme-list {
+        display: grid;
+        gap: 10px;
+      }
+      .theme-card {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 0.9rem;
+        text-align: left;
+        min-height: 72px;
+      }
+      .theme-card .theme-name {
+        display: block;
+        font-size: 1.05rem;
+        font-weight: 700;
+      }
+      .theme-card .theme-blurb {
+        display: block;
+        margin-top: 2px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        line-height: 1.3;
+        color: var(--muted);
+      }
+      .theme-card.is-selected .theme-blurb {
+        color: var(--ink);
+      }
+      .theme-swatch {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+        gap: 3px;
+        width: 108px;
+        height: 46px;
+        padding: 5px;
+        border-radius: 10px;
+        background: var(--bg-b);
+        border: 1px solid var(--card-border);
+      }
+      .theme-swatch i {
+        border-radius: 5px;
+      }
+      .theme-swatch .sw-card {
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+      }
+      .theme-swatch .sw-good {
+        background: var(--score-good);
+      }
+      .theme-swatch .sw-bad {
+        background: var(--score-bad);
+      }
+      .theme-swatch .sw-hl {
+        background: var(--highlight-bg);
+        border-bottom: 2px dashed var(--highlight-border);
+      }
+      .theme-swatch .sw-acc {
+        background: var(--accent-solid);
+      }
+
+      /* Customise verbs */
+      .cv-count {
+        margin: 0 0 0.6rem;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .cv-list {
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        background: var(--card-bg);
+        overflow: clip;
+      }
+      .cv-head,
+      .cv-row-in {
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+      }
+      .cv-head {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--surface-2);
+        border-bottom: 1px solid var(--card-border);
+      }
+      .cv-sort {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+        padding: 0.7rem 0.9rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .cv-sort[data-sort='english'] {
+        justify-content: flex-end;
+      }
+      .cv-sort[aria-pressed='true'] {
+        color: var(--ink);
+      }
+      .cv-sort:hover {
+        color: var(--accent-blue);
+      }
+      .cv-sort:focus-visible {
+        outline: none;
+        box-shadow: inset 0 0 0 3px var(--accent-blue);
+      }
+      .cv-sort .arrow {
+        font-size: 0.7em;
+        opacity: 0;
+      }
+      .cv-sort[aria-pressed='true'] .arrow {
+        opacity: 1;
+      }
+      .cv-rows {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .cv-row {
+        overflow: hidden;
+        max-height: 80px;
+        border-bottom: 1px solid var(--card-border);
+        transition:
+          max-height 0.2s ease,
+          border-color 0.2s ease;
+      }
+      .cv-row:last-child {
+        border-bottom: 0;
+      }
+      .cv-row-in {
+        min-height: 48px;
+        transition:
+          transform 0.26s ease,
+          opacity 0.26s ease;
+      }
+      .cv-row.is-leaving .cv-row-in {
+        transform: translateX(-105%);
+        opacity: 0;
+      }
+      .cv-row.is-collapsing {
+        max-height: 0;
+        border-bottom-color: transparent;
+      }
+      .cv-row.is-new {
+        animation: cv-flash 1.6s ease;
+      }
+      @keyframes cv-flash {
+        0%,
+        60% {
+          background: var(--highlight-bg);
+        }
+        100% {
+          background: transparent;
+        }
+      }
+      .cv-en {
+        text-align: right;
+        padding: 0.5rem 0.9rem;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      .cv-es {
+        text-align: left;
+        padding: 0.5rem 0.9rem 0.5rem 0.9rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .rm-btn {
+        appearance: none;
+        position: relative;
+        justify-self: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border-radius: 50%;
+        border: 2px solid var(--muted);
+        background: transparent;
+        cursor: pointer;
+        transition:
+          background 0.18s ease,
+          border-color 0.18s ease,
+          transform 0.18s ease;
+      }
+      .rm-btn::before,
+      .rm-btn::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 12px;
+        height: 2px;
+        margin: -1px 0 0 -6px;
+        border-radius: 1px;
+        background: var(--muted);
+        transition:
+          transform 0.18s ease,
+          background 0.18s ease,
+          opacity 0.18s ease;
+      }
+      .rm-btn::after {
+        opacity: 0;
+      }
+      .rm-btn:hover {
+        border-color: var(--ink);
+      }
+      .rm-btn:hover::before {
+        background: var(--ink);
+      }
+      .rm-btn:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+      .rm-btn.is-armed {
+        background: var(--danger);
+        border-color: var(--danger);
+      }
+      .rm-btn.is-armed::before,
+      .rm-btn.is-armed::after {
+        background: #fff;
+        opacity: 1;
+      }
+      .rm-btn.is-armed::before {
+        transform: rotate(45deg);
+      }
+      .rm-btn.is-armed::after {
+        transform: rotate(-45deg);
+      }
+
+      /* Autocomplete (shape borrowed from the MUI Autocomplete: outlined field
+      with a floating label, clear and popup buttons, a listbox popup). */
+      .ac {
+        position: relative;
+        margin: 0 0 1.25rem;
+      }
+      .ac-field {
+        position: relative;
+        display: flex;
+        align-items: center;
+        border: 1.5px solid rgba(var(--ink-rgb), 0.38);
+        border-radius: 10px;
+        background: var(--card-bg);
+        transition: border-color 0.15s ease;
+      }
+      .ac-field:hover {
+        border-color: var(--ink);
+      }
+      .ac-field:focus-within {
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 1px var(--accent-blue);
+      }
+      .ac-input {
+        flex: 1;
+        min-width: 0;
+        appearance: none;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 1rem;
+        padding: 1rem 0.5rem 1rem 0.9rem;
+      }
+      .ac-label {
+        position: absolute;
+        left: 0.7rem;
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 0 0.25rem;
+        font-size: 1rem;
+        color: var(--muted);
+        background: var(--card-bg);
+        pointer-events: none;
+        transition:
+          top 0.15s ease,
+          font-size 0.15s ease,
+          color 0.15s ease;
+      }
+      .ac-field:focus-within .ac-label,
+      .ac-input:not(:placeholder-shown) ~ .ac-label {
+        top: 0;
+        font-size: 0.75rem;
+      }
+      .ac-field:focus-within .ac-label {
+        color: var(--accent-blue);
+      }
+      .ac-icon-btn {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        width: 34px;
+        height: 34px;
+        margin-right: 2px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        cursor: pointer;
+      }
+      .ac-icon-btn:hover {
+        background: rgba(var(--ink-rgb), 0.08);
+        color: var(--ink);
+      }
+      .ac-icon-btn svg {
+        width: 20px;
+        height: 20px;
+        transition: transform 0.15s ease;
+      }
+      .ac.is-open .ac-toggle svg {
+        transform: rotate(180deg);
+      }
+      .ac-popup {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 4px);
+        z-index: 20;
+        list-style: none;
+        margin: 0;
+        padding: 6px 0;
+        max-height: 240px;
+        overflow-y: auto;
+        border: 1px solid var(--card-border);
+        border-radius: 10px;
+        background: var(--card-bg);
+        box-shadow: 0 12px 28px -8px rgba(var(--shadow-rgb), 0.45);
+      }
+      .ac-option {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.6rem 1rem;
+        cursor: pointer;
+      }
+      .ac-option .es {
+        font-weight: 600;
+      }
+      .ac-option .en {
+        color: var(--muted);
+        text-align: right;
+      }
+      .ac-option.is-active,
+      .ac-option:hover {
+        background: var(--selected-bg);
+      }
+      .ac-empty {
+        padding: 0.7rem 1rem;
+        color: var(--muted);
       }
 
       [hidden] {
@@ -1119,6 +1952,80 @@
               Everything
             </button>
           </div>
+          <button type="button" class="secondary-button options-link" id="options-button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+              <circle cx="16" cy="7" r="2" />
+              <circle cx="8" cy="17" r="2" />
+            </svg>
+            Options
+          </button>
+        </div>
+
+        <div class="setup-step options-menu" id="step-options" hidden>
+          <section>
+            <h2>Verbs</h2>
+            <button type="button" class="option-card option-link" id="open-customise">
+              Customise verbs <span class="chev" aria-hidden="true">&rsaquo;</span>
+            </button>
+          </section>
+          <section>
+            <h2 id="opt-mode-heading">Appearance</h2>
+            <div class="option-grid language-grid" id="opt-mode" role="radiogroup" aria-labelledby="opt-mode-heading">
+              <button type="button" class="option-card" role="radio" aria-checked="false" tabindex="-1" data-value="light">Light</button>
+              <button type="button" class="option-card" role="radio" aria-checked="false" tabindex="-1" data-value="dark">Dark</button>
+              <button type="button" class="option-card is-selected" role="radio" aria-checked="true" tabindex="0" data-value="system">System</button>
+            </div>
+          </section>
+          <section>
+            <h2>Scores</h2>
+            <button type="button" class="danger-button" id="clear-scores">Clear score data</button>
+            <p class="opt-status" id="clear-status" role="status" aria-live="polite"></p>
+          </section>
+          <section>
+            <h2 id="opt-theme-heading">Theme</h2>
+            <div class="theme-list" id="opt-theme" role="radiogroup" aria-labelledby="opt-theme-heading"></div>
+          </section>
+        </div>
+
+        <div class="setup-step customise-menu" id="step-customise" hidden>
+          <section>
+            <h2>Customise verbs</h2>
+            <div class="ac" id="ac" hidden>
+              <div class="ac-field">
+                <input
+                  id="ac-input"
+                  class="ac-input"
+                  type="text"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="ac-list"
+                  aria-haspopup="listbox"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder=" "
+                />
+                <label class="ac-label" for="ac-input">Add back a removed verb</label>
+                <button type="button" class="ac-icon-btn" id="ac-clear" aria-label="Clear" tabindex="-1" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+                <button type="button" class="ac-icon-btn ac-toggle" id="ac-toggle" aria-label="Show removed verbs" tabindex="-1">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+                </button>
+              </div>
+              <ul class="ac-popup" id="ac-list" role="listbox" aria-label="Removed verbs" hidden></ul>
+            </div>
+            <p class="cv-count" id="cv-count" aria-live="polite"></p>
+            <div class="cv-list">
+              <div class="cv-head">
+                <span></span>
+                <button type="button" class="cv-sort" data-sort="english" aria-pressed="true">English <span class="arrow">&#9650;</span></button>
+                <button type="button" class="cv-sort" data-sort="spanish" aria-pressed="false">Spanish <span class="arrow">&#9650;</span></button>
+              </div>
+              <ul class="cv-rows" id="cv-rows"></ul>
+            </div>
+          </section>
         </div>
 
         <div class="setup-step verbs-menu" id="step-verbs" hidden>
@@ -1200,16 +2107,7 @@
             >
               Imperativo
             </button>
-            <button
-              type="button"
-              class="option-card"
-              role="radio"
-              aria-checked="false"
-              tabindex="-1"
-              data-value="customise"
-              disabled
-              title="Coming soon"
-            >
+            <button type="button" class="option-card" id="verbs-customise-button">
               Customise
             </button>
             </div>
@@ -6149,6 +7047,7 @@
       }
 
       const WORDS = loadWordData();
+      if (!Array.isArray(WORDS.data.removedVerbs)) WORDS.data.removedVerbs = [];
       const verbs = WORDS.data.verbs;
       const verbTenses = WORDS.data.verbTenses;
       const nounCategories = WORDS.data.nounCategories;
@@ -6181,11 +7080,12 @@
       };
 
       const COLOR_CYCLE = ['red', 'green', 'blue', 'purple'];
+      // CSS variables, so the card titles follow the chosen theme.
       const ACCENT_COLORS = {
-        red: '#ad4f49',
-        green: '#3f7d5c',
-        blue: '#3f5fa0',
-        purple: '#6d4f92',
+        red: 'var(--accent-red)',
+        green: 'var(--accent-green)',
+        blue: 'var(--accent-blue)',
+        purple: 'var(--accent-purple)',
       };
 
       // Colour cycling is derived from a card's position in the deck rather than
@@ -6216,6 +7116,8 @@
         vocabKnown: document.getElementById('vv-known'),
         vocabGoButton: document.getElementById('vocab-go-button'),
         stepVerbs: document.getElementById('step-verbs'),
+        stepOptions: document.getElementById('step-options'),
+        stepCustomise: document.getElementById('step-customise'),
         goButton: document.getElementById('go-button'),
         improveCard: document.getElementById('improve-card'),
         knownCard: document.getElementById('known-card'),
@@ -6500,6 +7402,8 @@
         el.stepVerbs,
         el.stepVocab,
         el.stepLanguage,
+        el.stepOptions,
+        el.stepCustomise,
       ];
 
       // Shows exactly one setup step, hiding the rest, focuses its first
@@ -6513,10 +7417,13 @@
         el.setupBackButton.hidden = stepEl === el.stepCategory;
         if (stepEl === el.stepVerbs) syncVerbsMenu();
         if (stepEl === el.stepVocab) renderCategoryGrid(state.category);
+        if (stepEl === el.stepOptions) syncOptionsMenu();
+        if (stepEl === el.stepCustomise) openCustomise();
         const firstOption =
           stepEl.querySelector('.option-card.is-selected') ||
-          stepEl.querySelector('.option-card');
-        if (firstOption) firstOption.focus();
+          stepEl.querySelector('.option-card') ||
+          stepEl.querySelector('.cv-sort');
+        if (firstOption && stepEl !== el.stepCustomise) firstOption.focus();
       }
 
       function onCategorySelect(event) {
@@ -6645,7 +7552,10 @@
       // verbs/adjectives-less paths), and either category step goes back to
       // the top-level step.
       function onSetupBack() {
-        showSetupStep(el.stepCategory);
+        // Customise verbs goes back to whichever menu opened it (Options, or
+        // the verbs menu's Customise card).
+        if (!el.stepCustomise.hidden) showSetupStep(state.customiseFrom || el.stepOptions);
+        else showSetupStep(el.stepCategory);
       }
 
       function resetSetupSelections() {
@@ -7705,6 +8615,408 @@
         el.sessionScreen.hidden = name !== 'session';
         el.completeScreen.hidden = name !== 'complete';
       }
+
+
+      // =========================================================================
+      // Options: appearance, theme, score reset, and Customise verbs
+      // =========================================================================
+      const SETTINGS_KEY = 'spanish-flashcards:settings';
+      const THEMES = [
+        { key: 'classic', name: 'Classic', blurb: 'The original soft pastel look.' },
+        { key: 'paper', name: 'Paper', blurb: 'Warm cream with low blue light. Less glare for long sessions.' },
+        { key: 'calm', name: 'Calm', blurb: 'Cool, muted blue-grey. Low stimulation to help you focus.' },
+        { key: 'contrast', name: 'High contrast', blurb: 'Maximum text contrast for the clearest reading.' },
+        { key: 'cvd', name: 'Colour-blind safe', blurb: 'Blue and orange score colours instead of red and green.' },
+      ];
+      const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      const settings = (() => {
+        let saved = {};
+        try {
+          saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+        } catch (error) {}
+        return {
+          mode: ['light', 'dark', 'system'].includes(saved.mode) ? saved.mode : 'system',
+          theme: THEMES.some((th) => th.key === saved.theme) ? saved.theme : 'classic',
+        };
+      })();
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        } catch (error) {}
+      }
+
+      function currentScheme() {
+        const dark = settings.mode === 'dark' || (settings.mode === 'system' && darkQuery && darkQuery.matches);
+        return dark ? 'dark' : 'light';
+      }
+
+      function applyAppearance() {
+        const root = document.documentElement;
+        root.setAttribute('data-scheme', currentScheme());
+        root.setAttribute('data-theme', settings.theme);
+        document.querySelectorAll('.theme-swatch').forEach((sw) => sw.setAttribute('data-scheme', currentScheme()));
+      }
+      if (darkQuery) {
+        const onChange = () => {
+          if (settings.mode === 'system') applyAppearance();
+        };
+        if (darkQuery.addEventListener) darkQuery.addEventListener('change', onChange);
+        else if (darkQuery.addListener) darkQuery.addListener(onChange);
+      }
+
+      function renderThemeCards() {
+        const list = document.getElementById('opt-theme');
+        list.innerHTML = THEMES.map(
+          (th) =>
+            `<button type="button" class="option-card theme-card" role="radio" aria-checked="false" tabindex="-1" data-value="${th.key}">` +
+            `<span class="theme-swatch" data-theme="${th.key}" data-scheme="${currentScheme()}" aria-hidden="true">` +
+            `<i class="sw-card"></i><i class="sw-good"></i><i class="sw-bad"></i><i class="sw-hl"></i><i class="sw-acc"></i></span>` +
+            `<span><span class="theme-name">${th.name}</span><span class="theme-blurb">${th.blurb}</span></span></button>`,
+        ).join('');
+      }
+
+      function syncOptionsMenu() {
+        setRadio(document.getElementById('opt-mode'), settings.mode);
+        setRadio(document.getElementById('opt-theme'), settings.theme);
+        disarmClearScores();
+        document.getElementById('clear-status').textContent = '';
+      }
+
+      // ---- Clear score data (two taps, so it can't happen by accident) ----
+      let clearTimer = null;
+      function disarmClearScores() {
+        const btn = document.getElementById('clear-scores');
+        btn.classList.remove('is-armed');
+        btn.textContent = 'Clear score data';
+        clearTimeout(clearTimer);
+      }
+      function onClearScores() {
+        const btn = document.getElementById('clear-scores');
+        const status = document.getElementById('clear-status');
+        if (!btn.classList.contains('is-armed')) {
+          btn.classList.add('is-armed');
+          btn.textContent = 'Tap again to erase all scores';
+          status.textContent = '';
+          clearTimeout(clearTimer);
+          clearTimer = setTimeout(disarmClearScores, 5000);
+          return;
+        }
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (error) {}
+        disarmClearScores();
+        status.textContent = 'Score data cleared. Every word is back to not yet practised.';
+      }
+
+      // ---- Customise verbs ----
+      const cv = {
+        rows: document.getElementById('cv-rows'),
+        count: document.getElementById('cv-count'),
+        sort: 'english',
+        armed: null,
+      };
+      const ac = {
+        root: document.getElementById('ac'),
+        input: document.getElementById('ac-input'),
+        list: document.getElementById('ac-list'),
+        clear: document.getElementById('ac-clear'),
+        toggle: document.getElementById('ac-toggle'),
+        active: -1,
+        open: false,
+        shown: [],
+      };
+
+      function persistWords() {
+        try {
+          localStorage.setItem(WORDS_STORAGE_KEY, JSON.stringify(WORDS.data));
+        } catch (error) {}
+      }
+
+      // Takes a verb out of the app (its row and all its conjugations are kept in
+      // removedVerbs so it can be added back later).
+      function removeVerb(infinitive) {
+        const rows = verbs.filter((row) => row[0] === infinitive);
+        if (!rows.length) return;
+        const removed = WORDS.data.removedVerbs.filter((r) => r.row[0] !== infinitive);
+        removed.push({ row: rows[0], tenses: verbTenses[infinitive] || null });
+        WORDS.data.removedVerbs = removed;
+        for (let i = verbs.length - 1; i >= 0; i--) if (verbs[i][0] === infinitive) verbs.splice(i, 1);
+        delete verbTenses[infinitive];
+        persistWords();
+      }
+
+      // Adds a verb with everything that goes with it: the ten present-tense /
+      // participle values and the full set of tenses and imperatives. This is the
+      // one place new verbs enter the app - a lookup service can call it later.
+      function addVerb(row, tenses) {
+        if (!Array.isArray(row) || row.length !== 10) return false;
+        for (let i = verbs.length - 1; i >= 0; i--) if (verbs[i][0] === row[0]) verbs.splice(i, 1);
+        verbs.push(row);
+        if (tenses) verbTenses[row[0]] = tenses;
+        WORDS.data.removedVerbs = WORDS.data.removedVerbs.filter((r) => r.row[0] !== row[0]);
+        persistWords();
+        return true;
+      }
+
+      const plain = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const englishKey = (row) => plain(row[1]).replace(/^to\s+/, '');
+      function sortedVerbs() {
+        const list = verbs.slice();
+        if (cv.sort === 'spanish') list.sort((a, b) => a[0].localeCompare(b[0], 'es'));
+        else list.sort((a, b) => englishKey(a).localeCompare(englishKey(b), 'en'));
+        return list;
+      }
+
+      function updateCvCount() {
+        const removed = WORDS.data.removedVerbs.length;
+        cv.count.textContent = `${verbs.length} verbs` + (removed ? ` \u00b7 ${removed} removed` : '');
+      }
+
+      function disarmRemove() {
+        if (cv.armed) {
+          cv.armed.classList.remove('is-armed');
+          cv.armed.setAttribute('aria-label', cv.armed.dataset.label);
+        }
+        cv.armed = null;
+      }
+
+      function renderCvRows(flashInfinitive) {
+        disarmRemove();
+        cv.rows.innerHTML = sortedVerbs()
+          .map(
+            (row) =>
+              `<li class="cv-row" data-inf="${escapeHtml(row[0])}"><div class="cv-row-in">` +
+              `<button type="button" class="rm-btn" data-label="Remove ${escapeHtml(row[0])}" aria-label="Remove ${escapeHtml(row[0])}"></button>` +
+              `<span class="cv-en">${escapeHtml(row[1])}</span><span class="cv-es">${escapeHtml(row[0])}</span></div></li>`,
+          )
+          .join('');
+        document.querySelectorAll('.cv-sort').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === cv.sort)));
+        updateCvCount();
+        if (flashInfinitive) {
+          const li = Array.from(cv.rows.children).find((r) => r.dataset.inf === flashInfinitive);
+          if (li) {
+            li.classList.add('is-new');
+            li.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }
+        }
+      }
+
+      // First tap arms the minus (it turns into a red cross); the second removes
+      // the verb: the row slides left and the rows below close up.
+      function onRowButton(btn) {
+        const li = btn.closest('.cv-row');
+        if (cv.armed !== btn) {
+          disarmRemove();
+          cv.armed = btn;
+          btn.classList.add('is-armed');
+          btn.setAttribute('aria-label', `Confirm: remove ${li.dataset.inf}`);
+          return;
+        }
+        cv.armed = null;
+        removeVerb(li.dataset.inf);
+        updateCvCount();
+        syncAcVisibility();
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) {
+          li.remove();
+          return;
+        }
+        li.style.maxHeight = li.offsetHeight + 'px';
+        li.classList.add('is-leaving');
+        setTimeout(() => {
+          li.classList.add('is-collapsing');
+          setTimeout(() => li.remove(), 230);
+        }, 260);
+      }
+
+      // ---- Autocomplete over the removed verbs ----
+      const removedList = () => WORDS.data.removedVerbs.map((r) => r.row);
+      function acMatches() {
+        const q = plain(ac.input.value.trim());
+        return removedList()
+          .filter((row) => !q || plain(row[0]).includes(q) || plain(row[1]).includes(q))
+          .sort((a, b) => englishKey(a).localeCompare(englishKey(b), 'en'));
+      }
+      function syncAcVisibility() {
+        const any = WORDS.data.removedVerbs.length > 0;
+        ac.root.hidden = !any;
+        if (!any) acClose();
+      }
+      function acRender() {
+        ac.shown = acMatches();
+        ac.list.innerHTML = ac.shown.length
+          ? ac.shown
+              .map(
+                (row, i) =>
+                  `<li class="ac-option${i === ac.active ? ' is-active' : ''}" role="option" id="ac-opt-${i}" aria-selected="${i === ac.active}" data-i="${i}">` +
+                  `<span class="es">${escapeHtml(row[0])}</span><span class="en">${escapeHtml(row[1])}</span></li>`,
+              )
+              .join('')
+          : '<li class="ac-empty" role="presentation">No options</li>';
+        ac.input.setAttribute('aria-activedescendant', ac.active >= 0 ? `ac-opt-${ac.active}` : '');
+        ac.clear.hidden = !ac.input.value;
+      }
+      function acOpen() {
+        if (ac.root.hidden) return;
+        ac.open = true;
+        ac.root.classList.add('is-open');
+        ac.list.hidden = false;
+        ac.input.setAttribute('aria-expanded', 'true');
+        acRender();
+      }
+      function acClose() {
+        ac.open = false;
+        ac.active = -1;
+        ac.root.classList.remove('is-open');
+        ac.list.hidden = true;
+        ac.input.setAttribute('aria-expanded', 'false');
+        ac.input.setAttribute('aria-activedescendant', '');
+      }
+      function acMove(step) {
+        if (!ac.open) acOpen();
+        const n = ac.shown.length;
+        if (!n) return;
+        ac.active = ac.active < 0 ? (step > 0 ? 0 : n - 1) : (ac.active + step + n) % n;
+        acRender();
+        const opt = document.getElementById(`ac-opt-${ac.active}`);
+        if (opt) opt.scrollIntoView({ block: 'nearest' });
+      }
+      function acChoose(i) {
+        const row = ac.shown[i];
+        if (!row) return;
+        const entry = WORDS.data.removedVerbs.find((r) => r.row[0] === row[0]);
+        addVerb(entry.row, entry.tenses);
+        ac.input.value = '';
+        acClose();
+        syncAcVisibility();
+        renderCvRows(row[0]);
+        ac.clear.hidden = true;
+      }
+
+      ac.input.addEventListener('focus', acOpen);
+      ac.input.addEventListener('click', acOpen);
+      ac.input.addEventListener('input', () => {
+        ac.active = -1;
+        if (!ac.open) acOpen();
+        else acRender();
+      });
+      ac.input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          acMove(1);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          acMove(-1);
+        } else if (e.key === 'Home' && ac.open) {
+          e.preventDefault();
+          ac.active = 0;
+          acRender();
+        } else if (e.key === 'End' && ac.open) {
+          e.preventDefault();
+          ac.active = ac.shown.length - 1;
+          acRender();
+        } else if (e.key === 'Enter') {
+          if (ac.open && ac.active >= 0) {
+            e.preventDefault();
+            acChoose(ac.active);
+          }
+        } else if (e.key === 'Escape') {
+          if (ac.open) {
+            e.preventDefault();
+            e.stopPropagation();
+            acClose();
+          } else if (ac.input.value) {
+            ac.input.value = '';
+            acRender();
+          }
+        }
+      });
+      ac.input.addEventListener('blur', () => acClose());
+      // mousedown (not click) so the input keeps focus and the popup stays open
+      ac.list.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        const opt = e.target.closest('.ac-option');
+        if (opt) acChoose(Number(opt.dataset.i));
+      });
+      ac.list.addEventListener('mousemove', (e) => {
+        const opt = e.target.closest('.ac-option');
+        if (opt && Number(opt.dataset.i) !== ac.active) {
+          ac.active = Number(opt.dataset.i);
+          ac.list.querySelectorAll('.ac-option').forEach((o) => o.classList.toggle('is-active', o === opt));
+        }
+      });
+      ac.clear.addEventListener('mousedown', (e) => e.preventDefault());
+      ac.clear.addEventListener('click', () => {
+        ac.input.value = '';
+        ac.active = -1;
+        acRender();
+        ac.input.focus();
+      });
+      ac.toggle.addEventListener('mousedown', (e) => e.preventDefault());
+      ac.toggle.addEventListener('click', () => {
+        if (ac.open) acClose();
+        else {
+          ac.input.focus();
+          acOpen();
+        }
+      });
+
+      function openCustomise() {
+        cv.sort = cv.sort || 'english';
+        ac.input.value = '';
+        acClose();
+        syncAcVisibility();
+        renderCvRows();
+        window.scrollTo(0, 0);
+      }
+
+      // ---- Wiring ----
+      document.getElementById('options-button').addEventListener('click', () => showSetupStep(el.stepOptions));
+      document.getElementById('open-customise').addEventListener('click', () => {
+        state.customiseFrom = el.stepOptions;
+        showSetupStep(el.stepCustomise);
+      });
+      document.getElementById('verbs-customise-button').addEventListener('click', () => {
+        state.customiseFrom = el.stepVerbs;
+        showSetupStep(el.stepCustomise);
+      });
+      renderThemeCards();
+      applyAppearance();
+      wireRadioGroup(document.getElementById('opt-mode'), (value) => {
+        settings.mode = value;
+        saveSettings();
+        applyAppearance();
+        setRadio(document.getElementById('opt-mode'), value);
+      });
+      wireRadioGroup(document.getElementById('opt-theme'), (value) => {
+        settings.theme = value;
+        saveSettings();
+        applyAppearance();
+        setRadio(document.getElementById('opt-theme'), value);
+      });
+      document.getElementById('clear-scores').addEventListener('click', onClearScores);
+      cv.rows.addEventListener('click', (e) => {
+        const btn = e.target.closest('.rm-btn');
+        if (btn) {
+          e.stopPropagation();
+          onRowButton(btn);
+        }
+      });
+      document.querySelectorAll('.cv-sort').forEach((b) =>
+        b.addEventListener('click', () => {
+          cv.sort = b.dataset.sort;
+          renderCvRows();
+        }),
+      );
+      // Tapping anywhere else (or Escape) puts an armed minus back.
+      document.addEventListener('click', (e) => {
+        if (cv.armed && !e.target.closest('.rm-btn')) disarmRemove();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') disarmRemove();
+      });
 
       // =========================================================================
       // Wire everything up
