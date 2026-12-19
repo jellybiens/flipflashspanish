@@ -2366,10 +2366,87 @@
 
       /* Customise verbs */
       .cv-count {
-        margin: 0 0 0.6rem;
+        margin: 0;
         text-align: center;
         font-size: 0.9rem;
         color: var(--muted);
+      }
+      .cv-bar {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.4rem;
+        margin: 0 0 0.45rem;
+      }
+      /* Sits above the right corner of the table, label to the left of the switch. */
+      .cv-switch {
+        align-self: flex-end;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+        cursor: pointer;
+        user-select: none;
+      }
+      .cv-switch-text {
+        order: -1;
+      }
+      .cv-switch input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+      }
+      .cv-track {
+        position: relative;
+        width: 32px;
+        height: 18px;
+        border-radius: 999px;
+        background: rgba(var(--ink-rgb), 0.25);
+        transition: background 0.18s ease;
+      }
+      .cv-thumb {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--card-bg);
+        box-shadow: 0 1px 3px rgba(var(--shadow-rgb), 0.5);
+        transition: transform 0.18s ease;
+      }
+      .cv-switch input:checked + .cv-track {
+        background: var(--accent-blue);
+      }
+      .cv-switch input:checked + .cv-track .cv-thumb {
+        transform: translateX(14px);
+      }
+      .cv-switch input:focus-visible + .cv-track {
+        box-shadow: var(--focus-ring);
+      }
+      .cv-custom {
+        justify-self: center;
+        width: 20px;
+        height: 20px;
+        color: var(--accent-blue);
+      }
+      .cv-custom svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .cv-empty {
+        padding: 1.4rem 1rem;
+        text-align: center;
+        color: var(--muted);
+      }
+      .cv-sort[aria-pressed='true'][data-dir='desc'] .arrow {
+        transform: rotate(180deg);
       }
       .cv-list {
         flex: 1;
@@ -2645,19 +2722,49 @@
         background: var(--card-bg);
         box-shadow: 0 12px 28px -8px rgba(var(--shadow-rgb), 0.45);
       }
+      /* Same columns as the verb list below, so English sits right-aligned
+      and Spanish left-aligned either side of the centre line. */
       .ac-option {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 0.6rem 1rem;
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr) 52px;
+        align-items: center;
+        min-height: 2.75rem;
         cursor: pointer;
       }
-      .ac-option .es {
-        font-weight: 600;
-      }
       .ac-option .en {
+        padding: 0.4rem 0.9rem;
         color: var(--muted);
         text-align: right;
+        overflow-wrap: anywhere;
+      }
+      .ac-option .es {
+        padding: 0.4rem 0.9rem;
+        text-align: left;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .ac-option .es small {
+        display: block;
+        font-weight: 500;
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+      .ac-option .plus {
+        justify-self: center;
+        color: var(--accent-blue);
+        font-size: 1.2rem;
+        line-height: 1;
+      }
+      .ac-option.is-done {
+        cursor: default;
+        opacity: 0.6;
+      }
+      .ac-option.is-done .en,
+      .ac-option.is-done .es {
+        color: var(--muted);
+      }
+      .ac-option.is-done:hover {
+        background: transparent;
       }
       .ac-option.is-active,
       .ac-option:hover {
@@ -3121,7 +3228,14 @@
               </div>
             </div>
           </div>
-          <p class="cv-count" id="cv-count" aria-live="polite"></p>
+          <div class="cv-bar">
+            <p class="cv-count" id="cv-count" aria-live="polite"></p>
+            <label class="cv-switch">
+              <input type="checkbox" role="switch" id="cv-only-custom" />
+              <span class="cv-track" aria-hidden="true"><span class="cv-thumb"></span></span>
+              <span class="cv-switch-text">Only verbs I added</span>
+            </label>
+          </div>
           <div class="cv-list">
             <div class="cv-head">
               <span></span>
@@ -10512,8 +10626,15 @@
         rows: document.getElementById('cv-rows'),
         count: document.getElementById('cv-count'),
         sort: 'english',
+        dir: 'asc',
+        onlyCustom: false,
         armed: null,
       };
+      // Verbs that shipped with the app; anything else was added by the user.
+      const BUILTIN_VERBS = new Set(DEFAULT_VERBS.map((r) => r[0]));
+      const isCustomVerb = (inf) => !BUILTIN_VERBS.has(inf);
+      const CUSTOM_ICON =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 2.8 0l.2.2a2 2 0 0 1 0 2.8L8 19z"/><path d="M14.5 6.5l3 3"/></svg>';
       const ac = {
         root: document.getElementById('ac'),
         input: document.getElementById('ac-input'),
@@ -10559,14 +10680,17 @@
       const plain = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
       const englishKey = (row) => plain(row[1]).replace(/^to\s+/, '');
       function sortedVerbs() {
-        const list = verbs.slice();
+        let list = verbs.slice();
+        if (cv.onlyCustom) list = list.filter((r) => isCustomVerb(r[0]));
         if (cv.sort === 'spanish') list.sort((a, b) => a[0].localeCompare(b[0], 'es'));
         else list.sort((a, b) => englishKey(a).localeCompare(englishKey(b), 'en'));
+        if (cv.dir === 'desc') list.reverse();
         return list;
       }
 
       function updateCvCount() {
-        cv.count.textContent = `${verbs.length} verbs`;
+        const mine = verbs.filter((r) => isCustomVerb(r[0])).length;
+        cv.count.textContent = cv.onlyCustom ? `${mine} added by you` : `${verbs.length} verbs`;
       }
 
       function disarmRemove() {
@@ -10583,11 +10707,21 @@
           .map(
             (row) =>
               `<li class="cv-row" data-inf="${escapeHtml(row[0])}"><div class="cv-row-in">` +
-              `<span></span><span class="cv-en">${escapeHtml(row[1])}</span><span class="cv-es">${escapeHtml(row[0])}</span>` +
+              (isCustomVerb(row[0]) ? `<span class="cv-custom" title="Added by you" role="img" aria-label="Added by you">${CUSTOM_ICON}</span>` : '<span></span>') +
+              `<span class="cv-en">${escapeHtml(row[1])}</span><span class="cv-es">${escapeHtml(row[0])}</span>` +
               `<button type="button" class="rm-btn" data-label="Remove ${escapeHtml(row[0])}" aria-label="Remove ${escapeHtml(row[0])}"></button></div></li>`,
           )
           .join('');
-        document.querySelectorAll('.cv-sort').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sort === cv.sort)));
+        if (!cv.rows.innerHTML && cv.onlyCustom) {
+          cv.rows.innerHTML = '<li class="cv-empty">You haven\u2019t added any verbs yet.</li>';
+        }
+        document.querySelectorAll('.cv-sort').forEach((b) => {
+          const on = b.dataset.sort === cv.sort;
+          b.setAttribute('aria-pressed', String(on));
+          if (on) b.dataset.dir = cv.dir;
+          else delete b.dataset.dir;
+          b.setAttribute('aria-label', `${b.dataset.sort === 'english' ? 'English' : 'Spanish'}${on ? (cv.dir === 'asc' ? ', A to Z' : ', Z to A') : ''}`);
+        });
         updateCvCount();
         if (flashInfinitive) {
           const li = Array.from(cv.rows.children).find((r) => r.dataset.inf === flashInfinitive);
@@ -10655,6 +10789,9 @@
       }
       const haveVerb = (es) => verbs.some((r) => r[0] === es);
       const searchState = { timer: null, ctrl: null, token: 0, remote: [], status: '', memo: new Map() };
+      // English meanings for Spanish results (filled in after the search).
+      const meaningMemo = new Map();
+      verbCache.forEach((e) => meaningMemo.set(e.es, e.en));
 
       function normQuery(raw) {
         return plain(raw.trim()).replace(/^to\s+/, '');
@@ -10688,16 +10825,17 @@
         const seen = new Set(list.map((c) => c.es));
         const addRemote = (kind) =>
           searchState.remote.forEach((c) => {
-            if (c.kind === kind && !seen.has(c.es) && !haveVerb(c.es) && !WORDS.data.removedVerbs.some((r) => r.row[0] === c.es)) {
+            // a result only appears once it has both its Spanish and its English
+            if (c.kind === kind && (kind !== 'api-es' || meaningMemo.get(c.es)) && !seen.has(c.es) && !haveVerb(c.es) && !WORDS.data.removedVerbs.some((r) => r.row[0] === c.es)) {
               seen.add(c.es);
-              list.push(c);
+              list.push(kind === 'api-es' ? Object.assign({}, c, { en: meaningMemo.get(c.es) }) : c);
             }
           });
         addRemote('api-en');
         addRemote('api-es');
-        const typed = plain(ac.input.value.trim());
         const typedInf = ac.input.value.trim().toLowerCase();
-        if (INFINITIVE_RE.test(typedInf) && !seen.has(typedInf) && !haveVerb(typedInf)) {
+        const settled = searchState.status === '' || searchState.status === 'offline';
+        if (settled && !list.length && INFINITIVE_RE.test(typedInf) && !haveVerb(typedInf)) {
           list.push({ es: typedInf, en: '', kind: 'typed' });
         }
         return list;
@@ -10709,17 +10847,37 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       }
-      async function lookupEnglish(q, ctrl) {
-        const phrase = 'to ' + q;
+      async function translateToSpanish(word, ctrl) {
+        const phrase = 'to ' + word;
         const d = await fetchJson('https://api.mymemory.translated.net/get?langpair=en|es&q=' + encodeURIComponent(phrase), ctrl);
         const raw = [];
         if (d && d.responseData && d.responseData.translatedText) raw.push(d.responseData.translatedText);
-        ((d && d.matches) || []).forEach((m) => m && m.translation && raw.push(m.translation));
+        ((d && d.matches) || []).slice(0, 3).forEach((m) => m && m.translation && raw.push(m.translation));
         const out = [];
         raw.forEach((t) => {
           const w = String(t).trim().toLowerCase().replace(/[.!?¡¿]+$/g, '');
           if (INFINITIVE_RE.test(w) && !out.some((o) => o.es === w)) out.push({ es: w, en: phrase, kind: 'api-en' });
         });
+        return out;
+      }
+      // English side: Datamuse lists English verbs that start with what was typed
+      // (sub -> subtract, subscribe...), then each is translated to Spanish.
+      async function lookupEnglish(q, ctrl) {
+        let words = [];
+        let expanded = false;
+        if (/^[a-z]{2,}$/.test(q)) {
+          try {
+            const d = await fetchJson('https://api.datamuse.com/words?md=p&max=40&sp=' + encodeURIComponent(q + '*'), ctrl);
+            words = (d || []).filter((x) => x && /^[a-z]+$/.test(x.word || '') && (x.tags || []).indexOf('v') >= 0).map((x) => x.word);
+            expanded = true;
+          } catch (error) {}
+        }
+        if (words.indexOf(q) < 0) words.unshift(q);
+        words = words.slice(0, 5);
+        const results = await Promise.allSettled(words.map((w) => translateToSpanish(w, ctrl)));
+        if (results.every((r) => r.status === 'rejected')) throw new Error('translate failed');
+        const out = [];
+        results.forEach((r) => r.status === 'fulfilled' && r.value.forEach((c) => !out.some((o) => o.es === c.es) && out.push(c)));
         return out;
       }
       async function lookupSpanish(q, ctrl) {
@@ -10788,34 +10946,69 @@
         const timer = setTimeout(() => ctrl.abort(), 8000);
         const results = await Promise.allSettled([lookupEnglish(q, ctrl), lookupSpanish(q, ctrl)]);
         clearTimeout(timer);
-        if (token !== searchState.token || ctrl.signal.aborted && normQuery(ac.input.value) !== q) return;
+        if (token !== searchState.token) return;
         const merged = [];
         results.forEach((r) => r.status === 'fulfilled' && merged.push(...r.value));
         const failed = results.every((r) => r.status === 'rejected');
+        // Nothing is shown until everything is ready: Spanish results wait for
+        // their English meanings so each row appears complete.
+        if (!failed) await fillMeanings(merged.filter((c) => c.kind === 'api-es' && !haveVerb(c.es)), ctrl);
+        if (token !== searchState.token || normQuery(ac.input.value) !== q) return;
         searchState.remote = merged;
         searchState.status = failed ? 'offline' : '';
         if (!failed) searchState.memo.set(q, merged);
-        if (normQuery(ac.input.value) === q) acRender();
+        acRender();
+      }
+      // Looks up English meanings for Spanish results, a few at a time.
+      async function fillMeanings(items, ctrl) {
+        const todo = items.filter((c) => !meaningMemo.has(c.es)).slice(0, 12);
+        for (let i = 0; i < todo.length; i += 4) {
+          if (ctrl.signal.aborted) return;
+          await Promise.all(
+            todo.slice(i, i + 4).map(async (c) => {
+              meaningMemo.set(c.es, (await lookupMeaning(c.es)) || '');
+            }),
+          );
+        }
       }
 
-      // -- dropdown --
+      // Verbs already in the list that match what was typed in full.
+      function alreadyAdded() {
+        const q = normQuery(ac.input.value);
+        if (q.length < 2) return [];
+        return verbs
+          .filter((r) => {
+            if (plain(r[0]) === q) return true;
+            return r[1].split(/[\/,]/).some((m) => plain(m.trim()).replace(/^to\s+/, '') === q);
+          })
+          .slice(0, 3);
+      }
       function acRender() {
         ac.shown = acMatches();
+        const en = (c) => {
+          return c.en ? escapeHtml(c.en) : '';
+        };
         const rows = ac.shown
-          .map((c, i) => {
-            const label =
-              c.kind === 'typed'
-                ? `<span class="es">${escapeHtml(c.es)}</span><span class="en">use this verb</span>`
-                : `<span class="es">${escapeHtml(c.es)}</span><span class="en">${escapeHtml(c.en.replace(/^to\s+/, ''))}</span>`;
-            return `<li class="ac-option${i === ac.active ? ' is-active' : ''}" role="option" id="ac-opt-${i}" aria-selected="${i === ac.active}" data-i="${i}">${label}</li>`;
-          })
+          .map(
+            (c, i) =>
+              `<li class="ac-option${i === ac.active ? ' is-active' : ''}" role="option" id="ac-opt-${i}" aria-selected="${i === ac.active}" data-i="${i}">` +
+              `<span></span><span class="en">${en(c)}</span><span class="es">${escapeHtml(c.es)}${c.kind === 'typed' ? '<small>use this verb</small>' : ''}</span><span class="plus" aria-hidden="true">+</span></li>`,
+          )
           .join('');
+        const done = ac.shown.length
+          ? ''
+          : alreadyAdded()
+              .map(
+                (r) =>
+                  `<li class="ac-option is-done" role="option" aria-disabled="true" aria-selected="false"><span></span><span class="en">${escapeHtml(r[1])}</span><span class="es">${escapeHtml(r[0])}<small>already added</small></span><span></span></li>`,
+              )
+              .join('');
         let note = '';
         const st = searchState.status;
         if (st === 'pending' || st === 'searching') note = 'Searching\u2026';
         else if (st === 'offline') note = 'Couldn\u2019t reach the search services. Type a verb in full to use it.';
-        else if (!ac.shown.length) note = 'No matching verbs';
-        ac.list.innerHTML = rows + (note ? `<li class="ac-empty" role="presentation">${note}</li>` : '');
+        else if (!ac.shown.length && !done) note = 'No matching verbs';
+        ac.list.innerHTML = rows + done + (note ? `<li class="ac-empty" role="presentation">${note}</li>` : '');
         ac.input.setAttribute('aria-activedescendant', ac.active >= 0 ? `ac-opt-${ac.active}` : '');
         ac.clear.hidden = !ac.input.value;
       }
@@ -10867,18 +11060,31 @@
         ap.root.hidden = true;
         ap.current = null;
       }
-      function showPreview(c) {
-        const conj = window.SpanishConjugator && window.SpanishConjugator.conjugateVerb(c.es, c.en);
+      function showPreview(c, saved) {
+        // A verb that was in the list before (built in, or added earlier) shows
+        // its own saved forms; anything new is built by the conjugator.
+        const built = window.SpanishConjugator && window.SpanishConjugator.conjugateVerb(c.es, saved ? saved.row[1] : c.en);
+        const conj = saved
+          ? { row: saved.row, tenses: saved.tenses || (built && built.tenses), notes: [], level: 'saved' }
+          : built;
+        if (saved && !conj.tenses) {
+          ac.list.innerHTML = '<li class="ac-empty" role="presentation">That verb can\u2019t be shown right now.</li>';
+          ac.list.hidden = false;
+          return;
+        }
         if (!conj) {
           ac.list.innerHTML = '<li class="ac-empty" role="presentation">That verb can\u2019t be built automatically.</li>';
           ac.list.hidden = false;
           return;
         }
-        ap.current = { es: c.es, conj };
+        ap.current = { es: c.es, conj, saved: saved || null };
         ap.edited = false;
         ap.es.textContent = c.es;
-        ap.en.value = c.en || '';
-        ap.level.textContent = conj.level === 'regular' ? 'treated as regular' : conj.level === 'pattern' ? 'pattern-based' : 'known irregular';
+        const known = saved ? saved.row[1] : c.en || meaningMemo.get(c.es) || '';
+        c = Object.assign({}, c, { en: known });
+        ap.en.value = known;
+        ap.level.textContent =
+          conj.level === 'saved' ? 'saved earlier' : conj.level === 'regular' ? 'treated as regular' : conj.level === 'pattern' ? 'pattern-based' : 'known irregular';
         ap.level.dataset.level = conj.level;
         ap.notes.textContent = conj.notes.join(' ');
         const r = conj.row;
@@ -10891,11 +11097,10 @@
           line('Imperfecto', t.imperfecto) +
           line('Futuro', t.futuro) +
           line('Condicional', t.condicional) +
-          line('Imperativo +', t.imperativo.afirmativo) +
-          line('Imperativo \u2212', t.imperativo.negativo);
+          (t.imperativo ? line('Imperativo +', t.imperativo.afirmativo) + line('Imperativo \u2212', t.imperativo.negativo) : '');
         ap.root.hidden = false;
         acClose();
-        if (!c.en) {
+        if (!c.en && !saved) {
           ap.en.placeholder = 'Looking up the meaning\u2026';
           lookupMeaning(c.es).then((m) => {
             if (ap.current && ap.current.es === c.es && !ap.edited && !ap.en.value) ap.en.value = m;
@@ -10948,19 +11153,8 @@
       function acChoose(i) {
         const c = ac.shown[i];
         if (!c) return;
-        if (c.kind === 'removed') {
-          const entry = WORDS.data.removedVerbs.find((r) => r.row[0] === c.es);
-          if (entry) {
-            addVerb(entry.row, entry.tenses);
-            ac.input.value = '';
-            acClose();
-            ac.clear.hidden = true;
-            scheduleSearch();
-            renderCvRows(c.es);
-            return;
-          }
-        }
-        showPreview(c);
+        const entry = c.kind === 'removed' ? WORDS.data.removedVerbs.find((r) => r.row[0] === c.es) : null;
+        showPreview(c, entry);
       }
 
       ac.input.addEventListener('input', () => {
@@ -11018,11 +11212,11 @@
       // mousedown (not click) so the input keeps focus and the popup stays open
       ac.list.addEventListener('mousedown', (e) => {
         e.preventDefault();
-        const opt = e.target.closest('.ac-option');
+        const opt = e.target.closest('.ac-option:not(.is-done)');
         if (opt) acChoose(Number(opt.dataset.i));
       });
       ac.list.addEventListener('mousemove', (e) => {
-        const opt = e.target.closest('.ac-option');
+        const opt = e.target.closest('.ac-option:not(.is-done)');
         if (opt && Number(opt.dataset.i) !== ac.active) {
           ac.active = Number(opt.dataset.i);
           ac.list.querySelectorAll('.ac-option').forEach((o) => o.classList.toggle('is-active', o === opt));
@@ -11083,10 +11277,19 @@
       });
       document.querySelectorAll('.cv-sort').forEach((b) =>
         b.addEventListener('click', () => {
-          cv.sort = b.dataset.sort;
+          // a second tap on the active column reverses the order
+          if (cv.sort === b.dataset.sort) cv.dir = cv.dir === 'asc' ? 'desc' : 'asc';
+          else {
+            cv.sort = b.dataset.sort;
+            cv.dir = 'asc';
+          }
           renderCvRows();
         }),
       );
+      document.getElementById('cv-only-custom').addEventListener('change', (e) => {
+        cv.onlyCustom = e.target.checked;
+        renderCvRows();
+      });
       // Tapping anywhere else (or Escape) puts an armed minus back.
       document.addEventListener('click', (e) => {
         if (cv.armed && !e.target.closest('.rm-btn')) disarmRemove();
