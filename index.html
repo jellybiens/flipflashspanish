@@ -1911,6 +1911,19 @@
       #vv-categories[data-kind='grammar'] {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
+      .card-source {
+        position: absolute;
+        top: clamp(0.9rem, 3vw, 1.4rem);
+        left: 1rem;
+        right: 1rem;
+        margin: 0;
+        text-align: center;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
       .card-example {
         margin: 0.9rem 0 0;
         max-width: 92%;
@@ -9345,6 +9358,7 @@
           idPrefix: 'noun:',
           deckPrefix: 'spanish-nouns',
           type: 'noun',
+          label: 'Nouns',
         },
         adjectives: {
           categories: () => adjectiveCategories,
@@ -9352,6 +9366,7 @@
           idPrefix: 'adjective:',
           deckPrefix: 'spanish-adjectives',
           type: 'adjective',
+          label: 'Adjectives',
         },
         grammar: {
           categories: () => grammarCategories,
@@ -9359,6 +9374,7 @@
           idPrefix: 'grammar:',
           deckPrefix: 'spanish-grammar',
           type: 'grammar',
+          label: 'Grammar',
         },
       };
       function isVocabKind(kind) {
@@ -9384,7 +9400,10 @@
           cfg.items(category).forEach((entry) => {
             const id = vocabCardId(kind, entry);
             const deckId = vocabDeckId(kind, category);
-            if (byId.has(id)) byId.get(id).deckIds.push(deckId);
+            if (byId.has(id)) {
+              byId.get(id).deckIds.push(deckId);
+              byId.get(id).titles.push(category.title);
+            }
             else
               byId.set(id, {
                 type: cfg.type,
@@ -9394,6 +9413,8 @@
                 exampleEs: entry[2],
                 exampleEn: entry[3],
                 categoryKey: category.key,
+                kindLabel: cfg.label,
+                titles: [category.title],
                 deckIds: [deckId],
               });
           });
@@ -9523,7 +9544,8 @@
       }
 
       function startSession() {
-        const tense = state.category === 'verbs' ? state.tense : 'all';
+        // Everything uses the plain Presente table for verbs, not the all-tenses one.
+        const tense = state.category === 'verbs' ? state.tense : state.category === 'all' ? 'presente' : 'all';
         let sourceCards = buildSourceCards(state.category, tense);
         if (state.category === 'verbs' && state.regularity !== 'both') {
           const kept = sourceCards.filter((card) => verbMatchesRegularity(card.id, tense, state.regularity));
@@ -9679,11 +9701,19 @@
               : verbs;
           cards = cards.concat(list.map((entry) => toVerbCard(entry, tense)));
         }
+        const verbLabel = `Verbs \u00b7 ${tense.charAt(0).toUpperCase()}${tense.slice(1)}`;
         const keys = category === 'all' ? null : state.selectedCategories;
         if (category === 'nouns' || category === 'all') cards = cards.concat(vocabCards('nouns', keys));
         if (category === 'adjectives' || category === 'all')
           cards = cards.concat(vocabCards('adjectives', keys));
         if (category === 'grammar' || category === 'all') cards = cards.concat(vocabCards('grammar', keys));
+        // Everything: each card says which deck it comes from.
+        if (category === 'all') {
+          cards.forEach((card) => {
+            card.sourceLabel =
+              card.type === 'verb' ? verbLabel : `${card.kindLabel} \u00b7 ${card.titles.join(', ')}`;
+          });
+        }
         return cards;
       }
 
@@ -9760,6 +9790,7 @@
         const word =
           card.type === 'verb' ? card.english.toUpperCase() : card.english;
         return (
+          (card.sourceLabel ? `<p class="card-source">${escapeHtml(card.sourceLabel)}</p>` : '') +
           `<p class="card-word">${escapeHtml(word)}</p>` +
           (card.exampleEn ? `<p class="card-example">${escapeHtml(card.exampleEn)}</p>` : '')
         );
