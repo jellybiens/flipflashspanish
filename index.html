@@ -1749,11 +1749,14 @@
       }
       /* Tall cards: each is about as high as the whole two-row block used to be. */
       .category-menu .option-card {
-        min-height: 140px;
+        min-height: 118px;
+      }
+      .category-menu .option-card:last-child {
+        grid-column: 1 / -1; /* Everything spans the bottom row */
       }
       @media (max-height: 600px) {
         .category-menu .option-card {
-          min-height: 104px;
+          min-height: 84px;
         }
       }
 
@@ -1885,11 +1888,34 @@
       .setup-step .cat-title {
         font-size: var(--menu-font, var(--menu-base, 1.05rem));
       }
+      /* Grammar has long titles: always three columns, even on wide screens. */
+      #vv-categories[data-kind='grammar'] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .card-example {
+        margin: 0.9rem 0 0;
+        max-width: 92%;
+        font-size: clamp(0.95rem, 3.4vw, 1.15rem);
+        font-weight: 500;
+        line-height: 1.35;
+        color: var(--muted);
+        text-align: center;
+      }
+      .ex-hl {
+        background: var(--highlight-bg);
+        border-bottom: 2px solid var(--highlight-border);
+        border-radius: 4px;
+        padding: 0 0.2rem;
+        color: var(--word-color, var(--ink));
+        font-weight: 700;
+      }
       .cat-title {
         max-width: 100%;
         margin-bottom: 0.1rem;
         text-align: center;
-        white-space: nowrap; /* long titles shrink (fitCategoryTitles) instead of wrapping */
+        white-space: normal; /* two-word titles wrap at the space; a single long word shrinks the menu text */
+        overflow-wrap: normal;
+        word-break: keep-all;
       }
       .cat-emoji {
         font-size: 1.35rem;
@@ -3158,6 +3184,14 @@
               aria-pressed="false"
             >
               Adjectives
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              data-category="grammar"
+              aria-pressed="false"
+            >
+              Grammar
             </button>
             <button
               type="button"
@@ -8393,6 +8427,224 @@
         );
       }
 
+      // Grammar words: [english, spanish, Spanish example (target word between *stars*), English example].
+      const DEFAULT_GRAMMAR_CATEGORIES = [
+        {
+          emoji: '🙋',
+          title: 'Subject Pronouns',
+          key: 'subject',
+          words: [
+            ['I', 'yo', '*Yo* hablo español.', 'I speak Spanish.'],
+            ['you (informal)', 'tú', '¿*Tú* tienes hambre?', 'Are you hungry?'],
+            ['you (formal)', 'usted', '¿*Usted* es el doctor?', 'Are you the doctor?'],
+            ['he', 'él', '*Él* trabaja hoy.', 'He works today.'],
+            ['she', 'ella', '*Ella* canta muy bien.', 'She sings very well.'],
+            ['we', 'nosotros', '*Nosotros* vivimos aquí.', 'We live here.'],
+            ['you all (Spain)', 'vosotros', '¿*Vosotros* venís mañana?', 'Are you all coming tomorrow?'],
+            ['they (m.)', 'ellos', '*Ellos* juegan al fútbol.', 'They play football.'],
+            ['they (f.)', 'ellas', '*Ellas* estudian mucho.', 'They study a lot.'],
+            ['you all (formal / Latin America)', 'ustedes', '¿*Ustedes* quieren café?', 'Do you all want coffee?'],
+          ],
+        },
+        {
+          emoji: '🔁',
+          title: 'Reflexive Pronouns',
+          key: 'reflexive',
+          words: [
+            ['myself', 'me', 'Yo *me* lavo las manos.', 'I wash my hands.'],
+            ['yourself (informal)', 'te', 'Tú *te* levantas temprano.', 'You get up early.'],
+            ['himself / herself / yourself (formal)', 'se', 'Ella *se* peina.', 'She combs her hair.'],
+            ['ourselves', 'nos', 'Nosotros *nos* vestimos.', 'We get dressed.'],
+            ['yourselves (Spain)', 'os', 'Vosotros *os* sentáis aquí.', 'You all sit here.'],
+            ['themselves', 'se', 'Ellos *se* duchan.', 'They take a shower.'],
+          ],
+        },
+        {
+          emoji: '🎯',
+          title: 'Object Pronouns',
+          key: 'object',
+          words: [
+            ['me', 'me', 'Ella *me* ve.', 'She sees me.'],
+            ['you (informal)', 'te', 'Yo *te* llamo.', 'I call you.'],
+            ['him / it (m.)', 'lo', 'Yo *lo* veo.', 'I see him.'],
+            ['her / it (f.)', 'la', 'Yo *la* conozco.', 'I know her.'],
+            ['us', 'nos', 'Ellos *nos* esperan.', 'They wait for us.'],
+            ['you all (Spain)', 'os', 'Yo *os* escucho.', 'I listen to you all.'],
+            ['them (m.)', 'los', 'Yo *los* compro.', 'I buy them.'],
+            ['them (f.)', 'las', 'Yo *las* tengo.', 'I have them.'],
+            ['to him / to her / to you', 'le', 'Yo *le* doy el libro.', 'I give him the book.'],
+            ['to them / to you all', 'les', 'Yo *les* hablo.', 'I talk to them.'],
+          ],
+        },
+        {
+          emoji: '📍',
+          title: 'Prepositions',
+          key: 'prepositions',
+          words: [
+            ['to / at', 'a', 'Voy *a* la escuela.', 'I go to school.'],
+            ['of / from', 'de', 'Es el libro *de* Ana.', 'It is Ana\'s book.'],
+            ['in / on', 'en', 'Está *en* la mesa.', 'It is on the table.'],
+            ['with', 'con', 'Café *con* leche.', 'Coffee with milk.'],
+            ['without', 'sin', 'Té *sin* azúcar.', 'Tea without sugar.'],
+            ['for / in order to', 'para', 'Es un regalo *para* ti.', 'It is a gift for you.'],
+            ['for / by / through', 'por', 'Gracias *por* todo.', 'Thank you for everything.'],
+            ['on top of / about', 'sobre', 'El libro está *sobre* la mesa.', 'The book is on the table.'],
+            ['between', 'entre', 'Estoy *entre* dos amigos.', 'I am between two friends.'],
+            ['until', 'hasta', 'Trabajo *hasta* las cinco.', 'I work until five.'],
+            ['since / from', 'desde', 'Espero *desde* las ocho.', 'I have been waiting since eight.'],
+            ['toward', 'hacia', 'Camino *hacia* el parque.', 'I walk toward the park.'],
+            ['under', 'debajo de', 'El perro está *debajo de* la mesa.', 'The dog is under the table.'],
+            ['before', 'antes de', 'Como *antes de* salir.', 'I eat before leaving.'],
+            ['after', 'después de', 'Estudio *después de* cenar.', 'I study after dinner.'],
+          ],
+        },
+        {
+          emoji: '👜',
+          title: 'Possessives',
+          key: 'possessives',
+          words: [
+            ['my', 'mi', 'Esta es *mi* casa.', 'This is my house.'],
+            ['my (plural)', 'mis', 'Estos son *mis* amigos.', 'These are my friends.'],
+            ['your (informal)', 'tu', '¿Dónde está *tu* libro?', 'Where is your book?'],
+            ['your (informal, plural)', 'tus', '¿Dónde están *tus* llaves?', 'Where are your keys?'],
+            ['his / her / their / your (formal)', 'su', 'Ella ama a *su* perro.', 'She loves her dog.'],
+            ['his / her / their (plural)', 'sus', '*Sus* hijos son altos.', 'Her children are tall.'],
+            ['our (m.)', 'nuestro', '*Nuestro* coche es rojo.', 'Our car is red.'],
+            ['our (f.)', 'nuestra', '*Nuestra* casa es grande.', 'Our house is big.'],
+            ['your (Spain, plural)', 'vuestro', '¿Dónde está *vuestro* profesor?', 'Where is your teacher?'],
+            ['mine', 'mío', 'Ese libro es *mío*.', 'That book is mine.'],
+            ['yours (informal)', 'tuyo', '¿Es *tuyo* este bolso?', 'Is this bag yours?'],
+          ],
+        },
+        {
+          emoji: '👉',
+          title: 'This & That',
+          key: 'demonstratives',
+          words: [
+            ['this (m.)', 'este', '*Este* libro es nuevo.', 'This book is new.'],
+            ['this (f.)', 'esta', '*Esta* casa es grande.', 'This house is big.'],
+            ['these (m.)', 'estos', '*Estos* zapatos son caros.', 'These shoes are expensive.'],
+            ['these (f.)', 'estas', '*Estas* flores son bonitas.', 'These flowers are pretty.'],
+            ['that (m.)', 'ese', '*Ese* chico es mi hermano.', 'That boy is my brother.'],
+            ['that (f.)', 'esa', '*Esa* mujer es doctora.', 'That woman is a doctor.'],
+            ['those (m.)', 'esos', '*Esos* niños juegan.', 'Those children are playing.'],
+            ['those (f.)', 'esas', '*Esas* sillas son nuevas.', 'Those chairs are new.'],
+            ['that over there (m.)', 'aquel', '*Aquel* edificio es antiguo.', 'That building over there is old.'],
+            ['that over there (f.)', 'aquella', '*Aquella* montaña es alta.', 'That mountain over there is tall.'],
+            ['this (thing)', 'esto', '¿Qué es *esto*?', 'What is this?'],
+            ['that (thing)', 'eso', '*Eso* es verdad.', 'That is true.'],
+          ],
+        },
+        {
+          emoji: '❓',
+          title: 'Question Words',
+          key: 'questions',
+          words: [
+            ['what', 'qué', '¿*Qué* quieres?', 'What do you want?'],
+            ['who', 'quién', '¿*Quién* es ella?', 'Who is she?'],
+            ['when', 'cuándo', '¿*Cuándo* llegas?', 'When do you arrive?'],
+            ['where', 'dónde', '¿*Dónde* vives?', 'Where do you live?'],
+            ['where to', 'adónde', '¿*Adónde* vas?', 'Where are you going?'],
+            ['how', 'cómo', '¿*Cómo* estás?', 'How are you?'],
+            ['why', 'por qué', '¿*Por qué* lloras?', 'Why are you crying?'],
+            ['how much', 'cuánto', '¿*Cuánto* cuesta?', 'How much does it cost?'],
+            ['how many', 'cuántos', '¿*Cuántos* años tienes?', 'How old are you?'],
+            ['which', 'cuál', '¿*Cuál* prefieres?', 'Which one do you prefer?'],
+          ],
+        },
+        {
+          emoji: '🔗',
+          title: 'Connectors',
+          key: 'connectors',
+          words: [
+            ['and', 'y', 'Pan *y* queso.', 'Bread and cheese.'],
+            ['or', 'o', '¿Té *o* café?', 'Tea or coffee?'],
+            ['but', 'pero', 'Quiero ir, *pero* estoy cansado.', 'I want to go, but I am tired.'],
+            ['because', 'porque', 'Como *porque* tengo hambre.', 'I eat because I am hungry.'],
+            ['if', 'si', '*Si* llueve, me quedo.', 'If it rains, I stay.'],
+            ['when', 'cuando', 'Canto *cuando* estoy feliz.', 'I sing when I am happy.'],
+            ['although', 'aunque', '*Aunque* llueve, salgo.', 'Although it rains, I go out.'],
+            ['so / then', 'entonces', '*Entonces*, vamos.', 'So, let\'s go.'],
+            ['that is why', 'por eso', 'Estoy enfermo, *por eso* no voy.', 'I am ill, that is why I am not going.'],
+            ['that / which', 'que', 'Creo *que* sí.', 'I think so.'],
+            ['while', 'mientras', 'Leo *mientras* como.', 'I read while I eat.'],
+            ['neither / nor', 'ni', 'No como carne *ni* pescado.', 'I eat neither meat nor fish.'],
+          ],
+        },
+        {
+          emoji: '⏰',
+          title: 'Time Adverbs',
+          key: 'timeadverbs',
+          words: [
+            ['today', 'hoy', '*Hoy* hace sol.', 'Today it is sunny.'],
+            ['yesterday', 'ayer', '*Ayer* llovió.', 'Yesterday it rained.'],
+            ['tomorrow', 'mañana', 'Te veo *mañana*.', 'I will see you tomorrow.'],
+            ['now', 'ahora', '*Ahora* estoy ocupado.', 'Now I am busy.'],
+            ['always', 'siempre', '*Siempre* llego a tiempo.', 'I always arrive on time.'],
+            ['never', 'nunca', '*Nunca* fumo.', 'I never smoke.'],
+            ['sometimes', 'a veces', '*A veces* camino al trabajo.', 'Sometimes I walk to work.'],
+            ['already', 'ya', '*Ya* terminé.', 'I already finished.'],
+            ['still / yet', 'todavía', '*Todavía* tengo hambre.', 'I am still hungry.'],
+            ['soon', 'pronto', 'Llego *pronto*.', 'I will arrive soon.'],
+          ],
+        },
+        {
+          emoji: '🧭',
+          title: 'Place & Manner',
+          key: 'placemanner',
+          words: [
+            ['here', 'aquí', 'Vivo *aquí*.', 'I live here.'],
+            ['there', 'allí', 'El banco está *allí*.', 'The bank is over there.'],
+            ['near', 'cerca', 'Mi casa está *cerca*.', 'My house is near.'],
+            ['far', 'lejos', 'La playa está *lejos*.', 'The beach is far.'],
+            ['well', 'bien', 'Hablas *bien*.', 'You speak well.'],
+            ['badly', 'mal', 'Duermo *mal*.', 'I sleep badly.'],
+            ['quickly', 'rápido', 'Él corre *rápido*.', 'He runs fast.'],
+            ['slowly', 'despacio', 'Habla *despacio*, por favor.', 'Speak slowly, please.'],
+            ['also / too', 'también', 'Yo *también* quiero.', 'I want it too.'],
+            ['very', 'muy', 'Es *muy* alto.', 'He is very tall.'],
+          ],
+        },
+        {
+          emoji: '⚖️',
+          title: 'Quantities',
+          key: 'quantities',
+          words: [
+            ['a lot', 'mucho', 'Tengo *mucho* trabajo.', 'I have a lot of work.'],
+            ['little / few', 'poco', 'Tengo *poco* tiempo.', 'I have little time.'],
+            ['all / everything', 'todo', '*Todo* está listo.', 'Everything is ready.'],
+            ['nothing', 'nada', 'No quiero *nada*.', 'I do not want anything.'],
+            ['something', 'algo', 'Quiero *algo* de beber.', 'I want something to drink.'],
+            ['someone', 'alguien', '*Alguien* llama a la puerta.', 'Someone is knocking at the door.'],
+            ['no one', 'nadie', '*Nadie* sabe.', 'No one knows.'],
+            ['more', 'más', 'Quiero *más* agua.', 'I want more water.'],
+            ['less', 'menos', 'Tengo *menos* dinero.', 'I have less money.'],
+            ['some', 'algunos', '*Algunos* amigos vienen.', 'Some friends are coming.'],
+            ['each / every', 'cada', '*Cada* día estudio.', 'I study every day.'],
+            ['enough', 'bastante', 'Tengo *bastante* comida.', 'I have enough food.'],
+            ['both', 'ambos', '*Ambos* son médicos.', 'Both are doctors.'],
+            ['another / other', 'otro', 'Quiero *otro* café.', 'I want another coffee.'],
+          ],
+        },
+        {
+          emoji: '📰',
+          title: 'Articles',
+          key: 'articles',
+          words: [
+            ['the (m. sing.)', 'el', '*El* perro ladra.', 'The dog barks.'],
+            ['the (f. sing.)', 'la', '*La* casa es azul.', 'The house is blue.'],
+            ['the (m. pl.)', 'los', '*Los* niños juegan.', 'The children play.'],
+            ['the (f. pl.)', 'las', '*Las* flores son rojas.', 'The flowers are red.'],
+            ['a (m.)', 'un', 'Tengo *un* gato.', 'I have a cat.'],
+            ['a (f.)', 'una', 'Quiero *una* manzana.', 'I want an apple.'],
+            ['some (m.)', 'unos', 'Compro *unos* libros.', 'I buy some books.'],
+            ['some (f.)', 'unas', 'Veo *unas* flores.', 'I see some flowers.'],
+            ['to the', 'al', 'Voy *al* parque.', 'I go to the park.'],
+            ['of the / from the', 'del', 'Es el libro *del* profesor.', 'It is the teacher\'s book.'],
+          ],
+        },
+      ];
+
       const NOUN_DATA_VERSION = 3; // bump when DEFAULT_NOUN_CATEGORIES is reorganised
 
       function loadWordData() {
@@ -8441,6 +8693,7 @@
       // Flattened views of every noun / adjective across the categories.
       const nouns = nounCategories.flatMap((category) => category.nouns);
       const adjectives = adjectiveCategories.flatMap((category) => category.adjectives);
+      const grammarCategories = DEFAULT_GRAMMAR_CATEGORIES;
 
       // =========================================================================
       // Application state
@@ -8660,7 +8913,7 @@
             ),
           );
         }
-        const match = /^spanish-(nouns|adjectives):(.+)$/.exec(deckId);
+        const match = /^spanish-(nouns|adjectives|grammar):(.+)$/.exec(deckId);
         if (!match) return [];
         const kind = match[1];
         const category = VOCAB_KINDS[kind].categories().find((c) => c.key === match[2]);
@@ -8742,7 +8995,7 @@
         if (state.category === 'verbs') {
           mine.tense = state.tense;
           mine.regularity = state.regularity;
-        } else if (state.category === 'nouns' || state.category === 'adjectives') {
+        } else if (isVocabKind(state.category)) {
           mine.selectedCategories = state.selectedCategories;
         }
         prefs[state.category] = mine;
@@ -8763,7 +9016,7 @@
         if (category === 'verbs') {
           state.tense = pick(saved.tense, Object.keys(VERB_DECK_IDS), 'all');
           state.regularity = pick(saved.regularity, ['regular', 'both', 'irregular'], 'both');
-        } else if (category === 'nouns' || category === 'adjectives') {
+        } else if (isVocabKind(category)) {
           const valid = new Set(VOCAB_KINDS[category].categories().map((c) => c.key));
           state.selectedCategories = (Array.isArray(saved.selectedCategories) ? saved.selectedCategories : []).filter(
             (key) => valid.has(key),
@@ -8866,7 +9119,7 @@
         // to show first.
         if (state.category === 'verbs') {
           showSetupStep(el.stepVerbs);
-        } else if (state.category === 'nouns' || state.category === 'adjectives') {
+        } else if (isVocabKind(state.category)) {
           showSetupStep(el.stepVocab);
         } else {
           // Everything: pre-select the language chosen last time.
@@ -9014,7 +9267,17 @@
           deckPrefix: 'spanish-adjectives',
           type: 'adjective',
         },
+        grammar: {
+          categories: () => grammarCategories,
+          items: (category) => category.words,
+          idPrefix: 'grammar:',
+          deckPrefix: 'spanish-grammar',
+          type: 'grammar',
+        },
       };
+      function isVocabKind(kind) {
+        return Boolean(VOCAB_KINDS[kind]);
+      }
 
       function vocabDeckId(kind, category) {
         return `${VOCAB_KINDS[kind].deckPrefix}:${category.key}`;
@@ -9042,6 +9305,8 @@
                 id,
                 english: entry[0],
                 spanish: entry[1],
+                exampleEs: entry[2],
+                exampleEn: entry[3],
                 categoryKey: category.key,
                 deckIds: [deckId],
               });
@@ -9082,6 +9347,7 @@
       function renderCategoryGrid(kind) {
         const progress = loadProgress();
         el.categoryGrid.innerHTML = '';
+        el.categoryGrid.dataset.kind = kind;
         VOCAB_KINDS[kind].categories().forEach((category) => {
           const stats = vocabCategoryStats(kind, category, progress);
           const label = `${stats.confident} of ${stats.total} correct on the last run`;
@@ -9183,9 +9449,7 @@
         // categories), one card per word.
         const improving =
           state.practiceMode !== 'all' &&
-          (state.category === 'verbs' ||
-            state.category === 'nouns' ||
-            state.category === 'adjectives');
+          (state.category === 'verbs' || isVocabKind(state.category));
         if (improving) {
           const wanted =
             state.category === 'verbs'
@@ -9333,6 +9597,7 @@
         if (category === 'nouns' || category === 'all') cards = cards.concat(vocabCards('nouns', keys));
         if (category === 'adjectives' || category === 'all')
           cards = cards.concat(vocabCards('adjectives', keys));
+        if (category === 'grammar' || category === 'all') cards = cards.concat(vocabCards('grammar', keys));
         return cards;
       }
 
@@ -9408,7 +9673,10 @@
       function renderEnglishSide(card) {
         const word =
           card.type === 'verb' ? card.english.toUpperCase() : card.english;
-        return `<p class="card-word">${escapeHtml(word)}</p>`;
+        return (
+          `<p class="card-word">${escapeHtml(word)}</p>` +
+          (card.exampleEn ? `<p class="card-example">${escapeHtml(card.exampleEn)}</p>` : '')
+        );
       }
 
       function renderSpanishSide(card) {
@@ -9418,7 +9686,11 @@
           if (card.mode === 'presente') return renderPresenteTable(card);
           return renderTenseTable(card);
         }
-        return `<p class="card-word">${escapeHtml(card.spanish)}</p>`;
+        // Grammar cards: the example sentence with the taught word highlighted.
+        const example = card.exampleEs
+          ? `<p class="card-example">${escapeHtml(card.exampleEs).replace(/\*(.+?)\*/g, '<mark class="ex-hl">$1</mark>')}</p>`
+          : '';
+        return `<p class="card-word">${escapeHtml(card.spanish)}</p>${example}`;
       }
 
       function verbCell(pronoun, value, tenseClass = '') {
@@ -10019,7 +10291,7 @@
         showScreen('setup');
         // Showing the verbs menu also refreshes its "Improve (N)" count.
         if (state.category === 'verbs') showSetupStep(el.stepVerbs);
-        else if (state.category === 'nouns' || state.category === 'adjectives')
+        else if (isVocabKind(state.category))
           showSetupStep(el.stepVocab);
         else showSetupStep(el.stepLanguage);
       }
