@@ -1791,8 +1791,7 @@
       .words-grid .option-card {
         padding-left: 0.3rem;
         padding-right: 0.3rem;
-        font-size: clamp(0.8rem, 3.6vw, 1rem);
-        overflow-wrap: anywhere;
+        white-space: nowrap; /* fitMenuText shrinks the whole menu instead */
       }
       .language-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1871,6 +1870,12 @@
       [data-theme='newsprint'] button,
       [data-theme='newsprint'] input {
         font-family: Georgia, 'Times New Roman', 'Noto Serif', serif;
+      }
+      /* One text size per menu: fitMenuText() sets --menu-font on the step so every
+         card label matches the smallest size any of them needed. */
+      .setup-step .option-card:not(.option-link),
+      .setup-step .cat-title {
+        font-size: var(--menu-font, 1.05rem);
       }
       .cat-title {
         max-width: 100%;
@@ -8892,19 +8897,24 @@
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCategoryTitles);
       }
 
-      // Titles keep the normal text size; only one that would overflow its card
-      // (e.g. "Geography" in a four-column grid on a narrow phone) is shrunk,
-      // just enough to fit.
-      function fitCategoryTitles() {
-        el.categoryGrid.querySelectorAll('.cat-title').forEach((title) => {
-          title.style.fontSize = '';
-          let size = parseFloat(getComputedStyle(title).fontSize);
-          while (title.scrollWidth > title.clientWidth + 0.5 && size > 11) {
-            size -= 0.5;
-            title.style.fontSize = `${size}px`;
+      // Every card label in a menu shares one size: the normal size, or the
+      // largest one at which the longest label still fits its card.
+      function fitMenuText() {
+        document.querySelectorAll('.setup-step').forEach((step) => {
+          if (step.hidden) return;
+          step.style.removeProperty('--menu-font');
+          const labels = step.querySelectorAll('.option-card:not(.option-link), .cat-title');
+          if (!labels.length) return;
+          let size = parseFloat(getComputedStyle(labels[0]).fontSize);
+          const overflows = () =>
+            Array.from(labels).some((l) => l.scrollWidth > l.clientWidth + 0.5);
+          while (overflows() && size > 10) {
+            size -= 0.25;
+            step.style.setProperty('--menu-font', `${size}px`);
           }
         });
       }
+      function fitCategoryTitles() { fitMenuText(); }
 
       // Makes the nouns / adjectives menu show whatever state holds.
       function syncVocabMenu() {
@@ -11333,8 +11343,15 @@
         if (card) toggleCategory(card.dataset.key);
       });
       el.selectAllButton.addEventListener('click', toggleSelectAll);
-      window.addEventListener('resize', () => {
-        if (!el.stepVocab.hidden) fitCategoryTitles();
+      window.addEventListener('resize', fitMenuText);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMenuText);
+      let fitQueued = false;
+      new MutationObserver(() => {
+        if (fitQueued) return;
+        fitQueued = true;
+        requestAnimationFrame(() => { fitQueued = false; fitMenuText(); });
+      }).observe(document.querySelector('.setup-step').parentNode, {
+        attributes: true, attributeFilter: ['hidden'], subtree: true, childList: true, characterData: true,
       });
       wireRadioGroup(document.getElementById('vv-words'), (value) => {
         state.practiceMode = value;
