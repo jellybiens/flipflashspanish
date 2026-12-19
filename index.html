@@ -2021,6 +2021,9 @@
         box-shadow: none;
         transform: none;
       }
+      #language-go-button {
+        margin-top: 1.75rem;
+      }
       .go-button {
         align-self: center;
         min-width: 220px;
@@ -3685,6 +3688,9 @@
               Mixture
             </button>
           </div>
+          <button type="button" class="primary-button go-button" id="language-go-button" disabled>
+            Let's go
+          </button>
         </div>
       </section>
 
@@ -8849,6 +8855,7 @@
         vocabImprove: document.getElementById('vv-improve'),
         vocabKnown: document.getElementById('vv-known'),
         vocabGoButton: document.getElementById('vocab-go-button'),
+        languageGoButton: document.getElementById('language-go-button'),
         stepVerbs: document.getElementById('step-verbs'),
         stepOptions: document.getElementById('step-options'),
         stepCustomise: document.getElementById('step-customise'),
@@ -9227,6 +9234,7 @@
             card.classList.toggle('is-selected', on);
             card.setAttribute('aria-pressed', String(on));
           });
+          el.languageGoButton.disabled = !state.language;
           showSetupStep(el.stepLanguage);
         }
       }
@@ -9324,7 +9332,7 @@
         const button = event.currentTarget;
         selectOption(button, '#step-language .option-card');
         state.language = button.dataset.language;
-        startSession();
+        el.languageGoButton.disabled = false;
       }
 
       // Steps backward exactly one step from wherever the setup flow
@@ -11960,6 +11968,7 @@
         saveMenuPrefs();
       });
       el.vocabGoButton.addEventListener('click', startSession);
+      el.languageGoButton.addEventListener('click', startSession);
       document
         .querySelectorAll('#step-language .option-card')
         .forEach((btn) => btn.addEventListener('click', onLanguageSelect));
