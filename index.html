@@ -399,6 +399,28 @@
       .verb-table.is-single {
         font-size: clamp(1rem, 3.1vw, 1.35rem);
       }
+      .verb-table.is-presente {
+        font-size: clamp(0.95rem, 2.9vw, 1.2rem);
+      }
+
+      /* The full table: a heavier, slightly darker rule between rows 3 and 4, to
+      split the present-tense rows from the tenses below. */
+      .verb-table:not(.is-single) tbody tr:nth-child(3) td {
+        border-bottom: 2px solid rgba(47, 52, 55, 0.3);
+      }
+
+      /* Tiny tense title over the cells of the three bottom rows. */
+      .tense-tag {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 0.56rem;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--muted);
+        white-space: nowrap;
+      }
 
       /* A conjugated form never breaks at its stem hyphen; the label before it
       (e.g. "nosotros no") wraps instead. */
@@ -539,7 +561,9 @@
       button's worth of labels stacked in the same grid cell, so the button is as
       wide as its widest label and never changes size while they fade. */
       .pronoun-group .segmented-btn {
-        font-size: clamp(0.78rem, 3.5vw, 1.02rem);
+        font-size: 1rem;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
       }
       .label-stack {
         display: inline-grid;
@@ -560,18 +584,81 @@
       }
 
       /* Pronoun toggles: fixed along the bottom, about a fifth of the way up. */
+      /* Equal-width buttons. Wide enough (tablets and up) they sit in one row of
+      six; on a phone they wrap to two columns by three rows, matching the
+      table's first three rows: yo | nosotros, tú | vosotros, él… | ellos…. */
       .pronoun-group {
         position: fixed;
         left: clamp(12px, 4vw, 32px);
         right: clamp(12px, 4vw, 32px);
-        bottom: 20vh;
-        max-width: 640px;
+        bottom: 8vh;
+        max-width: 614px; /* the width of the flip card */
         margin: 0 auto;
         z-index: 5;
       }
+      .pronoun-group .segmented-btn {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      /* The markup is in grid reading order; the one-row layout reorders it. */
+      @media (min-width: 540px) {
+        .pronoun-group .segmented-btn:nth-child(1) { order: 1; } /* yo */
+        .pronoun-group .segmented-btn:nth-child(3) { order: 2; } /* tú */
+        .pronoun-group .segmented-btn:nth-child(5) { order: 3; } /* él / ella / usted */
+        .pronoun-group .segmented-btn:nth-child(6) { order: 4; } /* ellos / ellas / ustedes */
+        .pronoun-group .segmented-btn:nth-child(2) { order: 5; } /* nosotros */
+        .pronoun-group .segmented-btn:nth-child(4) { order: 6; } /* vosotros */
+        /* The corner curve goes to whichever buttons are first and last now. */
+        .pronoun-group .segmented-btn {
+          border-left: 1px solid rgba(47, 52, 55, 0.2);
+          border-radius: 0;
+        }
+        .pronoun-group .segmented-btn:nth-child(1) {
+          border-left: 0;
+          border-radius: calc(var(--seg-radius) - 1.5px) 0 0 calc(var(--seg-radius) - 1.5px);
+        }
+        .pronoun-group .segmented-btn:nth-child(4) {
+          border-radius: 0 calc(var(--seg-radius) - 1.5px) calc(var(--seg-radius) - 1.5px) 0;
+        }
+      }
+      @media (max-width: 539px) {
+        .pronoun-group {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .pronoun-group .segmented-btn {
+          border-radius: 0;
+          border-left: 0;
+          border-top: 1px solid rgba(47, 52, 55, 0.2);
+        }
+        .pronoun-group .segmented-btn:nth-child(even) {
+          border-left: 1px solid rgba(47, 52, 55, 0.2);
+        }
+        .pronoun-group .segmented-btn:nth-child(-n + 2) {
+          border-top: 0;
+        }
+        /* Corner buttons carry the group's curve so hover outlines follow it. */
+        .pronoun-group .segmented-btn:nth-child(1) {
+          border-top-left-radius: calc(var(--seg-radius) - 1.5px);
+        }
+        .pronoun-group .segmented-btn:nth-child(2) {
+          border-top-right-radius: calc(var(--seg-radius) - 1.5px);
+        }
+        .pronoun-group .segmented-btn:nth-child(5) {
+          border-bottom-left-radius: calc(var(--seg-radius) - 1.5px);
+        }
+        .pronoun-group .segmented-btn:nth-child(6) {
+          border-bottom-right-radius: calc(var(--seg-radius) - 1.5px);
+        }
+      }
       /* Leave room for the toggles so they never sit on top of the card. */
       .session-screen.has-pronouns {
-        padding-bottom: calc(20vh + 64px);
+        padding-bottom: calc(8vh + 150px);
+      }
+      @media (min-width: 540px) {
+        .session-screen.has-pronouns {
+          padding-bottom: calc(8vh + 70px);
+        }
       }
       .session-screen.has-pronouns .deck-area {
         height: clamp(300px, calc(80vh - 190px), 420px);
@@ -601,6 +688,13 @@
         margin: 0 0 0.75rem;
         font-size: clamp(1rem, 2.8vw, 1.25rem);
       }
+      /* Menu questions are set in capitals. */
+      .setup-step h2,
+      .verbs-menu h2 {
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-size: clamp(0.8rem, 3.3vw, 1.05rem);
+      }
       .verbs-menu .option-grid {
         gap: 10px;
       }
@@ -620,8 +714,15 @@
       .words-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .tense-grid .option-card:first-child {
-        grid-column: 1 / -1;
+      /* Which words: Confident | Everything | Improve. */
+      .words-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .words-grid .option-card {
+        padding-left: 0.3rem;
+        padding-right: 0.3rem;
+        font-size: clamp(0.8rem, 3.6vw, 1rem);
+        overflow-wrap: anywhere;
       }
       .language-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -685,12 +786,15 @@
         flex-direction: column;
         align-items: center;
         gap: 3px;
-        min-height: 94px;
+        min-height: 104px;
         padding: 0.6rem 0.25rem 0.8rem;
         line-height: 1.15;
         overflow: hidden;
         overflow-wrap: normal;
         hyphens: none;
+      }
+      .cat-card .cat-stat {
+        margin-top: auto;
       }
       .cat-title {
         max-width: 100%;
@@ -703,11 +807,47 @@
         line-height: 1.2;
       }
       /* Last result per word: red = needs practice, green = confident. */
+      /* Count ("5 / 9": words correct last run / all words) above the bar's right end. */
+      .cat-stat {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        width: calc(100% - 0.9rem); /* inset from the card edges */
+        margin-top: auto;
+      }
+      .stat-count {
+        align-self: flex-end;
+        font-size: 0.6rem;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: 0.02em;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .cat-stat.is-empty .stat-count {
+        opacity: 0.6;
+      }
+      /* Verbs menu tense cards: taller, label centred, bar and count at the foot. */
+      #vm-tense .option-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 82px;
+        padding: 0.6rem 0.75rem 0.65rem;
+      }
+      #vm-tense .tense-label {
+        flex: 1;
+        display: flex;
+        align-items: center;
+      }
+      #vm-tense .cat-stat {
+        margin-top: 0;
+        width: calc(100% - 1rem);
+      }
       .cat-bar {
         display: flex;
-        width: calc(100% - 0.9rem); /* inset from the card edges */
+        width: 100%;
         height: 6px;
-        margin-top: auto;
         padding: 0;
         border-radius: 3px;
         overflow: hidden;
@@ -1006,6 +1146,16 @@
               role="radio"
               aria-checked="false"
               tabindex="-1"
+              data-value="presente"
+            >
+              Presente
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
               data-value="preterito"
             >
               Pretérito
@@ -1075,6 +1225,17 @@
             >
             <button
               type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="known"
+              id="known-card"
+            >
+              Confident (0)
+            </button>
+            <button
+              type="button"
               class="option-card is-selected"
               role="radio"
               aria-checked="true"
@@ -1098,7 +1259,48 @@
           </section>
 
           <section>
-            <h2 id="vm-language-heading">What do you want to show first?</h2>
+            <h2 id="vm-regularity-heading">Which verbs?</h2>
+            <div
+              class="option-grid language-grid"
+              id="vm-regularity"
+              role="radiogroup"
+              aria-labelledby="vm-regularity-heading"
+            >
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="regular"
+            >
+              Regular
+            </button>
+            <button
+              type="button"
+              class="option-card is-selected"
+              role="radio"
+              aria-checked="true"
+              tabindex="0"
+              data-value="both"
+            >
+              Both
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="irregular"
+            >
+              Irregular
+            </button>
+            </div>
+          </section>
+
+          <section>
+            <h2 id="vm-language-heading">Which face up?</h2>
             <div
               class="option-grid language-grid"
               id="vm-language"
@@ -1169,6 +1371,17 @@
             >
               <button
                 type="button"
+                class="option-card"
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                data-value="known"
+                id="vv-known"
+              >
+                Confident (0)
+              </button>
+              <button
+                type="button"
                 class="option-card is-selected"
                 role="radio"
                 aria-checked="true"
@@ -1192,7 +1405,7 @@
           </section>
 
           <section>
-            <h2 id="vv-language-heading">What do you want to show first?</h2>
+            <h2 id="vv-language-heading">Which face up?</h2>
             <div
               class="option-grid language-grid"
               id="vv-language"
@@ -1243,7 +1456,7 @@
         </div>
 
         <div class="setup-step" id="step-language" hidden>
-          <h2 id="step-language-heading">What do you want to show first?</h2>
+          <h2 id="step-language-heading">Which face up?</h2>
           <div
             class="option-grid"
             role="group"
@@ -1344,10 +1557,26 @@
           <button
             type="button"
             class="segmented-btn"
+            data-pronouns="nosotros"
+            aria-pressed="false"
+          >
+            <span class="label-stack"><span class="pl is-current">Nosotros</span></span>
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
             data-pronouns="tú"
             aria-pressed="false"
           >
             <span class="label-stack"><span class="pl is-current">Tú</span></span>
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronouns="vosotros"
+            aria-pressed="false"
+          >
+            <span class="label-stack"><span class="pl is-current">Vosotros</span></span>
           </button>
           <button
             type="button"
@@ -1365,14 +1594,6 @@
           >
             <span class="label-stack"><span class="pl is-current">Ellos</span><span class="pl">Ellas</span><span class="pl">Ustedes</span></span>
           </button>
-          <button
-            type="button"
-            class="segmented-btn"
-            data-pronouns="nosotros"
-            aria-pressed="false"
-          >
-            <span class="label-stack"><span class="pl is-current">Nosotros</span></span>
-          </button>
         </div>
       </section>
 
@@ -1381,8 +1602,8 @@
         <p id="complete-count"></p>
         <div class="summary" id="summary">
           <div class="confidence-bar" id="confidence-bar" role="img">
-            <div class="confidence-seg is-red" id="bar-red"></div>
             <div class="confidence-seg is-green" id="bar-green"></div>
+            <div class="confidence-seg is-red" id="bar-red"></div>
           </div>
           <p class="confidence-caption" id="confidence-caption"></p>
           <div id="practice-section">
@@ -1435,7 +1656,7 @@
       // words, so they fit the multi-select menu). `key` is the stable id used to
       // save progress ("spanish-adjectives:<key>"), so keep it when renaming a
       // title. Each adjective entry within a category is [English, Spanish].
-      const adjectiveCategories = [
+      const DEFAULT_ADJECTIVE_CATEGORIES = [
         {
           emoji: '📚',
           title: 'Basic',
@@ -1453,6 +1674,8 @@
             ['last', 'último'],
             ['more', 'más'],
             ['less', 'menos'],
+            ['fast', 'rápido'],
+            ['slow', 'lento'],
           ],
         },
         {
@@ -1488,7 +1711,6 @@
             ['bald', 'calvo'],
             ['curly', 'rizado'],
             ['straight', 'lacio'],
-            ['gray-haired', 'canoso'],
             ['fat', 'gordo'],
             ['thin', 'delgado'],
             ['beautiful', 'hermoso'],
@@ -1622,6 +1844,47 @@
             ['Asian', 'asiático'],
             ['Russian', 'ruso'],
             ['Hindu', 'hindú'],
+            ['Spanish', 'español'],
+            ['Mexican', 'mexicano'],
+            ['American (US)', 'estadounidense'],
+            ['French', 'francés'],
+            ['German', 'alemán'],
+            ['Italian', 'italiano'],
+            ['English / British', 'inglés'],
+            ['Chinese', 'chino'],
+            ['Japanese', 'japonés'],
+            ['Portuguese', 'portugués'],
+            ['Brazilian', 'brasileño'],
+            ['Argentine', 'argentino'],
+            ['Colombian', 'colombiano'],
+            ['Cuban', 'cubano'],
+            ['Peruvian', 'peruano'],
+            ['Chilean', 'chileno'],
+            ['African', 'africano'],
+            ['Latin American', 'latinoamericano'],
+            ['Canadian', 'canadiense'],
+            ['Irish', 'irlandés'],
+            ['Arab', 'árabe'],
+            ['Greek', 'griego'],
+            ['Korean', 'coreano'],
+            ['Indian', 'indio'],
+            ['Australian', 'australiano'],
+            ['Venezuelan', 'venezolano'],
+            ['Puerto Rican', 'puertorriqueño'],
+            ['Dominican', 'dominicano'],
+            ['Salvadoran', 'salvadoreño'],
+            ['Guatemalan', 'guatemalteco'],
+            ['Ecuadorian', 'ecuatoriano'],
+            ['Bolivian', 'boliviano'],
+            ['Paraguayan', 'paraguayo'],
+            ['Uruguayan', 'uruguayo'],
+            ['Honduran', 'hondureño'],
+            ['Nicaraguan', 'nicaragüense'],
+            ['Costa Rican', 'costarricense'],
+            ['Panamanian', 'panameño'],
+            ['Turkish', 'turco'],
+            ['Swedish', 'sueco'],
+            ['Polish', 'polaco'],
           ],
         },
         {
@@ -1680,36 +1943,18 @@
             ['quiet', 'recogido'],
           ],
         },
-        {
-          emoji: '🏃',
-          title: 'Speed',
-          key: 'speed',
-          adjectives: [
-            ['fast', 'rápido'],
-            ['slow', 'lento'],
-            ['straight', 'recto'],
-            ['curly', 'rizado'],
-            ['long', 'largo'],
-            ['short', 'corto'],
-            ['high / tall', 'alto'],
-            ['low / short', 'bajo'],
-          ],
-        },
       ];
 
       // Flattened view of every adjective across every category - this is
       // what the top-level "All" vocabulary option and the
       // adjective-category step's own "All" option both draw from.
-      const adjectives = adjectiveCategories.flatMap(
-        (category) => category.adjectives,
-      );
 
       // Nouns are grouped into named categories (short titles, at most two words,
       // so they fit the multi-select menu). `key` is the stable id used to save
       // progress ("spanish-nouns:<key>"), so keep it when renaming a title (that is
       // why "Geography" and "Military" still carry the keys "world" and "army").
       // Each noun entry within a category is [English, Spanish].
-      const nounCategories = [
+      const DEFAULT_NOUN_CATEGORIES = [
         {
           emoji: '👨‍👩‍👧',
           title: 'Family',
@@ -2326,24 +2571,56 @@
           ],
         },
         {
-          emoji: '📚',
-          title: 'School',
+          emoji: '🎓',
+          title: 'Education',
           key: 'school',
           nouns: [
-            ['language', 'el idioma'],
             ['word', 'la palabra'],
             ['noun', 'el sustantivo'],
             ['preposition', 'la preposición'],
-            ['substantive', 'sustantivo'],
-            ['speech', 'el habla'],
             ['student', 'el/la estudiante'],
             ['school', 'la escuela'],
             ['university', 'la universidad'],
             ['notebook', 'el cuaderno'],
             ['book', 'el libro'],
-            ['newspaper', 'el periódico'],
-            ['listening', 'la escucha'],
-            ['memory', 'el recuerdo'],
+            ['teacher', 'el profesor'],
+            ['teacher (female)', 'la profesora'],
+            ['classroom', 'el aula'],
+            ['lesson', 'la lección'],
+            ['homework', 'la tarea'],
+            ['exam', 'el examen'],
+            ['grade / mark', 'la nota'],
+            ['desk', 'el pupitre'],
+            ['blackboard', 'la pizarra'],
+            ['pencil', 'el lápiz'],
+            ['pen', 'el bolígrafo'],
+            ['eraser', 'la goma'],
+            ['backpack', 'la mochila'],
+            ['subject', 'la asignatura'],
+            ['course', 'el curso'],
+            ['degree', 'el título'],
+            ['timetable', 'el horario'],
+            ['class', 'la clase'],
+            ['textbook', 'el libro de texto'],
+            ['dictionary', 'el diccionario'],
+            ['page', 'la página'],
+            ['question', 'la pregunta'],
+            ['answer', 'la respuesta'],
+            ['exercise', 'el ejercicio'],
+            ['test / quiz', 'la prueba'],
+            ['diploma', 'el diploma'],
+            ['scholarship', 'la beca'],
+            ['education', 'la educación'],
+            ['knowledge', 'el conocimiento'],
+            ['mistake', 'el error'],
+            ['principal', 'el director'],
+            ['faculty / college', 'la facultad'],
+            ['grammar', 'la gramática'],
+            ['vocabulary', 'el vocabulario'],
+            ['sentence', 'la oración'],
+            ['letter (of the alphabet)', 'la letra'],
+            ['paragraph', 'el párrafo'],
+            ['university student', 'el universitario'],
           ],
         },
         {
@@ -2448,6 +2725,8 @@
             ['government', 'el gobierno'],
             ['police', 'la policía'],
             ['university', 'la universidad'],
+            ['language', 'el idioma'],
+            ['speech', 'el habla'],
           ],
         },
         {
@@ -2482,6 +2761,7 @@
             ['fact', 'el hecho'],
             ['truth', 'la verdad'],
             ['work', 'la obra'],
+            ['listening', 'la escucha'],
           ],
         },
       ];
@@ -2489,7 +2769,6 @@
       // Flattened view of every noun across every category - this is what
       // the top-level "All" vocabulary option and the noun-category step's
       // own "All" option both draw from.
-      const nouns = nounCategories.flatMap((category) => category.nouns);
 
       // Verbs: 10 values per entry, in this order:
       // [0] Spanish infinitive   [1] English translation
@@ -2502,7 +2781,7 @@
       // prefix marks a value as irregular (stem change, spelling change, or a
       // fully irregular root/participle) so it renders with a highlight.
       // The other tenses live in `verbTenses`, further down.
-      const verbs = [
+      const DEFAULT_VERBS = [
         [
           'haber',
           'to have (past tense)',
@@ -3275,18 +3554,6 @@
           'escalado',
         ],
         [
-          'subir',
-          'to climb / go up',
-          'subo',
-          'subes',
-          'sube',
-          'subimos',
-          'subís',
-          'suben',
-          'subiendo',
-          'subido',
-        ],
-        [
           'caer',
           'to fall',
           '*caigo',
@@ -3842,18 +4109,6 @@
           'continuado',
         ],
         [
-          'parar',
-          'to stop',
-          'paro',
-          'paras',
-          'para',
-          'paramos',
-          'paráis',
-          'paran',
-          'parando',
-          'parado',
-        ],
-        [
           'establecer',
           'to set',
           '*establezco',
@@ -4309,6 +4564,30 @@
           '*repitiendo',
           'repetido',
         ],
+        [
+          'descansar',
+          'to rest',
+          'descanso',
+          'descansas',
+          'descansa',
+          'descansamos',
+          'descansáis',
+          'descansan',
+          'descansando',
+          'descansado',
+        ],
+        [
+          'romper',
+          'to break',
+          'rompo',
+          'rompes',
+          'rompe',
+          'rompemos',
+          'rompéis',
+          'rompen',
+          'rompiendo',
+          '*roto',
+        ],
       ];
 
       // Full conjugations for the four simple past/future tenses, keyed by
@@ -4325,7 +4604,7 @@
       // negative forms are stored without the leading "no ". Verbs with no
       // sensible imperative (haber, suceder, gustar, costar, parecer) have no
       // `imperativo` entry and are left out of the Imperativo deck.
-      const verbTenses = {
+      const DEFAULT_VERB_TENSES = {
         haber: {
           preterito: ['*hub-e', '*hub-iste', '*hub-o', '*hub-imos', '*hub-isteis', '*hub-ieron'],
           futuro: ['*habr-é', '*habr-ás', '*habr-á', '*habr-emos', '*habr-éis', '*habr-án'],
@@ -5636,6 +5915,26 @@
             negativo: ['bail-es', 'bail-e', 'bail-emos', 'bail-éis', 'bail-en'],
           },
         },
+        descansar: {
+          preterito: ['descans-é', 'descans-aste', 'descans-ó', 'descans-amos', 'descans-asteis', 'descans-aron'],
+          futuro: ['descansar-é', 'descansar-ás', 'descansar-á', 'descansar-emos', 'descansar-éis', 'descansar-án'],
+          imperfecto: ['descans-aba', 'descans-abas', 'descans-aba', 'descans-ábamos', 'descans-abais', 'descans-aban'],
+          condicional: ['descansar-ía', 'descansar-ías', 'descansar-ía', 'descansar-íamos', 'descansar-íais', 'descansar-ían'],
+          imperativo: {
+            afirmativo: ['descans-a', 'descans-e', 'descans-emos', 'descansa-d', 'descans-en'],
+            negativo: ['descans-es', 'descans-e', 'descans-emos', 'descans-éis', 'descans-en'],
+          },
+        },
+        romper: {
+          preterito: ['romp-í', 'romp-iste', 'romp-ió', 'romp-imos', 'romp-isteis', 'romp-ieron'],
+          futuro: ['romper-é', 'romper-ás', 'romper-á', 'romper-emos', 'romper-éis', 'romper-án'],
+          imperfecto: ['romp-ía', 'romp-ías', 'romp-ía', 'romp-íamos', 'romp-íais', 'romp-ían'],
+          condicional: ['romper-ía', 'romper-ías', 'romper-ía', 'romper-íamos', 'romper-íais', 'romper-ían'],
+          imperativo: {
+            afirmativo: ['romp-e', 'romp-a', 'romp-amos', 'rompe-d', 'romp-an'],
+            negativo: ['romp-as', 'romp-a', 'romp-amos', 'romp-áis', 'romp-an'],
+          },
+        },
         cantar: {
           preterito: ['cant-é', 'cant-aste', 'cant-ó', 'cant-amos', 'cant-asteis', 'cant-aron'],
           futuro: ['cantar-é', 'cantar-ás', 'cantar-á', 'cantar-emos', 'cantar-éis', 'cantar-án'],
@@ -5789,6 +6088,76 @@
       };
 
       // =========================================================================
+      // Where the words come from
+      // =========================================================================
+      // The words live in localStorage and are read from there on every load.
+      // The DEFAULT_* data above is only a fallback: when nothing usable is saved
+      // (first visit, cleared storage, or damaged data) it is copied into
+      // localStorage so later loads - and any edits made to the saved copy - use
+      // the stored words.
+      const WORDS_STORAGE_KEY = 'spanish-flashcards:words';
+
+      const isPair = (w) => Array.isArray(w) && w.length === 2 && w.every((s) => typeof s === 'string');
+      const isCategoryList = (list, field) =>
+        Array.isArray(list) &&
+        list.length > 0 &&
+        list.every(
+          (c) =>
+            c &&
+            typeof c.key === 'string' &&
+            typeof c.title === 'string' &&
+            typeof c.emoji === 'string' &&
+            Array.isArray(c[field]) &&
+            c[field].every(isPair),
+        );
+
+      // Is this saved object complete enough to run the app on?
+      function wordDataIsValid(data) {
+        if (!data || typeof data !== 'object') return false;
+        const { verbs: v, verbTenses: vt, nounCategories: nc, adjectiveCategories: ac } = data;
+        return (
+          Array.isArray(v) &&
+          v.length > 0 &&
+          v.every((r) => Array.isArray(r) && r.length === 10 && r.every((s) => typeof s === 'string')) &&
+          vt &&
+          typeof vt === 'object' &&
+          isCategoryList(nc, 'nouns') &&
+          isCategoryList(ac, 'adjectives')
+        );
+      }
+
+      function loadWordData() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(WORDS_STORAGE_KEY));
+          if (wordDataIsValid(saved)) return { data: saved, source: 'storage' };
+        } catch (error) {
+          /* missing, unreadable or storage blocked: use the built-in words */
+        }
+        const data = {
+          version: 1,
+          verbs: DEFAULT_VERBS,
+          verbTenses: DEFAULT_VERB_TENSES,
+          nounCategories: DEFAULT_NOUN_CATEGORIES,
+          adjectiveCategories: DEFAULT_ADJECTIVE_CATEGORIES,
+        };
+        try {
+          localStorage.setItem(WORDS_STORAGE_KEY, JSON.stringify(data));
+        } catch (error) {
+          /* private mode / storage full: the app still runs from the built-in words */
+        }
+        return { data, source: 'built-in' };
+      }
+
+      const WORDS = loadWordData();
+      const verbs = WORDS.data.verbs;
+      const verbTenses = WORDS.data.verbTenses;
+      const nounCategories = WORDS.data.nounCategories;
+      const adjectiveCategories = WORDS.data.adjectiveCategories;
+      // Flattened views of every noun / adjective across the categories.
+      const nouns = nounCategories.flatMap((category) => category.nouns);
+      const adjectives = adjectiveCategories.flatMap((category) => category.adjectives);
+
+      // =========================================================================
       // Application state
       // =========================================================================
 
@@ -5805,7 +6174,8 @@
         pronoun: 'yo', // chosen with the pronoun toggle buttons (the "Everything" tense only)
         thirdPair: ['él', 'ellos'], // the pronouns showing in the shared third-person row
         imperativePronoun: 'tú', // the pronoun the Imperativo row is showing
-        practiceMode: 'all', // 'all' | 'practice' (verbs only)
+        practiceMode: 'all', // 'all' | 'practice' | 'known'
+        regularity: 'both', // 'regular' | 'both' | 'irregular' (verbs only)
         confident: [], // cards swiped right this session
         inconfident: [], // cards swiped left this session
       };
@@ -5843,10 +6213,12 @@
         categoryGrid: document.getElementById('vv-categories'),
         selectAllButton: document.getElementById('select-all-button'),
         vocabImprove: document.getElementById('vv-improve'),
+        vocabKnown: document.getElementById('vv-known'),
         vocabGoButton: document.getElementById('vocab-go-button'),
         stepVerbs: document.getElementById('step-verbs'),
         goButton: document.getElementById('go-button'),
         improveCard: document.getElementById('improve-card'),
+        knownCard: document.getElementById('known-card'),
         stepLanguage: document.getElementById('step-language'),
         progress: document.getElementById('progress'),
         completeCount: document.getElementById('complete-count'),
@@ -5910,6 +6282,7 @@
       // table with every tense and keeps the original id.
       const VERB_DECK_IDS = {
         all: 'spanish-verbs',
+        presente: 'spanish-verbs-presente',
         preterito: 'spanish-verbs-preterito',
         futuro: 'spanish-verbs-futuro',
         imperfecto: 'spanish-verbs-imperfecto',
@@ -5943,13 +6316,133 @@
       }
 
 
-      function getNeedsPractice(deckId) {
-        const deck = loadProgress().decks[deckId];
-        return deck && Array.isArray(deck.needsPractice) ? deck.needsPractice : [];
+      // Which word ids belong to a deck (used to seed it and to measure progress).
+      function deckValidIds(deckId) {
+        if (deckId.startsWith('spanish-verbs')) {
+          const imperative = deckId === VERB_DECK_IDS.imperativo;
+          return Array.from(
+            new Set(
+              verbs
+                .filter((entry) => !imperative || (verbTenses[entry[0]] && verbTenses[entry[0]].imperativo))
+                .map((entry) => entry[0]),
+            ),
+          );
+        }
+        const match = /^spanish-(nouns|adjectives):(.+)$/.exec(deckId);
+        if (!match) return [];
+        const kind = match[1];
+        const category = VOCAB_KINDS[kind].categories().find((c) => c.key === match[2]);
+        if (!category) return [];
+        return Array.from(new Set(VOCAB_KINDS[kind].items(category).map((e) => vocabCardId(kind, e))));
       }
 
-      // Swipe right removes a word from the practice list, swipe left adds it,
-      // so the list always reflects the most recent attempt at each word.
+      // A word counts as "needs practice" until it has been swiped right: one
+      // that has never been swiped (or was added to the data later) is in the
+      // practice list too. Progress is measured against every word in the deck.
+      function deckStats(deckId, progress = loadProgress()) {
+        const valid = deckValidIds(deckId);
+        const deck = progress.decks[deckId];
+        const sure = new Set(deck && Array.isArray(deck.confident) ? deck.confident : []);
+        const confident = valid.filter((id) => sure.has(id)).length;
+        return {
+          total: valid.length,
+          confident,
+          needs: valid.length - confident,
+          practised: Boolean(deck), // false until the first swipe in this deck
+        };
+      }
+
+      // Words swiped right (correct) the last time they came up.
+      function deckKnownIds(deckId, progress = loadProgress()) {
+        const deck = progress.decks[deckId];
+        const sure = new Set(deck && Array.isArray(deck.confident) ? deck.confident : []);
+        return new Set(deckValidIds(deckId).filter((id) => sure.has(id)));
+      }
+
+      function deckNeedsIds(deckId, progress = loadProgress()) {
+        const deck = progress.decks[deckId];
+        const sure = new Set(deck && Array.isArray(deck.confident) ? deck.confident : []);
+        return new Set(deckValidIds(deckId).filter((id) => !sure.has(id)));
+      }
+
+      // A verb is irregular in a deck if any of that deck's forms carry the
+      // irregular "*" marker: for "Everything" any form in any tense, for a single
+      // tense just that tense's forms.
+      const isStarred = (form) => typeof form === 'string' && form.startsWith('*');
+      function verbIsIrregular(infinitive, tense) {
+        const tenses = verbTenses[infinitive];
+        const inTense = (key) => {
+          const data = tenses && tenses[key];
+          if (!data) return false;
+          return key === 'imperativo'
+            ? data.afirmativo.some(isStarred) || data.negativo.some(isStarred)
+            : data.some(isStarred);
+        };
+        const inPresent = verbs.some((row) => row[0] === infinitive && row.slice(2).some(isStarred));
+        if (tense === 'presente') return inPresent;
+        if (tense !== 'all') return inTense(tense);
+        return inPresent || ['preterito', 'futuro', 'imperfecto', 'condicional', 'imperativo'].some(inTense);
+      }
+
+      // Does a verb pass the Regular / Both / Irregular choice?
+      function verbMatchesRegularity(infinitive, tense, regularity) {
+        if (regularity === 'both') return true;
+        return verbIsIrregular(infinitive, tense) === (regularity === 'irregular');
+      }
+
+      // The menus remember what was last chosen, so they open as they were left.
+      const MENU_PREFS_KEY = 'spanish-flashcards:menu';
+      function loadMenuPrefs() {
+        try {
+          const prefs = JSON.parse(localStorage.getItem(MENU_PREFS_KEY));
+          return prefs && typeof prefs === 'object' ? prefs : {};
+        } catch (error) {
+          return {};
+        }
+      }
+      function saveMenuPrefs() {
+        if (!state.category) return;
+        const prefs = loadMenuPrefs();
+        const mine = {
+          practiceMode: state.practiceMode,
+          language: state.language,
+        };
+        if (state.category === 'verbs') {
+          mine.tense = state.tense;
+          mine.regularity = state.regularity;
+        } else if (state.category === 'nouns' || state.category === 'adjectives') {
+          mine.selectedCategories = state.selectedCategories;
+        }
+        prefs[state.category] = mine;
+        try {
+          localStorage.setItem(MENU_PREFS_KEY, JSON.stringify(prefs));
+        } catch (error) {
+          /* private mode / storage full: the menu just opens with defaults */
+        }
+      }
+      // Puts the remembered choices (checked for validity) into state.
+      function applyMenuPrefs(category) {
+        const saved = loadMenuPrefs()[category] || {};
+        const pick = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback);
+        state.practiceMode = pick(saved.practiceMode, ['all', 'practice', 'known'], 'all');
+        state.language = pick(saved.language, ['english', 'spanish', 'mix'], 'spanish');
+        state.regularity = 'both';
+        state.selectedCategories = [];
+        if (category === 'verbs') {
+          state.tense = pick(saved.tense, Object.keys(VERB_DECK_IDS), 'all');
+          state.regularity = pick(saved.regularity, ['regular', 'both', 'irregular'], 'both');
+        } else if (category === 'nouns' || category === 'adjectives') {
+          const valid = new Set(VOCAB_KINDS[category].categories().map((c) => c.key));
+          state.selectedCategories = (Array.isArray(saved.selectedCategories) ? saved.selectedCategories : []).filter(
+            (key) => valid.has(key),
+          );
+        }
+      }
+
+      // Swipe right marks a word confident (it leaves the practice list), swipe
+      // left puts it back. The first swipe in a deck seeds needsPractice with
+      // every word in the deck, so words not yet swiped are in it from the start;
+      // it is rebuilt on every swipe, so words added to the data later join it.
       function recordResult(card, confident) {
         const deckIds = card.deckIds || (card.deckId ? [card.deckId] : []);
         if (!deckIds.length) return;
@@ -5957,27 +6450,36 @@
         // A word that lives in several selected categories is saved to each.
         new Set(deckIds).forEach((deckId) => {
           const deck = data.decks[deckId] || (data.decks[deckId] = {});
-          const needs = new Set(Array.isArray(deck.needsPractice) ? deck.needsPractice : []);
+          const valid = deckValidIds(deckId);
           const sure = new Set(Array.isArray(deck.confident) ? deck.confident : []);
-          if (confident) {
-            needs.delete(card.id);
-            sure.add(card.id);
-          } else {
-            sure.delete(card.id);
-            needs.add(card.id);
-          }
-          deck.needsPractice = Array.from(needs);
-          deck.confident = Array.from(sure);
+          if (confident) sure.add(card.id);
+          else sure.delete(card.id);
+          deck.confident = valid.filter((id) => sure.has(id));
+          deck.needsPractice = valid.filter((id) => !sure.has(id));
           deck.updatedAt = new Date().toISOString();
         });
         saveProgress(data);
       }
 
-      // Stored ids that still exist in the vocabulary (a word removed from the
-      // data later simply stops counting).
       function getVerbPracticeIds(deckId) {
-        const known = new Set(verbs.map((entry) => entry[0]));
-        return getNeedsPractice(deckId).filter((id) => known.has(id));
+        return Array.from(deckNeedsIds(deckId));
+      }
+
+      // Markup for the small "5 / 9" count over a bar: green for the words that
+      // were correct on the last run (left), grey for everything else (wrong or
+      // not swiped yet).
+      function statBarHtml(stats) {
+        const { total, confident } = stats;
+        const label = `${confident} of ${total} correct on the last run`;
+        return (
+          `<span class="cat-stat">` +
+          `<span class="stat-count" aria-hidden="true">${confident} / ${total}</span>` +
+          `<span class="cat-bar" role="img" aria-label="${escapeHtml(label)}">` +
+          (confident && total
+            ? `<span class="cat-seg is-green" style="width:${(confident / total) * 100}%"></span>`
+            : '') +
+          `</span></span>`
+        );
       }
 
       // =========================================================================
@@ -6021,19 +6523,22 @@
         const button = event.currentTarget;
         selectOption(button, '#step-category .option-card');
         state.category = button.dataset.category;
-        state.practiceMode = 'all';
-        state.language = 'spanish';
-        state.selectedCategories = [];
+        applyMenuPrefs(state.category);
 
         // Verbs and the nouns / adjectives each get a one-page menu of radio /
         // checkbox cards plus a "Let's go" button; "Everything" just asks what
         // to show first.
         if (state.category === 'verbs') {
-          state.tense = 'all';
           showSetupStep(el.stepVerbs);
         } else if (state.category === 'nouns' || state.category === 'adjectives') {
           showSetupStep(el.stepVocab);
         } else {
+          // Everything: pre-select the language chosen last time.
+          document.querySelectorAll('#step-language .option-card').forEach((card) => {
+            const on = card.dataset.language === state.language;
+            card.classList.toggle('is-selected', on);
+            card.setAttribute('aria-pressed', String(on));
+          });
           showSetupStep(el.stepLanguage);
         }
       }
@@ -6079,22 +6584,52 @@
 
       // "Improve (N)": N is how many verbs are saved for the chosen tense, so
       // the label follows the tense selection. Disabled while there are none.
+      // mode: 'all' | 'practice' (not yet known) | 'known'.
+      function verbIdsInScope(mode) {
+        const deckId = VERB_DECK_IDS[state.tense];
+        const ids =
+          mode === 'practice'
+            ? getVerbPracticeIds(deckId)
+            : mode === 'known'
+              ? Array.from(deckKnownIds(deckId))
+              : deckValidIds(deckId);
+        return ids.filter((id) => verbMatchesRegularity(id, state.tense, state.regularity));
+      }
+
       function updateImproveCard() {
-        const count = getVerbPracticeIds(VERB_DECK_IDS[state.tense]).length;
+        const count = verbIdsInScope('practice').length;
         el.improveCard.textContent = `Improve (${count})`;
         el.improveCard.disabled = count === 0;
         el.improveCard.title =
-          count === 0 ? 'Swipe left on verbs during a session and they will show up here' : '';
+          count === 0 ? 'Every verb here was correct last time' : '';
         if (count === 0 && state.practiceMode === 'practice') state.practiceMode = 'all';
+        const known = verbIdsInScope('known').length;
+        el.knownCard.textContent = `Confident (${known})`;
+        el.knownCard.disabled = known === 0;
+        el.knownCard.title = known === 0 ? 'No verbs marked as confident yet' : '';
+        if (known === 0 && state.practiceMode === 'known') state.practiceMode = 'all';
       }
 
       // Makes the three groups show whatever state holds (used on entering the
       // menu, and when coming back to it after a session).
+      function renderTenseCards() {
+        const progress = loadProgress();
+        document.querySelectorAll('#vm-tense [role="radio"]').forEach((radio) => {
+          if (!radio.dataset.label) radio.dataset.label = radio.textContent.trim();
+          const label = `<span class="tense-label">${escapeHtml(radio.dataset.label)}</span>`;
+          const deckId = VERB_DECK_IDS[radio.dataset.value];
+          radio.innerHTML = deckId ? label + statBarHtml(deckStats(deckId, progress)) : label;
+        });
+      }
+
       function syncVerbsMenu() {
+        renderTenseCards();
         updateImproveCard();
         setRadio(document.getElementById('vm-tense'), state.tense);
         setRadio(document.getElementById('vm-words'), state.practiceMode);
+        setRadio(document.getElementById('vm-regularity'), state.regularity);
         setRadio(document.getElementById('vm-language'), state.language || 'spanish');
+        el.goButton.disabled = verbIdsInScope(state.practiceMode).length === 0;
       }
 
       function onLanguageSelect(event) {
@@ -6177,23 +6712,27 @@
       }
 
       function vocabCategoryStats(kind, category, progress) {
-        const deck = progress.decks[vocabDeckId(kind, category)] || {};
-        const valid = new Set(VOCAB_KINDS[kind].items(category).map((e) => vocabCardId(kind, e)));
-        const count = (list) => (Array.isArray(list) ? list : []).filter((id) => valid.has(id)).length;
-        return { needs: count(deck.needsPractice), confident: count(deck.confident) };
+        return deckStats(vocabDeckId(kind, category), progress);
       }
 
-      // Words (by id) marked "needs practice" in any of the chosen categories.
+      // Words (by id) that need practice in any of the chosen categories - every
+      // word not yet confident, including ones never swiped.
       function vocabPracticeIds(kind, keys) {
         const progress = loadProgress();
         const wanted = new Set();
         VOCAB_KINDS[kind].categories().forEach((category) => {
           if (!keys.includes(category.key)) return;
-          const valid = new Set(VOCAB_KINDS[kind].items(category).map((e) => vocabCardId(kind, e)));
-          const deck = progress.decks[vocabDeckId(kind, category)] || {};
-          (Array.isArray(deck.needsPractice) ? deck.needsPractice : []).forEach((id) => {
-            if (valid.has(id)) wanted.add(id);
-          });
+          deckNeedsIds(vocabDeckId(kind, category), progress).forEach((id) => wanted.add(id));
+        });
+        return wanted;
+      }
+
+      function vocabKnownIds(kind, keys) {
+        const progress = loadProgress();
+        const wanted = new Set();
+        VOCAB_KINDS[kind].categories().forEach((category) => {
+          if (!keys.includes(category.key)) return;
+          deckKnownIds(vocabDeckId(kind, category), progress).forEach((id) => wanted.add(id));
         });
         return wanted;
       }
@@ -6205,11 +6744,8 @@
         const progress = loadProgress();
         el.categoryGrid.innerHTML = '';
         VOCAB_KINDS[kind].categories().forEach((category) => {
-          const { needs, confident } = vocabCategoryStats(kind, category, progress);
-          const total = needs + confident;
-          const label = total
-            ? `${confident} confident, ${needs} need practice`
-            : 'no results yet';
+          const stats = vocabCategoryStats(kind, category, progress);
+          const label = `${stats.confident} of ${stats.total} correct on the last run`;
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'option-card cat-card';
@@ -6220,12 +6756,7 @@
           button.innerHTML =
             `<span class="cat-title">${escapeHtml(category.title)}</span>` +
             `<span class="cat-emoji" aria-hidden="true">${category.emoji}</span>` +
-            `<span class="cat-bar${total ? '' : ' is-empty'}" role="img" aria-label="${escapeHtml(label)}">` +
-            (total
-              ? `<span class="cat-seg is-red" style="width:${(needs / total) * 100}%"></span>` +
-                `<span class="cat-seg is-green" style="width:${(confident / total) * 100}%"></span>`
-              : '') +
-            `</span>`;
+            statBarHtml(stats);
           el.categoryGrid.appendChild(button);
         });
         syncVocabMenu();
@@ -6266,8 +6797,13 @@
         el.vocabImprove.textContent = `Improve (${count})`;
         el.vocabImprove.disabled = count === 0;
         el.vocabImprove.title =
-          count === 0 ? 'Swipe left on words during a session and they will show up here' : '';
+          count === 0 ? 'Every word here was correct last time' : '';
         if (count === 0 && state.practiceMode === 'practice') state.practiceMode = 'all';
+        const known = vocabKnownIds(kind, state.selectedCategories).size;
+        el.vocabKnown.textContent = `Confident (${known})`;
+        el.vocabKnown.disabled = known === 0;
+        el.vocabKnown.title = known === 0 ? 'No words marked as confident yet' : '';
+        if (known === 0 && state.practiceMode === 'known') state.practiceMode = 'all';
         setRadio(document.getElementById('vv-words'), state.practiceMode);
         setRadio(document.getElementById('vv-language'), state.language || 'spanish');
         el.vocabGoButton.disabled = chosen.size === 0;
@@ -6278,6 +6814,7 @@
         if (chosen.has(key)) chosen.delete(key);
         else chosen.add(key);
         state.selectedCategories = Array.from(chosen);
+        saveMenuPrefs();
         syncVocabMenu();
       }
 
@@ -6285,25 +6822,33 @@
         const everyKey = VOCAB_KINDS[state.category].categories().map((c) => c.key);
         state.selectedCategories =
           state.selectedCategories.length === everyKey.length ? [] : everyKey;
+        saveMenuPrefs();
         syncVocabMenu();
       }
 
       function startSession() {
         const tense = state.category === 'verbs' ? state.tense : 'all';
         let sourceCards = buildSourceCards(state.category, tense);
+        if (state.category === 'verbs' && state.regularity !== 'both') {
+          const kept = sourceCards.filter((card) => verbMatchesRegularity(card.id, tense, state.regularity));
+          if (kept.length) sourceCards = kept;
+        }
+        saveMenuPrefs();
         // "Improve" mode: only the words last marked as needing practice (for
         // verbs, in this tense; for nouns / adjectives, in the chosen
         // categories), one card per word.
         const improving =
-          state.practiceMode === 'practice' &&
+          state.practiceMode !== 'all' &&
           (state.category === 'verbs' ||
             state.category === 'nouns' ||
             state.category === 'adjectives');
         if (improving) {
           const wanted =
             state.category === 'verbs'
-              ? new Set(getVerbPracticeIds(VERB_DECK_IDS[tense]))
-              : vocabPracticeIds(state.category, state.selectedCategories);
+              ? new Set(verbIdsInScope(state.practiceMode))
+              : state.practiceMode === 'known'
+                ? vocabKnownIds(state.category, state.selectedCategories)
+                : vocabPracticeIds(state.category, state.selectedCategories);
           const seen = new Set();
           const filtered = sourceCards.filter((card) => {
             if (!wanted.has(card.id) || seen.has(card.id)) return false;
@@ -6526,6 +7071,7 @@
         if (card.type === 'verb') {
           if (card.mode === 'all') return renderVerbTable(card);
           if (card.mode === 'imperativo') return renderImperativeTable(card);
+          if (card.mode === 'presente') return renderPresenteTable(card);
           return renderTenseTable(card);
         }
         return `<p class="card-word">${escapeHtml(card.spanish)}</p>`;
@@ -6576,14 +7122,17 @@
         return String(raw).replace(/^(\*?)(\S)/, (m, star, first) => star + first.toUpperCase());
       }
 
+      // A tiny title over a cell, naming its tense.
+      const tag = (name) => `<span class="tense-tag">${name}</span>`;
+
       function imperativeRow(card) {
         const data = card.tenses.imperativo;
         if (!data)
-          return '<tr><td><span class="tense-none">&mdash;</span></td><td><span class="tense-none">&mdash;</span></td></tr>';
+          return `<tr><td>${tag('Imperativo')}<span class="tense-none">&mdash;</span></td><td>${tag('Imperativo negativo')}<span class="tense-none">&mdash;</span></td></tr>`;
         const i = IMPERATIVE_PERSON_OF[state.imperativePronoun];
         return (
-          `<tr><td>&iexcl;${irregularSpan(capitaliseForm(data.afirmativo[i]), 'tense-imperativo')}!</td>` +
-          `<td>&iexcl;No ${irregularSpan(data.negativo[i], 'tense-imperativo')}!</td></tr>`
+          `<tr><td>${tag('Imperativo')}&iexcl;${irregularSpan(capitaliseForm(data.afirmativo[i]), 'tense-imperativo')}!</td>` +
+          `<td>${tag('Imperativo negativo')}&iexcl;No ${irregularSpan(data.negativo[i], 'tense-imperativo')}!</td></tr>`
         );
       }
 
@@ -6595,20 +7144,20 @@
           row(verbCell('yo', c.yo), verbCell('nosotros', c.nosotros)),
           row(verbCell('tú', c.tu), verbCell('vosotros', c.vosotros)),
           row(verbCell(singular, c.singular3), verbCell(plural, c.plural3)),
-          // The pronoun-driven rows use the pronoun picked with the toggles.
-          row(
-            tenseCell(card, 'preterito', 'tense-preterito'),
-            tenseCell(card, 'futuro', 'tense-futuro'),
-          ),
-          row(
-            tenseCell(card, 'imperfecto', 'tense-imperfecto'),
-            tenseCell(card, 'condicional', 'tense-condicional'),
-          ),
           // Past participle on the left with the other past tenses, the
-          // "estar + gerund" on the right with the present / future ones.
+          // "estar + gerund" on the right. The heavier rule sits above this row.
           row(
-            verbCell('haber', c.pastParticiple, 'tense-antepresente'),
-            verbCell('estar', c.gerund, 'tense-progresivo'),
+            tag('Perfecto') + verbCell('haber', c.pastParticiple, 'tense-antepresente'),
+            tag('Progresivo') + verbCell('estar', c.gerund, 'tense-progresivo'),
+          ),
+          // The pronoun-driven rows use the pronoun picked with the buttons.
+          row(
+            tag('Pretérito') + tenseCell(card, 'preterito', 'tense-preterito'),
+            tag('Futuro') + tenseCell(card, 'futuro', 'tense-futuro'),
+          ),
+          row(
+            tag('Imperfecto') + tenseCell(card, 'imperfecto', 'tense-imperfecto'),
+            tag('Condicional') + tenseCell(card, 'condicional', 'tense-condicional'),
           ),
         ].join('') + imperativeRow(card);
         // The header names the verb in Spanish - the table below it is entirely
@@ -6655,6 +7204,23 @@
         imperativo: 'tense-imperativo',
       };
 
+      // Presente on its own: the present-tense forms from the top of the full
+      // table, with él / ella / usted and ellos / ellas / ustedes each on a row
+      // of their own instead of sharing one.
+      function renderPresenteTable(card) {
+        const c = card.conjugations;
+        const row = (l, lv, r, rv) =>
+          `<tr><td>${verbCell(l, lv)}</td><td>${verbCell(r, rv)}</td></tr>`;
+        const rows = [
+          row('yo', c.yo, 'nosotros', c.nosotros),
+          row('tú', c.tu, 'vosotros', c.vosotros),
+          row('él', c.singular3, 'ellos', c.plural3),
+          row('ella', c.singular3, 'ellas', c.plural3),
+          row('usted', c.singular3, 'ustedes', c.plural3),
+        ].join('');
+        return `<table class="verb-table is-single is-presente"><thead><tr><th colspan="2">${escapeHtml(card.spanish)}</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
       function renderTenseTable(card) {
         const forms = card.tenses[card.mode];
         const cls = TENSE_CLASS[card.mode];
@@ -6687,13 +7253,16 @@
         });
       }
 
-      // The pronoun buttons. Yo, Tú and Nosotros are plain buttons. The two
-      // grouped buttons (él / ella / usted and ellos / ellas / ustedes) fade
-      // through their pronouns while nothing in them is chosen; tapping one picks
-      // the pronoun showing at that moment, and tapping a chosen one steps on to
-      // its next pronoun. A chosen button always names the chosen pronoun.
-      const PRONOUN_CYCLE_MS = 1900;
+      // The pronoun buttons. Yo, Tú, Nosotros and Vosotros are plain buttons. The
+      // two grouped buttons (él / ella / usted, and ellos / ellas / ustedes) fade
+      // between their three pronouns all the time, chosen or not. Tapping one
+      // picks the pronoun showing at that moment; if that is already the pronoun
+      // on the card nothing changes. A button is highlighted while the chosen
+      // pronoun is any of its three.
+      const PRONOUN_CYCLE_MS = 2000;
       const pronounCycle = new Map(); // button -> { index, paused }
+      let pronounPhase = 0; // 0, 1, 2: él / ella / usted, and ellos / ellas / ustedes, move in step
+      const pronounHeld = new Set(); // buttons the pointer / keyboard is on
 
       function buttonPronouns(btn) {
         return btn.dataset.pronouns.split(' ');
@@ -6701,43 +7270,35 @@
 
       function showPronounLabel(btn, index) {
         btn.querySelectorAll('.pl').forEach((label, i) => label.classList.toggle('is-current', i === index));
-        const state_ = pronounCycle.get(btn);
-        if (state_) state_.index = index;
+        const cycle = pronounCycle.get(btn);
+        if (cycle) cycle.index = index;
         const list = buttonPronouns(btn);
-        if (list.length > 1) {
-          btn.setAttribute(
-            'aria-label',
-            `${list.join(', ')}: showing ${list[index]}. Tap to choose ${list[index]}, tap again for the next one.`,
-          );
-        }
+        if (list.length > 1)
+          btn.setAttribute('aria-label', `${list.join(' / ')}. Tap to choose ${list[index]}.`);
       }
 
       function syncPronounButtons() {
-        el.pronounButtons.forEach((btn) => {
-          const list = buttonPronouns(btn);
-          const at = list.indexOf(state.pronoun);
-          btn.setAttribute('aria-pressed', String(at >= 0));
-          if (at >= 0) showPronounLabel(btn, at);
-        });
+        el.pronounButtons.forEach((btn) =>
+          btn.setAttribute('aria-pressed', String(buttonPronouns(btn).includes(state.pronoun))),
+        );
       }
 
       function onPronounButton(btn) {
         const list = buttonPronouns(btn);
-        const at = list.indexOf(state.pronoun);
-        if (at < 0) setPronoun(list[pronounCycle.get(btn).index]); // the one on show
-        else if (list.length > 1) setPronoun(list[(at + 1) % list.length]); // step to the next
+        const cycle = pronounCycle.get(btn);
+        setPronoun(list[Math.min(cycle ? cycle.index : 0, list.length - 1)]); // no-op if already chosen
       }
 
       function startPronounCycle() {
         el.pronounButtons.forEach((btn) => pronounCycle.set(btn, { index: 0, paused: false }));
         setInterval(() => {
-          if (el.pronounGroup.hidden || document.hidden) return;
+          if (el.pronounGroup.hidden || document.hidden || pronounHeld.size > 0) return;
           if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          pronounPhase = (pronounPhase + 1) % 3;
           el.pronounButtons.forEach((btn) => {
             const list = buttonPronouns(btn);
-            const cycle = pronounCycle.get(btn);
-            if (list.length < 2 || cycle.paused || list.includes(state.pronoun)) return;
-            showPronounLabel(btn, (cycle.index + 1) % list.length);
+            if (list.length < 2) return;
+            showPronounLabel(btn, pronounPhase % list.length);
           });
         }, PRONOUN_CYCLE_MS);
       }
@@ -7072,8 +7633,8 @@
           `${confidentPct}% confident, ${practicePct}% need more practice`,
         );
         el.confidenceCaption.innerHTML =
-          `<span class="is-red">${practicePct}% need practice (${practiceCount})</span>` +
-          `<span class="is-green">${confidentPct}% confident (${confidentCount})</span>`;
+          `<span class="is-green">${confidentPct}% confident (${confidentCount})</span>` +
+          `<span class="is-red">${practicePct}% need practice (${practiceCount})</span>`;
 
         // Grow the bar from zero each time the summary appears.
         el.barRed.style.width = '0%';
@@ -7154,17 +7715,23 @@
         .forEach((btn) => btn.addEventListener('click', onCategorySelect));
       wireRadioGroup(document.getElementById('vm-tense'), (value) => {
         state.tense = value;
-        updateImproveCard(); // the Improve (N) total follows the tense
-        setRadio(document.getElementById('vm-tense'), value);
-        setRadio(document.getElementById('vm-words'), state.practiceMode);
+        syncVerbsMenu(); // the Improve (N) total follows the tense
+        saveMenuPrefs();
       });
       wireRadioGroup(document.getElementById('vm-words'), (value) => {
         state.practiceMode = value;
         setRadio(document.getElementById('vm-words'), value);
+        saveMenuPrefs();
+      });
+      wireRadioGroup(document.getElementById('vm-regularity'), (value) => {
+        state.regularity = value;
+        syncVerbsMenu(); // Improve (N) follows Regular / Both / Irregular too
+        saveMenuPrefs();
       });
       wireRadioGroup(document.getElementById('vm-language'), (value) => {
         state.language = value;
         setRadio(document.getElementById('vm-language'), value);
+        saveMenuPrefs();
       });
       el.goButton.addEventListener('click', startSession);
 
@@ -7180,10 +7747,12 @@
       wireRadioGroup(document.getElementById('vv-words'), (value) => {
         state.practiceMode = value;
         setRadio(document.getElementById('vv-words'), value);
+        saveMenuPrefs();
       });
       wireRadioGroup(document.getElementById('vv-language'), (value) => {
         state.language = value;
         setRadio(document.getElementById('vv-language'), value);
+        saveMenuPrefs();
       });
       el.vocabGoButton.addEventListener('click', startSession);
       document
@@ -7202,12 +7771,19 @@
         // Hold the labels still while the pointer or keyboard is on a button, so
         // what you tap is what you see.
         const hold = (on) => () => {
-          const cycle = pronounCycle.get(btn);
-          if (cycle) cycle.paused = on;
+          // Freeze all the paired buttons together so they never fall out of step.
+          if (on) pronounHeld.add(btn);
+          else pronounHeld.delete(btn);
         };
-        btn.addEventListener('mouseenter', hold(true));
-        btn.addEventListener('mouseleave', hold(false));
-        btn.addEventListener('focus', hold(true));
+        btn.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'mouse') hold(true)();
+        });
+        btn.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'mouse') hold(false)();
+        });
+        btn.addEventListener('focus', () => {
+          if (btn.matches(':focus-visible')) hold(true)();
+        });
         btn.addEventListener('blur', hold(false));
         btn.addEventListener('click', (event) => {
           onPronounButton(btn);
@@ -7218,7 +7794,12 @@
         btn.addEventListener('keydown', (event) => {
           if (event.code !== 'ArrowLeft' && event.code !== 'ArrowRight') return;
           event.preventDefault();
-          const buttons = Array.from(el.pronounButtons);
+          // Left / right follow what is on screen (the one-row layout reorders the buttons).
+          const pos = (b) => {
+            const r = b.getBoundingClientRect();
+            return Math.round(r.top / 10) * 100000 + r.left;
+          };
+          const buttons = Array.from(el.pronounButtons).sort((x, y) => pos(x) - pos(y));
           const step = event.code === 'ArrowRight' ? 1 : -1;
           const next = buttons[(buttons.indexOf(btn) + step + buttons.length) % buttons.length];
           next.focus();
@@ -7228,11 +7809,10 @@
       el.restartButton.addEventListener('click', returnToLastMenu);
       el.replayButton.addEventListener('click', restartSameDeck);
       el.setupBackButton.addEventListener('click', onSetupBack);
-      // From the flip cards, "back" always returns straight to the main
-      // menu rather than retracing the setup steps - restartToSetup() is
-      // exactly that (it also cancels any in-flight swipe/throw via
-      // state.busy and resets the deck).
-      el.sessionBackButton.addEventListener('click', restartToSetup);
+      // From the flip cards, "back" returns to the menu the session was started
+      // from (choices kept); returnToLastMenu() also cancels any in-flight swipe
+      // and resets the deck.
+      el.sessionBackButton.addEventListener('click', returnToLastMenu);
     </script>
   </body>
 </html>
