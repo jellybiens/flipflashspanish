@@ -1,0 +1,4435 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Spanish Flashcards</title>
+    <style>
+      :root {
+        --bg-a: #eef6f2;
+        --bg-b: #eef1fb;
+        --bg-c: #f5f1fb;
+        --ink: #2f3437;
+        --muted: #6b7280;
+        --card-bg: #fffdf9;
+        --card-border: rgba(47, 52, 55, 0.1);
+        --accent-red: #ad4f49;
+        --accent-green: #3f7d5c;
+        --accent-blue: #3f5fa0;
+        --accent-purple: #6d4f92;
+        --highlight-bg: #fff1a8;
+        --highlight-border: #caa63a;
+        --radius-lg: 26px;
+        --radius-md: 16px;
+        --shadow-card:
+          0 20px 45px -20px rgba(35, 45, 55, 0.35),
+          0 2px 8px rgba(35, 45, 55, 0.06);
+        --focus-ring: 0 0 0 3px rgba(63, 95, 160, 0.45);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        overflow-x: hidden;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+          Arial, sans-serif;
+        color: var(--ink);
+        background: linear-gradient(
+          160deg,
+          var(--bg-a),
+          var(--bg-b) 60%,
+          var(--bg-c)
+        );
+        background-attachment: fixed;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .app {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      .screen {
+        position: relative;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(16px, 4vw, 40px);
+        text-align: center;
+      }
+
+      .back-button {
+        position: absolute;
+        top: clamp(12px, 3vw, 24px);
+        left: clamp(12px, 3vw, 24px);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0.5rem 0.75rem;
+        border-radius: 999px;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease;
+      }
+      .back-button:hover {
+        background: rgba(63, 95, 160, 0.08);
+        color: var(--ink);
+      }
+      .back-button:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+
+      .app-title {
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        margin: 0 0 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .setup-step {
+        width: 100%;
+        max-width: 640px;
+      }
+      .setup-step h2 {
+        font-size: clamp(1.15rem, 3vw, 1.5rem);
+        margin: 0 0 1.5rem;
+        font-weight: 600;
+      }
+
+      .option-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+      @media (min-width: 560px) {
+        .option-grid[data-cols='4'] {
+          grid-template-columns: 1fr 1fr 1fr 1fr;
+        }
+      }
+      @media (min-width: 560px) {
+        .option-grid[data-cols='3'] {
+          grid-template-columns: 1fr 1fr 1fr;
+        }
+      }
+
+      .option-card {
+        appearance: none;
+        border: 1.5px solid var(--card-border);
+        background: var(--card-bg);
+        border-radius: var(--radius-md);
+        padding: 1.15rem 1rem;
+        font-size: 1.05rem;
+        font-weight: 600;
+        font-family: inherit;
+        color: var(--ink);
+        cursor: pointer;
+        box-shadow: 0 8px 20px -14px rgba(35, 45, 55, 0.3);
+        transition:
+          transform 0.18s ease,
+          box-shadow 0.18s ease,
+          border-color 0.18s ease,
+          background 0.18s ease;
+        min-height: 64px;
+      }
+      .option-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 26px -14px rgba(35, 45, 55, 0.35);
+      }
+      .option-card:active {
+        transform: translateY(0);
+      }
+      .option-card.is-selected {
+        border-color: var(--accent-blue);
+        background: #eef3ff;
+        color: var(--accent-blue);
+      }
+      .option-card:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+
+      .progress {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 1rem;
+        letter-spacing: 0.02em;
+      }
+
+      .deck-area {
+        position: relative;
+        width: min(95vw, 640px);
+        height: min(58vh, 420px);
+        perspective: 900px;
+        touch-action: none;
+      }
+
+      .stack-card {
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-lg);
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        box-shadow: var(--shadow-card);
+        transform: translateY(28px) scale(0.92);
+        opacity: 0.45;
+        z-index: 0;
+        transition: opacity 0.3s ease;
+      }
+      /* Hidden once there's nothing left beyond the "next" card, so the deck
+      doesn't imply more cards exist than actually do. */
+      .stack-card.is-empty {
+        opacity: 0;
+      }
+
+      .flip-card {
+        position: absolute;
+        inset: 0;
+        cursor: pointer;
+        touch-action: none;
+        will-change: transform;
+        user-select: none;
+        z-index: 2;
+        transition:
+          transform 0.3s ease,
+          opacity 0.3s ease;
+      }
+      .flip-card:focus-visible {
+        outline: none;
+      }
+      .flip-card:focus-visible .flip-card-inner {
+        box-shadow: var(--focus-ring), var(--shadow-card);
+      }
+
+      /* The "next" card sits underneath, already rendered, so its content is
+      visible the instant the active card starts moving - see the two-slot
+      swipe interaction in the script below. Deliberately full opacity, not
+      dimmed: fading it in during promotion would make the promoted card
+      briefly translucent while it's stacked directly on the card behind it,
+      letting that card's text show through. Staying fully opaque the whole
+      time and relying on the offset/scale alone to read as "a card behind"
+      avoids that entirely. */
+      .flip-card.is-next {
+        transform: translateY(12px) scale(0.96);
+        z-index: 1;
+        pointer-events: none;
+      }
+      /* No card left after the active one - hide the "next" slot entirely
+      instead of showing an empty card shape underneath. */
+      .flip-card.is-empty {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .flip-card.dragging {
+        transition: none;
+      }
+      .flip-card.snap-back {
+        transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .flip-card.flying {
+        transition:
+          transform 0.38s ease-in,
+          opacity 0.38s ease-in;
+      }
+      .flip-card.no-anim,
+      .flip-card.no-anim .flip-card-inner {
+        transition: none !important;
+      }
+
+      .flip-card-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: var(--radius-lg);
+        transform-style: preserve-3d;
+        transition: transform 0.5s cubic-bezier(0.3, 0.15, 0.15, 1);
+        box-shadow: var(--shadow-card);
+      }
+      .flip-card-inner.is-flipped {
+        transform: rotateY(180deg);
+      }
+
+      .card-face {
+        position: absolute;
+        inset: 0;
+        backface-visibility: hidden;
+        border-radius: var(--radius-lg);
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(1.25rem, 4vw, 2.25rem);
+        overflow: hidden;
+      }
+      .card-back {
+        transform: rotateY(180deg);
+      }
+
+      .card-word {
+        font-size: clamp(1.8rem, 6vw, 2.75rem);
+        font-weight: 700;
+        margin: 0;
+        word-break: break-word;
+        color: var(--word-color, var(--ink));
+      }
+
+      .irregular {
+        background: var(--highlight-bg);
+        border-bottom: 2px dashed var(--highlight-border);
+        border-radius: 4px;
+        padding: 0 0.25rem;
+      }
+
+      .verb-table {
+        width: 100%;
+        height: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        margin-top: 0.5rem;
+        font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+      }
+      .verb-table th,
+      .verb-table td {
+        border: 1px solid var(--card-border);
+        padding: 0.9rem 1rem;
+        text-align: left;
+        word-break: break-word;
+      }
+      .verb-table thead th {
+        padding: 1.1rem 1rem;
+        font-size: clamp(1.15rem, 3vw, 1.4rem);
+        font-weight: 700;
+        color: var(--word-color, var(--ink));
+        background: #f8f6ef;
+        text-align: center;
+      }
+
+      .hint {
+        margin-top: 1.25rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .complete-screen h1 {
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        margin-bottom: 0.5rem;
+      }
+      .complete-screen p {
+        color: var(--muted);
+        margin-bottom: 1.75rem;
+        font-size: 1.05rem;
+      }
+
+      .complete-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+      }
+
+      .primary-button {
+        appearance: none;
+        border: none;
+        border-radius: 999px;
+        padding: 0.9rem 1.9rem;
+        font-size: 1.05rem;
+        font-weight: 700;
+        font-family: inherit;
+        color: #fff;
+        background: var(--accent-blue);
+        cursor: pointer;
+        box-shadow: 0 12px 24px -12px rgba(63, 95, 160, 0.6);
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      .primary-button:hover {
+        transform: translateY(-2px);
+      }
+      .primary-button:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+
+      .secondary-button {
+        appearance: none;
+        border: 1.5px solid var(--card-border);
+        border-radius: 999px;
+        padding: 0.9rem 1.9rem;
+        font-size: 1.05rem;
+        font-weight: 700;
+        font-family: inherit;
+        color: var(--accent-blue);
+        background: var(--card-bg);
+        cursor: pointer;
+        box-shadow: 0 8px 20px -14px rgba(35, 45, 55, 0.3);
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease,
+          border-color 0.15s ease;
+      }
+      .secondary-button:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent-blue);
+        box-shadow: 0 14px 26px -14px rgba(35, 45, 55, 0.35);
+      }
+      .secondary-button:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.001ms !important;
+          animation-duration: 0.001ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <section class="screen setup-screen" id="setup-screen">
+        <button type="button" class="back-button" id="setup-back-button" hidden>
+          &larr; Back
+        </button>
+
+        <h1 class="app-title">Spanish Flashcards</h1>
+
+        <div class="setup-step" id="step-category">
+          <h2 id="step-category-heading">What do you want to practice?</h2>
+          <div
+            class="option-grid"
+            data-cols="4"
+            role="group"
+            aria-labelledby="step-category-heading"
+          >
+            <button
+              type="button"
+              class="option-card"
+              data-category="verbs"
+              aria-pressed="false"
+            >
+              Verbs
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              data-category="nouns"
+              aria-pressed="false"
+            >
+              Nouns
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              data-category="adjectives"
+              aria-pressed="false"
+            >
+              Adjectives
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              data-category="all"
+              aria-pressed="false"
+            >
+              All
+            </button>
+          </div>
+        </div>
+
+        <div class="setup-step" id="step-noun-category" hidden>
+          <h2 id="step-noun-category-heading">Which category of nouns?</h2>
+          <div
+            class="option-grid"
+            data-cols="3"
+            role="group"
+            aria-labelledby="step-noun-category-heading"
+          ></div>
+        </div>
+
+        <div class="setup-step" id="step-adjective-category" hidden>
+          <h2 id="step-adjective-category-heading">
+            Which category of adjectives?
+          </h2>
+          <div
+            class="option-grid"
+            data-cols="3"
+            role="group"
+            aria-labelledby="step-adjective-category-heading"
+          ></div>
+        </div>
+
+        <div class="setup-step" id="step-language" hidden>
+          <h2 id="step-language-heading">What do you want to show first?</h2>
+          <div
+            class="option-grid"
+            role="group"
+            data-cols="3"
+            aria-labelledby="step-language-heading"
+          >
+            <button
+              type="button"
+              class="option-card"
+              data-language="english"
+              aria-pressed="false"
+            >
+              English
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              data-language="spanish"
+              aria-pressed="false"
+            >
+              Spanish
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              data-language="mix"
+              aria-pressed="false"
+            >
+              Mixture
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen session-screen" id="session-screen" hidden>
+        <button
+          type="button"
+          class="back-button"
+          id="session-back-button"
+          aria-label="Back to main menu"
+        >
+          &larr; Back
+        </button>
+
+        <div class="progress" id="progress" aria-live="polite"></div>
+        <div class="deck-area" id="deck-area">
+          <div class="stack-card" id="stack-card" aria-hidden="true"></div>
+
+          <div
+            class="flip-card is-next"
+            id="card-b"
+            tabindex="-1"
+            role="button"
+            aria-hidden="true"
+          >
+            <div class="flip-card-inner">
+              <div class="card-face card-front"></div>
+              <div class="card-face card-back"></div>
+            </div>
+          </div>
+
+          <div
+            class="flip-card"
+            id="card-a"
+            tabindex="0"
+            role="button"
+            aria-label="Flashcard"
+          >
+            <div class="flip-card-inner">
+              <div class="card-face card-front"></div>
+              <div class="card-face card-back"></div>
+            </div>
+          </div>
+        </div>
+        <p class="hint">
+          Tap the card to flip &middot; swipe or use the arrow keys to continue
+        </p>
+      </section>
+
+      <section class="screen complete-screen" id="complete-screen" hidden>
+        <h1>Session complete!</h1>
+        <p id="complete-count"></p>
+        <div class="complete-actions">
+          <button type="button" class="secondary-button" id="replay-button">
+            Restart same deck
+          </button>
+          <button type="button" class="primary-button" id="restart-button">
+            Start another session
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      'use strict';
+
+      // =========================================================================
+      // Vocabulary data
+      // =========================================================================
+      // Add more entries to any of these arrays at any time - the rendering
+      // system below does not need to change.
+
+      // Adjectives are grouped into named categories so the setup flow can
+      // offer a "which category of adjectives" step (see
+      // step-adjective-category). Each adjective entry within a category is
+      // [English, Spanish].
+      const adjectiveCategories = [
+        {
+          emoji: '📚',
+          title: 'Common  & general',
+          adjectives: [
+            ['great', 'genial'],
+            ['good', 'bueno'],
+            ['bad', 'malo'],
+            ['young', 'joven'],
+            ['old', 'antiguo'],
+            ['same', 'mismo'],
+            ['different', 'distinto'],
+            ['another', 'otro'],
+            ['first', 'primero'],
+            ['last', 'último'],
+            ['more', 'más'],
+            ['less', 'menos'],
+          ],
+        },
+        {
+          emoji: '📏',
+          title: 'Size & dimensions',
+          adjectives: [
+            ['big', 'grande'],
+            ['small', 'pequeño'],
+            ['tiny / little', 'pequeñajo'],
+            ['tall', 'alto'],
+            ['short', 'bajo'],
+            ['long', 'largo'],
+            ['short', 'corto'],
+            ['huge', 'enorme'],
+            ['wide', 'ancho'],
+            ['narrow', 'estrecho'],
+            ['thick', 'grueso'],
+            ['thin', 'delgado'],
+            ['double', 'doble'],
+            ['half', 'medio'],
+            ['whole', 'entero'],
+          ],
+        },
+        {
+          emoji: '💇',
+          title: 'Hair & physical appearance',
+          adjectives: [
+            ['blond', 'rubio'],
+            ['red-haired', 'pelirrojo'],
+            ['gray-haired', 'canoso'],
+            ['bald', 'calvo'],
+            ['curly', 'rizado'],
+            ['straight', 'lacio'],
+            ['gray-haired', 'canoso'],
+            ['fat', 'gordo'],
+            ['thin', 'delgado'],
+            ['beautiful', 'hermoso'],
+            ['ugly', 'feo'],
+            ['young', 'joven'],
+            ['younger', 'menor'],
+            ['older', 'mayor'],
+          ],
+        },
+        {
+          emoji: '😊',
+          title: 'Feelings & emotions',
+          adjectives: [
+            ['happy', 'feliz'],
+            ['happy', 'contento'],
+            ['sad', 'triste'],
+            ['proud', 'orgulloso'],
+            ['ashamed', 'avergonzado'],
+            ['tired', 'cansado'],
+            ['in love', 'enamorado'],
+            ['alone', 'solo'],
+            ['smiling', 'sonriente'],
+          ],
+        },
+        {
+          emoji: '🏥',
+          title: 'Health & physical condition',
+          adjectives: [
+            ['sick', 'enfermo'],
+            ['healthy', 'sano'],
+            ['tired', 'cansado'],
+            ['cold', 'frío'],
+            ['hot', 'caliente'],
+            ['weak', 'débil'],
+            ['drunk', 'bebido'],
+            ['awake', 'despierto'],
+            ['asleep', 'dormido'],
+            ['lying down', 'acostado'],
+            ['standing', 'parado'],
+            ['seated', 'sentado'],
+          ],
+        },
+        {
+          emoji: '🧠',
+          title: 'Personality & general qualities',
+          adjectives: [
+            ['friendly', 'amigable'],
+            ['clumsy', 'patoso'],
+            ['dangerous', 'peligroso'],
+            ['strong', 'fuerte'],
+            ['formal', 'formal'],
+            ['elegant', 'elegante'],
+            ['simple', 'sencillo'],
+            ['standard', 'estándar'],
+            ['typical', 'típico'],
+            ['different', 'distinto'],
+            ['same', 'mismo'],
+            ['equal', 'igual'],
+            ['similar', 'parecido'],
+            ['any', 'cualquiera'],
+          ],
+        },
+        {
+          emoji: '💰',
+          title: 'Value & quantity',
+          adjectives: [
+            ['cheap', 'barato'],
+            ['expensive', 'caro'],
+            ['free', 'gratis'],
+            ['rich', 'rico'],
+            ['full', 'lleno'],
+            ['empty', 'vacío'],
+            ['few', 'poco'],
+            ['many', 'mucho'],
+            ['several', 'varios'],
+            ['all', 'todo'],
+            ['last', 'último'],
+            ['first', 'primero'],
+            ['second', 'segundo'],
+            ['third', 'tercero'],
+            ['fourth', 'cuarto'],
+          ],
+        },
+        {
+          emoji: '🧭',
+          title: 'Position, direction & shape',
+          adjectives: [
+            ['left', 'izquierdo'],
+            ['right', 'derecho'],
+            ['straight', 'recto'],
+            ['round', 'redondo'],
+            ['rectangular', 'rectangular'],
+            ['colored', 'coloreado'],
+            ['divided', 'dividido'],
+            ['folded', 'doblado'],
+            ['spread out', 'extendido'],
+            ['separated', 'separado'],
+            ['surrounded', 'rodeado'],
+            ['trapped', 'atrapado'],
+            ['protruding', 'salido'],
+            ['bulging', 'saltado'],
+          ],
+        },
+        {
+          emoji: '🏠',
+          title: 'Location & position',
+          adjectives: [
+            ['interior', 'interior'],
+            ['exterior', 'exterior'],
+            ['opposite', 'enfrente'],
+            ['above', 'encima'],
+            ['below', 'debajo'],
+            ['inside', 'adentro'],
+            ['outside', 'afuera'],
+            ['near', 'cerca'],
+            ['far', 'lejos'],
+          ],
+        },
+        {
+          emoji: '🌎',
+          title: 'Nationality & origin',
+          adjectives: [
+            ['European', 'europeo'],
+            ['Asian', 'asiático'],
+            ['Russian', 'ruso'],
+            ['Hindu', 'hindú'],
+          ],
+        },
+        {
+          emoji: '⚙️',
+          title: 'Objects, materials & characteristics',
+          adjectives: [
+            ['electric', 'eléctrico'],
+            ['mechanical', 'mecánico'],
+            ['hygienic', 'higiénico'],
+            ['plastic', 'plástico'],
+            ['convertible', 'convertible'],
+            ['spatial', 'espacial'],
+            ['ancient / old', 'antiguo'],
+            ['old / age-old', 'añoso'],
+            ['new', 'nuevo'],
+            ['clear', 'claro'],
+            ['dark', 'oscuro'],
+            ['final', 'final'],
+            ['real', 'real'],
+          ],
+        },
+        {
+          emoji: '🍎',
+          title: 'Food & taste',
+          adjectives: [
+            ['sour', 'ácido'],
+            ['spicy', 'picante'],
+            ['ripe', 'maduro'],
+            ['rotten', 'podrido'],
+            ['frozen', 'congelado'],
+            ['hot', 'caliente'],
+            ['cold', 'frío'],
+            ['rich / delicious', 'rico'],
+          ],
+        },
+        {
+          emoji: '🧹',
+          title: 'Condition & state',
+          adjectives: [
+            ['open', 'abierto'],
+            ['closed', 'cerrado'],
+            ['full', 'lleno'],
+            ['empty', 'vacío'],
+            ['broken', 'roto'],
+            ['fallen', 'caído'],
+            ['stretched', 'estirado'],
+            ['written', 'escrito'],
+            ['folded', 'doblado'],
+            ['divided', 'dividido'],
+            ['surrounded', 'rodeado'],
+            ['separated', 'separado'],
+            ['trapped', 'atrapado'],
+            ['quiet', 'recogido'],
+          ],
+        },
+        {
+          emoji: '🏃',
+          title: 'Movement & physical description',
+          adjectives: [
+            ['fast', 'rápido'],
+            ['slow', 'lento'],
+            ['straight', 'recto'],
+            ['curly', 'rizado'],
+            ['long', 'largo'],
+            ['short', 'corto'],
+            ['high / tall', 'alto'],
+            ['low / short', 'bajo'],
+          ],
+        },
+      ];
+
+      // Flattened view of every adjective across every category - this is
+      // what the top-level "All" vocabulary option and the
+      // adjective-category step's own "All" option both draw from.
+      const adjectives = adjectiveCategories.flatMap(
+        (category) => category.adjectives,
+      );
+
+      // Nouns are grouped into named categories so the setup flow can offer a
+      // "which category of nouns" step (see step-noun-category). Each noun
+      // entry within a category is [English, Spanish].
+      const nounCategories = [
+        {
+          emoji: '👨‍👩‍👧',
+          title: 'People, family & relationships',
+          nouns: [
+            ['adult', 'el adulto'],
+            ['baby', 'el/la bebé'],
+            ['boy', 'el muchacho'],
+            ['child', 'el niño'],
+            ['children', 'los hijos'],
+            ['daughter', 'la hija'],
+            ['father', 'el padre'],
+            ['family', 'la familia'],
+            ['girl', 'la niña'],
+            ['husband', 'el marido'],
+            ['man', 'el hombre'],
+            ['mother', 'la madre'],
+            ['parents', 'los padres'],
+            ['person', 'la persona'],
+            ['people', 'las personas'],
+            ['sister', 'la hermana'],
+            ['siblings', 'los hermanos'],
+            ['son', 'el hijo'],
+            ['stepbrother', 'el hermanastro'],
+            ['wife', 'la esposa'],
+            ['woman', 'la mujer'],
+            ['worker', 'el trabajador'],
+            ['kid', 'el muchacho'],
+            ['crowd', 'la multitud'],
+            ['couple', 'la pareja'],
+            ['majority', 'la mayoría'],
+            ['group', 'el grupo'],
+            ['people', 'la gente'],
+          ],
+        },
+        {
+          emoji: '👩‍⚕️',
+          title: 'Jobs & occupations',
+          nouns: [
+            ['baker', 'el panadero'],
+            ['ballerina', 'la bailarina'],
+            ['carpenter', 'el carpintero'],
+            ['cook', 'el cocinero'],
+            ['cowboy', 'el vaquero'],
+            ['dancer', 'el bailarín'],
+            ['doctor', 'el doctor'],
+            ['farmer', 'el granjero'],
+            ['fisherman', 'el pescador'],
+            ['nurse', 'el enfermero'],
+            ['sailor', 'el marinero'],
+            ['singer', 'el/la cantante'],
+            ['student', 'el/la estudiante'],
+            ['waiter', 'el camarero'],
+            ['rider', 'el/la jinete'],
+            ['skater', 'el patinador'],
+            ['swimmer', 'el nadador'],
+            ['cyclist', 'el/la ciclista'],
+            ['astronaut', 'el/la astronauta'],
+          ],
+        },
+        {
+          emoji: '🎨',
+          title: 'Colors',
+          nouns: [
+            ['color', 'el color'],
+            ['red', 'el rojo'],
+            ['blue', 'el azul'],
+            ['green', 'el verde'],
+            ['yellow', 'el amarillo'],
+            ['orange', 'el naranja'],
+            ['purple', 'el púrpura'],
+            ['pink', 'el rosa'],
+            ['black', 'el negro'],
+            ['white', 'el blanco'],
+            ['gray', 'el gris'],
+            ['brown', 'el marrón'],
+            ['violet', 'la violeta'],
+          ],
+        },
+        {
+          emoji: '🏺',
+          title: 'Shapes & physical descriptions',
+          nouns: [
+            ['circle', 'el círculo'],
+            ['square', 'el cuadrado'],
+            ['rectangle', 'el rectángulo'],
+            ['triangle', 'el triángulo'],
+            ['median', 'la mediana'],
+            ['top', 'la capota'],
+            ['bottom', 'el fondo'],
+            ['cover', 'la cubierta'],
+            ['back', 'el revés'],
+            ['side', 'el lado'],
+            ['center', 'el centro'],
+          ],
+        },
+        {
+          emoji: '🐶',
+          title: 'Animals',
+          nouns: [
+            ['animal', 'el animal'],
+            ['bird', 'el ave'],
+            ['bird', 'el pájaro'],
+            ['bear', 'el oso'],
+            ['calf', 'el ternero'],
+            ['camel', 'el camello'],
+            ['cat', 'el gato'],
+            ['cow', 'la vaca'],
+            ['deer', 'el venado'],
+            ['dog', 'el perro'],
+            ['donkey', 'el burro'],
+            ['duck', 'el pato'],
+            ['elephant', 'el elefante'],
+            ['fish', 'el pescado'],
+            ['fish', 'el pez'],
+            ['flock', 'el rebaño'],
+            ['giraffe', 'la jirafa'],
+            ['goat', 'la cabra'],
+            ['goose', 'el ganso'],
+            ['horse', 'el caballo'],
+            ['kangaroo', 'el canguro'],
+            ['leopard', 'el leopardo'],
+            ['lion', 'el león'],
+            ['llama', 'el llamo'],
+            ['pig', 'el cerdo'],
+            ['pony', 'el poni'],
+            ['puppy', 'el perrito'],
+            ['rabbit', 'el conejo'],
+            ['sheep', 'la oveja'],
+            ['swan', 'el cisne'],
+            ['tiger', 'el tigre'],
+            ['bull', 'el toro'],
+            ['calf', 'el ternero'],
+            ['goat', 'la cabra'],
+            ['livestock', 'el ganado'],
+            ['poultry', 'las aves'],
+            ['sabertooth', 'el/la dientes de sable'],
+            ['snout', 'el hocico'],
+          ],
+        },
+        {
+          emoji: '🌳',
+          title: 'Nature, plants & outdoors',
+          nouns: [
+            ['air', 'el aire'],
+            ['bush', 'el arbusto'],
+            ['candle', 'la vela'],
+            ['cloud', 'la nube'],
+            ['flower', 'la flor'],
+            ['forest', 'el bosque'],
+            ['grass', 'la hierba'],
+            ['leaf', 'la hoja'],
+            ['mountain', 'la montaña'],
+            ['plant', 'la planta'],
+            ['river', 'el río'],
+            ['sand', 'la arena'],
+            ['sky', 'el cielo'],
+            ['snow', 'la nieve'],
+            ['sun', 'el sol'],
+            ['tree', 'el árbol'],
+            ['valley', 'el valle'],
+            ['water', 'el agua'],
+            ['fire', 'el fuego'],
+            ['flame', 'la llama'],
+            ['ice', 'el hielo'],
+            ['rain', 'la lluvia'],
+            ['smoke', 'el humo'],
+            ['ground', 'el suelo'],
+            ['land', 'la tierra'],
+            ['summer', 'el verano'],
+            ['winter', 'el invierno'],
+            ['spring', 'la primavera'],
+            ['fall', 'el otoño'],
+            ['season', 'la estación'],
+            ['dawn', 'el amanecer'],
+            ['dusk', 'el atardecer'],
+            ['Moon', 'la Luna'],
+            ['East', 'el Este'],
+            ['planet', 'el planeta'],
+            ['comet', 'el cometa'],
+          ],
+        },
+        {
+          emoji: '🌾',
+          title: 'Farming & countryside',
+          nouns: [
+            ['ranch', 'el rancho'],
+            ['farmer', 'el granjero'],
+            ['cowboy', 'el vaquero'],
+            ['tractor', 'el tractor'],
+            ['rake', 'el rastrillo'],
+            ['shovel', 'la pala'],
+            ['hay', 'el heno'],
+            ['grove', 'la floresta'],
+            ['herb', 'la hierba'],
+            ['flock', 'el rebaño'],
+            ['livestock', 'el ganado'],
+            ['barn', 'el granero'],
+            ['ditch', 'la zanja'],
+          ],
+        },
+        {
+          emoji: '🍎',
+          title: 'Food, fruit & vegetables',
+          nouns: [
+            ['apple', 'la manzana'],
+            ['banana', 'la banana'],
+            ['carrot', 'la zanahoria'],
+            ['cheese', 'el queso'],
+            ['food', 'la comida'],
+            ['fruit', 'la fruta'],
+            ['grape', 'la uva'],
+            ['ice cream', 'el helado'],
+            ['meat', 'la carne'],
+            ['orange', 'la naranja'],
+            ['pear', 'la pera'],
+            ['pizza', 'la pizza'],
+            ['pot', 'la vasija'],
+            ['tomato', 'el tomate'],
+            ['bread', 'el pan'],
+            ['cake', 'el pastel'],
+            ['candy', 'el caramelo'],
+            ['drink', 'la bebida'],
+            ['egg', 'el huevo'],
+            ['French fries', 'las papas a la francesa'],
+            ['juice', 'el jugo'],
+            ['milk', 'la leche'],
+            ['typical dish', 'la comida tradicional'],
+            ['strawberries and cream', 'las fresas con crema'],
+            ['fruits and vegetables', 'frutas y verduras'],
+            ['main courses', 'los platos principales'],
+          ],
+        },
+        {
+          emoji: '🍽️',
+          title: 'Eating & kitchen',
+          nouns: [
+            ['plate', 'el plato'],
+            ['cup', 'la taza'],
+            ['glass', 'el vaso'],
+            ['fork', 'la bifurcación'],
+            ['knife', 'el cuchillo'],
+            ['silverware', 'los cubiertos'],
+            ['tray', 'la bandeja'],
+            ['table', 'la mesa'],
+            ['dining room', 'el comedor'],
+            ['kitchen', 'la cocina'],
+            ['cook', 'el cocinero'],
+            ['restaurant', 'el restaurante'],
+            ['bakery', 'la panadería'],
+            ['bakery', 'la panadería'],
+            ['supermarket', 'el supermercado'],
+          ],
+        },
+        {
+          emoji: '👕',
+          title: 'Clothing & accessories',
+          nouns: [
+            ['blouse', 'la blusa'],
+            ['boot', 'la bota'],
+            ['cap', 'la gorra'],
+            ['clothing', 'la ropa'],
+            ['dress', 'el vestido'],
+            ['garment', 'la prenda'],
+            ['glasses', 'los anteojos'],
+            ['gloves', 'los guantes'],
+            ['hat', 'el sombrero'],
+            ['jeans', 'los jeans'],
+            ['jeans', 'los vaqueros'],
+            ['jacket', 'la chaqueta'],
+            ['pants', 'el pantalón'],
+            ['scarf', 'la bufanda'],
+            ['shirt', 'la camisa'],
+            ['shoe', 'el zapato'],
+            ['shoes', 'los zapatos'],
+            ['skirt', 'la falda'],
+            ['sock', 'el calcetín'],
+            ['sweater', 'el suéter'],
+            ['tie', 'la corbata'],
+            ['T-shirt', 'la camiseta'],
+            ['uniform', 'el uniforme'],
+            ['high heels', 'los zapatos de tacón'],
+            ['earring', 'el zarcillo'],
+            ['stocking', 'la media'],
+            ['knee socks', 'los calcetines largos'],
+            ['pocket', 'el bolsillo'],
+            ['wardrobe', 'el ropero'],
+            ['wardrobe', 'el armario'],
+            ['headdress', 'la toca'],
+          ],
+        },
+        {
+          emoji: '🧍',
+          title: 'Body & appearance',
+          nouns: [
+            ['arm', 'el brazo'],
+            ['back', 'el revés'],
+            ['beard', 'la barba'],
+            ['bigote', 'el bigote'],
+            ['blood vessels', 'los vasos sanguíneos'],
+            ['body', 'el cuerpo'],
+            ['chest', 'el pecho'],
+            ['chin', 'la barbilla'],
+            ['ear', 'la oreja'],
+            ['elbow', 'el codo'],
+            ['eye', 'el ojo'],
+            ['face', 'la cara'],
+            ['feet', 'los pies'],
+            ['foot', 'el pie'],
+            ['forehead', 'la frente'],
+            ['hand', 'la mano'],
+            ['hands', 'las manos'],
+            ['head', 'la cabeza'],
+            ['knee', 'la rodilla'],
+            ['legs', 'las piernas'],
+            ['neck', 'el cuello'],
+            ['nose', 'la nariz'],
+            ['skin', 'la piel'],
+            ['tongue', 'la lengua'],
+            ['toes', 'los dedos de los pies'],
+            ['wrist', 'la muñeca'],
+            ['mustache', 'el bigote'],
+            ['snout', 'el hocico'],
+          ],
+        },
+        {
+          emoji: '🏠',
+          title: 'Home & furniture',
+          nouns: [
+            ['bed', 'la cama'],
+            ['bedspread', 'el cubrecama'],
+            ['building', 'el edificio'],
+            ['chair', 'la silla'],
+            ['desk', 'el escritorio'],
+            ['door', 'la puerta'],
+            ['furniture', 'el mueble'],
+            ['house', 'la casa'],
+            ['mat', 'la colchoneta'],
+            ['rug', 'la alfombra'],
+            ['shelf', 'el estante'],
+            ['stairs', 'la escalera'],
+            ['step', 'el escalón'],
+            ['table', 'la mesa'],
+            ['wall', 'la pared'],
+            ['window', 'la ventana'],
+            ['bathroom', 'el baño'],
+            ['bedroom', 'el dormitorio'],
+            ['living room', 'la sala'],
+            ['dining room', 'el comedor'],
+            ['corridor', 'el corredor'],
+            ['door', 'la puerta'],
+            ['key', 'la llave'],
+            ['lamp', 'la lámpara'],
+            ['broom', 'la escoba'],
+            ['rocking chair', 'la mecedora'],
+            ['rocking chair', 'el balancín'],
+            ['wardrobe', 'el armario'],
+          ],
+        },
+        {
+          emoji: '🚗',
+          title: 'Transportation & vehicles',
+          nouns: [
+            ['airplane', 'el avión'],
+            ['bicycle', 'la bicicleta'],
+            ['boat', 'el barco'],
+            ['boat', 'la barca'],
+            ['bus', 'el autobús'],
+            ['bus', 'el ómnibus'],
+            ['car', 'el coche'],
+            ['car', 'el carro'],
+            ['carriage', 'el carruaje'],
+            ['canoe', 'la canoa'],
+            ['motorcycle', 'la motocicleta'],
+            ['plane', 'el avión'],
+            ['train', 'el tren'],
+            ['tram', 'el tranvía'],
+            ['tractor', 'el tractor'],
+            ['truck', 'el camión'],
+            ['van', 'la furgoneta'],
+            ['tow truck', 'la grúa'],
+            ['light aircraft', 'la avioneta'],
+            ['submarine', 'el submarino'],
+            ['wheel', 'la rueda'],
+            ['freeway', 'la autopista'],
+            ['road', 'la carretera'],
+            ['street', 'la calle'],
+            ['route', 'la vía'],
+            ['railroad', 'el ferrocarril'],
+            ['rails', 'los palos'],
+            ['parking', 'el estacionamiento'],
+            ['gas station', 'la gasolinera'],
+            ['streetcar', 'el tranvía'],
+            ['bumper cars', 'carros chocones'],
+          ],
+        },
+        {
+          emoji: '🏙️',
+          title: 'Places & buildings',
+          nouns: [
+            ['city', 'la ciudad'],
+            ['country', 'el país'],
+            ['school', 'la escuela'],
+            ['hospital', 'el hospital'],
+            ['university', 'la universidad'],
+            ['library', 'la biblioteca'],
+            ['pharmacy', 'la farmacia'],
+            ['restaurant', 'el restaurante'],
+            ['store', 'la tienda'],
+            ['shoe store', 'la zapatería'],
+            ['department store', 'los grandes almacenes'],
+            ['supermarket', 'el supermercado'],
+            ['bakery', 'la panadería'],
+            ['cinema', 'el cine'],
+            ['church', 'la iglesia'],
+            ['mosque', 'la mezquita'],
+            ['synagogue', 'la sinagoga'],
+            ['temple', 'el templo'],
+            ['prison', 'la prisión'],
+            ['factory', 'la fábrica'],
+            ['castle', 'el castillo'],
+            ['park', 'el parque'],
+            ['camp', 'los reales'],
+            ['bridge', 'el puente'],
+            ['square', 'el cuadrado'],
+            ['center', 'el centro'],
+            ['alley', 'el callejón'],
+            ['block', 'la cuadra'],
+            ['corridor', 'el corredor'],
+            ['buildings and places', 'edificios y lugares'],
+          ],
+        },
+        {
+          emoji: '🛍️',
+          title: 'Shopping, money & objects',
+          nouns: [
+            ['bag', 'la bolsa'],
+            ['basket', 'la cesta'],
+            ['bottle', 'la botella'],
+            ['box', 'la caja'],
+            ['change purse', 'el monedero'],
+            ['coin', 'la moneda'],
+            ['money', 'el dinero'],
+            ['paper', 'el papel'],
+            ['pair', 'el par'],
+            ['pocket', 'el bolsillo'],
+            ['price', 'el precio'],
+            ['receipt', 'el recibo'],
+            ['cash register', 'la registradora'],
+            ['amount', 'la cantidad'],
+            ['piece', 'la pieza'],
+            ['thing', 'la cosa'],
+            ['things', 'las cosas'],
+            ['package', 'el paquete'],
+          ],
+        },
+        {
+          emoji: '📱',
+          title: 'Communication, media & technology',
+          nouns: [
+            ['camera', 'la cámara'],
+            ['cellphone', 'el móvil'],
+            ['contact', 'el contacto'],
+            ['microphone', 'el micrófono'],
+            ['newspaper', 'el periódico'],
+            ['photo', 'la foto'],
+            ['photography', 'la fotografía'],
+            ['radio', 'el radio'],
+            ['signal', 'la señal'],
+            ['telephone', 'el teléfono'],
+            ['television', 'la televisión'],
+            ['television', 'el televisor'],
+            ['video', 'el video'],
+            ['internet', 'el internet'],
+            ['computer', 'la computadora'],
+            ['machine', 'la máquina'],
+            ['instrument', 'el instrumento'],
+            ['notebook', 'el cuaderno'],
+          ],
+        },
+        {
+          emoji: '🎵',
+          title: 'Music, art & entertainment',
+          nouns: [
+            ['drum', 'el tambor'],
+            ['flute', 'la flauta'],
+            ['guitar', 'la guitarra'],
+            ['music', 'la música'],
+            ['piano', 'el piano'],
+            ['violin', 'el violín'],
+            ['choir', 'el coro'],
+            ['drawing', 'el dibujo'],
+            ['painting', 'la pintura'],
+            ['statue', 'la estatua'],
+            ['musical', 'el musical'],
+            ['game', 'el juego'],
+            ['chess', 'el ajedrez'],
+            ['ball', 'la pelota'],
+            ['balls', 'las pelotas'],
+            ['marble', 'la canica'],
+            ['marbles', 'las canicas'],
+            ['doll', 'el muñeco'],
+            ['rollerblades', 'patines en línea'],
+            ['skater', 'el patinador'],
+            ['ballerina', 'la bailarina'],
+            ['dancer', 'el bailarín'],
+            ['parade', 'el desfile'],
+            ['race', 'la carrera'],
+          ],
+        },
+        {
+          emoji: '⚽',
+          title: 'Sports & activities',
+          nouns: [
+            ['ball', 'la bola'],
+            ['game', 'el juego'],
+            ['race', 'la carrera'],
+            ['swimming pool', 'la piscina'],
+            ['rollerblades', 'patines en línea'],
+            ['bicycle', 'la bicicleta'],
+            ['cyclist', 'el/la ciclista'],
+            ['skater', 'el patinador'],
+            ['swimmer', 'el nadador'],
+            ['rider', 'el/la jinete'],
+            ['parachute', 'el paracaídas'],
+            ['diver', 'el buzo'],
+          ],
+        },
+        {
+          emoji: '🧳',
+          title: 'Travel & luggage',
+          nouns: [
+            ['luggage', 'el equipaje'],
+            ['bag', 'la bolsa'],
+            ['suitcase', 'la maleta'],
+            ['passport', 'el pasaporte'],
+            ['map', 'el mapa'],
+            ['route', 'la vía'],
+            ['camp', 'los reales'],
+            ['hotel', 'el hotel'],
+            ['tour', 'el paseo'],
+          ],
+        },
+        {
+          emoji: '🌎',
+          title: 'Geography & countries',
+          nouns: [
+            ['country', 'el país'],
+            ['continent', 'el continente'],
+            ['East', 'el Este'],
+            ['India', 'la India'],
+            ['Korea', 'Corea'],
+            ['Andes Mountains', 'Montañas de los Andes'],
+            ['mountain', 'la montaña'],
+            ['river', 'el río'],
+            ['island', 'la isla'],
+            ['city', 'la ciudad'],
+            ['land', 'la tierra'],
+            ['world', 'el mundo'],
+          ],
+        },
+        {
+          emoji: '🕐',
+          title: 'Time & abstract concepts',
+          nouns: [
+            ['day', 'el día'],
+            ['night', 'la noche'],
+            ['moment', 'el momento'],
+            ['period', 'el punto'],
+            ['past', 'el pasado'],
+            ['summer', 'el verano'],
+            ['winter', 'el invierno'],
+            ['spring', 'la primavera'],
+            ['fall', 'el otoño'],
+            ['season', 'la estación'],
+            ['era', 'la era'],
+            ['memory', 'el recuerdo'],
+            ['moment', 'el momento'],
+            ['truth', 'la verdad'],
+            ['fact', 'el hecho'],
+            ['fear', 'el miedo'],
+            ['hunger', 'el hambre'],
+            ['pain', 'el dolor'],
+            ['work', 'la obra'],
+            ['majority', 'la mayoría'],
+            ['number', 'el número'],
+            ['type', 'el tipo'],
+            ['position', 'el puesto'],
+            ['part', 'la parte'],
+            ['turn', 'la vuelta'],
+            ['spot', 'la pinta'],
+            ['line', 'la raya'],
+            ['setting', 'la puesta'],
+          ],
+        },
+        {
+          emoji: '📚',
+          title: 'Language & education',
+          nouns: [
+            ['language', 'el idioma'],
+            ['word', 'la palabra'],
+            ['noun', 'el sustantivo'],
+            ['preposition', 'la preposición'],
+            ['substantive', 'sustantivo'],
+            ['speech', 'el habla'],
+            ['student', 'el/la estudiante'],
+            ['school', 'la escuela'],
+            ['university', 'la universidad'],
+            ['notebook', 'el cuaderno'],
+            ['book', 'el libro'],
+            ['newspaper', 'el periódico'],
+            ['listening', 'la escucha'],
+            ['memory', 'el recuerdo'],
+          ],
+        },
+        {
+          emoji: '🏥',
+          title: 'Health & medicine',
+          nouns: [
+            ['doctor', 'el doctor'],
+            ['nurse', 'el enfermero'],
+            ['hospital', 'el hospital'],
+            ['pharmacy', 'la farmacia'],
+            ['medicine', 'la medicina'],
+            ['first aid', 'los primeros auxilios'],
+            ['blood vessels', 'los vasos sanguíneos'],
+            ['pain', 'el dolor'],
+            ['ambulance', 'la ambulancia'],
+            ['bandage', 'la venda'],
+          ],
+        },
+        {
+          emoji: '🔧',
+          title: 'Tools, machinery & work',
+          nouns: [
+            ['machine', 'la máquina'],
+            ['tool', 'la herramienta'],
+            ['tractor', 'el tractor'],
+            ['rake', 'el rastrillo'],
+            ['shovel', 'la pala'],
+            ['broom', 'la escoba'],
+            ['hammer', 'el martillo'],
+            ['rope', 'la cuerda'],
+            ['gear', 'la cuarta'],
+            ['factory', 'la fábrica'],
+            ['worker', 'el trabajador'],
+            ['carpenter', 'el carpintero'],
+            ['mechanics', 'la mecánica'],
+          ],
+        },
+        {
+          emoji: '🪖',
+          title: 'Military & weapons',
+          nouns: [
+            ['armed services', 'las armas'],
+            ['machine gun', 'la ametralladora'],
+            ['arsenal', 'la maestranza'],
+            ['helmet', 'el casco'],
+            ['medal', 'la medalla'],
+            ['flag', 'la bandera'],
+            ['cross', 'la cruza'],
+            ['yellow card', 'la amarilla'],
+            ['direct red card', 'la roja directa'],
+          ],
+        },
+        {
+          emoji: '🏛️',
+          title: 'Religion & spirituality',
+          nouns: [
+            ['God', 'el Dios'],
+            ['church', 'la iglesia'],
+            ['mosque', 'la mezquita'],
+            ['synagogue', 'la sinagoga'],
+            ['temple', 'el templo'],
+            ['Hindu', 'el/la hindú'],
+            ['funeral', 'el funeral'],
+            ['cross', 'la cruza'],
+          ],
+        },
+        {
+          emoji: '🧺',
+          title: 'Household & miscellaneous objects',
+          nouns: [
+            ['candle', 'la vela'],
+            ['glass', 'el vidrio'],
+            ['glass', 'el vaso'],
+            ['umbrella', 'el paraguas'],
+            ['towel', 'la toalla'],
+            ['key', 'la llave'],
+            ['needle', 'la aguja'],
+            ['rope', 'la cuerda'],
+            ['disc', 'el disco'],
+            ['balloon', 'el globo'],
+            ['feather', 'la pluma'],
+            ['stick', 'el palo'],
+            ['pole', 'la garrocha'],
+            ['basket', 'la cesta'],
+            ['tray', 'la bandeja'],
+          ],
+        },
+        {
+          emoji: '👑',
+          title: 'People, titles & society',
+          nouns: [
+            ['king', 'el rey'],
+            ['kingdom', 'el reino'],
+            ['prince', 'el príncipe'],
+            ['queen', 'la reina'],
+            ['government', 'el gobierno'],
+            ['police', 'la policía'],
+            ['university', 'la universidad'],
+          ],
+        },
+        {
+          emoji: '🎒',
+          title: 'Miscellaneous',
+          nouns: [
+            ['bunch', 'el manojo'],
+            ['bunch', 'el racimo'],
+            ['heap', 'el montón'],
+            ['ton', 'el montón'],
+            ['block', 'la cuadra'],
+            ['drop', 'la baja'],
+            ['descent', 'la bajada'],
+            ['position', 'el puesto'],
+            ['piece of furniture', 'el mueble'],
+            ['figure', 'la figura'],
+            ['amount', 'la cantidad'],
+            ['pair', 'el par'],
+            ['roll', 'el rollo'],
+            ['charge', 'el cargo'],
+            ['notice', 'el aviso'],
+            ['memory', 'el recuerdo'],
+            ['contact', 'el contacto'],
+            ['signal', 'la señal'],
+            ['sound', 'el son'],
+            ['thing', 'la cosa'],
+            ['things', 'las cosas'],
+            ['type', 'el tipo'],
+            ['name', 'el nombre'],
+            ['number', 'el número'],
+            ['fact', 'el hecho'],
+            ['truth', 'la verdad'],
+            ['work', 'la obra'],
+          ],
+        },
+      ];
+
+      // Flattened view of every noun across every category - this is what
+      // the top-level "All" vocabulary option and the noun-category step's
+      // own "All" option both draw from.
+      const nouns = nounCategories.flatMap((category) => category.nouns);
+
+      // Verbs: 14 values per entry, in this order:
+      // [0] Spanish infinitive   [1] English translation
+      // [2] yo   [3] tú   [4] usted   [5] él   [6] ella
+      // [7] nosotros   [8] vosotros   [9] ustedes   [10] ellos   [11] ellas
+      // [12] present participle (used after "estar")
+      // [13] past participle (used after "haber")
+      //
+      // Transcribed from the supplied printable conjugation flashcards. A "*"
+      // prefix marks a value as irregular (stem change, spelling change, or a
+      // fully irregular root/participle) so it renders with a highlight.
+      const verbs = [
+        [
+          'haber',
+          'to have (past tense)',
+          '*he',
+          '*has',
+          '*ha',
+          '*ha',
+          '*ha',
+          '*hemos',
+          'habéis',
+          '*han',
+          '*han',
+          '*han',
+          'habiendo',
+          'habido',
+        ],
+        [
+          'ser',
+          'to be (always)',
+          '*soy',
+          '*eres',
+          '*es',
+          '*es',
+          '*es',
+          '*somos',
+          '*sois',
+          '*son',
+          '*son',
+          '*son',
+          'siendo',
+          'sido',
+        ],
+        [
+          'estar',
+          'to be (temporal)',
+          '*estoy',
+          '*estás',
+          '*está',
+          '*está',
+          '*está',
+          'estamos',
+          'estáis',
+          '*están',
+          '*están',
+          '*están',
+          'estando',
+          'estado',
+        ],
+        [
+          'ir',
+          'to go',
+          '*voy',
+          '*vas',
+          '*va',
+          '*va',
+          '*va',
+          '*vamos',
+          '*vais',
+          '*van',
+          '*van',
+          '*van',
+          '*yendo',
+          'ido',
+        ],
+        [
+          'venir',
+          'to come',
+          '*vengo',
+          '*vienes',
+          '*viene',
+          '*viene',
+          '*viene',
+          'venimos',
+          'venís',
+          '*vienen',
+          '*vienen',
+          '*vienen',
+          '*viniendo',
+          'venido',
+        ],
+        [
+          'dejar',
+          'to leave',
+          'dejo',
+          'dejas',
+          'deja',
+          'deja',
+          'deja',
+          'dejamos',
+          'dejáis',
+          'dejan',
+          'dejan',
+          'dejan',
+          'dejando',
+          'dejado',
+        ],
+        [
+          'tener',
+          'to have',
+          '*tengo',
+          '*tienes',
+          '*tiene',
+          '*tiene',
+          '*tiene',
+          'tenemos',
+          'tenéis',
+          '*tienen',
+          '*tienen',
+          '*tienen',
+          'teniendo',
+          'tenido',
+        ],
+        [
+          'vivir',
+          'to live',
+          'vivo',
+          'vives',
+          'vive',
+          'vive',
+          'vive',
+          'vivimos',
+          'vivís',
+          'viven',
+          'viven',
+          'viven',
+          'viviendo',
+          'vivido',
+        ],
+        [
+          'beber',
+          'to drink',
+          'bebo',
+          'bebes',
+          'bebe',
+          'bebe',
+          'bebe',
+          'bebemos',
+          'bebéis',
+          'beben',
+          'beben',
+          'beben',
+          'bebiendo',
+          'bebido',
+        ],
+        [
+          'comer',
+          'to eat',
+          'como',
+          'comes',
+          'come',
+          'come',
+          'come',
+          'comemos',
+          'coméis',
+          'comen',
+          'comen',
+          'comen',
+          'comiendo',
+          'comido',
+        ],
+        [
+          'poder',
+          'to be able',
+          '*puedo',
+          '*puedes',
+          '*puede',
+          '*puede',
+          '*puede',
+          'podemos',
+          'podéis',
+          '*pueden',
+          '*pueden',
+          '*pueden',
+          '*pudiendo',
+          'podido',
+        ],
+        [
+          'llamar',
+          'to be called',
+          'llamo',
+          'llamas',
+          'llama',
+          'llama',
+          'llama',
+          'llamamos',
+          'llamáis',
+          'llaman',
+          'llaman',
+          'llaman',
+          'llamando',
+          'llamado',
+        ],
+        [
+          'hacer',
+          'to make / to do',
+          '*hago',
+          'haces',
+          'hace',
+          'hace',
+          'hace',
+          'hacemos',
+          'hacéis',
+          'hacen',
+          'hacen',
+          'hacen',
+          'haciendo',
+          '*hecho',
+        ],
+        [
+          'andar',
+          'to walk',
+          'ando',
+          'andas',
+          'anda',
+          'anda',
+          'anda',
+          'andamos',
+          'andáis',
+          'andan',
+          'andan',
+          'andan',
+          'andando',
+          'andado',
+        ],
+        [
+          'correr',
+          'to run',
+          'corro',
+          'corres',
+          'corre',
+          'corre',
+          'corre',
+          'corremos',
+          'corréis',
+          'corren',
+          'corren',
+          'corren',
+          'corriendo',
+          'corrido',
+        ],
+        [
+          'decir',
+          'to say',
+          '*digo',
+          '*dices',
+          '*dice',
+          '*dice',
+          '*dice',
+          'decimos',
+          'decís',
+          '*dicen',
+          '*dicen',
+          '*dicen',
+          '*diciendo',
+          '*dicho',
+        ],
+        [
+          'saber',
+          'to know',
+          '*sé',
+          'sabes',
+          'sabe',
+          'sabe',
+          'sabe',
+          'sabemos',
+          'sabéis',
+          'saben',
+          'saben',
+          'saben',
+          'sabiendo',
+          'sabido',
+        ],
+        [
+          'pensar',
+          'to think',
+          '*pienso',
+          '*piensas',
+          '*piensa',
+          '*piensa',
+          '*piensa',
+          'pensamos',
+          'pensáis',
+          '*piensan',
+          '*piensan',
+          '*piensan',
+          'pensando',
+          'pensado',
+        ],
+
+        [
+          'dar',
+          'to give',
+          '*doy',
+          'das',
+          'da',
+          'da',
+          'da',
+          'damos',
+          'dais',
+          'dan',
+          'dan',
+          'dan',
+          'dando',
+          'dado',
+        ],
+        [
+          'tomar',
+          'to take',
+          'tomo',
+          'tomas',
+          'toma',
+          'toma',
+          'toma',
+          'tomamos',
+          'tomáis',
+          'toman',
+          'toman',
+          'toman',
+          'tomando',
+          'tomado',
+        ],
+        [
+          'querer',
+          'to want',
+          '*quiero',
+          '*quieres',
+          '*quiere',
+          '*quiere',
+          '*quiere',
+          'queremos',
+          'queréis',
+          '*quieren',
+          '*quieren',
+          '*quieren',
+          'queriendo',
+          'querido',
+        ],
+        [
+          'usar',
+          'to use',
+          'uso',
+          'usas',
+          'usa',
+          'usa',
+          'usa',
+          'usamos',
+          'usáis',
+          'usan',
+          'usan',
+          'usan',
+          'usando',
+          'usado',
+        ],
+        [
+          'nadar',
+          'to swim',
+          'nado',
+          'nadas',
+          'nada',
+          'nada',
+          'nada',
+          'nadamos',
+          'nadáis',
+          'nadan',
+          'nadan',
+          'nadan',
+          'nadando',
+          'nadado',
+        ],
+        [
+          'leer',
+          'to read',
+          'leo',
+          'lees',
+          'lee',
+          'lee',
+          'lee',
+          'leemos',
+          'leéis',
+          'leen',
+          'leen',
+          'leen',
+          '*leyendo',
+          '*leído',
+        ],
+        [
+          'escribir',
+          'to write',
+          'escribo',
+          'escribes',
+          'escribe',
+          'escribe',
+          'escribe',
+          'escribimos',
+          'escribís',
+          'escriben',
+          'escriben',
+          'escriben',
+          'escribiendo',
+          '*escrito',
+        ],
+        [
+          'trabajar',
+          'to work',
+          'trabajo',
+          'trabajas',
+          'trabaja',
+          'trabaja',
+          'trabaja',
+          'trabajamos',
+          'trabajáis',
+          'trabajan',
+          'trabajan',
+          'trabajan',
+          'trabajando',
+          'trabajado',
+        ],
+        [
+          'conducir',
+          'to drive',
+          '*conduzco',
+          'conduces',
+          'conduce',
+          'conduce',
+          'conduce',
+          'conducimos',
+          'conducís',
+          'conducen',
+          'conducen',
+          'conducen',
+          'conduciendo',
+          'conducido',
+        ],
+        [
+          'cocinar',
+          'to cook',
+          'cocino',
+          'cocinas',
+          'cocina',
+          'cocina',
+          'cocina',
+          'cocinamos',
+          'cocináis',
+          'cocinan',
+          'cocinan',
+          'cocinan',
+          'cocinando',
+          'cocinado',
+        ],
+        [
+          'dormir',
+          'to sleep',
+          '*duermo',
+          '*duermes',
+          '*duerme',
+          '*duerme',
+          '*duerme',
+          'dormimos',
+          'dormís',
+          '*duermen',
+          '*duermen',
+          '*duermen',
+          '*durmiendo',
+          'dormido',
+        ],
+        [
+          'hablar',
+          'to speak',
+          'hablo',
+          'hablas',
+          'habla',
+          'habla',
+          'habla',
+          'hablamos',
+          'habláis',
+          'hablan',
+          'hablan',
+          'hablan',
+          'hablando',
+          'hablado',
+        ],
+        [
+          'ver',
+          'to see',
+          'veo',
+          'ves',
+          've',
+          've',
+          've',
+          'vemos',
+          'veis',
+          'ven',
+          'ven',
+          'ven',
+          'viendo',
+          '*visto',
+        ],
+        [
+          'oír',
+          'to hear',
+          '*oigo',
+          '*oyes',
+          '*oye',
+          '*oye',
+          '*oye',
+          'oímos',
+          'oís',
+          '*oyen',
+          '*oyen',
+          '*oyen',
+          '*oyendo',
+          '*oído',
+        ],
+        [
+          'escuchar',
+          'to listen',
+          'escucho',
+          'escuchas',
+          'escucha',
+          'escucha',
+          'escucha',
+          'escuchamos',
+          'escucháis',
+          'escuchan',
+          'escuchan',
+          'escuchan',
+          'escuchando',
+          'escuchado',
+        ],
+        [
+          'mirar',
+          'to watch',
+          'miro',
+          'miras',
+          'mira',
+          'mira',
+          'mira',
+          'miramos',
+          'miráis',
+          'miran',
+          'miran',
+          'miran',
+          'mirando',
+          'mirado',
+        ],
+        [
+          'jugar',
+          'to play',
+          '*juego',
+          '*juegas',
+          '*juega',
+          '*juega',
+          '*juega',
+          'jugamos',
+          'jugáis',
+          '*juegan',
+          '*juegan',
+          '*juegan',
+          'jugando',
+          'jugado',
+        ],
+        [
+          'sacar',
+          'to take out',
+          'saco',
+          'sacas',
+          'saca',
+          'saca',
+          'saca',
+          'sacamos',
+          'sacáis',
+          'sacan',
+          'sacan',
+          'sacan',
+          'sacando',
+          'sacado',
+        ],
+
+        [
+          'sentir',
+          'to feel',
+          '*siento',
+          '*sientes',
+          '*siente',
+          '*siente',
+          '*siente',
+          'sentimos',
+          'sentís',
+          '*sienten',
+          '*sienten',
+          '*sienten',
+          '*sintiendo',
+          'sentido',
+        ],
+        [
+          'gustar',
+          'to like',
+          'gusto',
+          'gustas',
+          'gusta',
+          'gusta',
+          'gusta',
+          'gustamos',
+          'gustáis',
+          'gustan',
+          'gustan',
+          'gustan',
+          'gustando',
+          'gustado',
+        ],
+        [
+          'llevar',
+          'to wear / to carry',
+          'llevo',
+          'llevas',
+          'lleva',
+          'lleva',
+          'lleva',
+          'llevamos',
+          'lleváis',
+          'llevan',
+          'llevan',
+          'llevan',
+          'llevando',
+          'llevado',
+        ],
+        [
+          'comprar',
+          'to buy',
+          'compro',
+          'compras',
+          'compra',
+          'compra',
+          'compra',
+          'compramos',
+          'compráis',
+          'compran',
+          'compran',
+          'compran',
+          'comprando',
+          'comprado',
+        ],
+        [
+          'conocer',
+          'to meet up',
+          '*conozco',
+          'conoces',
+          'conoce',
+          'conoce',
+          'conoce',
+          'conocemos',
+          'conocéis',
+          'conocen',
+          'conocen',
+          'conocen',
+          'conociendo',
+          'conocido',
+        ],
+        [
+          'costar',
+          'to cost',
+          '*cuesto',
+          '*cuestas',
+          '*cuesta',
+          '*cuesta',
+          '*cuesta',
+          'costamos',
+          'costáis',
+          '*cuestan',
+          '*cuestan',
+          '*cuestan',
+          'costando',
+          'costado',
+        ],
+        [
+          'visitar',
+          'to visit',
+          'visito',
+          'visitas',
+          'visita',
+          'visita',
+          'visita',
+          'visitamos',
+          'visitáis',
+          'visitan',
+          'visitan',
+          'visitan',
+          'visitando',
+          'visitado',
+        ],
+        [
+          'oler',
+          'to smell',
+          '*huelo',
+          '*hueles',
+          '*huele',
+          '*huele',
+          '*huele',
+          'olemos',
+          'oléis',
+          '*huelen',
+          '*huelen',
+          '*huelen',
+          'oliendo',
+          'olido',
+        ],
+        [
+          'probar',
+          'to taste',
+          '*pruebo',
+          '*pruebas',
+          '*prueba',
+          '*prueba',
+          '*prueba',
+          'probamos',
+          'probáis',
+          '*prueban',
+          '*prueban',
+          '*prueban',
+          'probando',
+          'probado',
+        ],
+        [
+          'abrazar',
+          'to hug',
+          'abrazo',
+          'abrazas',
+          'abraza',
+          'abraza',
+          'abraza',
+          'abrazamos',
+          'abrazáis',
+          'abrazan',
+          'abrazan',
+          'abrazan',
+          'abrazando',
+          'abrazado',
+        ],
+        [
+          'besar',
+          'to kiss',
+          'beso',
+          'besas',
+          'besa',
+          'besa',
+          'besa',
+          'besamos',
+          'besáis',
+          'besan',
+          'besan',
+          'besan',
+          'besando',
+          'besado',
+        ],
+        [
+          'desayunar',
+          'to have breakfast',
+          'desayuno',
+          'desayunas',
+          'desayuna',
+          'desayuna',
+          'desayuna',
+          'desayunamos',
+          'desayunáis',
+          'desayunan',
+          'desayunan',
+          'desayunan',
+          'desayunando',
+          'desayunado',
+        ],
+        [
+          'cenar',
+          'to have dinner',
+          'ceno',
+          'cenas',
+          'cena',
+          'cena',
+          'cena',
+          'cenamos',
+          'cenáis',
+          'cenan',
+          'cenan',
+          'cenan',
+          'cenando',
+          'cenado',
+        ],
+        [
+          'despertar',
+          'to wake up',
+          '*despierto',
+          '*despiertas',
+          '*despierta',
+          '*despierta',
+          '*despierta',
+          'despertamos',
+          'despertáis',
+          '*despiertan',
+          '*despiertan',
+          '*despiertan',
+          'despertando',
+          'despertado',
+        ],
+        [
+          'cepillar',
+          'to brush',
+          'cepillo',
+          'cepillas',
+          'cepilla',
+          'cepilla',
+          'cepilla',
+          'cepillamos',
+          'cepilláis',
+          'cepillan',
+          'cepillan',
+          'cepillan',
+          'cepillando',
+          'cepillado',
+        ],
+        [
+          'disfrutar',
+          'to enjoy',
+          'disfruto',
+          'disfrutas',
+          'disfruta',
+          'disfruta',
+          'disfruta',
+          'disfrutamos',
+          'disfrutáis',
+          'disfrutan',
+          'disfrutan',
+          'disfrutan',
+          'disfrutando',
+          'disfrutado',
+        ],
+        [
+          'intentar',
+          'to try',
+          'intento',
+          'intentas',
+          'intenta',
+          'intenta',
+          'intenta',
+          'intentamos',
+          'intentáis',
+          'intentan',
+          'intentan',
+          'intentan',
+          'intentando',
+          'intentado',
+        ],
+        [
+          'desear',
+          'to wish',
+          'deseo',
+          'deseas',
+          'desea',
+          'desea',
+          'desea',
+          'deseamos',
+          'deseáis',
+          'desean',
+          'desean',
+          'desean',
+          'deseando',
+          'deseado',
+        ],
+
+        [
+          'esperar',
+          'to wait / to hope',
+          'espero',
+          'esperas',
+          'espera',
+          'espera',
+          'espera',
+          'esperamos',
+          'esperáis',
+          'esperan',
+          'esperan',
+          'esperan',
+          'esperando',
+          'esperado',
+        ],
+        [
+          'quedar',
+          'to remain / stay / arrange',
+          'quedo',
+          'quedas',
+          'queda',
+          'queda',
+          'queda',
+          'quedamos',
+          'quedáis',
+          'quedan',
+          'quedan',
+          'quedan',
+          'quedando',
+          'quedado',
+        ],
+        [
+          'llegar',
+          'to arrive',
+          'llego',
+          'llegas',
+          'llega',
+          'llega',
+          'llega',
+          'llegamos',
+          'llegáis',
+          'llegan',
+          'llegan',
+          'llegan',
+          'llegando',
+          'llegado',
+        ],
+        [
+          'bajar',
+          'to go down / descend',
+          'bajo',
+          'bajas',
+          'baja',
+          'baja',
+          'baja',
+          'bajamos',
+          'bajáis',
+          'bajan',
+          'bajan',
+          'bajan',
+          'bajando',
+          'bajado',
+        ],
+        [
+          'subir',
+          'to go up / climb / upload',
+          'subo',
+          'subes',
+          'sube',
+          'sube',
+          'sube',
+          'subimos',
+          'subís',
+          'suben',
+          'suben',
+          'suben',
+          'subiendo',
+          'subido',
+        ],
+        [
+          'girar',
+          'to turn / spin',
+          'giro',
+          'giras',
+          'gira',
+          'gira',
+          'gira',
+          'giramos',
+          'giráis',
+          'giran',
+          'giran',
+          'giran',
+          'girando',
+          'girado',
+        ],
+        [
+          'seguir',
+          'to follow / continue',
+          '*sigo',
+          '*sigues',
+          '*sigue',
+          '*sigue',
+          '*sigue',
+          'seguimos',
+          'seguís',
+          '*siguen',
+          '*siguen',
+          '*siguen',
+          '*siguiendo',
+          'seguido',
+        ],
+        [
+          'liderar',
+          'to lead',
+          'lidero',
+          'lideras',
+          'lidera',
+          'lidera',
+          'lidera',
+          'lideramos',
+          'lideráis',
+          'lideran',
+          'lideran',
+          'lideran',
+          'liderando',
+          'liderado',
+        ],
+        [
+          'mover',
+          'to move',
+          '*muevo',
+          '*mueves',
+          '*mueve',
+          '*mueve',
+          '*mueve',
+          'movemos',
+          'movéis',
+          '*mueven',
+          '*mueven',
+          '*mueven',
+          'moviendo',
+          'movido',
+        ],
+        [
+          'escalar',
+          'to climb',
+          'escalo',
+          'escalas',
+          'escala',
+          'escala',
+          'escala',
+          'escalamos',
+          'escaláis',
+          'escalan',
+          'escalan',
+          'escalan',
+          'escalando',
+          'escalado',
+        ],
+        [
+          'subir',
+          'to climb / go up',
+          'subo',
+          'subes',
+          'sube',
+          'sube',
+          'sube',
+          'subimos',
+          'subís',
+          'suben',
+          'suben',
+          'suben',
+          'subiendo',
+          'subido',
+        ],
+        [
+          'caer',
+          'to fall',
+          '*caigo',
+          'caes',
+          'cae',
+          'cae',
+          'cae',
+          'caemos',
+          'caéis',
+          'caen',
+          'caen',
+          'caen',
+          '*cayendo',
+          '*caído',
+        ],
+        [
+          'alcanzar',
+          'to reach',
+          'alcanzo',
+          'alcanzas',
+          'alcanza',
+          'alcanza',
+          'alcanza',
+          'alcanzamos',
+          'alcanzáis',
+          'alcanzan',
+          'alcanzan',
+          'alcanzan',
+          'alcanzando',
+          'alcanzado',
+        ],
+        [
+          'preguntar',
+          'to ask',
+          'pregunto',
+          'preguntas',
+          'pregunta',
+          'pregunta',
+          'pregunta',
+          'preguntamos',
+          'preguntáis',
+          'preguntan',
+          'preguntan',
+          'preguntan',
+          'preguntando',
+          'preguntado',
+        ],
+        [
+          'conversar',
+          'to converse',
+          'converso',
+          'conversas',
+          'conversa',
+          'conversa',
+          'conversa',
+          'conversamos',
+          'conversáis',
+          'conversan',
+          'conversan',
+          'conversan',
+          'conversando',
+          'conversado',
+        ],
+        [
+          'mostrar',
+          'to show',
+          '*muestro',
+          '*muestras',
+          '*muestra',
+          '*muestra',
+          '*muestra',
+          'mostramos',
+          'mostráis',
+          '*muestran',
+          '*muestran',
+          '*muestran',
+          'mostrando',
+          'mostrado',
+        ],
+        [
+          'informar',
+          'to report',
+          'informo',
+          'informas',
+          'informa',
+          'informa',
+          'informa',
+          'informamos',
+          'informáis',
+          'informan',
+          'informan',
+          'informan',
+          'informando',
+          'informado',
+        ],
+        [
+          'sugerir',
+          'to suggest',
+          '*sugiero',
+          '*sugieres',
+          '*sugiere',
+          '*sugiere',
+          '*sugiere',
+          'sugerimos',
+          'sugerís',
+          '*sugieren',
+          '*sugieren',
+          '*sugieren',
+          '*sugiriendo',
+          'sugerido',
+        ],
+
+        [
+          'encontrar',
+          'to find',
+          '*encuentro',
+          '*encuentras',
+          '*encuentra',
+          '*encuentra',
+          '*encuentra',
+          'encontramos',
+          'encontráis',
+          '*encuentran',
+          '*encuentran',
+          '*encuentran',
+          'encontrando',
+          'encontrado',
+        ],
+        [
+          'parecer',
+          'to seem',
+          '*parezco',
+          'pareces',
+          'parece',
+          'parece',
+          'parece',
+          'parecemos',
+          'parecéis',
+          'parecen',
+          'parecen',
+          'parecen',
+          'pareciendo',
+          'parecido',
+        ],
+        [
+          'creer',
+          'to believe',
+          'creo',
+          'crees',
+          'cree',
+          'cree',
+          'cree',
+          'creemos',
+          'creéis',
+          'creen',
+          'creen',
+          'creen',
+          '*creyendo',
+          '*creído',
+        ],
+        [
+          'considerar',
+          'to consider',
+          'considero',
+          'consideras',
+          'considera',
+          'considera',
+          'considera',
+          'consideramos',
+          'consideráis',
+          'consideran',
+          'consideran',
+          'consideran',
+          'considerando',
+          'considerado',
+        ],
+        [
+          'entender',
+          'to understand',
+          '*entiendo',
+          '*entiendes',
+          '*entiende',
+          '*entiende',
+          '*entiende',
+          'entendemos',
+          'entendéis',
+          '*entienden',
+          '*entienden',
+          '*entienden',
+          'entendiendo',
+          'entendido',
+        ],
+        [
+          'recordar',
+          'to remember',
+          '*recuerdo',
+          '*recuerdas',
+          '*recuerda',
+          '*recuerda',
+          '*recuerda',
+          'recordamos',
+          'recordáis',
+          '*recuerdan',
+          '*recuerdan',
+          '*recuerdan',
+          'recordando',
+          'recordado',
+        ],
+        [
+          'aparecer',
+          'to appear',
+          '*aparezco',
+          'apareces',
+          'aparece',
+          'aparece',
+          'aparece',
+          'aparecemos',
+          'aparecéis',
+          'aparecen',
+          'aparecen',
+          'aparecen',
+          'apareciendo',
+          'aparecido',
+        ],
+        [
+          'obtener',
+          'to get',
+          '*obtengo',
+          '*obtienes',
+          '*obtiene',
+          '*obtiene',
+          '*obtiene',
+          'obtenemos',
+          'obtenéis',
+          '*obtienen',
+          '*obtienen',
+          '*obtienen',
+          'obteniendo',
+          'obtenido',
+        ],
+        [
+          'mantener',
+          'to keep',
+          '*mantengo',
+          '*mantienes',
+          '*mantiene',
+          '*mantiene',
+          '*mantiene',
+          'mantenemos',
+          'mantenéis',
+          '*mantienen',
+          '*mantienen',
+          '*mantienen',
+          'manteniendo',
+          'mantenido',
+        ],
+        [
+          'sostener',
+          'to hold',
+          '*sostengo',
+          '*sostienes',
+          '*sostiene',
+          '*sostiene',
+          '*sostiene',
+          'sostenemos',
+          'sostenéis',
+          '*sostienen',
+          '*sostienen',
+          '*sostienen',
+          'sosteniendo',
+          'sostenido',
+        ],
+        [
+          'traer',
+          'to bring',
+          '*traigo',
+          'traes',
+          'trae',
+          'trae',
+          'trae',
+          'traemos',
+          'traéis',
+          'traen',
+          'traen',
+          'traen',
+          '*trayendo',
+          '*traído',
+        ],
+        [
+          'proveer',
+          'to provide',
+          'proveo',
+          'provees',
+          'provee',
+          'provee',
+          'provee',
+          'proveemos',
+          'proveéis',
+          'proveen',
+          'proveen',
+          'proveen',
+          '*proveyendo',
+          '*proveído',
+        ],
+        [
+          'ofrecer',
+          'to offer',
+          '*ofrezco',
+          'ofreces',
+          'ofrece',
+          'ofrece',
+          'ofrece',
+          'ofrecemos',
+          'ofrecéis',
+          'ofrecen',
+          'ofrecen',
+          'ofrecen',
+          'ofreciendo',
+          'ofrecido',
+        ],
+        [
+          'convertirse',
+          'to become',
+          '*me convierto',
+          '*te conviertes',
+          '*se convierte',
+          '*se convierte',
+          '*se convierte',
+          'nos convertimos',
+          'os convertís',
+          '*se convierten',
+          '*se convierten',
+          '*se convierten',
+          '*convirtiéndose',
+          'convertido',
+        ],
+        [
+          'empezar',
+          'to begin',
+          '*empiezo',
+          '*empiezas',
+          '*empieza',
+          '*empieza',
+          '*empieza',
+          'empezamos',
+          'empezáis',
+          '*empiezan',
+          '*empiezan',
+          '*empiezan',
+          'empezando',
+          'empezado',
+        ],
+        [
+          'cambiar',
+          'to change',
+          'cambio',
+          'cambias',
+          'cambia',
+          'cambia',
+          'cambia',
+          'cambiamos',
+          'cambiáis',
+          'cambian',
+          'cambian',
+          'cambian',
+          'cambiando',
+          'cambiado',
+        ],
+        [
+          'crecer',
+          'to grow',
+          '*crezco',
+          'creces',
+          'crece',
+          'crece',
+          'crece',
+          'crecemos',
+          'crecéis',
+          'crecen',
+          'crecen',
+          'crecen',
+          'creciendo',
+          'crecido',
+        ],
+        [
+          'construir',
+          'to build',
+          '*construyo',
+          '*construyes',
+          '*construye',
+          '*construye',
+          '*construye',
+          'construimos',
+          'construís',
+          '*construyen',
+          '*construyen',
+          '*construyen',
+          '*construyendo',
+          'construido',
+        ],
+
+        [
+          'levantar',
+          'to raise',
+          'levanto',
+          'levantas',
+          'levanta',
+          'levanta',
+          'levanta',
+          'levantamos',
+          'levantáis',
+          'levantan',
+          'levantan',
+          'levantan',
+          'levantando',
+          'levantado',
+        ],
+        [
+          'necesitar',
+          'to need',
+          'necesito',
+          'necesitas',
+          'necesita',
+          'necesita',
+          'necesita',
+          'necesitamos',
+          'necesitáis',
+          'necesitan',
+          'necesitan',
+          'necesitan',
+          'necesitando',
+          'necesitado',
+        ],
+        [
+          'ayudar',
+          'to help',
+          'ayudo',
+          'ayudas',
+          'ayuda',
+          'ayuda',
+          'ayuda',
+          'ayudamos',
+          'ayudáis',
+          'ayudan',
+          'ayudan',
+          'ayudan',
+          'ayudando',
+          'ayudado',
+        ],
+        [
+          'permitir',
+          'to allow',
+          'permito',
+          'permites',
+          'permite',
+          'permite',
+          'permite',
+          'permitimos',
+          'permitís',
+          'permiten',
+          'permiten',
+          'permiten',
+          'permitiendo',
+          'permitido',
+        ],
+        [
+          'requerir',
+          'to require',
+          '*requiero',
+          '*requieres',
+          '*requiere',
+          '*requiere',
+          '*requiere',
+          'requerimos',
+          'requerís',
+          '*requieren',
+          '*requieren',
+          '*requieren',
+          '*requiriendo',
+          'requerido',
+        ],
+        [
+          'decidir',
+          'to decide',
+          'decido',
+          'decides',
+          'decide',
+          'decide',
+          'decide',
+          'decidimos',
+          'decidís',
+          'deciden',
+          'deciden',
+          'deciden',
+          'decidiendo',
+          'decidido',
+        ],
+        [
+          'poner',
+          'to put',
+          '*pongo',
+          'pones',
+          'pone',
+          'pone',
+          'pone',
+          'ponemos',
+          'ponéis',
+          'ponen',
+          'ponen',
+          'ponen',
+          'poniendo',
+          '*puesto',
+        ],
+        [
+          'parar',
+          'to stop',
+          'paro',
+          'paras',
+          'para',
+          'para',
+          'para',
+          'paramos',
+          'paráis',
+          'paran',
+          'paran',
+          'paran',
+          'parando',
+          'parado',
+        ],
+        [
+          'cortar',
+          'to cut',
+          'corto',
+          'cortas',
+          'corta',
+          'corta',
+          'corta',
+          'cortamos',
+          'cortáis',
+          'cortan',
+          'cortan',
+          'cortan',
+          'cortando',
+          'cortado',
+        ],
+        [
+          'matar',
+          'to kill',
+          'mato',
+          'matas',
+          'mata',
+          'mata',
+          'mata',
+          'matamos',
+          'matáis',
+          'matan',
+          'matan',
+          'matan',
+          'matando',
+          'matado',
+        ],
+        [
+          'morir',
+          'to die',
+          '*muero',
+          '*mueres',
+          '*muere',
+          '*muere',
+          '*muere',
+          'morimos',
+          'morís',
+          '*mueren',
+          '*mueren',
+          '*mueren',
+          '*muriendo',
+          '*muerto',
+        ],
+        [
+          'enviar',
+          'to send',
+          '*envío',
+          '*envías',
+          '*envía',
+          '*envía',
+          '*envía',
+          'enviamos',
+          'enviáis',
+          '*envían',
+          '*envían',
+          '*envían',
+          'enviando',
+          'enviado',
+        ],
+        [
+          'recibir',
+          'to receive',
+          'recibo',
+          'recibes',
+          'recibe',
+          'recibe',
+          'recibe',
+          'recibimos',
+          'recibís',
+          'reciben',
+          'reciben',
+          'reciben',
+          'recibiendo',
+          'recibido',
+        ],
+        [
+          'aprender',
+          'to learn',
+          'aprendo',
+          'aprendes',
+          'aprende',
+          'aprende',
+          'aprende',
+          'aprendemos',
+          'aprendéis',
+          'aprenden',
+          'aprenden',
+          'aprenden',
+          'aprendiendo',
+          'aprendido',
+        ],
+        [
+          'enseñar',
+          'to teach',
+          'enseño',
+          'enseñas',
+          'enseña',
+          'enseña',
+          'enseña',
+          'enseñamos',
+          'enseñáis',
+          'enseñan',
+          'enseñan',
+          'enseñan',
+          'enseñando',
+          'enseñado',
+        ],
+        [
+          'significar',
+          'to mean',
+          'significo',
+          'significas',
+          'significa',
+          'significa',
+          'significa',
+          'significamos',
+          'significáis',
+          'significan',
+          'significan',
+          'significan',
+          'significando',
+          'significado',
+        ],
+        [
+          'amar',
+          'to love',
+          'amo',
+          'amas',
+          'ama',
+          'ama',
+          'ama',
+          'amamos',
+          'amáis',
+          'aman',
+          'aman',
+          'aman',
+          'amando',
+          'amado',
+        ],
+        [
+          'pagar',
+          'to pay',
+          'pago',
+          'pagas',
+          'paga',
+          'paga',
+          'paga',
+          'pagamos',
+          'pagáis',
+          'pagan',
+          'pagan',
+          'pagan',
+          'pagando',
+          'pagado',
+        ],
+
+        [
+          'incluir',
+          'to include',
+          '*incluyo',
+          '*incluyes',
+          '*incluye',
+          '*incluye',
+          '*incluye',
+          'incluimos',
+          'incluís',
+          '*incluyen',
+          '*incluyen',
+          '*incluyen',
+          '*incluyendo',
+          'incluido',
+        ],
+        [
+          'excluir',
+          'to exclude',
+          '*excluyo',
+          '*excluyes',
+          '*excluye',
+          '*excluye',
+          '*excluye',
+          'excluimos',
+          'excluís',
+          '*excluyen',
+          '*excluyen',
+          '*excluyen',
+          '*excluyendo',
+          'excluido',
+        ],
+        [
+          'continuar',
+          'to continue',
+          '*continúo',
+          '*continúas',
+          '*continúa',
+          '*continúa',
+          '*continúa',
+          'continuamos',
+          'continuáis',
+          '*continúan',
+          '*continúan',
+          '*continúan',
+          'continuando',
+          'continuado',
+        ],
+        [
+          'parar',
+          'to stop',
+          'paro',
+          'paras',
+          'para',
+          'para',
+          'para',
+          'paramos',
+          'paráis',
+          'paran',
+          'paran',
+          'paran',
+          'parando',
+          'parado',
+        ],
+        [
+          'establecer',
+          'to set',
+          '*establezco',
+          'estableces',
+          'establece',
+          'establece',
+          'establece',
+          'establecemos',
+          'establecéis',
+          'establecen',
+          'establecen',
+          'establecen',
+          'estableciendo',
+          'establecido',
+        ],
+        [
+          'añadir',
+          'to add',
+          'añado',
+          'añades',
+          'añade',
+          'añade',
+          'añade',
+          'añadimos',
+          'añadís',
+          'añaden',
+          'añaden',
+          'añaden',
+          'añadiendo',
+          'añadido',
+        ],
+        [
+          'quitar',
+          'to remove',
+          'quito',
+          'quitas',
+          'quita',
+          'quita',
+          'quita',
+          'quitamos',
+          'quitáis',
+          'quitan',
+          'quitan',
+          'quitan',
+          'quitando',
+          'quitado',
+        ],
+        [
+          'gastar',
+          'to spend',
+          'gasto',
+          'gastas',
+          'gasta',
+          'gasta',
+          'gasta',
+          'gastamos',
+          'gastáis',
+          'gastan',
+          'gastan',
+          'gastan',
+          'gastando',
+          'gastado',
+        ],
+        [
+          'abrir',
+          'to open',
+          'abro',
+          'abres',
+          'abre',
+          'abre',
+          'abre',
+          'abrimos',
+          'abrís',
+          'abren',
+          'abren',
+          'abren',
+          'abriendo',
+          '*abierto',
+        ],
+        [
+          'cerrar',
+          'to close',
+          '*cierro',
+          '*cierras',
+          '*cierra',
+          '*cierra',
+          '*cierra',
+          'cerramos',
+          'cerráis',
+          '*cierran',
+          '*cierran',
+          '*cierran',
+          'cerrando',
+          'cerrado',
+        ],
+        [
+          'ganar',
+          'to win',
+          'gano',
+          'ganas',
+          'gana',
+          'gana',
+          'gana',
+          'ganamos',
+          'ganáis',
+          'ganan',
+          'ganan',
+          'ganan',
+          'ganando',
+          'ganado',
+        ],
+        [
+          'perder',
+          'to lose',
+          '*pierdo',
+          '*pierdes',
+          '*pierde',
+          '*pierde',
+          '*pierde',
+          'perdemos',
+          'perdéis',
+          '*pierden',
+          '*pierden',
+          '*pierden',
+          'perdiendo',
+          'perdido',
+        ],
+        [
+          'servir',
+          'to serve',
+          '*sirvo',
+          '*sirves',
+          '*sirve',
+          '*sirve',
+          '*sirve',
+          'servimos',
+          'servís',
+          '*sirven',
+          '*sirven',
+          '*sirven',
+          '*sirviendo',
+          'servido',
+        ],
+        [
+          'pasar',
+          'to pass',
+          'paso',
+          'pasas',
+          'pasa',
+          'pasa',
+          'pasa',
+          'pasamos',
+          'pasáis',
+          'pasan',
+          'pasan',
+          'pasan',
+          'pasando',
+          'pasado',
+        ],
+        [
+          'vender',
+          'to sell',
+          'vendo',
+          'vendes',
+          'vende',
+          'vende',
+          'vende',
+          'vendemos',
+          'vendéis',
+          'venden',
+          'venden',
+          'venden',
+          'vendiendo',
+          'vendido',
+        ],
+        [
+          'suceder',
+          'to happen',
+          'sucedo',
+          'sucedes',
+          'sucede',
+          'sucede',
+          'sucede',
+          'sucedemos',
+          'sucedéis',
+          'suceden',
+          'suceden',
+          'suceden',
+          'sucediendo',
+          'sucedido',
+        ],
+        [
+          'permanecer',
+          'to remain',
+          '*permanezco',
+          'permaneces',
+          'permanece',
+          'permanece',
+          'permanece',
+          'permanecemos',
+          'permanecéis',
+          'permanecen',
+          'permanecen',
+          'permanecen',
+          'permaneciendo',
+          'permanecido',
+        ],
+        [
+          'tirar',
+          'to pull',
+          'tiro',
+          'tiras',
+          'tira',
+          'tira',
+          'tira',
+          'tiramos',
+          'tiráis',
+          'tiran',
+          'tiran',
+          'tiran',
+          'tirando',
+          'tirado',
+        ],
+      ];
+
+      // =========================================================================
+      // Application state
+      // =========================================================================
+
+      const state = {
+        category: null,
+        nounCategory: null, // only meaningful when category === "nouns"
+        adjectiveCategory: null, // only meaningful when category === "adjectives"
+        language: null,
+        deck: [],
+        index: 0,
+        activeIndex: 0, // which of state.slots is currently on top / interactive
+        busy: false,
+      };
+
+      const COLOR_CYCLE = ['red', 'green', 'blue', 'purple'];
+      const ACCENT_COLORS = {
+        red: '#ad4f49',
+        green: '#3f7d5c',
+        blue: '#3f5fa0',
+        purple: '#6d4f92',
+      };
+
+      // Colour cycling is derived from a card's position in the deck rather than
+      // a running counter, so the "next" card can be pre-rendered with its final
+      // colour already correct.
+      function colorForIndex(index) {
+        return ACCENT_COLORS[COLOR_CYCLE[index % COLOR_CYCLE.length]];
+      }
+
+      function makeSlot(rootEl) {
+        return {
+          root: rootEl,
+          inner: rootEl.querySelector('.flip-card-inner'),
+          front: rootEl.querySelector('.card-front'),
+          back: rootEl.querySelector('.card-back'),
+        };
+      }
+
+      const el = {
+        setupScreen: document.getElementById('setup-screen'),
+        sessionScreen: document.getElementById('session-screen'),
+        completeScreen: document.getElementById('complete-screen'),
+        stepCategory: document.getElementById('step-category'),
+        stepNounCategory: document.getElementById('step-noun-category'),
+        stepAdjectiveCategory: document.getElementById(
+          'step-adjective-category',
+        ),
+        stepLanguage: document.getElementById('step-language'),
+        progress: document.getElementById('progress'),
+        completeCount: document.getElementById('complete-count'),
+        restartButton: document.getElementById('restart-button'),
+        replayButton: document.getElementById('replay-button'),
+        stackCard: document.getElementById('stack-card'),
+        setupBackButton: document.getElementById('setup-back-button'),
+        sessionBackButton: document.getElementById('session-back-button'),
+      };
+
+      // Two physical card elements that swap the "active" (top, interactive) and
+      // "next" (underneath, already rendered) roles - see promoteNextToActive().
+      state.slots = [
+        makeSlot(document.getElementById('card-a')),
+        makeSlot(document.getElementById('card-b')),
+      ];
+
+      function activeSlot() {
+        return state.slots[state.activeIndex];
+      }
+      function nextSlot() {
+        return state.slots[1 - state.activeIndex];
+      }
+
+      // =========================================================================
+      // Setup / session creation
+      // =========================================================================
+
+      function selectOption(button, groupSelector) {
+        document.querySelectorAll(groupSelector).forEach((btn) => {
+          btn.classList.remove('is-selected');
+          btn.setAttribute('aria-pressed', 'false');
+        });
+        button.classList.add('is-selected');
+        button.setAttribute('aria-pressed', 'true');
+      }
+
+      const SETUP_STEPS = [
+        el.stepCategory,
+        el.stepNounCategory,
+        el.stepAdjectiveCategory,
+        el.stepLanguage,
+      ];
+
+      // Shows exactly one setup step, hiding the rest, focuses its first
+      // option, and shows/hides the back button (nothing to go back to from
+      // the very first step). Every setup-step transition - forward or via
+      // the back button - goes through this one place.
+      function showSetupStep(stepEl) {
+        SETUP_STEPS.forEach((step) => {
+          step.hidden = step !== stepEl;
+        });
+        el.setupBackButton.hidden = stepEl === el.stepCategory;
+        const firstOption = stepEl.querySelector('.option-card');
+        if (firstOption) firstOption.focus();
+      }
+
+      function onCategorySelect(event) {
+        const button = event.currentTarget;
+        selectOption(button, '#step-category .option-card');
+        state.category = button.dataset.category;
+
+        // "Nouns" and "Adjectives" each get an extra step to pick which
+        // category to practice; every other top-level category (including
+        // "All", which covers everything anyway) skips straight to the
+        // language step.
+        if (state.category === 'nouns') {
+          state.adjectiveCategory = null;
+          showSetupStep(el.stepNounCategory);
+        } else if (state.category === 'adjectives') {
+          state.nounCategory = null;
+          showSetupStep(el.stepAdjectiveCategory);
+        } else {
+          state.nounCategory = null;
+          state.adjectiveCategory = null;
+          showSetupStep(el.stepLanguage);
+        }
+      }
+
+      function onNounCategorySelect(event) {
+        const button = event.currentTarget;
+        selectOption(button, '#step-noun-category .option-card');
+        state.nounCategory = button.dataset.nounCategory;
+        showSetupStep(el.stepLanguage);
+      }
+
+      function onAdjectiveCategorySelect(event) {
+        const button = event.currentTarget;
+        selectOption(button, '#step-adjective-category .option-card');
+        state.adjectiveCategory = button.dataset.adjectiveCategory;
+        showSetupStep(el.stepLanguage);
+      }
+
+      function onLanguageSelect(event) {
+        const button = event.currentTarget;
+        selectOption(button, '#step-language .option-card');
+        state.language = button.dataset.language;
+        startSession();
+      }
+
+      // Steps backward exactly one step from wherever the setup flow
+      // currently is - the language step goes back to whichever category
+      // step preceded it (or straight to the top-level step, for
+      // verbs/adjectives-less paths), and either category step goes back to
+      // the top-level step.
+      function onSetupBack() {
+        if (!el.stepLanguage.hidden) {
+          if (state.category === 'nouns') showSetupStep(el.stepNounCategory);
+          else if (state.category === 'adjectives')
+            showSetupStep(el.stepAdjectiveCategory);
+          else showSetupStep(el.stepCategory);
+        } else if (
+          !el.stepNounCategory.hidden ||
+          !el.stepAdjectiveCategory.hidden
+        ) {
+          showSetupStep(el.stepCategory);
+        }
+      }
+
+      function resetSetupSelections() {
+        document.querySelectorAll('.option-card.is-selected').forEach((btn) => {
+          btn.classList.remove('is-selected');
+          btn.setAttribute('aria-pressed', 'false');
+        });
+        state.nounCategory = null;
+        state.adjectiveCategory = null;
+        showSetupStep(el.stepCategory);
+      }
+
+      // Builds an "All" button plus one button per category (labelled with
+      // its emoji + title) into the given step, wiring each up to
+      // onSelect. Shared by the noun- and adjective-category steps.
+      function populateCategoryOptions(
+        stepEl,
+        categories,
+        datasetKey,
+        onSelect,
+      ) {
+        const grid = stepEl.querySelector('.option-grid');
+
+        const allButton = document.createElement('button');
+        allButton.type = 'button';
+        allButton.className = 'option-card';
+        allButton.dataset[datasetKey] = 'all';
+        allButton.setAttribute('aria-pressed', 'false');
+        allButton.textContent = 'All';
+        allButton.addEventListener('click', onSelect);
+        grid.appendChild(allButton);
+
+        categories.forEach((category, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'option-card';
+          button.dataset[datasetKey] = String(index);
+          button.setAttribute('aria-pressed', 'false');
+          button.textContent = `${category.emoji} ${category.title}`;
+          button.addEventListener('click', onSelect);
+          grid.appendChild(button);
+        });
+      }
+
+      populateCategoryOptions(
+        el.stepNounCategory,
+        nounCategories,
+        'nounCategory',
+        onNounCategorySelect,
+      );
+      populateCategoryOptions(
+        el.stepAdjectiveCategory,
+        adjectiveCategories,
+        'adjectiveCategory',
+        onAdjectiveCategorySelect,
+      );
+
+      // Resolves which nouns a "nouns"-only session should draw from, based
+      // on the noun-category step's selection ("all", or a nounCategories
+      // index).
+      function getSelectedNounSource() {
+        if (!state.nounCategory || state.nounCategory === 'all') return nouns;
+        const category = nounCategories[Number(state.nounCategory)];
+        return category ? category.nouns : nouns;
+      }
+
+      // Resolves which adjectives an "adjectives"-only session should draw
+      // from, based on the adjective-category step's selection ("all", or an
+      // adjectiveCategories index).
+      function getSelectedAdjectiveSource() {
+        if (!state.adjectiveCategory || state.adjectiveCategory === 'all')
+          return adjectives;
+        const category = adjectiveCategories[Number(state.adjectiveCategory)];
+        return category ? category.adjectives : adjectives;
+      }
+
+      function startSession() {
+        const sourceCards = buildSourceCards(state.category);
+        const shuffled = shuffleDeck(sourceCards);
+        state.deck = assignStartSides(shuffled, state.language);
+        state.index = 0;
+        state.activeIndex = 0;
+        state.busy = false;
+
+        showScreen('session');
+
+        // Instantly settle both physical cards before loading content into them,
+        // so nothing appears to animate in from a stale position.
+        state.slots.forEach((slot) => {
+          slot.root.classList.add('no-anim');
+          slot.root.classList.remove(
+            'flying',
+            'snap-back',
+            'dragging',
+            'is-next',
+          );
+          slot.root.style.transform = '';
+          slot.root.style.opacity = '1';
+        });
+
+        const active = activeSlot();
+        applyCardToSlot(
+          active,
+          state.deck[state.index],
+          colorForIndex(state.index),
+        );
+        active.root.setAttribute('tabindex', '0');
+        active.root.setAttribute('aria-hidden', 'false');
+        updateProgressAndAria();
+        renderNextPreview();
+
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            state.slots.forEach((slot) =>
+              slot.root.classList.remove('no-anim'),
+            );
+          }),
+        );
+
+        active.root.focus();
+      }
+
+      // =========================================================================
+      // Deck generation
+      // =========================================================================
+
+      // Fisher-Yates shuffle. Returns a new array; never mutates the source.
+      function shuffleDeck(source) {
+        const deck = source.slice();
+        for (let i = deck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        return deck;
+      }
+
+      function toAdjectiveCard(entry) {
+        return { type: 'adjective', english: entry[0], spanish: entry[1] };
+      }
+
+      function toNounCard(entry) {
+        return { type: 'noun', english: entry[0], spanish: entry[1] };
+      }
+
+      function toVerbCard(entry) {
+        const [
+          spanish,
+          english,
+          yo,
+          tu,
+          usted,
+          el_,
+          ella,
+          nosotros,
+          vosotros,
+          ustedes,
+          ellos,
+          ellas,
+          gerund,
+          pastParticiple,
+        ] = entry;
+        return {
+          type: 'verb',
+          english,
+          spanish,
+          conjugations: {
+            yo,
+            tu,
+            usted,
+            el: el_,
+            ella,
+            nosotros,
+            vosotros,
+            ustedes,
+            ellos,
+            ellas,
+            gerund,
+            pastParticiple,
+          },
+        };
+      }
+
+      // Converts the selected vocabulary category into the unified card model
+      // shared by the swipe/deck system, regardless of card type.
+      function buildSourceCards(category) {
+        let cards = [];
+        if (category === 'verbs' || category === 'all')
+          cards = cards.concat(verbs.map(toVerbCard));
+        if (category === 'nouns') {
+          cards = cards.concat(getSelectedNounSource().map(toNounCard));
+        } else if (category === 'all') {
+          cards = cards.concat(nouns.map(toNounCard));
+        }
+        if (category === 'adjectives') {
+          cards = cards.concat(
+            getSelectedAdjectiveSource().map(toAdjectiveCard),
+          );
+        } else if (category === 'all') {
+          cards = cards.concat(adjectives.map(toAdjectiveCard));
+        }
+        return cards;
+      }
+
+      function assignStartSides(cards, language) {
+        return cards.map((card) => {
+          let startSide;
+          if (language === 'spanish') startSide = 'spanish';
+          else if (language === 'english') startSide = 'english';
+          else startSide = Math.random() < 0.5 ? 'spanish' : 'english'; // "mix" - decided per card
+          return Object.assign({}, card, { startSide });
+        });
+      }
+
+      // =========================================================================
+      // Card rendering
+      // =========================================================================
+
+      function escapeHtml(value) {
+        return String(value).replace(
+          /[&<>"']/g,
+          (ch) =>
+            ({
+              '&': '&amp;',
+              '<': '&lt;',
+              '>': '&gt;',
+              '"': '&quot;',
+              "'": '&#39;',
+            })[ch],
+        );
+      }
+
+      // Reusable irregular-entry marker: a leading "*" flags a value as
+      // irregular. Works for any vocabulary type's field values.
+      function parseIrregular(raw) {
+        const trimmed = String(raw).trim();
+        const irregular = trimmed.startsWith('*');
+        return {
+          text: irregular ? trimmed.slice(1).trim() : trimmed,
+          irregular,
+        };
+      }
+
+      function irregularSpan(raw) {
+        const { text, irregular } = parseIrregular(raw);
+        const className = irregular ? 'irregular' : '';
+        const srNote = irregular
+          ? '<span class="sr-only"> (irregular)</span>'
+          : '';
+        return `<span class="${className}">${escapeHtml(text)}</span>${srNote}`;
+      }
+
+      // Adjectives and nouns render identically: just the direct translation.
+      function renderEnglishSide(card) {
+        const word =
+          card.type === 'verb' ? card.english.toUpperCase() : card.english;
+        return `<p class="card-word">${escapeHtml(word)}</p>`;
+      }
+
+      function renderSpanishSide(card) {
+        if (card.type === 'verb') return renderVerbTable(card);
+        return `<p class="card-word">${escapeHtml(card.spanish)}</p>`;
+      }
+
+      function verbCell(pronoun, value) {
+        return `${escapeHtml(pronoun)} ${irregularSpan(value)}`;
+      }
+
+      function renderVerbTable(card) {
+        const c = card.conjugations;
+        const rows = [
+          ['yo', c.yo, 'nosotros', c.nosotros],
+          ['tú', c.tu, 'vosotros', c.vosotros],
+          ['usted', c.usted, 'ustedes', c.ustedes],
+          ['él', c.el, 'ellos', c.ellos],
+          ['ella', c.ella, 'ellas', c.ellas],
+          ['estar', c.gerund, 'haber', c.pastParticiple],
+        ];
+        const body = rows
+          .map(
+            ([l1, v1, l2, v2]) =>
+              `<tr><td>${verbCell(l1, v1)}</td><td>${verbCell(l2, v2)}</td></tr>`,
+          )
+          .join('');
+        // The header names the verb in Spanish - the table below it is entirely
+        // Spanish conjugations, so the header stays in Spanish too.
+        return `<table class="verb-table"><thead><tr><th colspan="2">${escapeHtml(card.spanish)}</th></tr></thead><tbody>${body}</tbody></table>`;
+      }
+
+      function applyCardToSlot(slot, card, colorHex) {
+        slot.inner.style.setProperty('--word-color', colorHex);
+        const frontIsSpanish = card.startSide === 'spanish';
+        slot.front.innerHTML = frontIsSpanish
+          ? renderSpanishSide(card)
+          : renderEnglishSide(card);
+        slot.back.innerHTML = frontIsSpanish
+          ? renderEnglishSide(card)
+          : renderSpanishSide(card);
+        slot.inner.classList.remove('is-flipped');
+      }
+
+      function updateProgressAndAria() {
+        const card = state.deck[state.index];
+        el.progress.textContent = `Card ${state.index + 1} of ${state.deck.length}`;
+        const frontIsSpanish = card.startSide === 'spanish';
+        activeSlot().root.setAttribute(
+          'aria-label',
+          `Flashcard ${state.index + 1} of ${state.deck.length}. Showing the ${frontIsSpanish ? 'Spanish' : 'English'} side. Press space or click to flip, an arrow key or a swipe to continue.`,
+        );
+      }
+
+      // Renders the upcoming card into the "next" slot, already sitting in the
+      // stack position underneath the active card, so its content is visible the
+      // instant the active card starts moving rather than popping in afterwards.
+      function renderNextPreview() {
+        const slot = nextSlot();
+        const nextCard = state.deck[state.index + 1];
+
+        slot.root.classList.add('no-anim');
+        slot.root.classList.remove('flying', 'snap-back', 'dragging');
+        slot.root.style.transform = '';
+        // Clear rather than hard-set opacity, so the CSS class below (not a
+        // leftover inline style from a throw) decides how visible this slot is.
+        slot.root.style.opacity = '';
+        slot.root.setAttribute('tabindex', '-1');
+        slot.root.setAttribute('aria-hidden', 'true');
+
+        if (nextCard) {
+          slot.root.classList.remove('is-empty');
+          slot.root.classList.add('is-next');
+          applyCardToSlot(slot, nextCard, colorForIndex(state.index + 1));
+        } else {
+          // No card left after the active one - hide this slot entirely
+          // instead of showing an empty card shape underneath it.
+          slot.root.classList.remove('is-next');
+          slot.root.classList.add('is-empty');
+          slot.front.innerHTML = '';
+          slot.back.innerHTML = '';
+        }
+
+        // The furthest-back decorative card implies "there's more beyond the
+        // next one" - hide it once that's no longer true.
+        el.stackCard.classList.toggle('is-empty', !nextCard);
+
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => slot.root.classList.remove('no-anim')),
+        );
+      }
+
+      // =========================================================================
+      // Flip interaction
+      // =========================================================================
+
+      function flipCard() {
+        if (state.busy) return;
+        // Toggle straight off the DOM class rather than a separately tracked
+        // boolean - a stale boolean (e.g. left over "flipped" from the
+        // previous card, which never gets un-set on advance) is what used to
+        // make the first flip after a swipe silently no-op.
+        activeSlot().inner.classList.toggle('is-flipped');
+      }
+
+      // =========================================================================
+      // Swipe interaction
+      // =========================================================================
+
+      let drag = null; // { id, startX, startY, dx, dy, moved, lastX, lastTime, velocityX }
+      const TAP_TOLERANCE = 8; // px of total movement below which a release counts as a tap
+      const FLICK_VELOCITY = 0.5; // px/ms (~500px/s) - a quick flick counts as a swipe even if it barely moved
+
+      function getSwipeThreshold() {
+        const rect = activeSlot().root.getBoundingClientRect();
+        return Math.max(70, rect.width * 0.22);
+      }
+
+      function onPointerDown(event) {
+        if (state.busy) return;
+        if (event.currentTarget !== activeSlot().root) return; // the "next" card ignores pointer input via CSS too
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        const cardEl = event.currentTarget;
+        const now = performance.now();
+        drag = {
+          id: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          dx: 0,
+          dy: 0,
+          moved: false,
+          lastX: event.clientX,
+          lastTime: now,
+          velocityX: 0,
+        };
+        cardEl.classList.add('dragging');
+        cardEl.classList.remove('snap-back', 'flying');
+        if (cardEl.setPointerCapture) cardEl.setPointerCapture(event.pointerId);
+      }
+
+      function onPointerMove(event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        drag.dx = event.clientX - drag.startX;
+        drag.dy = event.clientY - drag.startY;
+        if (
+          !drag.moved &&
+          Math.abs(drag.dx) + Math.abs(drag.dy) > TAP_TOLERANCE
+        )
+          drag.moved = true;
+
+        // Velocity from the most recent sample (not the whole gesture) so a
+        // slow start followed by a quick flick at release is still measured
+        // as fast - mobile swipes are usually short, quick flicks rather than
+        // long deliberate drags.
+        const now = performance.now();
+        const dt = now - drag.lastTime;
+        if (dt > 0) {
+          drag.velocityX = (event.clientX - drag.lastX) / dt;
+          drag.lastX = event.clientX;
+          drag.lastTime = now;
+        }
+
+        // Rotation grows naturally with horizontal distance, clamped so it never
+        // flips upside down. Vertical movement is heavily damped so it can never
+        // accidentally trigger a swipe on its own.
+        const rotate = Math.max(-22, Math.min(22, drag.dx / 12));
+        const dampedY = drag.dy * 0.15;
+        activeSlot().root.style.transform = `translate(${drag.dx}px, ${dampedY}px) rotate(${rotate}deg)`;
+      }
+
+      function onPointerUp(event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        const finished = drag;
+        drag = null;
+        activeSlot().root.classList.remove('dragging');
+
+        if (!finished.moved) {
+          activeSlot().root.style.transform = '';
+          flipCard();
+          return;
+        }
+
+        // A deliberate drag past the distance threshold, or a quick flick
+        // that was still moving fast when released (even if it only covered
+        // a short distance), both count as a swipe.
+        const isFlick = Math.abs(finished.velocityX) > FLICK_VELOCITY;
+        if (Math.abs(finished.dx) > getSwipeThreshold() || isFlick) {
+          const direction =
+            finished.dx !== 0
+              ? Math.sign(finished.dx)
+              : Math.sign(finished.velocityX) || 1;
+          throwCard(direction);
+        } else {
+          snapBack();
+        }
+      }
+
+      function onPointerCancel(event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        drag = null;
+        snapBack();
+      }
+
+      function snapBack() {
+        const cardEl = activeSlot().root;
+        cardEl.classList.remove('dragging');
+        cardEl.classList.add('snap-back');
+        cardEl.style.transform = '';
+        const handler = () => {
+          cardEl.classList.remove('snap-back');
+          cardEl.removeEventListener('transitionend', handler);
+        };
+        cardEl.addEventListener('transitionend', handler);
+      }
+
+      function throwCard(direction) {
+        if (state.busy) return;
+        state.busy = true;
+        const cardEl = activeSlot().root;
+        cardEl.classList.remove('dragging', 'snap-back');
+        cardEl.classList.add('flying');
+        const flyX = direction * (window.innerWidth * 0.9 + 200);
+        cardEl.style.transform = `translate(${flyX}px, -40px) rotate(${direction * 30}deg)`;
+        cardEl.style.opacity = '0';
+
+        const handler = () => {
+          cardEl.removeEventListener('transitionend', handler);
+          advanceCard();
+        };
+        cardEl.addEventListener('transitionend', handler);
+      }
+
+      function advanceCard() {
+        state.index++;
+        if (state.index >= state.deck.length) {
+          showCompletion();
+          return;
+        }
+        promoteNextToActive();
+        state.busy = false;
+      }
+
+      // The "next" card is already sitting underneath with its real content
+      // loaded (see renderNextPreview), so becoming active is just removing the
+      // stacked styling and letting it animate forward into place. The card that
+      // just flew off resets instantly into the (now) "next" slot and is loaded
+      // with the following card so the same trick works again.
+      function promoteNextToActive() {
+        state.activeIndex = 1 - state.activeIndex;
+        const promoted = activeSlot();
+
+        promoted.root.classList.remove(
+          'is-next',
+          'flying',
+          'snap-back',
+          'dragging',
+        );
+        promoted.root.style.transform = '';
+        promoted.root.style.opacity = '1';
+        promoted.root.setAttribute('tabindex', '0');
+        promoted.root.setAttribute('aria-hidden', 'false');
+        promoted.root.focus();
+
+        updateProgressAndAria();
+        renderNextPreview();
+      }
+
+      // =========================================================================
+      // Keyboard controls
+      // =========================================================================
+
+      function isSessionActive() {
+        return !el.sessionScreen.hidden;
+      }
+
+      document.addEventListener('keydown', (event) => {
+        if (!isSessionActive()) return; // never interferes with the setup screen
+
+        if (event.code === 'Space' || event.code === 'Enter') {
+          event.preventDefault();
+          flipCard();
+        } else if (event.code === 'ArrowLeft') {
+          event.preventDefault();
+          throwCard(-1);
+        } else if (event.code === 'ArrowRight') {
+          event.preventDefault();
+          throwCard(1);
+        }
+      });
+
+      // =========================================================================
+      // Completion
+      // =========================================================================
+
+      function showCompletion() {
+        el.completeCount.textContent = `${state.deck.length} cards practiced`;
+        showScreen('complete');
+      }
+
+      function restartToSetup() {
+        state.category = null;
+        state.language = null;
+        state.deck = [];
+        state.index = 0;
+        state.activeIndex = 0;
+        state.busy = false;
+        resetSetupSelections();
+        showScreen('setup');
+      }
+
+      // "Restart same deck" - category/nounCategory/adjectiveCategory/
+      // language are untouched by showCompletion(), so re-running
+      // startSession() reshuffles and replays the exact same vocabulary
+      // selection without going anywhere near the setup screen.
+      function restartSameDeck() {
+        startSession();
+      }
+
+      function showScreen(name) {
+        el.setupScreen.hidden = name !== 'setup';
+        el.sessionScreen.hidden = name !== 'session';
+        el.completeScreen.hidden = name !== 'complete';
+      }
+
+      // =========================================================================
+      // Wire everything up
+      // =========================================================================
+
+      document
+        .querySelectorAll('#step-category .option-card')
+        .forEach((btn) => btn.addEventListener('click', onCategorySelect));
+      document
+        .querySelectorAll('#step-language .option-card')
+        .forEach((btn) => btn.addEventListener('click', onLanguageSelect));
+
+      state.slots.forEach((slot) => {
+        slot.root.addEventListener('pointerdown', onPointerDown);
+        slot.root.addEventListener('pointermove', onPointerMove);
+        slot.root.addEventListener('pointerup', onPointerUp);
+        slot.root.addEventListener('pointercancel', onPointerCancel);
+      });
+
+      el.restartButton.addEventListener('click', restartToSetup);
+      el.replayButton.addEventListener('click', restartSameDeck);
+      el.setupBackButton.addEventListener('click', onSetupBack);
+      // From the flip cards, "back" always returns straight to the main
+      // menu rather than retracing the setup steps - restartToSetup() is
+      // exactly that (it also cancels any in-flight swipe/throw via
+      // state.busy and resets the deck).
+      el.sessionBackButton.addEventListener('click', restartToSetup);
+    </script>
+  </body>
+</html>
