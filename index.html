@@ -1876,6 +1876,25 @@
       .cat-card .cat-stat {
         margin-top: auto;
       }
+      /* Category cards share three row tracks (title / emoji / bar) with the other
+         cards in their row, so emojis and bars line up and a one-line title is
+         centred in the height the tallest title in the row needs. */
+      @supports (grid-template-rows: subgrid) {
+        #vv-categories .cat-card {
+          display: grid;
+          grid-row: span 3;
+          grid-template-rows: subgrid;
+          row-gap: 3px;
+          justify-items: center;
+          align-items: center;
+          min-height: 0;
+        }
+        #vv-categories .cat-card .cat-stat {
+          align-self: end;
+          width: 100%;
+          margin-top: 0;
+        }
+      }
       /* Newsprint: a serif face to go with the greyscale. */
       [data-theme='newsprint'] body,
       [data-theme='newsprint'] button,
