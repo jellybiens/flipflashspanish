@@ -9107,6 +9107,7 @@
           stepEl.querySelector('.option-card') ||
           stepEl.querySelector('.cv-sort');
         if (firstOption && stepEl !== el.stepCustomise) firstOption.focus();
+        syncHistory();
       }
 
       function onCategorySelect(event) {
@@ -10320,6 +10321,7 @@
         el.setupScreen.hidden = name !== 'setup';
         el.sessionScreen.hidden = name !== 'session';
         el.completeScreen.hidden = name !== 'complete';
+        syncHistory();
       }
 
 
@@ -11906,6 +11908,58 @@
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('sw.js').catch(() => {});
         });
+      }
+    
+      // ---- Phone back button / back gesture -----------------------------------
+      // The browser history mirrors how deep in the app you are (0 = main menu,
+      // 1 = a menu, 2 = customise verbs / cards / results, 3 = a verb preview),
+      // so the Android back button and the iPhone edge swipe step back one screen
+      // instead of leaving. At the main menu they leave the app as usual.
+      var navReady = false;
+      var histDepth = 0;
+      var histIgnore = 0;
+      function viewDepth() {
+        if (!el.completeScreen.hidden || !el.sessionScreen.hidden) return 2;
+        if (!el.stepCategory.hidden) return 0;
+        if (!el.stepCustomise.hidden) return ap.root.hidden ? 2 : 3;
+        return 1;
+      }
+      function syncHistory() {
+        if (!navReady || histIgnore > 0) return;
+        const target = viewDepth();
+        while (histDepth < target) history.pushState({ d: ++histDepth }, '');
+        if (histDepth > target) {
+          const steps = histDepth - target;
+          histDepth = target;
+          histIgnore++;
+          history.go(-steps);
+        }
+      }
+      function appBack() {
+        if (!el.completeScreen.hidden || !el.sessionScreen.hidden) returnToLastMenu();
+        else if (!el.stepCustomise.hidden && !ap.root.hidden) hidePreview();
+        else if (el.stepCategory.hidden) onSetupBack();
+      }
+      window.addEventListener('popstate', (event) => {
+        if (histIgnore > 0) {
+          histIgnore--;
+          syncHistory();
+          return;
+        }
+        histDepth = (event.state && event.state.d) || 0;
+        if (viewDepth() > histDepth) appBack();
+        syncHistory();
+      });
+      new MutationObserver(syncHistory).observe(ap.root, { attributes: true, attributeFilter: ['hidden'] });
+      if (window.history && history.replaceState) {
+        const startDepth = (history.state && history.state.d) || 0;
+        if (startDepth > 0) {
+          // Reloaded deep in the history: step back to the first entry.
+          histIgnore++;
+          history.go(-startDepth);
+        }
+        history.replaceState({ d: 0 }, '');
+        navReady = true;
       }
     </script>
   </body>
