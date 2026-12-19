@@ -21,6 +21,13 @@
         --accent-blue: #3f5fa0;
         --accent-purple: #6d4f92;
         --highlight-bg: #fff1a8;
+        /* Muted, dark pastel tense colours (all >= 4.5:1 on the card). */
+        --tense-antepresente: #37744a; /* dark pastel green */
+        --tense-progresivo: #9e4d4d; /* dark pastel red */
+        --tense-preterito: #4f722b; /* dark pastel green, a yellower shade */
+        --tense-imperfecto: #1f7a67; /* dark pastel sea green */
+        --tense-condicional: #256e92; /* dark pastel sea blue */
+        --tense-futuro: #41609f; /* dark pastel blue */
         --highlight-border: #caa63a;
         --radius-lg: 26px;
         --radius-md: 16px;
@@ -291,6 +298,46 @@
       .card-back {
         transform: rotateY(180deg);
       }
+      /* A verb table needs the whole face: use less padding than a single word. */
+      .card-face:has(.verb-table) {
+        padding: clamp(0.6rem, 2vw, 1rem);
+      }
+
+      /* Swipe feedback: a faint, feathered half-disc grows in from the edge the
+      card is being pushed toward. Sits above the card's contents but is far
+      too transparent to hurt legibility. Opacity is driven by --glow-l /
+      --glow-r, which the swipe code sets from the drag distance. */
+      .swipe-glow {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        border-radius: var(--radius-lg);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.28s ease;
+      }
+      .swipe-glow-left {
+        opacity: var(--glow-l, 0);
+        background: radial-gradient(
+          circle 250px at 0% 50%,
+          rgba(214, 104, 98, 0.3) 0%,
+          rgba(214, 104, 98, 0.16) 40%,
+          rgba(214, 104, 98, 0) 100%
+        );
+      }
+      .swipe-glow-right {
+        opacity: var(--glow-r, 0);
+        background: radial-gradient(
+          circle 250px at 100% 50%,
+          rgba(92, 176, 124, 0.3) 0%,
+          rgba(92, 176, 124, 0.16) 40%,
+          rgba(92, 176, 124, 0) 100%
+        );
+      }
+      .flip-card.dragging .swipe-glow,
+      .flip-card.no-anim .swipe-glow {
+        transition: none;
+      }
 
       .card-word {
         font-size: clamp(1.8rem, 6vw, 2.75rem);
@@ -308,27 +355,316 @@
       }
 
       .verb-table {
+        /* Concentric with the card's own corners: card radius minus the gap
+        between the card edge and the table. */
+        --table-radius: calc(var(--radius-lg) - clamp(0.6rem, 2vw, 1rem));
         width: 100%;
         height: 100%;
         table-layout: fixed;
-        border-collapse: collapse;
-        margin-top: 0.5rem;
-        font-size: clamp(0.95rem, 2.2vw, 1.15rem);
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid var(--card-border);
+        border-radius: var(--table-radius);
+        overflow: hidden;
+        font-size: clamp(0.85rem, 2.2vw, 1.15rem);
       }
       .verb-table th,
       .verb-table td {
-        border: 1px solid var(--card-border);
-        padding: 0.9rem 1rem;
+        border-right: 1px solid var(--card-border);
+        border-bottom: 1px solid var(--card-border);
+        padding: clamp(0.3rem, 1.2vh, 0.6rem) clamp(0.5rem, 1.6vw, 0.9rem);
         text-align: left;
         word-break: break-word;
       }
+      .verb-table th:last-child,
+      .verb-table td:last-child {
+        border-right: 0;
+      }
+      .verb-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
       .verb-table thead th {
-        padding: 1.1rem 1rem;
+        padding: clamp(0.45rem, 1.5vh, 0.8rem) 1rem;
         font-size: clamp(1.15rem, 3vw, 1.4rem);
         font-weight: 700;
         color: var(--word-color, var(--ink));
         background: #f8f6ef;
         text-align: center;
+        border-top-left-radius: calc(var(--table-radius) - 1px);
+        border-top-right-radius: calc(var(--table-radius) - 1px);
+      }
+      .verb-table tbody tr:last-child td:first-child {
+        border-bottom-left-radius: calc(var(--table-radius) - 1px);
+      }
+      .verb-table tbody tr:last-child td:last-child {
+        border-bottom-right-radius: calc(var(--table-radius) - 1px);
+      }
+
+      /* Single-tense tables have only three rows, so give them larger text. */
+      .verb-table.is-single {
+        font-size: clamp(1rem, 3.1vw, 1.35rem);
+      }
+
+      /* Colour-coded tense cells (the conjugated word only; pronoun labels
+      keep the normal ink colour). */
+      .tense-antepresente {
+        color: var(--tense-antepresente);
+      }
+      .tense-progresivo {
+        color: var(--tense-progresivo);
+      }
+      .tense-preterito {
+        color: var(--tense-preterito);
+      }
+      .tense-imperfecto {
+        color: var(--tense-imperfecto);
+      }
+      .tense-condicional {
+        color: var(--tense-condicional);
+      }
+      .tense-futuro {
+        color: var(--tense-futuro);
+      }
+
+      /* ---- Connected toggle-button group (pronouns, practice mode) ---- */
+      .segmented {
+        display: flex;
+        border: 1.5px solid rgba(47, 52, 55, 0.28);
+        --seg-radius: 14px;
+        border-radius: var(--seg-radius); /* straight sides, softly rounded corners */
+        overflow: hidden;
+        background: var(--card-bg);
+        box-shadow: 0 10px 24px -16px rgba(35, 45, 55, 0.4);
+      }
+      .segmented-btn {
+        flex: 1 1 auto;
+        appearance: none;
+        border: 0;
+        border-left: 1px solid rgba(47, 52, 55, 0.2); /* divider */
+        border-radius: 0;
+        background: transparent;
+        color: var(--ink);
+        font-family: inherit;
+        font-weight: 600;
+        font-size: clamp(0.66rem, 3vw, 0.95rem);
+        min-height: 44px;
+        padding: 0.5rem clamp(0.2rem, 1.1vw, 0.8rem);
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          background 0.15s ease,
+          color 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+      /* The two end buttons carry the group's corner curve themselves, so their
+      hover / focus outlines follow it instead of being clipped square. */
+      .segmented-btn:first-child {
+        border-left: 0;
+        border-radius: calc(var(--seg-radius) - 1.5px) 0 0
+          calc(var(--seg-radius) - 1.5px);
+      }
+      .segmented-btn:last-child {
+        border-radius: 0 calc(var(--seg-radius) - 1.5px)
+          calc(var(--seg-radius) - 1.5px) 0;
+      }
+      .segmented-btn:first-child:last-child {
+        border-radius: calc(var(--seg-radius) - 1.5px);
+      }
+      .segmented-btn:hover {
+        background: rgba(63, 95, 160, 0.1);
+        box-shadow: inset 0 0 0 2px rgba(63, 95, 160, 0.4);
+      }
+      .segmented-btn:focus-visible {
+        outline: none;
+        position: relative;
+        z-index: 1;
+        box-shadow: inset 0 0 0 3px var(--accent-blue);
+      }
+      .segmented-btn[aria-pressed='true'] {
+        background: var(--accent-blue);
+        color: #fff;
+        cursor: default;
+      }
+      .segmented-btn[aria-pressed='true']:hover {
+        background: #36548f;
+        box-shadow: none;
+      }
+      .segmented-btn[aria-pressed='true']:focus-visible {
+        box-shadow: inset 0 0 0 3px #fff;
+        outline: 2px solid var(--accent-blue);
+        outline-offset: -5px;
+      }
+      .segmented-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .segmented-btn:disabled:hover {
+        background: transparent;
+        box-shadow: none;
+      }
+
+      /* Pronoun toggles: fixed along the bottom, about a fifth of the way up. */
+      .pronoun-group {
+        position: fixed;
+        left: clamp(12px, 4vw, 32px);
+        right: clamp(12px, 4vw, 32px);
+        bottom: 20vh;
+        max-width: 640px;
+        margin: 0 auto;
+        z-index: 5;
+      }
+      /* Leave room for the toggles so they never sit on top of the card. */
+      .session-screen.has-pronouns {
+        padding-bottom: calc(20vh + 64px);
+      }
+      .session-screen.has-pronouns .deck-area {
+        height: clamp(300px, calc(80vh - 190px), 420px);
+      }
+
+      /* ---- Verbs menu: three radio-style card groups and a "Let's go" button ---- */
+      .verbs-menu {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+      .verbs-menu h2 {
+        margin: 0 0 0.75rem;
+        font-size: clamp(1rem, 2.8vw, 1.25rem);
+      }
+      .verbs-menu .option-grid {
+        gap: 10px;
+      }
+      .verbs-menu .option-card {
+        min-height: 54px;
+        padding: 0.7rem 0.75rem;
+      }
+      .verbs-menu .option-card:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+      /* Tense: "All" spans the width of two cards, the four tenses sit in a
+      2 x 2 grid below it. On very narrow screens everything stacks 1 x 5. */
+      .tense-grid,
+      .words-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .tense-grid .option-card:first-child {
+        grid-column: 1 / -1;
+      }
+      .language-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      @media (max-width: 339px) {
+        .tense-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* Tall content (narrow screens) must clear the Back button. */
+      #setup-screen:has(#step-verbs:not([hidden])) {
+        padding-top: 3.75rem;
+      }
+      .go-button {
+        align-self: center;
+        min-width: 220px;
+        margin-top: 0.25rem;
+      }
+
+      /* ---- End-of-stack summary ---- */
+      .summary {
+        width: min(100%, 520px);
+        margin-bottom: 1.5rem;
+      }
+      .confidence-bar {
+        display: flex;
+        height: 22px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: rgba(47, 52, 55, 0.08);
+      }
+      .confidence-seg {
+        height: 100%;
+        transition: width 0.6s cubic-bezier(0.3, 0.15, 0.15, 1);
+      }
+      .confidence-seg.is-red {
+        background: #d67872;
+      }
+      .confidence-seg.is-green {
+        background: #6fb68a;
+      }
+      .complete-screen .confidence-caption {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin: 0.6rem 0 1.25rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .confidence-caption .is-red {
+        color: #b04f49;
+      }
+      .confidence-caption .is-green {
+        color: #37744a;
+      }
+      .complete-screen .practice-heading {
+        margin: 0 0 0.6rem;
+        font-size: 1.05rem;
+        font-weight: 700;
+        text-align: left;
+        color: var(--ink);
+      }
+      .practice-scroll {
+        max-height: min(34vh, 300px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius-md);
+        background: var(--card-bg);
+        text-align: left;
+      }
+      .practice-scroll:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+      .practice-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 1rem;
+      }
+      .practice-table th,
+      .practice-table td {
+        padding: 0.55rem 0.9rem;
+        border-bottom: 1px solid var(--card-border);
+      }
+      .practice-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .practice-table thead th {
+        position: sticky;
+        top: 0;
+        background: #f8f6ef;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .practice-table th:first-child,
+      .practice-table td:first-child {
+        width: 50%;
+        text-align: right; /* sits right up against the Spanish column */
+        color: var(--muted);
+      }
+      .practice-table th:last-child,
+      .practice-table td:last-child {
+        text-align: left;
+        font-weight: 600;
+      }
+      .complete-screen .practice-empty {
+        margin: 0;
+        font-size: 1rem;
       }
 
       .hint {
@@ -483,6 +819,146 @@
           </div>
         </div>
 
+        <div class="setup-step verbs-menu" id="step-verbs" hidden>
+          <section>
+            <h2 id="vm-tense-heading">Which tense do you want to practice?</h2>
+            <div
+              class="option-grid tense-grid"
+              id="vm-tense"
+              role="radiogroup"
+              aria-labelledby="vm-tense-heading"
+            >
+            <button
+              type="button"
+              class="option-card is-selected"
+              role="radio"
+              aria-checked="true"
+              tabindex="0"
+              data-value="all"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="preterito"
+            >
+              Pretérito
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="futuro"
+            >
+              Futuro
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="imperfecto"
+            >
+              Imperfecto
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="condicional"
+            >
+              Condicional
+            </button>
+            </div>
+          </section>
+
+          <section>
+            <h2 id="vm-words-heading">Which words?</h2>
+            <div
+              class="option-grid words-grid"
+              id="vm-words"
+              role="radiogroup"
+              aria-labelledby="vm-words-heading"
+            >
+            <button
+              type="button"
+              class="option-card is-selected"
+              role="radio"
+              aria-checked="true"
+              tabindex="0"
+              data-value="all"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="practice"
+              id="improve-card"
+            >
+              Improve (0)
+            </button>
+            </div>
+          </section>
+
+          <section>
+            <h2 id="vm-language-heading">What do you want to show first?</h2>
+            <div
+              class="option-grid language-grid"
+              id="vm-language"
+              role="radiogroup"
+              aria-labelledby="vm-language-heading"
+            >
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="english"
+            >
+              English
+            </button>
+            <button
+              type="button"
+              class="option-card is-selected"
+              role="radio"
+              aria-checked="true"
+              tabindex="0"
+              data-value="spanish"
+            >
+              Spanish
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="mix"
+            >
+              Mixture
+            </button>
+            </div>
+          </section>
+
+          <button type="button" class="primary-button go-button" id="go-button">
+            Let's go
+          </button>
+        </div>
+
         <div class="setup-step" id="step-noun-category" hidden>
           <h2 id="step-noun-category-heading">Which category of nouns?</h2>
           <div
@@ -566,6 +1042,8 @@
               <div class="card-face card-front"></div>
               <div class="card-face card-back"></div>
             </div>
+            <div class="swipe-glow swipe-glow-left" aria-hidden="true"></div>
+            <div class="swipe-glow swipe-glow-right" aria-hidden="true"></div>
           </div>
 
           <div
@@ -579,16 +1057,131 @@
               <div class="card-face card-front"></div>
               <div class="card-face card-back"></div>
             </div>
+            <div class="swipe-glow swipe-glow-left" aria-hidden="true"></div>
+            <div class="swipe-glow swipe-glow-right" aria-hidden="true"></div>
           </div>
         </div>
         <p class="hint">
-          Tap the card to flip &middot; swipe or use the arrow keys to continue
+          Tap the card to flip &middot; swipe left to practise more, right if
+          you know it
         </p>
+        <div
+          class="segmented pronoun-group"
+          id="pronoun-group"
+          role="group"
+          aria-label="Pronoun for the conjugation rows"
+          hidden
+        >
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronoun="yo"
+            aria-pressed="true"
+          >
+            Yo
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronoun="tú"
+            aria-pressed="false"
+          >
+            Tú
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronoun="él"
+            aria-pressed="false"
+          >
+            Él
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronoun="ella"
+            aria-pressed="false"
+          >
+            Ella
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronoun="usted"
+            aria-pressed="false"
+          >
+            Usted
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronoun="ellos"
+            aria-pressed="false"
+          >
+            Ellos
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronoun="ellas"
+            aria-pressed="false"
+          >
+            Ellas
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronoun="ustedes"
+            aria-pressed="false"
+          >
+            Ustedes
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronoun="nosotros"
+            aria-pressed="false"
+          >
+            Nosotros
+          </button>
+        </div>
       </section>
 
       <section class="screen complete-screen" id="complete-screen" hidden>
         <h1>Session complete!</h1>
         <p id="complete-count"></p>
+        <div class="summary" id="summary">
+          <div class="confidence-bar" id="confidence-bar" role="img">
+            <div class="confidence-seg is-red" id="bar-red"></div>
+            <div class="confidence-seg is-green" id="bar-green"></div>
+          </div>
+          <p class="confidence-caption" id="confidence-caption"></p>
+          <div id="practice-section">
+            <h2 class="practice-heading" id="practice-heading">
+              Words to practise
+            </h2>
+            <div
+              class="practice-scroll"
+              id="practice-scroll"
+              role="region"
+              aria-labelledby="practice-heading"
+              tabindex="0"
+            >
+              <table class="practice-table">
+                <thead>
+                  <tr>
+                    <th scope="col">English</th>
+                    <th scope="col">Spanish</th>
+                  </tr>
+                </thead>
+                <tbody id="practice-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="practice-empty" id="practice-empty" hidden>
+            Great work - you were confident with every word.
+          </p>
+        </div>
         <div class="complete-actions">
           <button type="button" class="secondary-button" id="replay-button">
             Restart same deck
@@ -1624,16 +2217,17 @@
       // own "All" option both draw from.
       const nouns = nounCategories.flatMap((category) => category.nouns);
 
-      // Verbs: 14 values per entry, in this order:
+      // Verbs: 10 values per entry, in this order:
       // [0] Spanish infinitive   [1] English translation
-      // [2] yo   [3] tú   [4] usted   [5] él   [6] ella
-      // [7] nosotros   [8] vosotros   [9] ustedes   [10] ellos   [11] ellas
-      // [12] present participle (used after "estar")
-      // [13] past participle (used after "haber")
+      // [2] yo   [3] tú   [4] él / ella / usted (identical forms)
+      // [5] nosotros   [6] vosotros   [7] ellos / ellas / ustedes (identical forms)
+      // [8] present participle (used after "estar")
+      // [9] past participle (used after "haber")
       //
       // Transcribed from the supplied printable conjugation flashcards. A "*"
       // prefix marks a value as irregular (stem change, spelling change, or a
       // fully irregular root/participle) so it renders with a highlight.
+      // The other tenses live in `verbTenses`, further down.
       const verbs = [
         [
           'haber',
@@ -1641,12 +2235,8 @@
           '*he',
           '*has',
           '*ha',
-          '*ha',
-          '*ha',
           '*hemos',
           'habéis',
-          '*han',
-          '*han',
           '*han',
           'habiendo',
           'habido',
@@ -1657,12 +2247,8 @@
           '*soy',
           '*eres',
           '*es',
-          '*es',
-          '*es',
           '*somos',
           '*sois',
-          '*son',
-          '*son',
           '*son',
           'siendo',
           'sido',
@@ -1673,12 +2259,8 @@
           '*estoy',
           '*estás',
           '*está',
-          '*está',
-          '*está',
           'estamos',
           'estáis',
-          '*están',
-          '*están',
           '*están',
           'estando',
           'estado',
@@ -1689,12 +2271,8 @@
           '*voy',
           '*vas',
           '*va',
-          '*va',
-          '*va',
           '*vamos',
           '*vais',
-          '*van',
-          '*van',
           '*van',
           '*yendo',
           'ido',
@@ -1705,12 +2283,8 @@
           '*vengo',
           '*vienes',
           '*viene',
-          '*viene',
-          '*viene',
           'venimos',
           'venís',
-          '*vienen',
-          '*vienen',
           '*vienen',
           '*viniendo',
           'venido',
@@ -1721,12 +2295,8 @@
           'dejo',
           'dejas',
           'deja',
-          'deja',
-          'deja',
           'dejamos',
           'dejáis',
-          'dejan',
-          'dejan',
           'dejan',
           'dejando',
           'dejado',
@@ -1737,12 +2307,8 @@
           '*tengo',
           '*tienes',
           '*tiene',
-          '*tiene',
-          '*tiene',
           'tenemos',
           'tenéis',
-          '*tienen',
-          '*tienen',
           '*tienen',
           'teniendo',
           'tenido',
@@ -1753,12 +2319,8 @@
           'vivo',
           'vives',
           'vive',
-          'vive',
-          'vive',
           'vivimos',
           'vivís',
-          'viven',
-          'viven',
           'viven',
           'viviendo',
           'vivido',
@@ -1769,12 +2331,8 @@
           'bebo',
           'bebes',
           'bebe',
-          'bebe',
-          'bebe',
           'bebemos',
           'bebéis',
-          'beben',
-          'beben',
           'beben',
           'bebiendo',
           'bebido',
@@ -1785,12 +2343,8 @@
           'como',
           'comes',
           'come',
-          'come',
-          'come',
           'comemos',
           'coméis',
-          'comen',
-          'comen',
           'comen',
           'comiendo',
           'comido',
@@ -1801,12 +2355,8 @@
           '*puedo',
           '*puedes',
           '*puede',
-          '*puede',
-          '*puede',
           'podemos',
           'podéis',
-          '*pueden',
-          '*pueden',
           '*pueden',
           '*pudiendo',
           'podido',
@@ -1817,12 +2367,8 @@
           'llamo',
           'llamas',
           'llama',
-          'llama',
-          'llama',
           'llamamos',
           'llamáis',
-          'llaman',
-          'llaman',
           'llaman',
           'llamando',
           'llamado',
@@ -1833,12 +2379,8 @@
           '*hago',
           'haces',
           'hace',
-          'hace',
-          'hace',
           'hacemos',
           'hacéis',
-          'hacen',
-          'hacen',
           'hacen',
           'haciendo',
           '*hecho',
@@ -1849,12 +2391,8 @@
           'ando',
           'andas',
           'anda',
-          'anda',
-          'anda',
           'andamos',
           'andáis',
-          'andan',
-          'andan',
           'andan',
           'andando',
           'andado',
@@ -1865,12 +2403,8 @@
           'corro',
           'corres',
           'corre',
-          'corre',
-          'corre',
           'corremos',
           'corréis',
-          'corren',
-          'corren',
           'corren',
           'corriendo',
           'corrido',
@@ -1881,12 +2415,8 @@
           '*digo',
           '*dices',
           '*dice',
-          '*dice',
-          '*dice',
           'decimos',
           'decís',
-          '*dicen',
-          '*dicen',
           '*dicen',
           '*diciendo',
           '*dicho',
@@ -1897,12 +2427,8 @@
           '*sé',
           'sabes',
           'sabe',
-          'sabe',
-          'sabe',
           'sabemos',
           'sabéis',
-          'saben',
-          'saben',
           'saben',
           'sabiendo',
           'sabido',
@@ -1913,12 +2439,8 @@
           '*pienso',
           '*piensas',
           '*piensa',
-          '*piensa',
-          '*piensa',
           'pensamos',
           'pensáis',
-          '*piensan',
-          '*piensan',
           '*piensan',
           'pensando',
           'pensado',
@@ -1930,12 +2452,8 @@
           '*doy',
           'das',
           'da',
-          'da',
-          'da',
           'damos',
           'dais',
-          'dan',
-          'dan',
           'dan',
           'dando',
           'dado',
@@ -1946,12 +2464,8 @@
           'tomo',
           'tomas',
           'toma',
-          'toma',
-          'toma',
           'tomamos',
           'tomáis',
-          'toman',
-          'toman',
           'toman',
           'tomando',
           'tomado',
@@ -1962,12 +2476,8 @@
           '*quiero',
           '*quieres',
           '*quiere',
-          '*quiere',
-          '*quiere',
           'queremos',
           'queréis',
-          '*quieren',
-          '*quieren',
           '*quieren',
           'queriendo',
           'querido',
@@ -1978,12 +2488,8 @@
           'uso',
           'usas',
           'usa',
-          'usa',
-          'usa',
           'usamos',
           'usáis',
-          'usan',
-          'usan',
           'usan',
           'usando',
           'usado',
@@ -1994,12 +2500,8 @@
           'nado',
           'nadas',
           'nada',
-          'nada',
-          'nada',
           'nadamos',
           'nadáis',
-          'nadan',
-          'nadan',
           'nadan',
           'nadando',
           'nadado',
@@ -2010,12 +2512,8 @@
           'leo',
           'lees',
           'lee',
-          'lee',
-          'lee',
           'leemos',
           'leéis',
-          'leen',
-          'leen',
           'leen',
           '*leyendo',
           '*leído',
@@ -2026,12 +2524,8 @@
           'escribo',
           'escribes',
           'escribe',
-          'escribe',
-          'escribe',
           'escribimos',
           'escribís',
-          'escriben',
-          'escriben',
           'escriben',
           'escribiendo',
           '*escrito',
@@ -2042,12 +2536,8 @@
           'trabajo',
           'trabajas',
           'trabaja',
-          'trabaja',
-          'trabaja',
           'trabajamos',
           'trabajáis',
-          'trabajan',
-          'trabajan',
           'trabajan',
           'trabajando',
           'trabajado',
@@ -2058,12 +2548,8 @@
           '*conduzco',
           'conduces',
           'conduce',
-          'conduce',
-          'conduce',
           'conducimos',
           'conducís',
-          'conducen',
-          'conducen',
           'conducen',
           'conduciendo',
           'conducido',
@@ -2074,12 +2560,8 @@
           'cocino',
           'cocinas',
           'cocina',
-          'cocina',
-          'cocina',
           'cocinamos',
           'cocináis',
-          'cocinan',
-          'cocinan',
           'cocinan',
           'cocinando',
           'cocinado',
@@ -2090,12 +2572,8 @@
           '*duermo',
           '*duermes',
           '*duerme',
-          '*duerme',
-          '*duerme',
           'dormimos',
           'dormís',
-          '*duermen',
-          '*duermen',
           '*duermen',
           '*durmiendo',
           'dormido',
@@ -2106,12 +2584,8 @@
           'hablo',
           'hablas',
           'habla',
-          'habla',
-          'habla',
           'hablamos',
           'habláis',
-          'hablan',
-          'hablan',
           'hablan',
           'hablando',
           'hablado',
@@ -2122,12 +2596,8 @@
           'veo',
           'ves',
           've',
-          've',
-          've',
           'vemos',
           'veis',
-          'ven',
-          'ven',
           'ven',
           'viendo',
           '*visto',
@@ -2138,12 +2608,8 @@
           '*oigo',
           '*oyes',
           '*oye',
-          '*oye',
-          '*oye',
           'oímos',
           'oís',
-          '*oyen',
-          '*oyen',
           '*oyen',
           '*oyendo',
           '*oído',
@@ -2154,12 +2620,8 @@
           'escucho',
           'escuchas',
           'escucha',
-          'escucha',
-          'escucha',
           'escuchamos',
           'escucháis',
-          'escuchan',
-          'escuchan',
           'escuchan',
           'escuchando',
           'escuchado',
@@ -2170,12 +2632,8 @@
           'miro',
           'miras',
           'mira',
-          'mira',
-          'mira',
           'miramos',
           'miráis',
-          'miran',
-          'miran',
           'miran',
           'mirando',
           'mirado',
@@ -2186,12 +2644,8 @@
           '*juego',
           '*juegas',
           '*juega',
-          '*juega',
-          '*juega',
           'jugamos',
           'jugáis',
-          '*juegan',
-          '*juegan',
           '*juegan',
           'jugando',
           'jugado',
@@ -2202,12 +2656,8 @@
           'saco',
           'sacas',
           'saca',
-          'saca',
-          'saca',
           'sacamos',
           'sacáis',
-          'sacan',
-          'sacan',
           'sacan',
           'sacando',
           'sacado',
@@ -2219,12 +2669,8 @@
           '*siento',
           '*sientes',
           '*siente',
-          '*siente',
-          '*siente',
           'sentimos',
           'sentís',
-          '*sienten',
-          '*sienten',
           '*sienten',
           '*sintiendo',
           'sentido',
@@ -2235,12 +2681,8 @@
           'gusto',
           'gustas',
           'gusta',
-          'gusta',
-          'gusta',
           'gustamos',
           'gustáis',
-          'gustan',
-          'gustan',
           'gustan',
           'gustando',
           'gustado',
@@ -2251,12 +2693,8 @@
           'llevo',
           'llevas',
           'lleva',
-          'lleva',
-          'lleva',
           'llevamos',
           'lleváis',
-          'llevan',
-          'llevan',
           'llevan',
           'llevando',
           'llevado',
@@ -2267,12 +2705,8 @@
           'compro',
           'compras',
           'compra',
-          'compra',
-          'compra',
           'compramos',
           'compráis',
-          'compran',
-          'compran',
           'compran',
           'comprando',
           'comprado',
@@ -2283,12 +2717,8 @@
           '*conozco',
           'conoces',
           'conoce',
-          'conoce',
-          'conoce',
           'conocemos',
           'conocéis',
-          'conocen',
-          'conocen',
           'conocen',
           'conociendo',
           'conocido',
@@ -2299,12 +2729,8 @@
           '*cuesto',
           '*cuestas',
           '*cuesta',
-          '*cuesta',
-          '*cuesta',
           'costamos',
           'costáis',
-          '*cuestan',
-          '*cuestan',
           '*cuestan',
           'costando',
           'costado',
@@ -2315,12 +2741,8 @@
           'visito',
           'visitas',
           'visita',
-          'visita',
-          'visita',
           'visitamos',
           'visitáis',
-          'visitan',
-          'visitan',
           'visitan',
           'visitando',
           'visitado',
@@ -2331,12 +2753,8 @@
           '*huelo',
           '*hueles',
           '*huele',
-          '*huele',
-          '*huele',
           'olemos',
           'oléis',
-          '*huelen',
-          '*huelen',
           '*huelen',
           'oliendo',
           'olido',
@@ -2347,12 +2765,8 @@
           '*pruebo',
           '*pruebas',
           '*prueba',
-          '*prueba',
-          '*prueba',
           'probamos',
           'probáis',
-          '*prueban',
-          '*prueban',
           '*prueban',
           'probando',
           'probado',
@@ -2363,12 +2777,8 @@
           'abrazo',
           'abrazas',
           'abraza',
-          'abraza',
-          'abraza',
           'abrazamos',
           'abrazáis',
-          'abrazan',
-          'abrazan',
           'abrazan',
           'abrazando',
           'abrazado',
@@ -2379,12 +2789,8 @@
           'beso',
           'besas',
           'besa',
-          'besa',
-          'besa',
           'besamos',
           'besáis',
-          'besan',
-          'besan',
           'besan',
           'besando',
           'besado',
@@ -2395,12 +2801,8 @@
           'desayuno',
           'desayunas',
           'desayuna',
-          'desayuna',
-          'desayuna',
           'desayunamos',
           'desayunáis',
-          'desayunan',
-          'desayunan',
           'desayunan',
           'desayunando',
           'desayunado',
@@ -2411,12 +2813,8 @@
           'ceno',
           'cenas',
           'cena',
-          'cena',
-          'cena',
           'cenamos',
           'cenáis',
-          'cenan',
-          'cenan',
           'cenan',
           'cenando',
           'cenado',
@@ -2427,12 +2825,8 @@
           '*despierto',
           '*despiertas',
           '*despierta',
-          '*despierta',
-          '*despierta',
           'despertamos',
           'despertáis',
-          '*despiertan',
-          '*despiertan',
           '*despiertan',
           'despertando',
           'despertado',
@@ -2443,12 +2837,8 @@
           'cepillo',
           'cepillas',
           'cepilla',
-          'cepilla',
-          'cepilla',
           'cepillamos',
           'cepilláis',
-          'cepillan',
-          'cepillan',
           'cepillan',
           'cepillando',
           'cepillado',
@@ -2459,12 +2849,8 @@
           'disfruto',
           'disfrutas',
           'disfruta',
-          'disfruta',
-          'disfruta',
           'disfrutamos',
           'disfrutáis',
-          'disfrutan',
-          'disfrutan',
           'disfrutan',
           'disfrutando',
           'disfrutado',
@@ -2475,12 +2861,8 @@
           'intento',
           'intentas',
           'intenta',
-          'intenta',
-          'intenta',
           'intentamos',
           'intentáis',
-          'intentan',
-          'intentan',
           'intentan',
           'intentando',
           'intentado',
@@ -2491,12 +2873,8 @@
           'deseo',
           'deseas',
           'desea',
-          'desea',
-          'desea',
           'deseamos',
           'deseáis',
-          'desean',
-          'desean',
           'desean',
           'deseando',
           'deseado',
@@ -2508,12 +2886,8 @@
           'espero',
           'esperas',
           'espera',
-          'espera',
-          'espera',
           'esperamos',
           'esperáis',
-          'esperan',
-          'esperan',
           'esperan',
           'esperando',
           'esperado',
@@ -2524,12 +2898,8 @@
           'quedo',
           'quedas',
           'queda',
-          'queda',
-          'queda',
           'quedamos',
           'quedáis',
-          'quedan',
-          'quedan',
           'quedan',
           'quedando',
           'quedado',
@@ -2540,12 +2910,8 @@
           'llego',
           'llegas',
           'llega',
-          'llega',
-          'llega',
           'llegamos',
           'llegáis',
-          'llegan',
-          'llegan',
           'llegan',
           'llegando',
           'llegado',
@@ -2556,12 +2922,8 @@
           'bajo',
           'bajas',
           'baja',
-          'baja',
-          'baja',
           'bajamos',
           'bajáis',
-          'bajan',
-          'bajan',
           'bajan',
           'bajando',
           'bajado',
@@ -2572,12 +2934,8 @@
           'subo',
           'subes',
           'sube',
-          'sube',
-          'sube',
           'subimos',
           'subís',
-          'suben',
-          'suben',
           'suben',
           'subiendo',
           'subido',
@@ -2588,12 +2946,8 @@
           'giro',
           'giras',
           'gira',
-          'gira',
-          'gira',
           'giramos',
           'giráis',
-          'giran',
-          'giran',
           'giran',
           'girando',
           'girado',
@@ -2604,12 +2958,8 @@
           '*sigo',
           '*sigues',
           '*sigue',
-          '*sigue',
-          '*sigue',
           'seguimos',
           'seguís',
-          '*siguen',
-          '*siguen',
           '*siguen',
           '*siguiendo',
           'seguido',
@@ -2620,12 +2970,8 @@
           'lidero',
           'lideras',
           'lidera',
-          'lidera',
-          'lidera',
           'lideramos',
           'lideráis',
-          'lideran',
-          'lideran',
           'lideran',
           'liderando',
           'liderado',
@@ -2636,12 +2982,8 @@
           '*muevo',
           '*mueves',
           '*mueve',
-          '*mueve',
-          '*mueve',
           'movemos',
           'movéis',
-          '*mueven',
-          '*mueven',
           '*mueven',
           'moviendo',
           'movido',
@@ -2652,12 +2994,8 @@
           'escalo',
           'escalas',
           'escala',
-          'escala',
-          'escala',
           'escalamos',
           'escaláis',
-          'escalan',
-          'escalan',
           'escalan',
           'escalando',
           'escalado',
@@ -2668,12 +3006,8 @@
           'subo',
           'subes',
           'sube',
-          'sube',
-          'sube',
           'subimos',
           'subís',
-          'suben',
-          'suben',
           'suben',
           'subiendo',
           'subido',
@@ -2684,12 +3018,8 @@
           '*caigo',
           'caes',
           'cae',
-          'cae',
-          'cae',
           'caemos',
           'caéis',
-          'caen',
-          'caen',
           'caen',
           '*cayendo',
           '*caído',
@@ -2700,12 +3030,8 @@
           'alcanzo',
           'alcanzas',
           'alcanza',
-          'alcanza',
-          'alcanza',
           'alcanzamos',
           'alcanzáis',
-          'alcanzan',
-          'alcanzan',
           'alcanzan',
           'alcanzando',
           'alcanzado',
@@ -2716,12 +3042,8 @@
           'pregunto',
           'preguntas',
           'pregunta',
-          'pregunta',
-          'pregunta',
           'preguntamos',
           'preguntáis',
-          'preguntan',
-          'preguntan',
           'preguntan',
           'preguntando',
           'preguntado',
@@ -2732,12 +3054,8 @@
           'converso',
           'conversas',
           'conversa',
-          'conversa',
-          'conversa',
           'conversamos',
           'conversáis',
-          'conversan',
-          'conversan',
           'conversan',
           'conversando',
           'conversado',
@@ -2748,12 +3066,8 @@
           '*muestro',
           '*muestras',
           '*muestra',
-          '*muestra',
-          '*muestra',
           'mostramos',
           'mostráis',
-          '*muestran',
-          '*muestran',
           '*muestran',
           'mostrando',
           'mostrado',
@@ -2764,12 +3078,8 @@
           'informo',
           'informas',
           'informa',
-          'informa',
-          'informa',
           'informamos',
           'informáis',
-          'informan',
-          'informan',
           'informan',
           'informando',
           'informado',
@@ -2780,12 +3090,8 @@
           '*sugiero',
           '*sugieres',
           '*sugiere',
-          '*sugiere',
-          '*sugiere',
           'sugerimos',
           'sugerís',
-          '*sugieren',
-          '*sugieren',
           '*sugieren',
           '*sugiriendo',
           'sugerido',
@@ -2797,12 +3103,8 @@
           '*encuentro',
           '*encuentras',
           '*encuentra',
-          '*encuentra',
-          '*encuentra',
           'encontramos',
           'encontráis',
-          '*encuentran',
-          '*encuentran',
           '*encuentran',
           'encontrando',
           'encontrado',
@@ -2813,12 +3115,8 @@
           '*parezco',
           'pareces',
           'parece',
-          'parece',
-          'parece',
           'parecemos',
           'parecéis',
-          'parecen',
-          'parecen',
           'parecen',
           'pareciendo',
           'parecido',
@@ -2829,12 +3127,8 @@
           'creo',
           'crees',
           'cree',
-          'cree',
-          'cree',
           'creemos',
           'creéis',
-          'creen',
-          'creen',
           'creen',
           '*creyendo',
           '*creído',
@@ -2845,12 +3139,8 @@
           'considero',
           'consideras',
           'considera',
-          'considera',
-          'considera',
           'consideramos',
           'consideráis',
-          'consideran',
-          'consideran',
           'consideran',
           'considerando',
           'considerado',
@@ -2861,12 +3151,8 @@
           '*entiendo',
           '*entiendes',
           '*entiende',
-          '*entiende',
-          '*entiende',
           'entendemos',
           'entendéis',
-          '*entienden',
-          '*entienden',
           '*entienden',
           'entendiendo',
           'entendido',
@@ -2877,12 +3163,8 @@
           '*recuerdo',
           '*recuerdas',
           '*recuerda',
-          '*recuerda',
-          '*recuerda',
           'recordamos',
           'recordáis',
-          '*recuerdan',
-          '*recuerdan',
           '*recuerdan',
           'recordando',
           'recordado',
@@ -2893,12 +3175,8 @@
           '*aparezco',
           'apareces',
           'aparece',
-          'aparece',
-          'aparece',
           'aparecemos',
           'aparecéis',
-          'aparecen',
-          'aparecen',
           'aparecen',
           'apareciendo',
           'aparecido',
@@ -2909,12 +3187,8 @@
           '*obtengo',
           '*obtienes',
           '*obtiene',
-          '*obtiene',
-          '*obtiene',
           'obtenemos',
           'obtenéis',
-          '*obtienen',
-          '*obtienen',
           '*obtienen',
           'obteniendo',
           'obtenido',
@@ -2925,12 +3199,8 @@
           '*mantengo',
           '*mantienes',
           '*mantiene',
-          '*mantiene',
-          '*mantiene',
           'mantenemos',
           'mantenéis',
-          '*mantienen',
-          '*mantienen',
           '*mantienen',
           'manteniendo',
           'mantenido',
@@ -2941,12 +3211,8 @@
           '*sostengo',
           '*sostienes',
           '*sostiene',
-          '*sostiene',
-          '*sostiene',
           'sostenemos',
           'sostenéis',
-          '*sostienen',
-          '*sostienen',
           '*sostienen',
           'sosteniendo',
           'sostenido',
@@ -2957,12 +3223,8 @@
           '*traigo',
           'traes',
           'trae',
-          'trae',
-          'trae',
           'traemos',
           'traéis',
-          'traen',
-          'traen',
           'traen',
           '*trayendo',
           '*traído',
@@ -2973,12 +3235,8 @@
           'proveo',
           'provees',
           'provee',
-          'provee',
-          'provee',
           'proveemos',
           'proveéis',
-          'proveen',
-          'proveen',
           'proveen',
           '*proveyendo',
           '*proveído',
@@ -2989,12 +3247,8 @@
           '*ofrezco',
           'ofreces',
           'ofrece',
-          'ofrece',
-          'ofrece',
           'ofrecemos',
           'ofrecéis',
-          'ofrecen',
-          'ofrecen',
           'ofrecen',
           'ofreciendo',
           'ofrecido',
@@ -3005,12 +3259,8 @@
           '*me convierto',
           '*te conviertes',
           '*se convierte',
-          '*se convierte',
-          '*se convierte',
           'nos convertimos',
           'os convertís',
-          '*se convierten',
-          '*se convierten',
           '*se convierten',
           '*convirtiéndose',
           'convertido',
@@ -3021,12 +3271,8 @@
           '*empiezo',
           '*empiezas',
           '*empieza',
-          '*empieza',
-          '*empieza',
           'empezamos',
           'empezáis',
-          '*empiezan',
-          '*empiezan',
           '*empiezan',
           'empezando',
           'empezado',
@@ -3037,12 +3283,8 @@
           'cambio',
           'cambias',
           'cambia',
-          'cambia',
-          'cambia',
           'cambiamos',
           'cambiáis',
-          'cambian',
-          'cambian',
           'cambian',
           'cambiando',
           'cambiado',
@@ -3053,12 +3295,8 @@
           '*crezco',
           'creces',
           'crece',
-          'crece',
-          'crece',
           'crecemos',
           'crecéis',
-          'crecen',
-          'crecen',
           'crecen',
           'creciendo',
           'crecido',
@@ -3069,12 +3307,8 @@
           '*construyo',
           '*construyes',
           '*construye',
-          '*construye',
-          '*construye',
           'construimos',
           'construís',
-          '*construyen',
-          '*construyen',
           '*construyen',
           '*construyendo',
           'construido',
@@ -3086,12 +3320,8 @@
           'levanto',
           'levantas',
           'levanta',
-          'levanta',
-          'levanta',
           'levantamos',
           'levantáis',
-          'levantan',
-          'levantan',
           'levantan',
           'levantando',
           'levantado',
@@ -3102,12 +3332,8 @@
           'necesito',
           'necesitas',
           'necesita',
-          'necesita',
-          'necesita',
           'necesitamos',
           'necesitáis',
-          'necesitan',
-          'necesitan',
           'necesitan',
           'necesitando',
           'necesitado',
@@ -3118,12 +3344,8 @@
           'ayudo',
           'ayudas',
           'ayuda',
-          'ayuda',
-          'ayuda',
           'ayudamos',
           'ayudáis',
-          'ayudan',
-          'ayudan',
           'ayudan',
           'ayudando',
           'ayudado',
@@ -3134,12 +3356,8 @@
           'permito',
           'permites',
           'permite',
-          'permite',
-          'permite',
           'permitimos',
           'permitís',
-          'permiten',
-          'permiten',
           'permiten',
           'permitiendo',
           'permitido',
@@ -3150,12 +3368,8 @@
           '*requiero',
           '*requieres',
           '*requiere',
-          '*requiere',
-          '*requiere',
           'requerimos',
           'requerís',
-          '*requieren',
-          '*requieren',
           '*requieren',
           '*requiriendo',
           'requerido',
@@ -3166,12 +3380,8 @@
           'decido',
           'decides',
           'decide',
-          'decide',
-          'decide',
           'decidimos',
           'decidís',
-          'deciden',
-          'deciden',
           'deciden',
           'decidiendo',
           'decidido',
@@ -3182,12 +3392,8 @@
           '*pongo',
           'pones',
           'pone',
-          'pone',
-          'pone',
           'ponemos',
           'ponéis',
-          'ponen',
-          'ponen',
           'ponen',
           'poniendo',
           '*puesto',
@@ -3198,12 +3404,8 @@
           'paro',
           'paras',
           'para',
-          'para',
-          'para',
           'paramos',
           'paráis',
-          'paran',
-          'paran',
           'paran',
           'parando',
           'parado',
@@ -3214,12 +3416,8 @@
           'corto',
           'cortas',
           'corta',
-          'corta',
-          'corta',
           'cortamos',
           'cortáis',
-          'cortan',
-          'cortan',
           'cortan',
           'cortando',
           'cortado',
@@ -3230,12 +3428,8 @@
           'mato',
           'matas',
           'mata',
-          'mata',
-          'mata',
           'matamos',
           'matáis',
-          'matan',
-          'matan',
           'matan',
           'matando',
           'matado',
@@ -3246,12 +3440,8 @@
           '*muero',
           '*mueres',
           '*muere',
-          '*muere',
-          '*muere',
           'morimos',
           'morís',
-          '*mueren',
-          '*mueren',
           '*mueren',
           '*muriendo',
           '*muerto',
@@ -3262,12 +3452,8 @@
           '*envío',
           '*envías',
           '*envía',
-          '*envía',
-          '*envía',
           'enviamos',
           'enviáis',
-          '*envían',
-          '*envían',
           '*envían',
           'enviando',
           'enviado',
@@ -3278,12 +3464,8 @@
           'recibo',
           'recibes',
           'recibe',
-          'recibe',
-          'recibe',
           'recibimos',
           'recibís',
-          'reciben',
-          'reciben',
           'reciben',
           'recibiendo',
           'recibido',
@@ -3294,12 +3476,8 @@
           'aprendo',
           'aprendes',
           'aprende',
-          'aprende',
-          'aprende',
           'aprendemos',
           'aprendéis',
-          'aprenden',
-          'aprenden',
           'aprenden',
           'aprendiendo',
           'aprendido',
@@ -3310,12 +3488,8 @@
           'enseño',
           'enseñas',
           'enseña',
-          'enseña',
-          'enseña',
           'enseñamos',
           'enseñáis',
-          'enseñan',
-          'enseñan',
           'enseñan',
           'enseñando',
           'enseñado',
@@ -3326,12 +3500,8 @@
           'significo',
           'significas',
           'significa',
-          'significa',
-          'significa',
           'significamos',
           'significáis',
-          'significan',
-          'significan',
           'significan',
           'significando',
           'significado',
@@ -3342,12 +3512,8 @@
           'amo',
           'amas',
           'ama',
-          'ama',
-          'ama',
           'amamos',
           'amáis',
-          'aman',
-          'aman',
           'aman',
           'amando',
           'amado',
@@ -3358,12 +3524,8 @@
           'pago',
           'pagas',
           'paga',
-          'paga',
-          'paga',
           'pagamos',
           'pagáis',
-          'pagan',
-          'pagan',
           'pagan',
           'pagando',
           'pagado',
@@ -3375,12 +3537,8 @@
           '*incluyo',
           '*incluyes',
           '*incluye',
-          '*incluye',
-          '*incluye',
           'incluimos',
           'incluís',
-          '*incluyen',
-          '*incluyen',
           '*incluyen',
           '*incluyendo',
           'incluido',
@@ -3391,12 +3549,8 @@
           '*excluyo',
           '*excluyes',
           '*excluye',
-          '*excluye',
-          '*excluye',
           'excluimos',
           'excluís',
-          '*excluyen',
-          '*excluyen',
           '*excluyen',
           '*excluyendo',
           'excluido',
@@ -3407,12 +3561,8 @@
           '*continúo',
           '*continúas',
           '*continúa',
-          '*continúa',
-          '*continúa',
           'continuamos',
           'continuáis',
-          '*continúan',
-          '*continúan',
           '*continúan',
           'continuando',
           'continuado',
@@ -3423,12 +3573,8 @@
           'paro',
           'paras',
           'para',
-          'para',
-          'para',
           'paramos',
           'paráis',
-          'paran',
-          'paran',
           'paran',
           'parando',
           'parado',
@@ -3439,12 +3585,8 @@
           '*establezco',
           'estableces',
           'establece',
-          'establece',
-          'establece',
           'establecemos',
           'establecéis',
-          'establecen',
-          'establecen',
           'establecen',
           'estableciendo',
           'establecido',
@@ -3455,12 +3597,8 @@
           'añado',
           'añades',
           'añade',
-          'añade',
-          'añade',
           'añadimos',
           'añadís',
-          'añaden',
-          'añaden',
           'añaden',
           'añadiendo',
           'añadido',
@@ -3471,12 +3609,8 @@
           'quito',
           'quitas',
           'quita',
-          'quita',
-          'quita',
           'quitamos',
           'quitáis',
-          'quitan',
-          'quitan',
           'quitan',
           'quitando',
           'quitado',
@@ -3487,12 +3621,8 @@
           'gasto',
           'gastas',
           'gasta',
-          'gasta',
-          'gasta',
           'gastamos',
           'gastáis',
-          'gastan',
-          'gastan',
           'gastan',
           'gastando',
           'gastado',
@@ -3503,12 +3633,8 @@
           'abro',
           'abres',
           'abre',
-          'abre',
-          'abre',
           'abrimos',
           'abrís',
-          'abren',
-          'abren',
           'abren',
           'abriendo',
           '*abierto',
@@ -3519,12 +3645,8 @@
           '*cierro',
           '*cierras',
           '*cierra',
-          '*cierra',
-          '*cierra',
           'cerramos',
           'cerráis',
-          '*cierran',
-          '*cierran',
           '*cierran',
           'cerrando',
           'cerrado',
@@ -3535,12 +3657,8 @@
           'gano',
           'ganas',
           'gana',
-          'gana',
-          'gana',
           'ganamos',
           'ganáis',
-          'ganan',
-          'ganan',
           'ganan',
           'ganando',
           'ganado',
@@ -3551,12 +3669,8 @@
           '*pierdo',
           '*pierdes',
           '*pierde',
-          '*pierde',
-          '*pierde',
           'perdemos',
           'perdéis',
-          '*pierden',
-          '*pierden',
           '*pierden',
           'perdiendo',
           'perdido',
@@ -3567,12 +3681,8 @@
           '*sirvo',
           '*sirves',
           '*sirve',
-          '*sirve',
-          '*sirve',
           'servimos',
           'servís',
-          '*sirven',
-          '*sirven',
           '*sirven',
           '*sirviendo',
           'servido',
@@ -3583,12 +3693,8 @@
           'paso',
           'pasas',
           'pasa',
-          'pasa',
-          'pasa',
           'pasamos',
           'pasáis',
-          'pasan',
-          'pasan',
           'pasan',
           'pasando',
           'pasado',
@@ -3599,12 +3705,8 @@
           'vendo',
           'vendes',
           'vende',
-          'vende',
-          'vende',
           'vendemos',
           'vendéis',
-          'venden',
-          'venden',
           'venden',
           'vendiendo',
           'vendido',
@@ -3615,12 +3717,8 @@
           'sucedo',
           'sucedes',
           'sucede',
-          'sucede',
-          'sucede',
           'sucedemos',
           'sucedéis',
-          'suceden',
-          'suceden',
           'suceden',
           'sucediendo',
           'sucedido',
@@ -3631,12 +3729,8 @@
           '*permanezco',
           'permaneces',
           'permanece',
-          'permanece',
-          'permanece',
           'permanecemos',
           'permanecéis',
-          'permanecen',
-          'permanecen',
           'permanecen',
           'permaneciendo',
           'permanecido',
@@ -3647,17 +3741,1200 @@
           'tiro',
           'tiras',
           'tira',
-          'tira',
-          'tira',
           'tiramos',
           'tiráis',
-          'tiran',
-          'tiran',
           'tiran',
           'tirando',
           'tirado',
         ],
+        [
+          'nacer',
+          'to be born',
+          '*nazco',
+          'naces',
+          'nace',
+          'nacemos',
+          'nacéis',
+          'nacen',
+          'naciendo',
+          'nacido',
+        ],
+        [
+          'pedir',
+          'to order / ask for',
+          '*pido',
+          '*pides',
+          '*pide',
+          'pedimos',
+          'pedís',
+          '*piden',
+          '*pidiendo',
+          'pedido',
+        ],
+        [
+          'almorzar',
+          'to have lunch',
+          '*almuerzo',
+          '*almuerzas',
+          '*almuerza',
+          'almorzamos',
+          'almorzáis',
+          '*almuerzan',
+          'almorzando',
+          'almorzado',
+        ],
+        [
+          'salir',
+          'to leave / go out',
+          '*salgo',
+          'sales',
+          'sale',
+          'salimos',
+          'salís',
+          'salen',
+          'saliendo',
+          'salido',
+        ],
+        [
+          'volver',
+          'to return / come back',
+          '*vuelvo',
+          '*vuelves',
+          '*vuelve',
+          'volvemos',
+          'volvéis',
+          '*vuelven',
+          'volviendo',
+          '*vuelto',
+        ],
+        [
+          'buscar',
+          'to look for / search',
+          'busco',
+          'buscas',
+          'busca',
+          'buscamos',
+          'buscáis',
+          'buscan',
+          'buscando',
+          'buscado',
+        ],
+        [
+          'estudiar',
+          'to study',
+          'estudio',
+          'estudias',
+          'estudia',
+          'estudiamos',
+          'estudiáis',
+          'estudian',
+          'estudiando',
+          'estudiado',
+        ],
+        [
+          'caminar',
+          'to walk',
+          'camino',
+          'caminas',
+          'camina',
+          'caminamos',
+          'camináis',
+          'caminan',
+          'caminando',
+          'caminado',
+        ],
+        [
+          'bailar',
+          'to dance',
+          'bailo',
+          'bailas',
+          'baila',
+          'bailamos',
+          'bailáis',
+          'bailan',
+          'bailando',
+          'bailado',
+        ],
+        [
+          'cantar',
+          'to sing',
+          'canto',
+          'cantas',
+          'canta',
+          'cantamos',
+          'cantáis',
+          'cantan',
+          'cantando',
+          'cantado',
+        ],
+        [
+          'preferir',
+          'to prefer',
+          '*prefiero',
+          '*prefieres',
+          '*prefiere',
+          'preferimos',
+          'preferís',
+          '*prefieren',
+          '*prefiriendo',
+          'preferido',
+        ],
+        [
+          'olvidar',
+          'to forget',
+          'olvido',
+          'olvidas',
+          'olvida',
+          'olvidamos',
+          'olvidáis',
+          'olvidan',
+          'olvidando',
+          'olvidado',
+        ],
+        [
+          'terminar',
+          'to finish / end',
+          'termino',
+          'terminas',
+          'termina',
+          'terminamos',
+          'termináis',
+          'terminan',
+          'terminando',
+          'terminado',
+        ],
+        [
+          'entrar',
+          'to enter / go in',
+          'entro',
+          'entras',
+          'entra',
+          'entramos',
+          'entráis',
+          'entran',
+          'entrando',
+          'entrado',
+        ],
+        [
+          'responder',
+          'to answer / respond',
+          'respondo',
+          'respondes',
+          'responde',
+          'respondemos',
+          'respondéis',
+          'responden',
+          'respondiendo',
+          'respondido',
+        ],
+        [
+          'tocar',
+          'to touch / play (an instrument)',
+          'toco',
+          'tocas',
+          'toca',
+          'tocamos',
+          'tocáis',
+          'tocan',
+          'tocando',
+          'tocado',
+        ],
+        [
+          'practicar',
+          'to practice',
+          'practico',
+          'practicas',
+          'practica',
+          'practicamos',
+          'practicáis',
+          'practican',
+          'practicando',
+          'practicado',
+        ],
+        [
+          'preparar',
+          'to prepare',
+          'preparo',
+          'preparas',
+          'prepara',
+          'preparamos',
+          'preparáis',
+          'preparan',
+          'preparando',
+          'preparado',
+        ],
+        [
+          'limpiar',
+          'to clean',
+          'limpio',
+          'limpias',
+          'limpia',
+          'limpiamos',
+          'limpiáis',
+          'limpian',
+          'limpiando',
+          'limpiado',
+        ],
+        [
+          'viajar',
+          'to travel',
+          'viajo',
+          'viajas',
+          'viaja',
+          'viajamos',
+          'viajáis',
+          'viajan',
+          'viajando',
+          'viajado',
+        ],
+        [
+          'compartir',
+          'to share',
+          'comparto',
+          'compartes',
+          'comparte',
+          'compartimos',
+          'compartís',
+          'comparten',
+          'compartiendo',
+          'compartido',
+        ],
+        [
+          'explicar',
+          'to explain',
+          'explico',
+          'explicas',
+          'explica',
+          'explicamos',
+          'explicáis',
+          'explican',
+          'explicando',
+          'explicado',
+        ],
+        [
+          'conseguir',
+          'to get / achieve',
+          '*consigo',
+          '*consigues',
+          '*consigue',
+          'conseguimos',
+          'conseguís',
+          '*consiguen',
+          '*consiguiendo',
+          'conseguido',
+        ],
+        [
+          'repetir',
+          'to repeat',
+          '*repito',
+          '*repites',
+          '*repite',
+          'repetimos',
+          'repetís',
+          '*repiten',
+          '*repitiendo',
+          'repetido',
+        ],
       ];
+
+      // Full conjugations for the four simple past/future tenses, keyed by
+      // infinitive. Each list has six forms, in this order:
+      //   [0] yo   [1] tú   [2] él / ella / usted   [3] nosotros
+      //   [4] vosotros   [5] ellos / ellas / ustedes
+      // A hyphen splits the stem from the ending (the "All" table shows it,
+      // the single-tense tables hide it), and a leading "*" marks an irregular
+      // form, which is highlighted in yellow. Reflexive verbs carry their me / te /
+      // se / nos / os / se. To add a verb, add its row to `verbs` above and an entry here.
+      const verbTenses = {
+        haber: {
+          preterito: ['*hub-e', '*hub-iste', '*hub-o', '*hub-imos', '*hub-isteis', '*hub-ieron'],
+          futuro: ['*habr-é', '*habr-ás', '*habr-á', '*habr-emos', '*habr-éis', '*habr-án'],
+          imperfecto: ['hab-ía', 'hab-ías', 'hab-ía', 'hab-íamos', 'hab-íais', 'hab-ían'],
+          condicional: ['*habr-ía', '*habr-ías', '*habr-ía', '*habr-íamos', '*habr-íais', '*habr-ían'],
+        },
+        ser: {
+          preterito: ['*fu-i', '*fu-iste', '*fu-e', '*fu-imos', '*fu-isteis', '*fu-eron'],
+          futuro: ['ser-é', 'ser-ás', 'ser-á', 'ser-emos', 'ser-éis', 'ser-án'],
+          imperfecto: ['*er-a', '*er-as', '*er-a', '*ér-amos', '*er-ais', '*er-an'],
+          condicional: ['ser-ía', 'ser-ías', 'ser-ía', 'ser-íamos', 'ser-íais', 'ser-ían'],
+        },
+        estar: {
+          preterito: ['*estuv-e', '*estuv-iste', '*estuv-o', '*estuv-imos', '*estuv-isteis', '*estuv-ieron'],
+          futuro: ['estar-é', 'estar-ás', 'estar-á', 'estar-emos', 'estar-éis', 'estar-án'],
+          imperfecto: ['est-aba', 'est-abas', 'est-aba', 'est-ábamos', 'est-abais', 'est-aban'],
+          condicional: ['estar-ía', 'estar-ías', 'estar-ía', 'estar-íamos', 'estar-íais', 'estar-ían'],
+        },
+        ir: {
+          preterito: ['*fu-i', '*fu-iste', '*fu-e', '*fu-imos', '*fu-isteis', '*fu-eron'],
+          futuro: ['ir-é', 'ir-ás', 'ir-á', 'ir-emos', 'ir-éis', 'ir-án'],
+          imperfecto: ['*ib-a', '*ib-as', '*ib-a', '*íb-amos', '*ib-ais', '*ib-an'],
+          condicional: ['ir-ía', 'ir-ías', 'ir-ía', 'ir-íamos', 'ir-íais', 'ir-ían'],
+        },
+        venir: {
+          preterito: ['*vin-e', '*vin-iste', '*vin-o', '*vin-imos', '*vin-isteis', '*vin-ieron'],
+          futuro: ['*vendr-é', '*vendr-ás', '*vendr-á', '*vendr-emos', '*vendr-éis', '*vendr-án'],
+          imperfecto: ['ven-ía', 'ven-ías', 'ven-ía', 'ven-íamos', 'ven-íais', 'ven-ían'],
+          condicional: ['*vendr-ía', '*vendr-ías', '*vendr-ía', '*vendr-íamos', '*vendr-íais', '*vendr-ían'],
+        },
+        dejar: {
+          preterito: ['dej-é', 'dej-aste', 'dej-ó', 'dej-amos', 'dej-asteis', 'dej-aron'],
+          futuro: ['dejar-é', 'dejar-ás', 'dejar-á', 'dejar-emos', 'dejar-éis', 'dejar-án'],
+          imperfecto: ['dej-aba', 'dej-abas', 'dej-aba', 'dej-ábamos', 'dej-abais', 'dej-aban'],
+          condicional: ['dejar-ía', 'dejar-ías', 'dejar-ía', 'dejar-íamos', 'dejar-íais', 'dejar-ían'],
+        },
+        tener: {
+          preterito: ['*tuv-e', '*tuv-iste', '*tuv-o', '*tuv-imos', '*tuv-isteis', '*tuv-ieron'],
+          futuro: ['*tendr-é', '*tendr-ás', '*tendr-á', '*tendr-emos', '*tendr-éis', '*tendr-án'],
+          imperfecto: ['ten-ía', 'ten-ías', 'ten-ía', 'ten-íamos', 'ten-íais', 'ten-ían'],
+          condicional: ['*tendr-ía', '*tendr-ías', '*tendr-ía', '*tendr-íamos', '*tendr-íais', '*tendr-ían'],
+        },
+        vivir: {
+          preterito: ['viv-í', 'viv-iste', 'viv-ió', 'viv-imos', 'viv-isteis', 'viv-ieron'],
+          futuro: ['vivir-é', 'vivir-ás', 'vivir-á', 'vivir-emos', 'vivir-éis', 'vivir-án'],
+          imperfecto: ['viv-ía', 'viv-ías', 'viv-ía', 'viv-íamos', 'viv-íais', 'viv-ían'],
+          condicional: ['vivir-ía', 'vivir-ías', 'vivir-ía', 'vivir-íamos', 'vivir-íais', 'vivir-ían'],
+        },
+        beber: {
+          preterito: ['beb-í', 'beb-iste', 'beb-ió', 'beb-imos', 'beb-isteis', 'beb-ieron'],
+          futuro: ['beber-é', 'beber-ás', 'beber-á', 'beber-emos', 'beber-éis', 'beber-án'],
+          imperfecto: ['beb-ía', 'beb-ías', 'beb-ía', 'beb-íamos', 'beb-íais', 'beb-ían'],
+          condicional: ['beber-ía', 'beber-ías', 'beber-ía', 'beber-íamos', 'beber-íais', 'beber-ían'],
+        },
+        comer: {
+          preterito: ['com-í', 'com-iste', 'com-ió', 'com-imos', 'com-isteis', 'com-ieron'],
+          futuro: ['comer-é', 'comer-ás', 'comer-á', 'comer-emos', 'comer-éis', 'comer-án'],
+          imperfecto: ['com-ía', 'com-ías', 'com-ía', 'com-íamos', 'com-íais', 'com-ían'],
+          condicional: ['comer-ía', 'comer-ías', 'comer-ía', 'comer-íamos', 'comer-íais', 'comer-ían'],
+        },
+        poder: {
+          preterito: ['*pud-e', '*pud-iste', '*pud-o', '*pud-imos', '*pud-isteis', '*pud-ieron'],
+          futuro: ['*podr-é', '*podr-ás', '*podr-á', '*podr-emos', '*podr-éis', '*podr-án'],
+          imperfecto: ['pod-ía', 'pod-ías', 'pod-ía', 'pod-íamos', 'pod-íais', 'pod-ían'],
+          condicional: ['*podr-ía', '*podr-ías', '*podr-ía', '*podr-íamos', '*podr-íais', '*podr-ían'],
+        },
+        llamar: {
+          preterito: ['llam-é', 'llam-aste', 'llam-ó', 'llam-amos', 'llam-asteis', 'llam-aron'],
+          futuro: ['llamar-é', 'llamar-ás', 'llamar-á', 'llamar-emos', 'llamar-éis', 'llamar-án'],
+          imperfecto: ['llam-aba', 'llam-abas', 'llam-aba', 'llam-ábamos', 'llam-abais', 'llam-aban'],
+          condicional: ['llamar-ía', 'llamar-ías', 'llamar-ía', 'llamar-íamos', 'llamar-íais', 'llamar-ían'],
+        },
+        hacer: {
+          preterito: ['*hic-e', '*hic-iste', '*hiz-o', '*hic-imos', '*hic-isteis', '*hic-ieron'],
+          futuro: ['*har-é', '*har-ás', '*har-á', '*har-emos', '*har-éis', '*har-án'],
+          imperfecto: ['hac-ía', 'hac-ías', 'hac-ía', 'hac-íamos', 'hac-íais', 'hac-ían'],
+          condicional: ['*har-ía', '*har-ías', '*har-ía', '*har-íamos', '*har-íais', '*har-ían'],
+        },
+        andar: {
+          preterito: ['*anduv-e', '*anduv-iste', '*anduv-o', '*anduv-imos', '*anduv-isteis', '*anduv-ieron'],
+          futuro: ['andar-é', 'andar-ás', 'andar-á', 'andar-emos', 'andar-éis', 'andar-án'],
+          imperfecto: ['and-aba', 'and-abas', 'and-aba', 'and-ábamos', 'and-abais', 'and-aban'],
+          condicional: ['andar-ía', 'andar-ías', 'andar-ía', 'andar-íamos', 'andar-íais', 'andar-ían'],
+        },
+        correr: {
+          preterito: ['corr-í', 'corr-iste', 'corr-ió', 'corr-imos', 'corr-isteis', 'corr-ieron'],
+          futuro: ['correr-é', 'correr-ás', 'correr-á', 'correr-emos', 'correr-éis', 'correr-án'],
+          imperfecto: ['corr-ía', 'corr-ías', 'corr-ía', 'corr-íamos', 'corr-íais', 'corr-ían'],
+          condicional: ['correr-ía', 'correr-ías', 'correr-ía', 'correr-íamos', 'correr-íais', 'correr-ían'],
+        },
+        decir: {
+          preterito: ['*dij-e', '*dij-iste', '*dij-o', '*dij-imos', '*dij-isteis', '*dij-eron'],
+          futuro: ['*dir-é', '*dir-ás', '*dir-á', '*dir-emos', '*dir-éis', '*dir-án'],
+          imperfecto: ['dec-ía', 'dec-ías', 'dec-ía', 'dec-íamos', 'dec-íais', 'dec-ían'],
+          condicional: ['*dir-ía', '*dir-ías', '*dir-ía', '*dir-íamos', '*dir-íais', '*dir-ían'],
+        },
+        saber: {
+          preterito: ['*sup-e', '*sup-iste', '*sup-o', '*sup-imos', '*sup-isteis', '*sup-ieron'],
+          futuro: ['*sabr-é', '*sabr-ás', '*sabr-á', '*sabr-emos', '*sabr-éis', '*sabr-án'],
+          imperfecto: ['sab-ía', 'sab-ías', 'sab-ía', 'sab-íamos', 'sab-íais', 'sab-ían'],
+          condicional: ['*sabr-ía', '*sabr-ías', '*sabr-ía', '*sabr-íamos', '*sabr-íais', '*sabr-ían'],
+        },
+        pensar: {
+          preterito: ['pens-é', 'pens-aste', 'pens-ó', 'pens-amos', 'pens-asteis', 'pens-aron'],
+          futuro: ['pensar-é', 'pensar-ás', 'pensar-á', 'pensar-emos', 'pensar-éis', 'pensar-án'],
+          imperfecto: ['pens-aba', 'pens-abas', 'pens-aba', 'pens-ábamos', 'pens-abais', 'pens-aban'],
+          condicional: ['pensar-ía', 'pensar-ías', 'pensar-ía', 'pensar-íamos', 'pensar-íais', 'pensar-ían'],
+        },
+        dar: {
+          preterito: ['*d-i', '*d-iste', '*d-io', '*d-imos', '*d-isteis', '*d-ieron'],
+          futuro: ['dar-é', 'dar-ás', 'dar-á', 'dar-emos', 'dar-éis', 'dar-án'],
+          imperfecto: ['d-aba', 'd-abas', 'd-aba', 'd-ábamos', 'd-abais', 'd-aban'],
+          condicional: ['dar-ía', 'dar-ías', 'dar-ía', 'dar-íamos', 'dar-íais', 'dar-ían'],
+        },
+        tomar: {
+          preterito: ['tom-é', 'tom-aste', 'tom-ó', 'tom-amos', 'tom-asteis', 'tom-aron'],
+          futuro: ['tomar-é', 'tomar-ás', 'tomar-á', 'tomar-emos', 'tomar-éis', 'tomar-án'],
+          imperfecto: ['tom-aba', 'tom-abas', 'tom-aba', 'tom-ábamos', 'tom-abais', 'tom-aban'],
+          condicional: ['tomar-ía', 'tomar-ías', 'tomar-ía', 'tomar-íamos', 'tomar-íais', 'tomar-ían'],
+        },
+        querer: {
+          preterito: ['*quis-e', '*quis-iste', '*quis-o', '*quis-imos', '*quis-isteis', '*quis-ieron'],
+          futuro: ['*querr-é', '*querr-ás', '*querr-á', '*querr-emos', '*querr-éis', '*querr-án'],
+          imperfecto: ['quer-ía', 'quer-ías', 'quer-ía', 'quer-íamos', 'quer-íais', 'quer-ían'],
+          condicional: ['*querr-ía', '*querr-ías', '*querr-ía', '*querr-íamos', '*querr-íais', '*querr-ían'],
+        },
+        usar: {
+          preterito: ['us-é', 'us-aste', 'us-ó', 'us-amos', 'us-asteis', 'us-aron'],
+          futuro: ['usar-é', 'usar-ás', 'usar-á', 'usar-emos', 'usar-éis', 'usar-án'],
+          imperfecto: ['us-aba', 'us-abas', 'us-aba', 'us-ábamos', 'us-abais', 'us-aban'],
+          condicional: ['usar-ía', 'usar-ías', 'usar-ía', 'usar-íamos', 'usar-íais', 'usar-ían'],
+        },
+        nadar: {
+          preterito: ['nad-é', 'nad-aste', 'nad-ó', 'nad-amos', 'nad-asteis', 'nad-aron'],
+          futuro: ['nadar-é', 'nadar-ás', 'nadar-á', 'nadar-emos', 'nadar-éis', 'nadar-án'],
+          imperfecto: ['nad-aba', 'nad-abas', 'nad-aba', 'nad-ábamos', 'nad-abais', 'nad-aban'],
+          condicional: ['nadar-ía', 'nadar-ías', 'nadar-ía', 'nadar-íamos', 'nadar-íais', 'nadar-ían'],
+        },
+        leer: {
+          preterito: ['le-í', 'le-íste', '*le-yó', 'le-ímos', 'le-ísteis', '*le-yeron'],
+          futuro: ['leer-é', 'leer-ás', 'leer-á', 'leer-emos', 'leer-éis', 'leer-án'],
+          imperfecto: ['le-ía', 'le-ías', 'le-ía', 'le-íamos', 'le-íais', 'le-ían'],
+          condicional: ['leer-ía', 'leer-ías', 'leer-ía', 'leer-íamos', 'leer-íais', 'leer-ían'],
+        },
+        escribir: {
+          preterito: ['escrib-í', 'escrib-iste', 'escrib-ió', 'escrib-imos', 'escrib-isteis', 'escrib-ieron'],
+          futuro: ['escribir-é', 'escribir-ás', 'escribir-á', 'escribir-emos', 'escribir-éis', 'escribir-án'],
+          imperfecto: ['escrib-ía', 'escrib-ías', 'escrib-ía', 'escrib-íamos', 'escrib-íais', 'escrib-ían'],
+          condicional: ['escribir-ía', 'escribir-ías', 'escribir-ía', 'escribir-íamos', 'escribir-íais', 'escribir-ían'],
+        },
+        trabajar: {
+          preterito: ['trabaj-é', 'trabaj-aste', 'trabaj-ó', 'trabaj-amos', 'trabaj-asteis', 'trabaj-aron'],
+          futuro: ['trabajar-é', 'trabajar-ás', 'trabajar-á', 'trabajar-emos', 'trabajar-éis', 'trabajar-án'],
+          imperfecto: ['trabaj-aba', 'trabaj-abas', 'trabaj-aba', 'trabaj-ábamos', 'trabaj-abais', 'trabaj-aban'],
+          condicional: ['trabajar-ía', 'trabajar-ías', 'trabajar-ía', 'trabajar-íamos', 'trabajar-íais', 'trabajar-ían'],
+        },
+        conducir: {
+          preterito: ['*conduj-e', '*conduj-iste', '*conduj-o', '*conduj-imos', '*conduj-isteis', '*conduj-eron'],
+          futuro: ['conducir-é', 'conducir-ás', 'conducir-á', 'conducir-emos', 'conducir-éis', 'conducir-án'],
+          imperfecto: ['conduc-ía', 'conduc-ías', 'conduc-ía', 'conduc-íamos', 'conduc-íais', 'conduc-ían'],
+          condicional: ['conducir-ía', 'conducir-ías', 'conducir-ía', 'conducir-íamos', 'conducir-íais', 'conducir-ían'],
+        },
+        cocinar: {
+          preterito: ['cocin-é', 'cocin-aste', 'cocin-ó', 'cocin-amos', 'cocin-asteis', 'cocin-aron'],
+          futuro: ['cocinar-é', 'cocinar-ás', 'cocinar-á', 'cocinar-emos', 'cocinar-éis', 'cocinar-án'],
+          imperfecto: ['cocin-aba', 'cocin-abas', 'cocin-aba', 'cocin-ábamos', 'cocin-abais', 'cocin-aban'],
+          condicional: ['cocinar-ía', 'cocinar-ías', 'cocinar-ía', 'cocinar-íamos', 'cocinar-íais', 'cocinar-ían'],
+        },
+        dormir: {
+          preterito: ['dorm-í', 'dorm-iste', '*durm-ió', 'dorm-imos', 'dorm-isteis', '*durm-ieron'],
+          futuro: ['dormir-é', 'dormir-ás', 'dormir-á', 'dormir-emos', 'dormir-éis', 'dormir-án'],
+          imperfecto: ['dorm-ía', 'dorm-ías', 'dorm-ía', 'dorm-íamos', 'dorm-íais', 'dorm-ían'],
+          condicional: ['dormir-ía', 'dormir-ías', 'dormir-ía', 'dormir-íamos', 'dormir-íais', 'dormir-ían'],
+        },
+        hablar: {
+          preterito: ['habl-é', 'habl-aste', 'habl-ó', 'habl-amos', 'habl-asteis', 'habl-aron'],
+          futuro: ['hablar-é', 'hablar-ás', 'hablar-á', 'hablar-emos', 'hablar-éis', 'hablar-án'],
+          imperfecto: ['habl-aba', 'habl-abas', 'habl-aba', 'habl-ábamos', 'habl-abais', 'habl-aban'],
+          condicional: ['hablar-ía', 'hablar-ías', 'hablar-ía', 'hablar-íamos', 'hablar-íais', 'hablar-ían'],
+        },
+        ver: {
+          preterito: ['*v-i', 'v-iste', 'v-io', 'v-imos', 'v-isteis', 'v-ieron'],
+          futuro: ['ver-é', 'ver-ás', 'ver-á', 'ver-emos', 'ver-éis', 'ver-án'],
+          imperfecto: ['*ve-ía', '*ve-ías', '*ve-ía', '*ve-íamos', '*ve-íais', '*ve-ían'],
+          condicional: ['ver-ía', 'ver-ías', 'ver-ía', 'ver-íamos', 'ver-íais', 'ver-ían'],
+        },
+        'oír': {
+          preterito: ['o-í', 'o-íste', '*o-yó', 'o-ímos', 'o-ísteis', '*o-yeron'],
+          futuro: ['oir-é', 'oir-ás', 'oir-á', 'oir-emos', 'oir-éis', 'oir-án'],
+          imperfecto: ['o-ía', 'o-ías', 'o-ía', 'o-íamos', 'o-íais', 'o-ían'],
+          condicional: ['oir-ía', 'oir-ías', 'oir-ía', 'oir-íamos', 'oir-íais', 'oir-ían'],
+        },
+        escuchar: {
+          preterito: ['escuch-é', 'escuch-aste', 'escuch-ó', 'escuch-amos', 'escuch-asteis', 'escuch-aron'],
+          futuro: ['escuchar-é', 'escuchar-ás', 'escuchar-á', 'escuchar-emos', 'escuchar-éis', 'escuchar-án'],
+          imperfecto: ['escuch-aba', 'escuch-abas', 'escuch-aba', 'escuch-ábamos', 'escuch-abais', 'escuch-aban'],
+          condicional: ['escuchar-ía', 'escuchar-ías', 'escuchar-ía', 'escuchar-íamos', 'escuchar-íais', 'escuchar-ían'],
+        },
+        mirar: {
+          preterito: ['mir-é', 'mir-aste', 'mir-ó', 'mir-amos', 'mir-asteis', 'mir-aron'],
+          futuro: ['mirar-é', 'mirar-ás', 'mirar-á', 'mirar-emos', 'mirar-éis', 'mirar-án'],
+          imperfecto: ['mir-aba', 'mir-abas', 'mir-aba', 'mir-ábamos', 'mir-abais', 'mir-aban'],
+          condicional: ['mirar-ía', 'mirar-ías', 'mirar-ía', 'mirar-íamos', 'mirar-íais', 'mirar-ían'],
+        },
+        jugar: {
+          preterito: ['*jugu-é', 'jug-aste', 'jug-ó', 'jug-amos', 'jug-asteis', 'jug-aron'],
+          futuro: ['jugar-é', 'jugar-ás', 'jugar-á', 'jugar-emos', 'jugar-éis', 'jugar-án'],
+          imperfecto: ['jug-aba', 'jug-abas', 'jug-aba', 'jug-ábamos', 'jug-abais', 'jug-aban'],
+          condicional: ['jugar-ía', 'jugar-ías', 'jugar-ía', 'jugar-íamos', 'jugar-íais', 'jugar-ían'],
+        },
+        sacar: {
+          preterito: ['*saqu-é', 'sac-aste', 'sac-ó', 'sac-amos', 'sac-asteis', 'sac-aron'],
+          futuro: ['sacar-é', 'sacar-ás', 'sacar-á', 'sacar-emos', 'sacar-éis', 'sacar-án'],
+          imperfecto: ['sac-aba', 'sac-abas', 'sac-aba', 'sac-ábamos', 'sac-abais', 'sac-aban'],
+          condicional: ['sacar-ía', 'sacar-ías', 'sacar-ía', 'sacar-íamos', 'sacar-íais', 'sacar-ían'],
+        },
+        sentir: {
+          preterito: ['sent-í', 'sent-iste', '*sint-ió', 'sent-imos', 'sent-isteis', '*sint-ieron'],
+          futuro: ['sentir-é', 'sentir-ás', 'sentir-á', 'sentir-emos', 'sentir-éis', 'sentir-án'],
+          imperfecto: ['sent-ía', 'sent-ías', 'sent-ía', 'sent-íamos', 'sent-íais', 'sent-ían'],
+          condicional: ['sentir-ía', 'sentir-ías', 'sentir-ía', 'sentir-íamos', 'sentir-íais', 'sentir-ían'],
+        },
+        gustar: {
+          preterito: ['gust-é', 'gust-aste', 'gust-ó', 'gust-amos', 'gust-asteis', 'gust-aron'],
+          futuro: ['gustar-é', 'gustar-ás', 'gustar-á', 'gustar-emos', 'gustar-éis', 'gustar-án'],
+          imperfecto: ['gust-aba', 'gust-abas', 'gust-aba', 'gust-ábamos', 'gust-abais', 'gust-aban'],
+          condicional: ['gustar-ía', 'gustar-ías', 'gustar-ía', 'gustar-íamos', 'gustar-íais', 'gustar-ían'],
+        },
+        llevar: {
+          preterito: ['llev-é', 'llev-aste', 'llev-ó', 'llev-amos', 'llev-asteis', 'llev-aron'],
+          futuro: ['llevar-é', 'llevar-ás', 'llevar-á', 'llevar-emos', 'llevar-éis', 'llevar-án'],
+          imperfecto: ['llev-aba', 'llev-abas', 'llev-aba', 'llev-ábamos', 'llev-abais', 'llev-aban'],
+          condicional: ['llevar-ía', 'llevar-ías', 'llevar-ía', 'llevar-íamos', 'llevar-íais', 'llevar-ían'],
+        },
+        comprar: {
+          preterito: ['compr-é', 'compr-aste', 'compr-ó', 'compr-amos', 'compr-asteis', 'compr-aron'],
+          futuro: ['comprar-é', 'comprar-ás', 'comprar-á', 'comprar-emos', 'comprar-éis', 'comprar-án'],
+          imperfecto: ['compr-aba', 'compr-abas', 'compr-aba', 'compr-ábamos', 'compr-abais', 'compr-aban'],
+          condicional: ['comprar-ía', 'comprar-ías', 'comprar-ía', 'comprar-íamos', 'comprar-íais', 'comprar-ían'],
+        },
+        conocer: {
+          preterito: ['conoc-í', 'conoc-iste', 'conoc-ió', 'conoc-imos', 'conoc-isteis', 'conoc-ieron'],
+          futuro: ['conocer-é', 'conocer-ás', 'conocer-á', 'conocer-emos', 'conocer-éis', 'conocer-án'],
+          imperfecto: ['conoc-ía', 'conoc-ías', 'conoc-ía', 'conoc-íamos', 'conoc-íais', 'conoc-ían'],
+          condicional: ['conocer-ía', 'conocer-ías', 'conocer-ía', 'conocer-íamos', 'conocer-íais', 'conocer-ían'],
+        },
+        costar: {
+          preterito: ['cost-é', 'cost-aste', 'cost-ó', 'cost-amos', 'cost-asteis', 'cost-aron'],
+          futuro: ['costar-é', 'costar-ás', 'costar-á', 'costar-emos', 'costar-éis', 'costar-án'],
+          imperfecto: ['cost-aba', 'cost-abas', 'cost-aba', 'cost-ábamos', 'cost-abais', 'cost-aban'],
+          condicional: ['costar-ía', 'costar-ías', 'costar-ía', 'costar-íamos', 'costar-íais', 'costar-ían'],
+        },
+        visitar: {
+          preterito: ['visit-é', 'visit-aste', 'visit-ó', 'visit-amos', 'visit-asteis', 'visit-aron'],
+          futuro: ['visitar-é', 'visitar-ás', 'visitar-á', 'visitar-emos', 'visitar-éis', 'visitar-án'],
+          imperfecto: ['visit-aba', 'visit-abas', 'visit-aba', 'visit-ábamos', 'visit-abais', 'visit-aban'],
+          condicional: ['visitar-ía', 'visitar-ías', 'visitar-ía', 'visitar-íamos', 'visitar-íais', 'visitar-ían'],
+        },
+        oler: {
+          preterito: ['ol-í', 'ol-iste', 'ol-ió', 'ol-imos', 'ol-isteis', 'ol-ieron'],
+          futuro: ['oler-é', 'oler-ás', 'oler-á', 'oler-emos', 'oler-éis', 'oler-án'],
+          imperfecto: ['ol-ía', 'ol-ías', 'ol-ía', 'ol-íamos', 'ol-íais', 'ol-ían'],
+          condicional: ['oler-ía', 'oler-ías', 'oler-ía', 'oler-íamos', 'oler-íais', 'oler-ían'],
+        },
+        probar: {
+          preterito: ['prob-é', 'prob-aste', 'prob-ó', 'prob-amos', 'prob-asteis', 'prob-aron'],
+          futuro: ['probar-é', 'probar-ás', 'probar-á', 'probar-emos', 'probar-éis', 'probar-án'],
+          imperfecto: ['prob-aba', 'prob-abas', 'prob-aba', 'prob-ábamos', 'prob-abais', 'prob-aban'],
+          condicional: ['probar-ía', 'probar-ías', 'probar-ía', 'probar-íamos', 'probar-íais', 'probar-ían'],
+        },
+        abrazar: {
+          preterito: ['*abrac-é', 'abraz-aste', 'abraz-ó', 'abraz-amos', 'abraz-asteis', 'abraz-aron'],
+          futuro: ['abrazar-é', 'abrazar-ás', 'abrazar-á', 'abrazar-emos', 'abrazar-éis', 'abrazar-án'],
+          imperfecto: ['abraz-aba', 'abraz-abas', 'abraz-aba', 'abraz-ábamos', 'abraz-abais', 'abraz-aban'],
+          condicional: ['abrazar-ía', 'abrazar-ías', 'abrazar-ía', 'abrazar-íamos', 'abrazar-íais', 'abrazar-ían'],
+        },
+        besar: {
+          preterito: ['bes-é', 'bes-aste', 'bes-ó', 'bes-amos', 'bes-asteis', 'bes-aron'],
+          futuro: ['besar-é', 'besar-ás', 'besar-á', 'besar-emos', 'besar-éis', 'besar-án'],
+          imperfecto: ['bes-aba', 'bes-abas', 'bes-aba', 'bes-ábamos', 'bes-abais', 'bes-aban'],
+          condicional: ['besar-ía', 'besar-ías', 'besar-ía', 'besar-íamos', 'besar-íais', 'besar-ían'],
+        },
+        desayunar: {
+          preterito: ['desayun-é', 'desayun-aste', 'desayun-ó', 'desayun-amos', 'desayun-asteis', 'desayun-aron'],
+          futuro: ['desayunar-é', 'desayunar-ás', 'desayunar-á', 'desayunar-emos', 'desayunar-éis', 'desayunar-án'],
+          imperfecto: ['desayun-aba', 'desayun-abas', 'desayun-aba', 'desayun-ábamos', 'desayun-abais', 'desayun-aban'],
+          condicional: ['desayunar-ía', 'desayunar-ías', 'desayunar-ía', 'desayunar-íamos', 'desayunar-íais', 'desayunar-ían'],
+        },
+        cenar: {
+          preterito: ['cen-é', 'cen-aste', 'cen-ó', 'cen-amos', 'cen-asteis', 'cen-aron'],
+          futuro: ['cenar-é', 'cenar-ás', 'cenar-á', 'cenar-emos', 'cenar-éis', 'cenar-án'],
+          imperfecto: ['cen-aba', 'cen-abas', 'cen-aba', 'cen-ábamos', 'cen-abais', 'cen-aban'],
+          condicional: ['cenar-ía', 'cenar-ías', 'cenar-ía', 'cenar-íamos', 'cenar-íais', 'cenar-ían'],
+        },
+        despertar: {
+          preterito: ['despert-é', 'despert-aste', 'despert-ó', 'despert-amos', 'despert-asteis', 'despert-aron'],
+          futuro: ['despertar-é', 'despertar-ás', 'despertar-á', 'despertar-emos', 'despertar-éis', 'despertar-án'],
+          imperfecto: ['despert-aba', 'despert-abas', 'despert-aba', 'despert-ábamos', 'despert-abais', 'despert-aban'],
+          condicional: ['despertar-ía', 'despertar-ías', 'despertar-ía', 'despertar-íamos', 'despertar-íais', 'despertar-ían'],
+        },
+        cepillar: {
+          preterito: ['cepill-é', 'cepill-aste', 'cepill-ó', 'cepill-amos', 'cepill-asteis', 'cepill-aron'],
+          futuro: ['cepillar-é', 'cepillar-ás', 'cepillar-á', 'cepillar-emos', 'cepillar-éis', 'cepillar-án'],
+          imperfecto: ['cepill-aba', 'cepill-abas', 'cepill-aba', 'cepill-ábamos', 'cepill-abais', 'cepill-aban'],
+          condicional: ['cepillar-ía', 'cepillar-ías', 'cepillar-ía', 'cepillar-íamos', 'cepillar-íais', 'cepillar-ían'],
+        },
+        disfrutar: {
+          preterito: ['disfrut-é', 'disfrut-aste', 'disfrut-ó', 'disfrut-amos', 'disfrut-asteis', 'disfrut-aron'],
+          futuro: ['disfrutar-é', 'disfrutar-ás', 'disfrutar-á', 'disfrutar-emos', 'disfrutar-éis', 'disfrutar-án'],
+          imperfecto: ['disfrut-aba', 'disfrut-abas', 'disfrut-aba', 'disfrut-ábamos', 'disfrut-abais', 'disfrut-aban'],
+          condicional: ['disfrutar-ía', 'disfrutar-ías', 'disfrutar-ía', 'disfrutar-íamos', 'disfrutar-íais', 'disfrutar-ían'],
+        },
+        intentar: {
+          preterito: ['intent-é', 'intent-aste', 'intent-ó', 'intent-amos', 'intent-asteis', 'intent-aron'],
+          futuro: ['intentar-é', 'intentar-ás', 'intentar-á', 'intentar-emos', 'intentar-éis', 'intentar-án'],
+          imperfecto: ['intent-aba', 'intent-abas', 'intent-aba', 'intent-ábamos', 'intent-abais', 'intent-aban'],
+          condicional: ['intentar-ía', 'intentar-ías', 'intentar-ía', 'intentar-íamos', 'intentar-íais', 'intentar-ían'],
+        },
+        desear: {
+          preterito: ['dese-é', 'dese-aste', 'dese-ó', 'dese-amos', 'dese-asteis', 'dese-aron'],
+          futuro: ['desear-é', 'desear-ás', 'desear-á', 'desear-emos', 'desear-éis', 'desear-án'],
+          imperfecto: ['dese-aba', 'dese-abas', 'dese-aba', 'dese-ábamos', 'dese-abais', 'dese-aban'],
+          condicional: ['desear-ía', 'desear-ías', 'desear-ía', 'desear-íamos', 'desear-íais', 'desear-ían'],
+        },
+        esperar: {
+          preterito: ['esper-é', 'esper-aste', 'esper-ó', 'esper-amos', 'esper-asteis', 'esper-aron'],
+          futuro: ['esperar-é', 'esperar-ás', 'esperar-á', 'esperar-emos', 'esperar-éis', 'esperar-án'],
+          imperfecto: ['esper-aba', 'esper-abas', 'esper-aba', 'esper-ábamos', 'esper-abais', 'esper-aban'],
+          condicional: ['esperar-ía', 'esperar-ías', 'esperar-ía', 'esperar-íamos', 'esperar-íais', 'esperar-ían'],
+        },
+        quedar: {
+          preterito: ['qued-é', 'qued-aste', 'qued-ó', 'qued-amos', 'qued-asteis', 'qued-aron'],
+          futuro: ['quedar-é', 'quedar-ás', 'quedar-á', 'quedar-emos', 'quedar-éis', 'quedar-án'],
+          imperfecto: ['qued-aba', 'qued-abas', 'qued-aba', 'qued-ábamos', 'qued-abais', 'qued-aban'],
+          condicional: ['quedar-ía', 'quedar-ías', 'quedar-ía', 'quedar-íamos', 'quedar-íais', 'quedar-ían'],
+        },
+        llegar: {
+          preterito: ['*llegu-é', 'lleg-aste', 'lleg-ó', 'lleg-amos', 'lleg-asteis', 'lleg-aron'],
+          futuro: ['llegar-é', 'llegar-ás', 'llegar-á', 'llegar-emos', 'llegar-éis', 'llegar-án'],
+          imperfecto: ['lleg-aba', 'lleg-abas', 'lleg-aba', 'lleg-ábamos', 'lleg-abais', 'lleg-aban'],
+          condicional: ['llegar-ía', 'llegar-ías', 'llegar-ía', 'llegar-íamos', 'llegar-íais', 'llegar-ían'],
+        },
+        bajar: {
+          preterito: ['baj-é', 'baj-aste', 'baj-ó', 'baj-amos', 'baj-asteis', 'baj-aron'],
+          futuro: ['bajar-é', 'bajar-ás', 'bajar-á', 'bajar-emos', 'bajar-éis', 'bajar-án'],
+          imperfecto: ['baj-aba', 'baj-abas', 'baj-aba', 'baj-ábamos', 'baj-abais', 'baj-aban'],
+          condicional: ['bajar-ía', 'bajar-ías', 'bajar-ía', 'bajar-íamos', 'bajar-íais', 'bajar-ían'],
+        },
+        subir: {
+          preterito: ['sub-í', 'sub-iste', 'sub-ió', 'sub-imos', 'sub-isteis', 'sub-ieron'],
+          futuro: ['subir-é', 'subir-ás', 'subir-á', 'subir-emos', 'subir-éis', 'subir-án'],
+          imperfecto: ['sub-ía', 'sub-ías', 'sub-ía', 'sub-íamos', 'sub-íais', 'sub-ían'],
+          condicional: ['subir-ía', 'subir-ías', 'subir-ía', 'subir-íamos', 'subir-íais', 'subir-ían'],
+        },
+        girar: {
+          preterito: ['gir-é', 'gir-aste', 'gir-ó', 'gir-amos', 'gir-asteis', 'gir-aron'],
+          futuro: ['girar-é', 'girar-ás', 'girar-á', 'girar-emos', 'girar-éis', 'girar-án'],
+          imperfecto: ['gir-aba', 'gir-abas', 'gir-aba', 'gir-ábamos', 'gir-abais', 'gir-aban'],
+          condicional: ['girar-ía', 'girar-ías', 'girar-ía', 'girar-íamos', 'girar-íais', 'girar-ían'],
+        },
+        seguir: {
+          preterito: ['segu-í', 'segu-iste', '*sigu-ió', 'segu-imos', 'segu-isteis', '*sigu-ieron'],
+          futuro: ['seguir-é', 'seguir-ás', 'seguir-á', 'seguir-emos', 'seguir-éis', 'seguir-án'],
+          imperfecto: ['segu-ía', 'segu-ías', 'segu-ía', 'segu-íamos', 'segu-íais', 'segu-ían'],
+          condicional: ['seguir-ía', 'seguir-ías', 'seguir-ía', 'seguir-íamos', 'seguir-íais', 'seguir-ían'],
+        },
+        liderar: {
+          preterito: ['lider-é', 'lider-aste', 'lider-ó', 'lider-amos', 'lider-asteis', 'lider-aron'],
+          futuro: ['liderar-é', 'liderar-ás', 'liderar-á', 'liderar-emos', 'liderar-éis', 'liderar-án'],
+          imperfecto: ['lider-aba', 'lider-abas', 'lider-aba', 'lider-ábamos', 'lider-abais', 'lider-aban'],
+          condicional: ['liderar-ía', 'liderar-ías', 'liderar-ía', 'liderar-íamos', 'liderar-íais', 'liderar-ían'],
+        },
+        mover: {
+          preterito: ['mov-í', 'mov-iste', 'mov-ió', 'mov-imos', 'mov-isteis', 'mov-ieron'],
+          futuro: ['mover-é', 'mover-ás', 'mover-á', 'mover-emos', 'mover-éis', 'mover-án'],
+          imperfecto: ['mov-ía', 'mov-ías', 'mov-ía', 'mov-íamos', 'mov-íais', 'mov-ían'],
+          condicional: ['mover-ía', 'mover-ías', 'mover-ía', 'mover-íamos', 'mover-íais', 'mover-ían'],
+        },
+        escalar: {
+          preterito: ['escal-é', 'escal-aste', 'escal-ó', 'escal-amos', 'escal-asteis', 'escal-aron'],
+          futuro: ['escalar-é', 'escalar-ás', 'escalar-á', 'escalar-emos', 'escalar-éis', 'escalar-án'],
+          imperfecto: ['escal-aba', 'escal-abas', 'escal-aba', 'escal-ábamos', 'escal-abais', 'escal-aban'],
+          condicional: ['escalar-ía', 'escalar-ías', 'escalar-ía', 'escalar-íamos', 'escalar-íais', 'escalar-ían'],
+        },
+        caer: {
+          preterito: ['ca-í', 'ca-íste', '*ca-yó', 'ca-ímos', 'ca-ísteis', '*ca-yeron'],
+          futuro: ['caer-é', 'caer-ás', 'caer-á', 'caer-emos', 'caer-éis', 'caer-án'],
+          imperfecto: ['ca-ía', 'ca-ías', 'ca-ía', 'ca-íamos', 'ca-íais', 'ca-ían'],
+          condicional: ['caer-ía', 'caer-ías', 'caer-ía', 'caer-íamos', 'caer-íais', 'caer-ían'],
+        },
+        alcanzar: {
+          preterito: ['*alcanc-é', 'alcanz-aste', 'alcanz-ó', 'alcanz-amos', 'alcanz-asteis', 'alcanz-aron'],
+          futuro: ['alcanzar-é', 'alcanzar-ás', 'alcanzar-á', 'alcanzar-emos', 'alcanzar-éis', 'alcanzar-án'],
+          imperfecto: ['alcanz-aba', 'alcanz-abas', 'alcanz-aba', 'alcanz-ábamos', 'alcanz-abais', 'alcanz-aban'],
+          condicional: ['alcanzar-ía', 'alcanzar-ías', 'alcanzar-ía', 'alcanzar-íamos', 'alcanzar-íais', 'alcanzar-ían'],
+        },
+        preguntar: {
+          preterito: ['pregunt-é', 'pregunt-aste', 'pregunt-ó', 'pregunt-amos', 'pregunt-asteis', 'pregunt-aron'],
+          futuro: ['preguntar-é', 'preguntar-ás', 'preguntar-á', 'preguntar-emos', 'preguntar-éis', 'preguntar-án'],
+          imperfecto: ['pregunt-aba', 'pregunt-abas', 'pregunt-aba', 'pregunt-ábamos', 'pregunt-abais', 'pregunt-aban'],
+          condicional: ['preguntar-ía', 'preguntar-ías', 'preguntar-ía', 'preguntar-íamos', 'preguntar-íais', 'preguntar-ían'],
+        },
+        conversar: {
+          preterito: ['convers-é', 'convers-aste', 'convers-ó', 'convers-amos', 'convers-asteis', 'convers-aron'],
+          futuro: ['conversar-é', 'conversar-ás', 'conversar-á', 'conversar-emos', 'conversar-éis', 'conversar-án'],
+          imperfecto: ['convers-aba', 'convers-abas', 'convers-aba', 'convers-ábamos', 'convers-abais', 'convers-aban'],
+          condicional: ['conversar-ía', 'conversar-ías', 'conversar-ía', 'conversar-íamos', 'conversar-íais', 'conversar-ían'],
+        },
+        mostrar: {
+          preterito: ['mostr-é', 'mostr-aste', 'mostr-ó', 'mostr-amos', 'mostr-asteis', 'mostr-aron'],
+          futuro: ['mostrar-é', 'mostrar-ás', 'mostrar-á', 'mostrar-emos', 'mostrar-éis', 'mostrar-án'],
+          imperfecto: ['mostr-aba', 'mostr-abas', 'mostr-aba', 'mostr-ábamos', 'mostr-abais', 'mostr-aban'],
+          condicional: ['mostrar-ía', 'mostrar-ías', 'mostrar-ía', 'mostrar-íamos', 'mostrar-íais', 'mostrar-ían'],
+        },
+        informar: {
+          preterito: ['inform-é', 'inform-aste', 'inform-ó', 'inform-amos', 'inform-asteis', 'inform-aron'],
+          futuro: ['informar-é', 'informar-ás', 'informar-á', 'informar-emos', 'informar-éis', 'informar-án'],
+          imperfecto: ['inform-aba', 'inform-abas', 'inform-aba', 'inform-ábamos', 'inform-abais', 'inform-aban'],
+          condicional: ['informar-ía', 'informar-ías', 'informar-ía', 'informar-íamos', 'informar-íais', 'informar-ían'],
+        },
+        sugerir: {
+          preterito: ['suger-í', 'suger-iste', '*sugir-ió', 'suger-imos', 'suger-isteis', '*sugir-ieron'],
+          futuro: ['sugerir-é', 'sugerir-ás', 'sugerir-á', 'sugerir-emos', 'sugerir-éis', 'sugerir-án'],
+          imperfecto: ['suger-ía', 'suger-ías', 'suger-ía', 'suger-íamos', 'suger-íais', 'suger-ían'],
+          condicional: ['sugerir-ía', 'sugerir-ías', 'sugerir-ía', 'sugerir-íamos', 'sugerir-íais', 'sugerir-ían'],
+        },
+        encontrar: {
+          preterito: ['encontr-é', 'encontr-aste', 'encontr-ó', 'encontr-amos', 'encontr-asteis', 'encontr-aron'],
+          futuro: ['encontrar-é', 'encontrar-ás', 'encontrar-á', 'encontrar-emos', 'encontrar-éis', 'encontrar-án'],
+          imperfecto: ['encontr-aba', 'encontr-abas', 'encontr-aba', 'encontr-ábamos', 'encontr-abais', 'encontr-aban'],
+          condicional: ['encontrar-ía', 'encontrar-ías', 'encontrar-ía', 'encontrar-íamos', 'encontrar-íais', 'encontrar-ían'],
+        },
+        parecer: {
+          preterito: ['parec-í', 'parec-iste', 'parec-ió', 'parec-imos', 'parec-isteis', 'parec-ieron'],
+          futuro: ['parecer-é', 'parecer-ás', 'parecer-á', 'parecer-emos', 'parecer-éis', 'parecer-án'],
+          imperfecto: ['parec-ía', 'parec-ías', 'parec-ía', 'parec-íamos', 'parec-íais', 'parec-ían'],
+          condicional: ['parecer-ía', 'parecer-ías', 'parecer-ía', 'parecer-íamos', 'parecer-íais', 'parecer-ían'],
+        },
+        creer: {
+          preterito: ['cre-í', 'cre-íste', '*cre-yó', 'cre-ímos', 'cre-ísteis', '*cre-yeron'],
+          futuro: ['creer-é', 'creer-ás', 'creer-á', 'creer-emos', 'creer-éis', 'creer-án'],
+          imperfecto: ['cre-ía', 'cre-ías', 'cre-ía', 'cre-íamos', 'cre-íais', 'cre-ían'],
+          condicional: ['creer-ía', 'creer-ías', 'creer-ía', 'creer-íamos', 'creer-íais', 'creer-ían'],
+        },
+        considerar: {
+          preterito: ['consider-é', 'consider-aste', 'consider-ó', 'consider-amos', 'consider-asteis', 'consider-aron'],
+          futuro: ['considerar-é', 'considerar-ás', 'considerar-á', 'considerar-emos', 'considerar-éis', 'considerar-án'],
+          imperfecto: ['consider-aba', 'consider-abas', 'consider-aba', 'consider-ábamos', 'consider-abais', 'consider-aban'],
+          condicional: ['considerar-ía', 'considerar-ías', 'considerar-ía', 'considerar-íamos', 'considerar-íais', 'considerar-ían'],
+        },
+        entender: {
+          preterito: ['entend-í', 'entend-iste', 'entend-ió', 'entend-imos', 'entend-isteis', 'entend-ieron'],
+          futuro: ['entender-é', 'entender-ás', 'entender-á', 'entender-emos', 'entender-éis', 'entender-án'],
+          imperfecto: ['entend-ía', 'entend-ías', 'entend-ía', 'entend-íamos', 'entend-íais', 'entend-ían'],
+          condicional: ['entender-ía', 'entender-ías', 'entender-ía', 'entender-íamos', 'entender-íais', 'entender-ían'],
+        },
+        recordar: {
+          preterito: ['record-é', 'record-aste', 'record-ó', 'record-amos', 'record-asteis', 'record-aron'],
+          futuro: ['recordar-é', 'recordar-ás', 'recordar-á', 'recordar-emos', 'recordar-éis', 'recordar-án'],
+          imperfecto: ['record-aba', 'record-abas', 'record-aba', 'record-ábamos', 'record-abais', 'record-aban'],
+          condicional: ['recordar-ía', 'recordar-ías', 'recordar-ía', 'recordar-íamos', 'recordar-íais', 'recordar-ían'],
+        },
+        aparecer: {
+          preterito: ['aparec-í', 'aparec-iste', 'aparec-ió', 'aparec-imos', 'aparec-isteis', 'aparec-ieron'],
+          futuro: ['aparecer-é', 'aparecer-ás', 'aparecer-á', 'aparecer-emos', 'aparecer-éis', 'aparecer-án'],
+          imperfecto: ['aparec-ía', 'aparec-ías', 'aparec-ía', 'aparec-íamos', 'aparec-íais', 'aparec-ían'],
+          condicional: ['aparecer-ía', 'aparecer-ías', 'aparecer-ía', 'aparecer-íamos', 'aparecer-íais', 'aparecer-ían'],
+        },
+        obtener: {
+          preterito: ['*obtuv-e', '*obtuv-iste', '*obtuv-o', '*obtuv-imos', '*obtuv-isteis', '*obtuv-ieron'],
+          futuro: ['*obtendr-é', '*obtendr-ás', '*obtendr-á', '*obtendr-emos', '*obtendr-éis', '*obtendr-án'],
+          imperfecto: ['obten-ía', 'obten-ías', 'obten-ía', 'obten-íamos', 'obten-íais', 'obten-ían'],
+          condicional: ['*obtendr-ía', '*obtendr-ías', '*obtendr-ía', '*obtendr-íamos', '*obtendr-íais', '*obtendr-ían'],
+        },
+        mantener: {
+          preterito: ['*mantuv-e', '*mantuv-iste', '*mantuv-o', '*mantuv-imos', '*mantuv-isteis', '*mantuv-ieron'],
+          futuro: ['*mantendr-é', '*mantendr-ás', '*mantendr-á', '*mantendr-emos', '*mantendr-éis', '*mantendr-án'],
+          imperfecto: ['manten-ía', 'manten-ías', 'manten-ía', 'manten-íamos', 'manten-íais', 'manten-ían'],
+          condicional: ['*mantendr-ía', '*mantendr-ías', '*mantendr-ía', '*mantendr-íamos', '*mantendr-íais', '*mantendr-ían'],
+        },
+        sostener: {
+          preterito: ['*sostuv-e', '*sostuv-iste', '*sostuv-o', '*sostuv-imos', '*sostuv-isteis', '*sostuv-ieron'],
+          futuro: ['*sostendr-é', '*sostendr-ás', '*sostendr-á', '*sostendr-emos', '*sostendr-éis', '*sostendr-án'],
+          imperfecto: ['sosten-ía', 'sosten-ías', 'sosten-ía', 'sosten-íamos', 'sosten-íais', 'sosten-ían'],
+          condicional: ['*sostendr-ía', '*sostendr-ías', '*sostendr-ía', '*sostendr-íamos', '*sostendr-íais', '*sostendr-ían'],
+        },
+        traer: {
+          preterito: ['*traj-e', '*traj-iste', '*traj-o', '*traj-imos', '*traj-isteis', '*traj-eron'],
+          futuro: ['traer-é', 'traer-ás', 'traer-á', 'traer-emos', 'traer-éis', 'traer-án'],
+          imperfecto: ['tra-ía', 'tra-ías', 'tra-ía', 'tra-íamos', 'tra-íais', 'tra-ían'],
+          condicional: ['traer-ía', 'traer-ías', 'traer-ía', 'traer-íamos', 'traer-íais', 'traer-ían'],
+        },
+        proveer: {
+          preterito: ['prove-í', 'prove-íste', '*prove-yó', 'prove-ímos', 'prove-ísteis', '*prove-yeron'],
+          futuro: ['proveer-é', 'proveer-ás', 'proveer-á', 'proveer-emos', 'proveer-éis', 'proveer-án'],
+          imperfecto: ['prove-ía', 'prove-ías', 'prove-ía', 'prove-íamos', 'prove-íais', 'prove-ían'],
+          condicional: ['proveer-ía', 'proveer-ías', 'proveer-ía', 'proveer-íamos', 'proveer-íais', 'proveer-ían'],
+        },
+        ofrecer: {
+          preterito: ['ofrec-í', 'ofrec-iste', 'ofrec-ió', 'ofrec-imos', 'ofrec-isteis', 'ofrec-ieron'],
+          futuro: ['ofrecer-é', 'ofrecer-ás', 'ofrecer-á', 'ofrecer-emos', 'ofrecer-éis', 'ofrecer-án'],
+          imperfecto: ['ofrec-ía', 'ofrec-ías', 'ofrec-ía', 'ofrec-íamos', 'ofrec-íais', 'ofrec-ían'],
+          condicional: ['ofrecer-ía', 'ofrecer-ías', 'ofrecer-ía', 'ofrecer-íamos', 'ofrecer-íais', 'ofrecer-ían'],
+        },
+        convertirse: {
+          preterito: ['me convert-í', 'te convert-iste', '*se convirt-ió', 'nos convert-imos', 'os convert-isteis', '*se convirt-ieron'],
+          futuro: ['me convertir-é', 'te convertir-ás', 'se convertir-á', 'nos convertir-emos', 'os convertir-éis', 'se convertir-án'],
+          imperfecto: ['me convert-ía', 'te convert-ías', 'se convert-ía', 'nos convert-íamos', 'os convert-íais', 'se convert-ían'],
+          condicional: ['me convertir-ía', 'te convertir-ías', 'se convertir-ía', 'nos convertir-íamos', 'os convertir-íais', 'se convertir-ían'],
+        },
+        empezar: {
+          preterito: ['*empec-é', 'empez-aste', 'empez-ó', 'empez-amos', 'empez-asteis', 'empez-aron'],
+          futuro: ['empezar-é', 'empezar-ás', 'empezar-á', 'empezar-emos', 'empezar-éis', 'empezar-án'],
+          imperfecto: ['empez-aba', 'empez-abas', 'empez-aba', 'empez-ábamos', 'empez-abais', 'empez-aban'],
+          condicional: ['empezar-ía', 'empezar-ías', 'empezar-ía', 'empezar-íamos', 'empezar-íais', 'empezar-ían'],
+        },
+        cambiar: {
+          preterito: ['cambi-é', 'cambi-aste', 'cambi-ó', 'cambi-amos', 'cambi-asteis', 'cambi-aron'],
+          futuro: ['cambiar-é', 'cambiar-ás', 'cambiar-á', 'cambiar-emos', 'cambiar-éis', 'cambiar-án'],
+          imperfecto: ['cambi-aba', 'cambi-abas', 'cambi-aba', 'cambi-ábamos', 'cambi-abais', 'cambi-aban'],
+          condicional: ['cambiar-ía', 'cambiar-ías', 'cambiar-ía', 'cambiar-íamos', 'cambiar-íais', 'cambiar-ían'],
+        },
+        crecer: {
+          preterito: ['crec-í', 'crec-iste', 'crec-ió', 'crec-imos', 'crec-isteis', 'crec-ieron'],
+          futuro: ['crecer-é', 'crecer-ás', 'crecer-á', 'crecer-emos', 'crecer-éis', 'crecer-án'],
+          imperfecto: ['crec-ía', 'crec-ías', 'crec-ía', 'crec-íamos', 'crec-íais', 'crec-ían'],
+          condicional: ['crecer-ía', 'crecer-ías', 'crecer-ía', 'crecer-íamos', 'crecer-íais', 'crecer-ían'],
+        },
+        construir: {
+          preterito: ['constru-í', 'constru-iste', '*constru-yó', 'constru-imos', 'constru-isteis', '*constru-yeron'],
+          futuro: ['construir-é', 'construir-ás', 'construir-á', 'construir-emos', 'construir-éis', 'construir-án'],
+          imperfecto: ['constru-ía', 'constru-ías', 'constru-ía', 'constru-íamos', 'constru-íais', 'constru-ían'],
+          condicional: ['construir-ía', 'construir-ías', 'construir-ía', 'construir-íamos', 'construir-íais', 'construir-ían'],
+        },
+        levantar: {
+          preterito: ['levant-é', 'levant-aste', 'levant-ó', 'levant-amos', 'levant-asteis', 'levant-aron'],
+          futuro: ['levantar-é', 'levantar-ás', 'levantar-á', 'levantar-emos', 'levantar-éis', 'levantar-án'],
+          imperfecto: ['levant-aba', 'levant-abas', 'levant-aba', 'levant-ábamos', 'levant-abais', 'levant-aban'],
+          condicional: ['levantar-ía', 'levantar-ías', 'levantar-ía', 'levantar-íamos', 'levantar-íais', 'levantar-ían'],
+        },
+        necesitar: {
+          preterito: ['necesit-é', 'necesit-aste', 'necesit-ó', 'necesit-amos', 'necesit-asteis', 'necesit-aron'],
+          futuro: ['necesitar-é', 'necesitar-ás', 'necesitar-á', 'necesitar-emos', 'necesitar-éis', 'necesitar-án'],
+          imperfecto: ['necesit-aba', 'necesit-abas', 'necesit-aba', 'necesit-ábamos', 'necesit-abais', 'necesit-aban'],
+          condicional: ['necesitar-ía', 'necesitar-ías', 'necesitar-ía', 'necesitar-íamos', 'necesitar-íais', 'necesitar-ían'],
+        },
+        ayudar: {
+          preterito: ['ayud-é', 'ayud-aste', 'ayud-ó', 'ayud-amos', 'ayud-asteis', 'ayud-aron'],
+          futuro: ['ayudar-é', 'ayudar-ás', 'ayudar-á', 'ayudar-emos', 'ayudar-éis', 'ayudar-án'],
+          imperfecto: ['ayud-aba', 'ayud-abas', 'ayud-aba', 'ayud-ábamos', 'ayud-abais', 'ayud-aban'],
+          condicional: ['ayudar-ía', 'ayudar-ías', 'ayudar-ía', 'ayudar-íamos', 'ayudar-íais', 'ayudar-ían'],
+        },
+        permitir: {
+          preterito: ['permit-í', 'permit-iste', 'permit-ió', 'permit-imos', 'permit-isteis', 'permit-ieron'],
+          futuro: ['permitir-é', 'permitir-ás', 'permitir-á', 'permitir-emos', 'permitir-éis', 'permitir-án'],
+          imperfecto: ['permit-ía', 'permit-ías', 'permit-ía', 'permit-íamos', 'permit-íais', 'permit-ían'],
+          condicional: ['permitir-ía', 'permitir-ías', 'permitir-ía', 'permitir-íamos', 'permitir-íais', 'permitir-ían'],
+        },
+        requerir: {
+          preterito: ['requer-í', 'requer-iste', '*requir-ió', 'requer-imos', 'requer-isteis', '*requir-ieron'],
+          futuro: ['requerir-é', 'requerir-ás', 'requerir-á', 'requerir-emos', 'requerir-éis', 'requerir-án'],
+          imperfecto: ['requer-ía', 'requer-ías', 'requer-ía', 'requer-íamos', 'requer-íais', 'requer-ían'],
+          condicional: ['requerir-ía', 'requerir-ías', 'requerir-ía', 'requerir-íamos', 'requerir-íais', 'requerir-ían'],
+        },
+        decidir: {
+          preterito: ['decid-í', 'decid-iste', 'decid-ió', 'decid-imos', 'decid-isteis', 'decid-ieron'],
+          futuro: ['decidir-é', 'decidir-ás', 'decidir-á', 'decidir-emos', 'decidir-éis', 'decidir-án'],
+          imperfecto: ['decid-ía', 'decid-ías', 'decid-ía', 'decid-íamos', 'decid-íais', 'decid-ían'],
+          condicional: ['decidir-ía', 'decidir-ías', 'decidir-ía', 'decidir-íamos', 'decidir-íais', 'decidir-ían'],
+        },
+        poner: {
+          preterito: ['*pus-e', '*pus-iste', '*pus-o', '*pus-imos', '*pus-isteis', '*pus-ieron'],
+          futuro: ['*pondr-é', '*pondr-ás', '*pondr-á', '*pondr-emos', '*pondr-éis', '*pondr-án'],
+          imperfecto: ['pon-ía', 'pon-ías', 'pon-ía', 'pon-íamos', 'pon-íais', 'pon-ían'],
+          condicional: ['*pondr-ía', '*pondr-ías', '*pondr-ía', '*pondr-íamos', '*pondr-íais', '*pondr-ían'],
+        },
+        parar: {
+          preterito: ['par-é', 'par-aste', 'par-ó', 'par-amos', 'par-asteis', 'par-aron'],
+          futuro: ['parar-é', 'parar-ás', 'parar-á', 'parar-emos', 'parar-éis', 'parar-án'],
+          imperfecto: ['par-aba', 'par-abas', 'par-aba', 'par-ábamos', 'par-abais', 'par-aban'],
+          condicional: ['parar-ía', 'parar-ías', 'parar-ía', 'parar-íamos', 'parar-íais', 'parar-ían'],
+        },
+        cortar: {
+          preterito: ['cort-é', 'cort-aste', 'cort-ó', 'cort-amos', 'cort-asteis', 'cort-aron'],
+          futuro: ['cortar-é', 'cortar-ás', 'cortar-á', 'cortar-emos', 'cortar-éis', 'cortar-án'],
+          imperfecto: ['cort-aba', 'cort-abas', 'cort-aba', 'cort-ábamos', 'cort-abais', 'cort-aban'],
+          condicional: ['cortar-ía', 'cortar-ías', 'cortar-ía', 'cortar-íamos', 'cortar-íais', 'cortar-ían'],
+        },
+        matar: {
+          preterito: ['mat-é', 'mat-aste', 'mat-ó', 'mat-amos', 'mat-asteis', 'mat-aron'],
+          futuro: ['matar-é', 'matar-ás', 'matar-á', 'matar-emos', 'matar-éis', 'matar-án'],
+          imperfecto: ['mat-aba', 'mat-abas', 'mat-aba', 'mat-ábamos', 'mat-abais', 'mat-aban'],
+          condicional: ['matar-ía', 'matar-ías', 'matar-ía', 'matar-íamos', 'matar-íais', 'matar-ían'],
+        },
+        morir: {
+          preterito: ['mor-í', 'mor-iste', '*mur-ió', 'mor-imos', 'mor-isteis', '*mur-ieron'],
+          futuro: ['morir-é', 'morir-ás', 'morir-á', 'morir-emos', 'morir-éis', 'morir-án'],
+          imperfecto: ['mor-ía', 'mor-ías', 'mor-ía', 'mor-íamos', 'mor-íais', 'mor-ían'],
+          condicional: ['morir-ía', 'morir-ías', 'morir-ía', 'morir-íamos', 'morir-íais', 'morir-ían'],
+        },
+        enviar: {
+          preterito: ['envi-é', 'envi-aste', 'envi-ó', 'envi-amos', 'envi-asteis', 'envi-aron'],
+          futuro: ['enviar-é', 'enviar-ás', 'enviar-á', 'enviar-emos', 'enviar-éis', 'enviar-án'],
+          imperfecto: ['envi-aba', 'envi-abas', 'envi-aba', 'envi-ábamos', 'envi-abais', 'envi-aban'],
+          condicional: ['enviar-ía', 'enviar-ías', 'enviar-ía', 'enviar-íamos', 'enviar-íais', 'enviar-ían'],
+        },
+        recibir: {
+          preterito: ['recib-í', 'recib-iste', 'recib-ió', 'recib-imos', 'recib-isteis', 'recib-ieron'],
+          futuro: ['recibir-é', 'recibir-ás', 'recibir-á', 'recibir-emos', 'recibir-éis', 'recibir-án'],
+          imperfecto: ['recib-ía', 'recib-ías', 'recib-ía', 'recib-íamos', 'recib-íais', 'recib-ían'],
+          condicional: ['recibir-ía', 'recibir-ías', 'recibir-ía', 'recibir-íamos', 'recibir-íais', 'recibir-ían'],
+        },
+        aprender: {
+          preterito: ['aprend-í', 'aprend-iste', 'aprend-ió', 'aprend-imos', 'aprend-isteis', 'aprend-ieron'],
+          futuro: ['aprender-é', 'aprender-ás', 'aprender-á', 'aprender-emos', 'aprender-éis', 'aprender-án'],
+          imperfecto: ['aprend-ía', 'aprend-ías', 'aprend-ía', 'aprend-íamos', 'aprend-íais', 'aprend-ían'],
+          condicional: ['aprender-ía', 'aprender-ías', 'aprender-ía', 'aprender-íamos', 'aprender-íais', 'aprender-ían'],
+        },
+        'enseñar': {
+          preterito: ['enseñ-é', 'enseñ-aste', 'enseñ-ó', 'enseñ-amos', 'enseñ-asteis', 'enseñ-aron'],
+          futuro: ['enseñar-é', 'enseñar-ás', 'enseñar-á', 'enseñar-emos', 'enseñar-éis', 'enseñar-án'],
+          imperfecto: ['enseñ-aba', 'enseñ-abas', 'enseñ-aba', 'enseñ-ábamos', 'enseñ-abais', 'enseñ-aban'],
+          condicional: ['enseñar-ía', 'enseñar-ías', 'enseñar-ía', 'enseñar-íamos', 'enseñar-íais', 'enseñar-ían'],
+        },
+        significar: {
+          preterito: ['*signifiqu-é', 'signific-aste', 'signific-ó', 'signific-amos', 'signific-asteis', 'signific-aron'],
+          futuro: ['significar-é', 'significar-ás', 'significar-á', 'significar-emos', 'significar-éis', 'significar-án'],
+          imperfecto: ['signific-aba', 'signific-abas', 'signific-aba', 'signific-ábamos', 'signific-abais', 'signific-aban'],
+          condicional: ['significar-ía', 'significar-ías', 'significar-ía', 'significar-íamos', 'significar-íais', 'significar-ían'],
+        },
+        amar: {
+          preterito: ['am-é', 'am-aste', 'am-ó', 'am-amos', 'am-asteis', 'am-aron'],
+          futuro: ['amar-é', 'amar-ás', 'amar-á', 'amar-emos', 'amar-éis', 'amar-án'],
+          imperfecto: ['am-aba', 'am-abas', 'am-aba', 'am-ábamos', 'am-abais', 'am-aban'],
+          condicional: ['amar-ía', 'amar-ías', 'amar-ía', 'amar-íamos', 'amar-íais', 'amar-ían'],
+        },
+        pagar: {
+          preterito: ['*pagu-é', 'pag-aste', 'pag-ó', 'pag-amos', 'pag-asteis', 'pag-aron'],
+          futuro: ['pagar-é', 'pagar-ás', 'pagar-á', 'pagar-emos', 'pagar-éis', 'pagar-án'],
+          imperfecto: ['pag-aba', 'pag-abas', 'pag-aba', 'pag-ábamos', 'pag-abais', 'pag-aban'],
+          condicional: ['pagar-ía', 'pagar-ías', 'pagar-ía', 'pagar-íamos', 'pagar-íais', 'pagar-ían'],
+        },
+        incluir: {
+          preterito: ['inclu-í', 'inclu-iste', '*inclu-yó', 'inclu-imos', 'inclu-isteis', '*inclu-yeron'],
+          futuro: ['incluir-é', 'incluir-ás', 'incluir-á', 'incluir-emos', 'incluir-éis', 'incluir-án'],
+          imperfecto: ['inclu-ía', 'inclu-ías', 'inclu-ía', 'inclu-íamos', 'inclu-íais', 'inclu-ían'],
+          condicional: ['incluir-ía', 'incluir-ías', 'incluir-ía', 'incluir-íamos', 'incluir-íais', 'incluir-ían'],
+        },
+        excluir: {
+          preterito: ['exclu-í', 'exclu-iste', '*exclu-yó', 'exclu-imos', 'exclu-isteis', '*exclu-yeron'],
+          futuro: ['excluir-é', 'excluir-ás', 'excluir-á', 'excluir-emos', 'excluir-éis', 'excluir-án'],
+          imperfecto: ['exclu-ía', 'exclu-ías', 'exclu-ía', 'exclu-íamos', 'exclu-íais', 'exclu-ían'],
+          condicional: ['excluir-ía', 'excluir-ías', 'excluir-ía', 'excluir-íamos', 'excluir-íais', 'excluir-ían'],
+        },
+        continuar: {
+          preterito: ['continu-é', 'continu-aste', 'continu-ó', 'continu-amos', 'continu-asteis', 'continu-aron'],
+          futuro: ['continuar-é', 'continuar-ás', 'continuar-á', 'continuar-emos', 'continuar-éis', 'continuar-án'],
+          imperfecto: ['continu-aba', 'continu-abas', 'continu-aba', 'continu-ábamos', 'continu-abais', 'continu-aban'],
+          condicional: ['continuar-ía', 'continuar-ías', 'continuar-ía', 'continuar-íamos', 'continuar-íais', 'continuar-ían'],
+        },
+        establecer: {
+          preterito: ['establec-í', 'establec-iste', 'establec-ió', 'establec-imos', 'establec-isteis', 'establec-ieron'],
+          futuro: ['establecer-é', 'establecer-ás', 'establecer-á', 'establecer-emos', 'establecer-éis', 'establecer-án'],
+          imperfecto: ['establec-ía', 'establec-ías', 'establec-ía', 'establec-íamos', 'establec-íais', 'establec-ían'],
+          condicional: ['establecer-ía', 'establecer-ías', 'establecer-ía', 'establecer-íamos', 'establecer-íais', 'establecer-ían'],
+        },
+        'añadir': {
+          preterito: ['añad-í', 'añad-iste', 'añad-ió', 'añad-imos', 'añad-isteis', 'añad-ieron'],
+          futuro: ['añadir-é', 'añadir-ás', 'añadir-á', 'añadir-emos', 'añadir-éis', 'añadir-án'],
+          imperfecto: ['añad-ía', 'añad-ías', 'añad-ía', 'añad-íamos', 'añad-íais', 'añad-ían'],
+          condicional: ['añadir-ía', 'añadir-ías', 'añadir-ía', 'añadir-íamos', 'añadir-íais', 'añadir-ían'],
+        },
+        quitar: {
+          preterito: ['quit-é', 'quit-aste', 'quit-ó', 'quit-amos', 'quit-asteis', 'quit-aron'],
+          futuro: ['quitar-é', 'quitar-ás', 'quitar-á', 'quitar-emos', 'quitar-éis', 'quitar-án'],
+          imperfecto: ['quit-aba', 'quit-abas', 'quit-aba', 'quit-ábamos', 'quit-abais', 'quit-aban'],
+          condicional: ['quitar-ía', 'quitar-ías', 'quitar-ía', 'quitar-íamos', 'quitar-íais', 'quitar-ían'],
+        },
+        gastar: {
+          preterito: ['gast-é', 'gast-aste', 'gast-ó', 'gast-amos', 'gast-asteis', 'gast-aron'],
+          futuro: ['gastar-é', 'gastar-ás', 'gastar-á', 'gastar-emos', 'gastar-éis', 'gastar-án'],
+          imperfecto: ['gast-aba', 'gast-abas', 'gast-aba', 'gast-ábamos', 'gast-abais', 'gast-aban'],
+          condicional: ['gastar-ía', 'gastar-ías', 'gastar-ía', 'gastar-íamos', 'gastar-íais', 'gastar-ían'],
+        },
+        abrir: {
+          preterito: ['abr-í', 'abr-iste', 'abr-ió', 'abr-imos', 'abr-isteis', 'abr-ieron'],
+          futuro: ['abrir-é', 'abrir-ás', 'abrir-á', 'abrir-emos', 'abrir-éis', 'abrir-án'],
+          imperfecto: ['abr-ía', 'abr-ías', 'abr-ía', 'abr-íamos', 'abr-íais', 'abr-ían'],
+          condicional: ['abrir-ía', 'abrir-ías', 'abrir-ía', 'abrir-íamos', 'abrir-íais', 'abrir-ían'],
+        },
+        cerrar: {
+          preterito: ['cerr-é', 'cerr-aste', 'cerr-ó', 'cerr-amos', 'cerr-asteis', 'cerr-aron'],
+          futuro: ['cerrar-é', 'cerrar-ás', 'cerrar-á', 'cerrar-emos', 'cerrar-éis', 'cerrar-án'],
+          imperfecto: ['cerr-aba', 'cerr-abas', 'cerr-aba', 'cerr-ábamos', 'cerr-abais', 'cerr-aban'],
+          condicional: ['cerrar-ía', 'cerrar-ías', 'cerrar-ía', 'cerrar-íamos', 'cerrar-íais', 'cerrar-ían'],
+        },
+        ganar: {
+          preterito: ['gan-é', 'gan-aste', 'gan-ó', 'gan-amos', 'gan-asteis', 'gan-aron'],
+          futuro: ['ganar-é', 'ganar-ás', 'ganar-á', 'ganar-emos', 'ganar-éis', 'ganar-án'],
+          imperfecto: ['gan-aba', 'gan-abas', 'gan-aba', 'gan-ábamos', 'gan-abais', 'gan-aban'],
+          condicional: ['ganar-ía', 'ganar-ías', 'ganar-ía', 'ganar-íamos', 'ganar-íais', 'ganar-ían'],
+        },
+        perder: {
+          preterito: ['perd-í', 'perd-iste', 'perd-ió', 'perd-imos', 'perd-isteis', 'perd-ieron'],
+          futuro: ['perder-é', 'perder-ás', 'perder-á', 'perder-emos', 'perder-éis', 'perder-án'],
+          imperfecto: ['perd-ía', 'perd-ías', 'perd-ía', 'perd-íamos', 'perd-íais', 'perd-ían'],
+          condicional: ['perder-ía', 'perder-ías', 'perder-ía', 'perder-íamos', 'perder-íais', 'perder-ían'],
+        },
+        servir: {
+          preterito: ['serv-í', 'serv-iste', '*sirv-ió', 'serv-imos', 'serv-isteis', '*sirv-ieron'],
+          futuro: ['servir-é', 'servir-ás', 'servir-á', 'servir-emos', 'servir-éis', 'servir-án'],
+          imperfecto: ['serv-ía', 'serv-ías', 'serv-ía', 'serv-íamos', 'serv-íais', 'serv-ían'],
+          condicional: ['servir-ía', 'servir-ías', 'servir-ía', 'servir-íamos', 'servir-íais', 'servir-ían'],
+        },
+        pasar: {
+          preterito: ['pas-é', 'pas-aste', 'pas-ó', 'pas-amos', 'pas-asteis', 'pas-aron'],
+          futuro: ['pasar-é', 'pasar-ás', 'pasar-á', 'pasar-emos', 'pasar-éis', 'pasar-án'],
+          imperfecto: ['pas-aba', 'pas-abas', 'pas-aba', 'pas-ábamos', 'pas-abais', 'pas-aban'],
+          condicional: ['pasar-ía', 'pasar-ías', 'pasar-ía', 'pasar-íamos', 'pasar-íais', 'pasar-ían'],
+        },
+        vender: {
+          preterito: ['vend-í', 'vend-iste', 'vend-ió', 'vend-imos', 'vend-isteis', 'vend-ieron'],
+          futuro: ['vender-é', 'vender-ás', 'vender-á', 'vender-emos', 'vender-éis', 'vender-án'],
+          imperfecto: ['vend-ía', 'vend-ías', 'vend-ía', 'vend-íamos', 'vend-íais', 'vend-ían'],
+          condicional: ['vender-ía', 'vender-ías', 'vender-ía', 'vender-íamos', 'vender-íais', 'vender-ían'],
+        },
+        suceder: {
+          preterito: ['suced-í', 'suced-iste', 'suced-ió', 'suced-imos', 'suced-isteis', 'suced-ieron'],
+          futuro: ['suceder-é', 'suceder-ás', 'suceder-á', 'suceder-emos', 'suceder-éis', 'suceder-án'],
+          imperfecto: ['suced-ía', 'suced-ías', 'suced-ía', 'suced-íamos', 'suced-íais', 'suced-ían'],
+          condicional: ['suceder-ía', 'suceder-ías', 'suceder-ía', 'suceder-íamos', 'suceder-íais', 'suceder-ían'],
+        },
+        permanecer: {
+          preterito: ['permanec-í', 'permanec-iste', 'permanec-ió', 'permanec-imos', 'permanec-isteis', 'permanec-ieron'],
+          futuro: ['permanecer-é', 'permanecer-ás', 'permanecer-á', 'permanecer-emos', 'permanecer-éis', 'permanecer-án'],
+          imperfecto: ['permanec-ía', 'permanec-ías', 'permanec-ía', 'permanec-íamos', 'permanec-íais', 'permanec-ían'],
+          condicional: ['permanecer-ía', 'permanecer-ías', 'permanecer-ía', 'permanecer-íamos', 'permanecer-íais', 'permanecer-ían'],
+        },
+        tirar: {
+          preterito: ['tir-é', 'tir-aste', 'tir-ó', 'tir-amos', 'tir-asteis', 'tir-aron'],
+          futuro: ['tirar-é', 'tirar-ás', 'tirar-á', 'tirar-emos', 'tirar-éis', 'tirar-án'],
+          imperfecto: ['tir-aba', 'tir-abas', 'tir-aba', 'tir-ábamos', 'tir-abais', 'tir-aban'],
+          condicional: ['tirar-ía', 'tirar-ías', 'tirar-ía', 'tirar-íamos', 'tirar-íais', 'tirar-ían'],
+        },
+        nacer: {
+          preterito: ['nac-í', 'nac-iste', 'nac-ió', 'nac-imos', 'nac-isteis', 'nac-ieron'],
+          futuro: ['nacer-é', 'nacer-ás', 'nacer-á', 'nacer-emos', 'nacer-éis', 'nacer-án'],
+          imperfecto: ['nac-ía', 'nac-ías', 'nac-ía', 'nac-íamos', 'nac-íais', 'nac-ían'],
+          condicional: ['nacer-ía', 'nacer-ías', 'nacer-ía', 'nacer-íamos', 'nacer-íais', 'nacer-ían'],
+        },
+        pedir: {
+          preterito: ['ped-í', 'ped-iste', '*pid-ió', 'ped-imos', 'ped-isteis', '*pid-ieron'],
+          futuro: ['pedir-é', 'pedir-ás', 'pedir-á', 'pedir-emos', 'pedir-éis', 'pedir-án'],
+          imperfecto: ['ped-ía', 'ped-ías', 'ped-ía', 'ped-íamos', 'ped-íais', 'ped-ían'],
+          condicional: ['pedir-ía', 'pedir-ías', 'pedir-ía', 'pedir-íamos', 'pedir-íais', 'pedir-ían'],
+        },
+        almorzar: {
+          preterito: ['*almorc-é', 'almorz-aste', 'almorz-ó', 'almorz-amos', 'almorz-asteis', 'almorz-aron'],
+          futuro: ['almorzar-é', 'almorzar-ás', 'almorzar-á', 'almorzar-emos', 'almorzar-éis', 'almorzar-án'],
+          imperfecto: ['almorz-aba', 'almorz-abas', 'almorz-aba', 'almorz-ábamos', 'almorz-abais', 'almorz-aban'],
+          condicional: ['almorzar-ía', 'almorzar-ías', 'almorzar-ía', 'almorzar-íamos', 'almorzar-íais', 'almorzar-ían'],
+        },
+        salir: {
+          preterito: ['sal-í', 'sal-iste', 'sal-ió', 'sal-imos', 'sal-isteis', 'sal-ieron'],
+          futuro: ['*saldr-é', '*saldr-ás', '*saldr-á', '*saldr-emos', '*saldr-éis', '*saldr-án'],
+          imperfecto: ['sal-ía', 'sal-ías', 'sal-ía', 'sal-íamos', 'sal-íais', 'sal-ían'],
+          condicional: ['*saldr-ía', '*saldr-ías', '*saldr-ía', '*saldr-íamos', '*saldr-íais', '*saldr-ían'],
+        },
+        volver: {
+          preterito: ['volv-í', 'volv-iste', 'volv-ió', 'volv-imos', 'volv-isteis', 'volv-ieron'],
+          futuro: ['volver-é', 'volver-ás', 'volver-á', 'volver-emos', 'volver-éis', 'volver-án'],
+          imperfecto: ['volv-ía', 'volv-ías', 'volv-ía', 'volv-íamos', 'volv-íais', 'volv-ían'],
+          condicional: ['volver-ía', 'volver-ías', 'volver-ía', 'volver-íamos', 'volver-íais', 'volver-ían'],
+        },
+        buscar: {
+          preterito: ['*busqu-é', 'busc-aste', 'busc-ó', 'busc-amos', 'busc-asteis', 'busc-aron'],
+          futuro: ['buscar-é', 'buscar-ás', 'buscar-á', 'buscar-emos', 'buscar-éis', 'buscar-án'],
+          imperfecto: ['busc-aba', 'busc-abas', 'busc-aba', 'busc-ábamos', 'busc-abais', 'busc-aban'],
+          condicional: ['buscar-ía', 'buscar-ías', 'buscar-ía', 'buscar-íamos', 'buscar-íais', 'buscar-ían'],
+        },
+        estudiar: {
+          preterito: ['estudi-é', 'estudi-aste', 'estudi-ó', 'estudi-amos', 'estudi-asteis', 'estudi-aron'],
+          futuro: ['estudiar-é', 'estudiar-ás', 'estudiar-á', 'estudiar-emos', 'estudiar-éis', 'estudiar-án'],
+          imperfecto: ['estudi-aba', 'estudi-abas', 'estudi-aba', 'estudi-ábamos', 'estudi-abais', 'estudi-aban'],
+          condicional: ['estudiar-ía', 'estudiar-ías', 'estudiar-ía', 'estudiar-íamos', 'estudiar-íais', 'estudiar-ían'],
+        },
+        caminar: {
+          preterito: ['camin-é', 'camin-aste', 'camin-ó', 'camin-amos', 'camin-asteis', 'camin-aron'],
+          futuro: ['caminar-é', 'caminar-ás', 'caminar-á', 'caminar-emos', 'caminar-éis', 'caminar-án'],
+          imperfecto: ['camin-aba', 'camin-abas', 'camin-aba', 'camin-ábamos', 'camin-abais', 'camin-aban'],
+          condicional: ['caminar-ía', 'caminar-ías', 'caminar-ía', 'caminar-íamos', 'caminar-íais', 'caminar-ían'],
+        },
+        bailar: {
+          preterito: ['bail-é', 'bail-aste', 'bail-ó', 'bail-amos', 'bail-asteis', 'bail-aron'],
+          futuro: ['bailar-é', 'bailar-ás', 'bailar-á', 'bailar-emos', 'bailar-éis', 'bailar-án'],
+          imperfecto: ['bail-aba', 'bail-abas', 'bail-aba', 'bail-ábamos', 'bail-abais', 'bail-aban'],
+          condicional: ['bailar-ía', 'bailar-ías', 'bailar-ía', 'bailar-íamos', 'bailar-íais', 'bailar-ían'],
+        },
+        cantar: {
+          preterito: ['cant-é', 'cant-aste', 'cant-ó', 'cant-amos', 'cant-asteis', 'cant-aron'],
+          futuro: ['cantar-é', 'cantar-ás', 'cantar-á', 'cantar-emos', 'cantar-éis', 'cantar-án'],
+          imperfecto: ['cant-aba', 'cant-abas', 'cant-aba', 'cant-ábamos', 'cant-abais', 'cant-aban'],
+          condicional: ['cantar-ía', 'cantar-ías', 'cantar-ía', 'cantar-íamos', 'cantar-íais', 'cantar-ían'],
+        },
+        preferir: {
+          preterito: ['prefer-í', 'prefer-iste', '*prefir-ió', 'prefer-imos', 'prefer-isteis', '*prefir-ieron'],
+          futuro: ['preferir-é', 'preferir-ás', 'preferir-á', 'preferir-emos', 'preferir-éis', 'preferir-án'],
+          imperfecto: ['prefer-ía', 'prefer-ías', 'prefer-ía', 'prefer-íamos', 'prefer-íais', 'prefer-ían'],
+          condicional: ['preferir-ía', 'preferir-ías', 'preferir-ía', 'preferir-íamos', 'preferir-íais', 'preferir-ían'],
+        },
+        olvidar: {
+          preterito: ['olvid-é', 'olvid-aste', 'olvid-ó', 'olvid-amos', 'olvid-asteis', 'olvid-aron'],
+          futuro: ['olvidar-é', 'olvidar-ás', 'olvidar-á', 'olvidar-emos', 'olvidar-éis', 'olvidar-án'],
+          imperfecto: ['olvid-aba', 'olvid-abas', 'olvid-aba', 'olvid-ábamos', 'olvid-abais', 'olvid-aban'],
+          condicional: ['olvidar-ía', 'olvidar-ías', 'olvidar-ía', 'olvidar-íamos', 'olvidar-íais', 'olvidar-ían'],
+        },
+        terminar: {
+          preterito: ['termin-é', 'termin-aste', 'termin-ó', 'termin-amos', 'termin-asteis', 'termin-aron'],
+          futuro: ['terminar-é', 'terminar-ás', 'terminar-á', 'terminar-emos', 'terminar-éis', 'terminar-án'],
+          imperfecto: ['termin-aba', 'termin-abas', 'termin-aba', 'termin-ábamos', 'termin-abais', 'termin-aban'],
+          condicional: ['terminar-ía', 'terminar-ías', 'terminar-ía', 'terminar-íamos', 'terminar-íais', 'terminar-ían'],
+        },
+        entrar: {
+          preterito: ['entr-é', 'entr-aste', 'entr-ó', 'entr-amos', 'entr-asteis', 'entr-aron'],
+          futuro: ['entrar-é', 'entrar-ás', 'entrar-á', 'entrar-emos', 'entrar-éis', 'entrar-án'],
+          imperfecto: ['entr-aba', 'entr-abas', 'entr-aba', 'entr-ábamos', 'entr-abais', 'entr-aban'],
+          condicional: ['entrar-ía', 'entrar-ías', 'entrar-ía', 'entrar-íamos', 'entrar-íais', 'entrar-ían'],
+        },
+        responder: {
+          preterito: ['respond-í', 'respond-iste', 'respond-ió', 'respond-imos', 'respond-isteis', 'respond-ieron'],
+          futuro: ['responder-é', 'responder-ás', 'responder-á', 'responder-emos', 'responder-éis', 'responder-án'],
+          imperfecto: ['respond-ía', 'respond-ías', 'respond-ía', 'respond-íamos', 'respond-íais', 'respond-ían'],
+          condicional: ['responder-ía', 'responder-ías', 'responder-ía', 'responder-íamos', 'responder-íais', 'responder-ían'],
+        },
+        tocar: {
+          preterito: ['*toqu-é', 'toc-aste', 'toc-ó', 'toc-amos', 'toc-asteis', 'toc-aron'],
+          futuro: ['tocar-é', 'tocar-ás', 'tocar-á', 'tocar-emos', 'tocar-éis', 'tocar-án'],
+          imperfecto: ['toc-aba', 'toc-abas', 'toc-aba', 'toc-ábamos', 'toc-abais', 'toc-aban'],
+          condicional: ['tocar-ía', 'tocar-ías', 'tocar-ía', 'tocar-íamos', 'tocar-íais', 'tocar-ían'],
+        },
+        practicar: {
+          preterito: ['*practiqu-é', 'practic-aste', 'practic-ó', 'practic-amos', 'practic-asteis', 'practic-aron'],
+          futuro: ['practicar-é', 'practicar-ás', 'practicar-á', 'practicar-emos', 'practicar-éis', 'practicar-án'],
+          imperfecto: ['practic-aba', 'practic-abas', 'practic-aba', 'practic-ábamos', 'practic-abais', 'practic-aban'],
+          condicional: ['practicar-ía', 'practicar-ías', 'practicar-ía', 'practicar-íamos', 'practicar-íais', 'practicar-ían'],
+        },
+        preparar: {
+          preterito: ['prepar-é', 'prepar-aste', 'prepar-ó', 'prepar-amos', 'prepar-asteis', 'prepar-aron'],
+          futuro: ['preparar-é', 'preparar-ás', 'preparar-á', 'preparar-emos', 'preparar-éis', 'preparar-án'],
+          imperfecto: ['prepar-aba', 'prepar-abas', 'prepar-aba', 'prepar-ábamos', 'prepar-abais', 'prepar-aban'],
+          condicional: ['preparar-ía', 'preparar-ías', 'preparar-ía', 'preparar-íamos', 'preparar-íais', 'preparar-ían'],
+        },
+        limpiar: {
+          preterito: ['limpi-é', 'limpi-aste', 'limpi-ó', 'limpi-amos', 'limpi-asteis', 'limpi-aron'],
+          futuro: ['limpiar-é', 'limpiar-ás', 'limpiar-á', 'limpiar-emos', 'limpiar-éis', 'limpiar-án'],
+          imperfecto: ['limpi-aba', 'limpi-abas', 'limpi-aba', 'limpi-ábamos', 'limpi-abais', 'limpi-aban'],
+          condicional: ['limpiar-ía', 'limpiar-ías', 'limpiar-ía', 'limpiar-íamos', 'limpiar-íais', 'limpiar-ían'],
+        },
+        viajar: {
+          preterito: ['viaj-é', 'viaj-aste', 'viaj-ó', 'viaj-amos', 'viaj-asteis', 'viaj-aron'],
+          futuro: ['viajar-é', 'viajar-ás', 'viajar-á', 'viajar-emos', 'viajar-éis', 'viajar-án'],
+          imperfecto: ['viaj-aba', 'viaj-abas', 'viaj-aba', 'viaj-ábamos', 'viaj-abais', 'viaj-aban'],
+          condicional: ['viajar-ía', 'viajar-ías', 'viajar-ía', 'viajar-íamos', 'viajar-íais', 'viajar-ían'],
+        },
+        compartir: {
+          preterito: ['compart-í', 'compart-iste', 'compart-ió', 'compart-imos', 'compart-isteis', 'compart-ieron'],
+          futuro: ['compartir-é', 'compartir-ás', 'compartir-á', 'compartir-emos', 'compartir-éis', 'compartir-án'],
+          imperfecto: ['compart-ía', 'compart-ías', 'compart-ía', 'compart-íamos', 'compart-íais', 'compart-ían'],
+          condicional: ['compartir-ía', 'compartir-ías', 'compartir-ía', 'compartir-íamos', 'compartir-íais', 'compartir-ían'],
+        },
+        explicar: {
+          preterito: ['*expliqu-é', 'explic-aste', 'explic-ó', 'explic-amos', 'explic-asteis', 'explic-aron'],
+          futuro: ['explicar-é', 'explicar-ás', 'explicar-á', 'explicar-emos', 'explicar-éis', 'explicar-án'],
+          imperfecto: ['explic-aba', 'explic-abas', 'explic-aba', 'explic-ábamos', 'explic-abais', 'explic-aban'],
+          condicional: ['explicar-ía', 'explicar-ías', 'explicar-ía', 'explicar-íamos', 'explicar-íais', 'explicar-ían'],
+        },
+        conseguir: {
+          preterito: ['consegu-í', 'consegu-iste', '*consigu-ió', 'consegu-imos', 'consegu-isteis', '*consigu-ieron'],
+          futuro: ['conseguir-é', 'conseguir-ás', 'conseguir-á', 'conseguir-emos', 'conseguir-éis', 'conseguir-án'],
+          imperfecto: ['consegu-ía', 'consegu-ías', 'consegu-ía', 'consegu-íamos', 'consegu-íais', 'consegu-ían'],
+          condicional: ['conseguir-ía', 'conseguir-ías', 'conseguir-ía', 'conseguir-íamos', 'conseguir-íais', 'conseguir-ían'],
+        },
+        repetir: {
+          preterito: ['repet-í', 'repet-iste', '*repit-ió', 'repet-imos', 'repet-isteis', '*repit-ieron'],
+          futuro: ['repetir-é', 'repetir-ás', 'repetir-á', 'repetir-emos', 'repetir-éis', 'repetir-án'],
+          imperfecto: ['repet-ía', 'repet-ías', 'repet-ía', 'repet-íamos', 'repet-íais', 'repet-ían'],
+          condicional: ['repetir-ía', 'repetir-ías', 'repetir-ía', 'repetir-íamos', 'repetir-íais', 'repetir-ían'],
+        },
+      };
 
       // =========================================================================
       // Application state
@@ -3672,6 +4949,12 @@
         index: 0,
         activeIndex: 0, // which of state.slots is currently on top / interactive
         busy: false,
+        sessionId: 0, // bumped by every startSession(), to ignore stale timers
+        tense: 'all', // verbs only: 'all' | 'preterito' | 'futuro' | 'imperfecto' | 'condicional'
+        pronoun: 'yo', // chosen with the pronoun toggle buttons (the "All" tense only)
+        practiceMode: 'all', // 'all' | 'practice' (verbs only)
+        confident: [], // cards swiped right this session
+        inconfident: [], // cards swiped left this session
       };
 
       const COLOR_CYCLE = ['red', 'green', 'blue', 'purple'];
@@ -3707,6 +4990,9 @@
         stepAdjectiveCategory: document.getElementById(
           'step-adjective-category',
         ),
+        stepVerbs: document.getElementById('step-verbs'),
+        goButton: document.getElementById('go-button'),
+        improveCard: document.getElementById('improve-card'),
         stepLanguage: document.getElementById('step-language'),
         progress: document.getElementById('progress'),
         completeCount: document.getElementById('complete-count'),
@@ -3715,6 +5001,16 @@
         stackCard: document.getElementById('stack-card'),
         setupBackButton: document.getElementById('setup-back-button'),
         sessionBackButton: document.getElementById('session-back-button'),
+        pronounGroup: document.getElementById('pronoun-group'),
+        pronounButtons: document.querySelectorAll('#pronoun-group .segmented-btn'),
+        confidenceBar: document.getElementById('confidence-bar'),
+        barRed: document.getElementById('bar-red'),
+        barGreen: document.getElementById('bar-green'),
+        confidenceCaption: document.getElementById('confidence-caption'),
+        practiceSection: document.getElementById('practice-section'),
+        practiceScroll: document.getElementById('practice-scroll'),
+        practiceBody: document.getElementById('practice-body'),
+        practiceEmpty: document.getElementById('practice-empty'),
       };
 
       // Two physical card elements that swap the "active" (top, interactive) and
@@ -3732,6 +5028,93 @@
       }
 
       // =========================================================================
+      // Practice history (localStorage)
+      // =========================================================================
+      // One JSON document holds an independent history per vocabulary deck, so
+      // other decks can be added later without touching the verb history:
+      //
+      //   {
+      //     "version": 1,
+      //     "decks": {
+      //       "spanish-verbs": {
+      //         "needsPractice": ["hablar", "tener", ...],
+      //         "updatedAt": "2026-12-17T10:00:00.000Z"
+      //       }
+      //     }
+      //   }
+      //
+      // A card's id is stable (for verbs, the infinitive), and a deck id is
+      // returned by deckIdFor(): each verb tense is its own deck. Only verbs
+      // are persisted for now.
+
+      const STORAGE_KEY = 'spanish-flashcards:progress';
+      // Each verb tense keeps its own independent history. "all" is the full
+      // table with every tense and keeps the original id.
+      const VERB_DECK_IDS = {
+        all: 'spanish-verbs',
+        preterito: 'spanish-verbs-preterito',
+        futuro: 'spanish-verbs-futuro',
+        imperfecto: 'spanish-verbs-imperfecto',
+        condicional: 'spanish-verbs-condicional',
+      };
+
+      function emptyProgress() {
+        return { version: 1, decks: {} };
+      }
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return emptyProgress();
+          const data = JSON.parse(raw);
+          if (!data || typeof data !== 'object' || typeof data.decks !== 'object')
+            return emptyProgress();
+          return data;
+        } catch (error) {
+          return emptyProgress(); // storage blocked or corrupt: carry on without history
+        }
+      }
+
+      function saveProgress(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (error) {
+          /* storage full or unavailable - practice still works, just unsaved */
+        }
+      }
+
+      function deckIdFor(card) {
+        return card.deckId || null;
+      }
+
+      function getNeedsPractice(deckId) {
+        const deck = loadProgress().decks[deckId];
+        return deck && Array.isArray(deck.needsPractice) ? deck.needsPractice : [];
+      }
+
+      // Swipe right removes a word from the practice list, swipe left adds it,
+      // so the list always reflects the most recent attempt at each word.
+      function recordResult(card, confident) {
+        const deckId = deckIdFor(card);
+        if (!deckId) return;
+        const data = loadProgress();
+        const deck = data.decks[deckId] || (data.decks[deckId] = {});
+        const ids = new Set(Array.isArray(deck.needsPractice) ? deck.needsPractice : []);
+        if (confident) ids.delete(card.id);
+        else ids.add(card.id);
+        deck.needsPractice = Array.from(ids);
+        deck.updatedAt = new Date().toISOString();
+        saveProgress(data);
+      }
+
+      // Stored ids that still exist in the vocabulary (a word removed from the
+      // data later simply stops counting).
+      function getVerbPracticeIds(deckId) {
+        const known = new Set(verbs.map((entry) => entry[0]));
+        return getNeedsPractice(deckId).filter((id) => known.has(id));
+      }
+
+      // =========================================================================
       // Setup / session creation
       // =========================================================================
 
@@ -3746,6 +5129,7 @@
 
       const SETUP_STEPS = [
         el.stepCategory,
+        el.stepVerbs,
         el.stepNounCategory,
         el.stepAdjectiveCategory,
         el.stepLanguage,
@@ -3760,7 +5144,10 @@
           step.hidden = step !== stepEl;
         });
         el.setupBackButton.hidden = stepEl === el.stepCategory;
-        const firstOption = stepEl.querySelector('.option-card');
+        if (stepEl === el.stepVerbs) syncVerbsMenu();
+        const firstOption =
+          stepEl.querySelector('.option-card.is-selected') ||
+          stepEl.querySelector('.option-card');
         if (firstOption) firstOption.focus();
       }
 
@@ -3782,7 +5169,14 @@
         } else {
           state.nounCategory = null;
           state.adjectiveCategory = null;
-          showSetupStep(el.stepLanguage);
+          // Verbs get their own one-page menu (tense, which words, show-first,
+          // then "Let's go"); "All" (everything) goes straight to show-first.
+          if (state.category === 'verbs') {
+            state.tense = 'all';
+            state.practiceMode = 'all';
+            state.language = 'spanish';
+            showSetupStep(el.stepVerbs);
+          } else showSetupStep(el.stepLanguage);
         }
       }
 
@@ -3798,6 +5192,65 @@
         selectOption(button, '#step-adjective-category .option-card');
         state.adjectiveCategory = button.dataset.adjectiveCategory;
         showSetupStep(el.stepLanguage);
+      }
+
+      // ---- Verbs menu ----------------------------------------------------------
+      // Three radio-style groups (tense, which words, show first) that only
+      // record a choice, plus a "Let's go" button that starts the session.
+
+      // Selects one card of a radio group: exactly one is ever selected.
+      function setRadio(groupEl, value) {
+        groupEl.querySelectorAll('[role="radio"]').forEach((radio) => {
+          const on = radio.dataset.value === value;
+          radio.classList.toggle('is-selected', on);
+          radio.setAttribute('aria-checked', String(on));
+          radio.tabIndex = on ? 0 : -1; // roving tabindex: Tab lands on the chosen card
+        });
+      }
+
+      // Click and arrow-key behaviour shared by the three groups. Space / Enter
+      // work through the native button click.
+      function wireRadioGroup(groupEl, onChange) {
+        const choose = (radio, focus) => {
+          if (radio.disabled) return;
+          onChange(radio.dataset.value);
+          if (focus) radio.focus();
+        };
+        groupEl.addEventListener('click', (event) => {
+          const radio = event.target.closest('[role="radio"]');
+          if (radio) choose(radio, false);
+        });
+        groupEl.addEventListener('keydown', (event) => {
+          const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.code];
+          if (!step) return;
+          const radios = Array.from(groupEl.querySelectorAll('[role="radio"]')).filter(
+            (radio) => !radio.disabled,
+          );
+          const at = radios.indexOf(document.activeElement);
+          if (at < 0) return;
+          event.preventDefault();
+          choose(radios[(at + step + radios.length) % radios.length], true);
+        });
+      }
+
+      // "Improve (N)": N is how many verbs are saved for the chosen tense, so
+      // the label follows the tense selection. Disabled while there are none.
+      function updateImproveCard() {
+        const count = getVerbPracticeIds(VERB_DECK_IDS[state.tense]).length;
+        el.improveCard.textContent = `Improve (${count})`;
+        el.improveCard.disabled = count === 0;
+        el.improveCard.title =
+          count === 0 ? 'Swipe left on verbs during a session and they will show up here' : '';
+        if (count === 0 && state.practiceMode === 'practice') state.practiceMode = 'all';
+      }
+
+      // Makes the three groups show whatever state holds (used on entering the
+      // menu, and when coming back to it after a session).
+      function syncVerbsMenu() {
+        updateImproveCard();
+        setRadio(document.getElementById('vm-tense'), state.tense);
+        setRadio(document.getElementById('vm-words'), state.practiceMode);
+        setRadio(document.getElementById('vm-language'), state.language || 'spanish');
       }
 
       function onLanguageSelect(event) {
@@ -3820,7 +5273,8 @@
           else showSetupStep(el.stepCategory);
         } else if (
           !el.stepNounCategory.hidden ||
-          !el.stepAdjectiveCategory.hidden
+          !el.stepAdjectiveCategory.hidden ||
+          !el.stepVerbs.hidden
         ) {
           showSetupStep(el.stepCategory);
         }
@@ -3833,6 +5287,8 @@
         });
         state.nounCategory = null;
         state.adjectiveCategory = null;
+        state.tense = 'all';
+        state.practiceMode = 'all';
         showSetupStep(el.stepCategory);
       }
 
@@ -3901,12 +5357,37 @@
       }
 
       function startSession() {
-        const sourceCards = buildSourceCards(state.category);
+        const tense = state.category === 'verbs' ? state.tense : 'all';
+        let sourceCards = buildSourceCards(state.category, tense);
+        // "Improve" mode: only the verbs last marked as needing practice in
+        // this tense, one card per word.
+        if (state.category === 'verbs' && state.practiceMode === 'practice') {
+          const wanted = new Set(getVerbPracticeIds(VERB_DECK_IDS[tense]));
+          const seen = new Set();
+          const filtered = sourceCards.filter((card) => {
+            if (!wanted.has(card.id) || seen.has(card.id)) return false;
+            seen.add(card.id);
+            return true;
+          });
+          if (filtered.length) sourceCards = filtered;
+        }
         const shuffled = shuffleDeck(sourceCards);
         state.deck = assignStartSides(shuffled, state.language);
         state.index = 0;
         state.activeIndex = 0;
         state.busy = false;
+        state.confident = [];
+        state.inconfident = [];
+        state.sessionId++;
+
+        // The pronoun toggles only matter for the full ("All") verb table; the
+        // single-tense tables pick their own pronouns at random.
+        const hasPronounTables = state.deck.some(
+          (card) => card.type === 'verb' && card.mode === 'all',
+        );
+        el.pronounGroup.hidden = !hasPronounTables;
+        el.sessionScreen.classList.toggle('has-pronouns', hasPronounTables);
+        syncPronounButtons();
 
         showScreen('session');
 
@@ -3922,6 +5403,7 @@
           );
           slot.root.style.transform = '';
           slot.root.style.opacity = '1';
+          setGlow(slot.root, 0, 0);
         });
 
         const active = activeSlot();
@@ -3961,57 +5443,72 @@
       }
 
       function toAdjectiveCard(entry) {
-        return { type: 'adjective', english: entry[0], spanish: entry[1] };
+        return {
+          type: 'adjective',
+          id: `adjective:${entry[0]}|${entry[1]}`,
+          english: entry[0],
+          spanish: entry[1],
+        };
       }
 
       function toNounCard(entry) {
-        return { type: 'noun', english: entry[0], spanish: entry[1] };
+        return {
+          type: 'noun',
+          id: `noun:${entry[0]}|${entry[1]}`,
+          english: entry[0],
+          spanish: entry[1],
+        };
       }
 
-      function toVerbCard(entry) {
+      // 0 yo, 1 tú, 2 él/ella/usted, 3 nosotros, 4 vosotros, 5 ellos/ellas/ustedes
+      // - the order of every six-form list in verbTenses.
+      const PERSON_OF = {
+        yo: 0,
+        'tú': 1,
+        'él': 2,
+        ella: 2,
+        usted: 2,
+        nosotros: 3,
+        vosotros: 4,
+        ellos: 5,
+        ellas: 5,
+        ustedes: 5,
+      };
+
+      // mode is 'all' (the full table with every tense and the pronoun toggles)
+      // or one of the single tenses: 'preterito' | 'futuro' | 'imperfecto' |
+      // 'condicional'. Each mode is its own practice deck.
+      function toVerbCard(entry, mode = 'all') {
         const [
           spanish,
           english,
           yo,
           tu,
-          usted,
-          el_,
-          ella,
+          singular3, // shared by él / ella / usted
           nosotros,
           vosotros,
-          ustedes,
-          ellos,
-          ellas,
+          plural3, // shared by ellos / ellas / ustedes
           gerund,
           pastParticiple,
         ] = entry;
         return {
           type: 'verb',
+          id: spanish, // the infinitive is the stable id used in practice history
+          mode,
+          deckId: VERB_DECK_IDS[mode],
           english,
           spanish,
-          conjugations: {
-            yo,
-            tu,
-            usted,
-            el: el_,
-            ella,
-            nosotros,
-            vosotros,
-            ustedes,
-            ellos,
-            ellas,
-            gerund,
-            pastParticiple,
-          },
+          conjugations: { yo, tu, singular3, nosotros, vosotros, plural3, gerund, pastParticiple },
+          tenses: verbTenses[spanish],
         };
       }
 
       // Converts the selected vocabulary category into the unified card model
       // shared by the swipe/deck system, regardless of card type.
-      function buildSourceCards(category) {
+      function buildSourceCards(category, tense = 'all') {
         let cards = [];
         if (category === 'verbs' || category === 'all')
-          cards = cards.concat(verbs.map(toVerbCard));
+          cards = cards.concat(verbs.map((entry) => toVerbCard(entry, tense)));
         if (category === 'nouns') {
           cards = cards.concat(getSelectedNounSource().map(toNounCard));
         } else if (category === 'all') {
@@ -4027,13 +5524,31 @@
         return cards;
       }
 
+      const SINGULAR_3RD = ['él', 'ella', 'usted'];
+      const PLURAL_3RD = ['ellos', 'ellas', 'ustedes'];
+
+      function pickRandom(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+
+      // Runs every time a deck is built (including "Restart same deck") and
+      // decides which side of each card faces up first. In the single-tense
+      // modes it also picks the random él/ella/usted and ellos/ellas/ustedes
+      // for the shared third-person row, stored on the card so flipping back
+      // and forth never changes them. (The "All" table takes its pronoun from
+      // the toggle buttons instead.)
       function assignStartSides(cards, language) {
         return cards.map((card) => {
           let startSide;
           if (language === 'spanish') startSide = 'spanish';
           else if (language === 'english') startSide = 'english';
           else startSide = Math.random() < 0.5 ? 'spanish' : 'english'; // "mix" - decided per card
-          return Object.assign({}, card, { startSide });
+          const extra = { startSide };
+          if (card.type === 'verb' && card.mode !== 'all') {
+            extra.pronounSingular = pickRandom(SINGULAR_3RD);
+            extra.pronounPlural = pickRandom(PLURAL_3RD);
+          }
+          return Object.assign({}, card, extra);
         });
       }
 
@@ -4066,9 +5581,11 @@
         };
       }
 
-      function irregularSpan(raw) {
+      function irregularSpan(raw, extraClass = '') {
         const { text, irregular } = parseIrregular(raw);
-        const className = irregular ? 'irregular' : '';
+        const className = [irregular ? 'irregular' : '', extraClass]
+          .filter(Boolean)
+          .join(' ');
         const srNote = irregular
           ? '<span class="sr-only"> (irregular)</span>'
           : '';
@@ -4083,33 +5600,118 @@
       }
 
       function renderSpanishSide(card) {
-        if (card.type === 'verb') return renderVerbTable(card);
+        if (card.type === 'verb')
+          return card.mode === 'all' ? renderVerbTable(card) : renderTenseTable(card);
         return `<p class="card-word">${escapeHtml(card.spanish)}</p>`;
       }
 
-      function verbCell(pronoun, value) {
-        return `${escapeHtml(pronoun)} ${irregularSpan(value)}`;
+      function verbCell(pronoun, value, tenseClass = '') {
+        return `${escapeHtml(pronoun)} ${irregularSpan(value, tenseClass)}`;
       }
+
+      // One conjugated cell for the pronoun chosen with the toggle buttons,
+      // e.g. "ella tuv-o". Forms come straight from verbTenses, which already
+      // carries any irregular "*" marker and the reflexive me / te / se.
+      function tenseCell(card, tense, tenseClass) {
+        const person = PERSON_OF[state.pronoun];
+        return verbCell(state.pronoun, card.tenses[tense][person], tenseClass);
+      }
+
+      // The third row pairs a singular with a plural pronoun. Choosing él,
+      // ella or usted (or their plurals) sets both columns; for yo / tú /
+      // nosotros the row falls back to él / ellos.
+      const THIRD_ROW_PRONOUNS = {
+        'él': ['él', 'ellos'],
+        ella: ['ella', 'ellas'],
+        usted: ['usted', 'ustedes'],
+        ellos: ['él', 'ellos'],
+        ellas: ['ella', 'ellas'],
+        ustedes: ['usted', 'ustedes'],
+      };
 
       function renderVerbTable(card) {
         const c = card.conjugations;
+        const [singular, plural] = THIRD_ROW_PRONOUNS[state.pronoun] || ['él', 'ellos'];
+        const row = (left, right) => `<tr><td>${left}</td><td>${right}</td></tr>`;
         const rows = [
-          ['yo', c.yo, 'nosotros', c.nosotros],
-          ['tú', c.tu, 'vosotros', c.vosotros],
-          ['usted', c.usted, 'ustedes', c.ustedes],
-          ['él', c.el, 'ellos', c.ellos],
-          ['ella', c.ella, 'ellas', c.ellas],
-          ['estar', c.gerund, 'haber', c.pastParticiple],
-        ];
-        const body = rows
-          .map(
-            ([l1, v1, l2, v2]) =>
-              `<tr><td>${verbCell(l1, v1)}</td><td>${verbCell(l2, v2)}</td></tr>`,
-          )
-          .join('');
+          row(verbCell('yo', c.yo), verbCell('nosotros', c.nosotros)),
+          row(verbCell('tú', c.tu), verbCell('vosotros', c.vosotros)),
+          row(verbCell(singular, c.singular3), verbCell(plural, c.plural3)),
+          row(
+            verbCell('estar', c.gerund, 'tense-progresivo'),
+            verbCell('haber', c.pastParticiple, 'tense-antepresente'),
+          ),
+          // The last two rows always use the pronoun picked with the toggles.
+          row(
+            tenseCell(card, 'preterito', 'tense-preterito'),
+            tenseCell(card, 'futuro', 'tense-futuro'),
+          ),
+          row(
+            tenseCell(card, 'imperfecto', 'tense-imperfecto'),
+            tenseCell(card, 'condicional', 'tense-condicional'),
+          ),
+        ].join('');
         // The header names the verb in Spanish - the table below it is entirely
         // Spanish conjugations, so the header stays in Spanish too.
-        return `<table class="verb-table"><thead><tr><th colspan="2">${escapeHtml(card.spanish)}</th></tr></thead><tbody>${body}</tbody></table>`;
+        return `<table class="verb-table"><thead><tr><th colspan="2">${escapeHtml(card.spanish)}</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      // The single-tense table: the same three-row layout as the top of the
+      // full table, but every cell is a conjugation of the chosen tense. The
+      // third row uses the card's random él/ella/usted and ellos/ellas/ustedes.
+      const SHOW_STEM_HYPHEN_IN_TENSE_TABLES = false;
+      const TENSE_CLASS = {
+        preterito: 'tense-preterito',
+        futuro: 'tense-futuro',
+        imperfecto: 'tense-imperfecto',
+        condicional: 'tense-condicional',
+      };
+
+      function renderTenseTable(card) {
+        const forms = card.tenses[card.mode];
+        const cls = TENSE_CLASS[card.mode];
+        const cell = (pronoun, person) => {
+          const raw = SHOW_STEM_HYPHEN_IN_TENSE_TABLES
+            ? forms[person]
+            : String(forms[person]).replace('-', '');
+          return verbCell(pronoun, raw, cls);
+        };
+        const row = (l, lp, r, rp) =>
+          `<tr><td>${cell(l, lp)}</td><td>${cell(r, rp)}</td></tr>`;
+        const rows = [
+          row('yo', 0, 'nosotros', 3),
+          row('tú', 1, 'vosotros', 4),
+          row(card.pronounSingular, 2, card.pronounPlural, 5),
+        ].join('');
+        return `<table class="verb-table is-single"><thead><tr><th colspan="2">${escapeHtml(card.spanish)}</th></tr></thead><tbody>${rows}</tbody></table>`;
+      }
+
+      // Re-renders the Spanish side of the visible and upcoming verb cards
+      // after the pronoun changes, without touching which side is facing up.
+      function refreshVerbTables() {
+        [
+          [activeSlot(), state.deck[state.index]],
+          [nextSlot(), state.deck[state.index + 1]],
+        ].forEach(([slot, card]) => {
+          if (!card || card.type !== 'verb' || card.mode !== 'all') return;
+          const target = card.startSide === 'spanish' ? slot.front : slot.back;
+          target.innerHTML = renderSpanishSide(card);
+        });
+      }
+
+      function syncPronounButtons() {
+        el.pronounButtons.forEach((btn) =>
+          btn.setAttribute('aria-pressed', String(btn.dataset.pronoun === state.pronoun)),
+        );
+      }
+
+      function setPronoun(pronoun) {
+        // Single choice, and the active button can't be switched off: choosing
+        // it again does nothing, so one pronoun is always selected.
+        if (pronoun === state.pronoun) return;
+        state.pronoun = pronoun;
+        syncPronounButtons();
+        refreshVerbTables();
       }
 
       function applyCardToSlot(slot, card, colorHex) {
@@ -4147,6 +5749,7 @@
         // Clear rather than hard-set opacity, so the CSS class below (not a
         // leftover inline style from a throw) decides how visible this slot is.
         slot.root.style.opacity = '';
+        setGlow(slot.root, 0, 0);
         slot.root.setAttribute('tabindex', '-1');
         slot.root.setAttribute('aria-hidden', 'true');
 
@@ -4192,6 +5795,13 @@
       let drag = null; // { id, startX, startY, dx, dy, moved, lastX, lastTime, velocityX }
       const TAP_TOLERANCE = 8; // px of total movement below which a release counts as a tap
       const FLICK_VELOCITY = 0.5; // px/ms (~500px/s) - a quick flick counts as a swipe even if it barely moved
+
+      // Swipe feedback glow: --glow-l (red, left edge) and --glow-r (green,
+      // right edge) are 0..1 opacities read by the .swipe-glow elements.
+      function setGlow(cardEl, left, right) {
+        cardEl.style.setProperty('--glow-l', String(left));
+        cardEl.style.setProperty('--glow-r', String(right));
+      }
 
       function getSwipeThreshold() {
         const rect = activeSlot().root.getBoundingClientRect();
@@ -4248,6 +5858,10 @@
         const rotate = Math.max(-22, Math.min(22, drag.dx / 12));
         const dampedY = drag.dy * 0.15;
         activeSlot().root.style.transform = `translate(${drag.dx}px, ${dampedY}px) rotate(${rotate}deg)`;
+
+        // The glow strengthens as the swipe approaches the point of no return.
+        const strength = Math.min(1, Math.abs(drag.dx) / getSwipeThreshold());
+        setGlow(activeSlot().root, drag.dx < 0 ? strength : 0, drag.dx > 0 ? strength : 0);
       }
 
       function onPointerUp(event) {
@@ -4288,7 +5902,11 @@
         cardEl.classList.remove('dragging');
         cardEl.classList.add('snap-back');
         cardEl.style.transform = '';
-        const handler = () => {
+        setGlow(cardEl, 0, 0);
+        // Only the card's own transform transition counts - transitionend
+        // also bubbles up from the swipe-glow children, which finish sooner.
+        const handler = (event) => {
+          if (event.target !== cardEl) return;
           cardEl.classList.remove('snap-back');
           cardEl.removeEventListener('transitionend', handler);
         };
@@ -4299,16 +5917,39 @@
         if (state.busy) return;
         state.busy = true;
         const cardEl = activeSlot().root;
+
+        // Left = needs more practice, right = confident. Recorded once per
+        // card, and saved straight away so progress survives closing the tab.
+        const card = state.deck[state.index];
+        const confident = direction > 0;
+        (confident ? state.confident : state.inconfident).push(card);
+        recordResult(card, confident);
+        setGlow(cardEl, confident ? 0 : 1, confident ? 1 : 0);
+
         cardEl.classList.remove('dragging', 'snap-back');
         cardEl.classList.add('flying');
         const flyX = direction * (window.innerWidth * 0.9 + 200);
         cardEl.style.transform = `translate(${flyX}px, -40px) rotate(${direction * 30}deg)`;
         cardEl.style.opacity = '0';
 
-        const handler = () => {
+        // Advance when the card's own fly-off transition ends. A fallback timer
+        // covers the case where no transition runs at all (for example a swipe
+        // in the first frames after a deck loads, or a backgrounded tab), which
+        // would otherwise leave the app waiting forever. The session id stops
+        // either path from touching a newer session started in the meantime.
+        const sessionId = state.sessionId;
+        let finished = false;
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(fallback);
           cardEl.removeEventListener('transitionend', handler);
-          advanceCard();
+          if (sessionId === state.sessionId) advanceCard();
         };
+        const handler = (event) => {
+          if (event.target === cardEl) finish(); // ignore the swipe-glow's own transition
+        };
+        const fallback = setTimeout(finish, 650);
         cardEl.addEventListener('transitionend', handler);
       }
 
@@ -4357,6 +5998,9 @@
 
       document.addEventListener('keydown', (event) => {
         if (!isSessionActive()) return; // never interferes with the setup screen
+        // While a pronoun button has focus, its own keys (Space/Enter to
+        // choose it, arrows to move along the group) must not flip or swipe.
+        if (event.target.closest && event.target.closest('#pronoun-group')) return;
 
         if (event.code === 'Space' || event.code === 'Enter') {
           event.preventDefault();
@@ -4375,8 +6019,60 @@
       // =========================================================================
 
       function showCompletion() {
-        el.completeCount.textContent = `${state.deck.length} cards practiced`;
+        const confidentCount = state.confident.length;
+        const practiceCount = state.inconfident.length;
+        const total = confidentCount + practiceCount;
+        el.completeCount.textContent = `${total} ${total === 1 ? 'card' : 'cards'} practised`;
+
+        const confidentPct = total ? Math.round((confidentCount / total) * 100) : 0;
+        const practicePct = 100 - confidentPct;
+        el.confidenceBar.setAttribute(
+          'aria-label',
+          `${confidentPct}% confident, ${practicePct}% need more practice`,
+        );
+        el.confidenceCaption.innerHTML =
+          `<span class="is-red">${practicePct}% need practice (${practiceCount})</span>` +
+          `<span class="is-green">${confidentPct}% confident (${confidentCount})</span>`;
+
+        // Grow the bar from zero each time the summary appears.
+        el.barRed.style.width = '0%';
+        el.barGreen.style.width = '0%';
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            el.barRed.style.width = `${total ? (practiceCount / total) * 100 : 0}%`;
+            el.barGreen.style.width = `${total ? (confidentCount / total) * 100 : 0}%`;
+          }),
+        );
+
+        const needsPractice = state.inconfident
+          .slice()
+          .sort((a, b) => a.spanish.localeCompare(b.spanish, 'es'));
+        el.practiceBody.innerHTML = needsPractice
+          .map(
+            (card) =>
+              `<tr><td>${escapeHtml(card.english)}</td><td>${escapeHtml(card.spanish)}</td></tr>`,
+          )
+          .join('');
+        el.practiceSection.hidden = needsPractice.length === 0;
+        el.practiceEmpty.hidden = needsPractice.length !== 0;
+        el.practiceScroll.scrollTop = 0;
+
         showScreen('complete');
+      }
+
+      // "Start another session" goes back to the last menu used to start a deck
+      // (the verbs menu, or the show-first menu for other categories), keeping
+      // the choices made, so a second round - or switching to "Improve" - is
+      // one tap away.
+      function returnToLastMenu() {
+        state.deck = [];
+        state.index = 0;
+        state.activeIndex = 0;
+        state.busy = false;
+        state.sessionId++;
+        showScreen('setup');
+        // Showing the verbs menu also refreshes its "Improve (N)" count.
+        showSetupStep(state.category === 'verbs' ? el.stepVerbs : el.stepLanguage);
       }
 
       function restartToSetup() {
@@ -4386,6 +6082,7 @@
         state.index = 0;
         state.activeIndex = 0;
         state.busy = false;
+        state.sessionId++; // a swipe still in flight must not advance anything
         resetSetupSelections();
         showScreen('setup');
       }
@@ -4411,6 +6108,21 @@
       document
         .querySelectorAll('#step-category .option-card')
         .forEach((btn) => btn.addEventListener('click', onCategorySelect));
+      wireRadioGroup(document.getElementById('vm-tense'), (value) => {
+        state.tense = value;
+        updateImproveCard(); // the Improve (N) total follows the tense
+        setRadio(document.getElementById('vm-tense'), value);
+        setRadio(document.getElementById('vm-words'), state.practiceMode);
+      });
+      wireRadioGroup(document.getElementById('vm-words'), (value) => {
+        state.practiceMode = value;
+        setRadio(document.getElementById('vm-words'), value);
+      });
+      wireRadioGroup(document.getElementById('vm-language'), (value) => {
+        state.language = value;
+        setRadio(document.getElementById('vm-language'), value);
+      });
+      el.goButton.addEventListener('click', startSession);
       document
         .querySelectorAll('#step-language .option-card')
         .forEach((btn) => btn.addEventListener('click', onLanguageSelect));
@@ -4422,7 +6134,24 @@
         slot.root.addEventListener('pointercancel', onPointerCancel);
       });
 
-      el.restartButton.addEventListener('click', restartToSetup);
+      el.pronounButtons.forEach((btn) => {
+        btn.addEventListener('click', (event) => {
+          setPronoun(btn.dataset.pronoun);
+          // Mouse/touch users go straight back to swiping; keyboard users
+          // (click detail 0) keep their place in the toggle group.
+          if (event.detail !== 0 && isSessionActive()) activeSlot().root.focus();
+        });
+        btn.addEventListener('keydown', (event) => {
+          if (event.code !== 'ArrowLeft' && event.code !== 'ArrowRight') return;
+          event.preventDefault();
+          const buttons = Array.from(el.pronounButtons);
+          const step = event.code === 'ArrowRight' ? 1 : -1;
+          const next = buttons[(buttons.indexOf(btn) + step + buttons.length) % buttons.length];
+          next.focus();
+        });
+      });
+
+      el.restartButton.addEventListener('click', returnToLastMenu);
       el.replayButton.addEventListener('click', restartSameDeck);
       el.setupBackButton.addEventListener('click', onSetupBack);
       // From the flip cards, "back" always returns straight to the main
