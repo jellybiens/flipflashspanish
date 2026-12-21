@@ -24,3 +24,14 @@
 - Boss Time Attack bonus coins for time left; combo shown in the HUD; first-time Immediate Feedback explanation.
 - Elimination spell now removes two wrong tiles. Service worker cache flashcards-v5.
 - Tests: 7,900 generated questions checked (tiles contain the answer words, no distractor reuses an answer word, immediate playthrough succeeds), build/immediate/undo/keyboard/items flows, 320/390/1100 px layout.
+
+## Hub world, adventure worlds, areas, branching maps, world bosses (design update stages 1, 2, 3 and 6 core)
+- Three layers: Hub World (portals, shop, profile hall, encounter board, coins, title, overall progress) -> ten themed worlds -> challenge nodes. The hub never draws the 300 nodes.
+- Worlds are data (`CH_WORLD_THEMES`): a world is a band of verb groups (3 groups each, 30 groups -> 10 worlds); an area is one group across all tenses (about 10 nodes). Adding or reordering worlds needs no progression change; node IDs and group IDs are unchanged, so saved progress is intact.
+- Branching maps laid out automatically from the tense dependency graph: Infinitive + Present -> key junction -> Progressive / Preterite / Future -> Perfect, Imperfect (from Preterite), Conditional (from Future), Imperatives (from Progressive). Locked/available/in progress/completed/mastered/optional/boss states, "next challenge" pulse, direction arrows.
+- Required vs optional routes (`CH_WORLD_CFG.optionalTenses`: Conditional and Imperative (don't) are side challenges). A world unlocks from the existing graph (its first Infinitive group becomes reachable), with no extra rule.
+- Checkpoint boss (after area 2) and world boss (final): required for world completion, timed, Immediate Feedback, give coins and XP only, never keys or unlocks. Regional and roaming bosses are unchanged and separate; regional castles sit on the node that finishes their five groups, roaming bosses wander the area of the group they test.
+- World completion = all required nodes + checkpoint boss + world boss. Shown in the hub. Replay keeps progress; replay rewards reduced (`replayFactor`).
+- Navigation: hub <-> world, back button and history depth handled; per-scene camera memory; recentre on start / current challenge.
+- Service worker cache flashcards-v6.
+- Tests: hub/world rendering, world completion flow through both bosses, keys unaffected by bosses, back navigation, portals, Spanish UI, 320/390/1100 px.

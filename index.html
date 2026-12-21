@@ -3392,7 +3392,7 @@
       .ch-map-bar h2 { margin: 0; }
       .ch-map-actions { display: flex; gap: 6px; flex: 1; justify-content: flex-end; }
       .ch-map-actions .secondary-button { padding: 8px 10px; font-size: 0.85rem; min-height: 40px; }
-      .ch-map-bar h2 { font-size: 1rem; white-space: nowrap; }
+      .ch-map-bar h2 { font-size: 1rem; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
       .ch-map-vp { position: relative; height: calc(100dvh - 170px); min-height: 360px; border-radius: var(--radius-lg, 18px); border: 2px solid var(--card-border); overflow: hidden; touch-action: none; background: color-mix(in srgb, var(--accent-blue) 14%, var(--card-bg)); cursor: grab; user-select: none; -webkit-user-select: none; }
       .ch-map-vp:active { cursor: grabbing; }
       #ch-map-svg { width: 100%; height: 100%; display: block; }
@@ -3500,6 +3500,48 @@
       .ch-tile-actions button { min-height: 48px; }
       .ch-tile-actions [hidden] { display: none; }
       @media (prefers-reduced-motion: reduce) { .ch-tile.is-wrong { animation: none; } .ch-tile { transition: none; } }
+    
+      /* ---- Hub and world scenes ---- */
+      .ch-island.is-done .ch-land { stroke: #e6a800; stroke-width: 5; }
+      .ch-area-name { font-size: 34px; font-weight: 800; fill: #fff; paint-order: stroke; stroke: rgba(20, 30, 50, 0.7); stroke-width: 7px; }
+      .ch-area-sub { font-size: 22px; fill: #fff; paint-order: stroke; stroke: rgba(20, 30, 50, 0.7); stroke-width: 5px; }
+      .ch-edge { fill: none; stroke: rgba(255, 255, 255, 0.9); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 2 20; }
+      .ch-edge.is-open { stroke: hsl(var(--h) 60% 38%); stroke-dasharray: none; stroke-width: 10; }
+      .ch-edge.is-optional { stroke-width: 8; stroke-dasharray: 14 14; opacity: 0.85; }
+      .ch-edge.is-optional.is-open { stroke-dasharray: 14 10; }
+      .ch-keynode { cursor: pointer; }
+      .ch-keynode circle { fill: var(--card-bg); stroke: #8a929c; stroke-width: 4; }
+      .ch-keynode.is-open circle { stroke: #e6a800; fill: #fff3c4; }
+      .ch-keynode text { font-size: 28px; }
+      .ch-node-label { font-size: 21px; font-weight: 700; fill: #26303a; paint-order: stroke; stroke: rgba(255, 255, 255, 0.85); stroke-width: 5px; pointer-events: none; }
+      text.ch-start { font-size: 24px; font-weight: 800; fill: #1c3a8a; paint-order: stroke; stroke: #fff; stroke-width: 6px; pointer-events: none; }
+      .ch-node.is-optional .ch-node-dot { stroke-dasharray: 9 6; }
+      .ch-opt-badge { font-size: 26px; fill: #e6a800; paint-order: stroke; stroke: #fff; stroke-width: 4px; pointer-events: none; }
+      .ch-node.is-next .ch-node-pulse { animation: ch-pulse 1.6s ease-out infinite; opacity: 0.9; }
+      .ch-castle-badge { cursor: pointer; }
+      .ch-castle-badge circle { fill: rgba(255, 255, 255, 0.92); stroke: #8a929c; stroke-width: 3; }
+      .ch-castle-badge.is-ready circle { stroke: #e6a800; }
+      .ch-castle-badge text { font-size: 24px; }
+      .ch-worldboss { cursor: pointer; }
+      .ch-worldboss circle { fill: rgba(255, 255, 255, 0.92); stroke: #8a929c; stroke-width: 5; }
+      .ch-worldboss.is-ready circle { stroke: #e0525a; stroke-width: 7; }
+      .ch-worldboss.is-defeated circle { stroke: #e6a800; }
+      .ch-worldboss-icon { font-size: 54px; }
+      .ch-worldboss.is-locked { opacity: 0.75; }
+      .ch-portal { cursor: pointer; }
+      .ch-portal-dot { fill: hsl(var(--h) 55% 55%); stroke: #fff; stroke-width: 6; }
+      .ch-portal.is-locked .ch-portal-dot { fill: #9aa3ad; }
+      .ch-portal.is-complete .ch-portal-dot { stroke: #e6a800; stroke-width: 9; }
+      .ch-portal-pulse { fill: none; stroke: hsl(var(--h) 70% 55%); stroke-width: 4; opacity: 0; transform-box: fill-box; transform-origin: center; }
+      .ch-portal.is-next .ch-portal-pulse { animation: ch-pulse 2s ease-out infinite; }
+      .ch-portal-icon { font-size: 56px; }
+      .ch-portal-name { font-size: 26px; font-weight: 800; fill: #26303a; paint-order: stroke; stroke: rgba(255, 255, 255, 0.9); stroke-width: 6px; }
+      .ch-portal-sub { font-size: 21px; fill: #26303a; paint-order: stroke; stroke: rgba(255, 255, 255, 0.9); stroke-width: 5px; }
+      .ch-building { cursor: pointer; }
+      .ch-building circle { fill: rgba(255, 255, 255, 0.92); stroke: #c9a24a; stroke-width: 4; }
+      .ch-building-icon { font-size: 44px; }
+      .ch-building-label { font-size: 22px; font-weight: 700; fill: #5a4310; }
+      @media (prefers-reduced-motion: reduce) { .ch-node.is-next .ch-node-pulse, .ch-portal.is-next .ch-portal-pulse { animation: none; opacity: 0.6; } }
     </style>
   </head>
   <body>
@@ -9810,6 +9852,7 @@
         // Customise verbs goes back to whichever menu opened it (Options, or
         // the verbs menu's Customise card).
         if (!el.stepCustomise.hidden) showSetupStep(state.customiseFrom || el.stepOptions);
+        else if (!el.stepChMap.hidden && chScene.name === 'world') chShowMap();
         else if (!el.stepChPath.hidden || !el.stepChMap.hidden) {
           renderChHub();
           showSetupStep(el.stepChallenge);
@@ -12998,6 +13041,31 @@
         needXp: [(t, n) => `${n} ${t} XP (you can't buy this).`, (t, n) => `${n} XP de ${t} (no se puede comprar).`],
         rewardsLine: [(xp, c) => `Rewards: up to ${xp} XP and ${c} coins`, (xp, c) => `Recompensas: hasta ${xp} XP y ${c} monedas`],
         questionsLine: [(n) => `${n} questions`, (n) => `${n} preguntas`],
+        hubTitle: ['Hub World', 'Mundo central'],
+        shopName: ['Shop', 'Tienda'],
+        profileName: ['Profile', 'Perfil'],
+        hubProgress: [(a, b, c, d) => `${a} / ${b} worlds \u00b7 ${c} / ${d} challenges`, (a, b, c, d) => `${a} / ${b} mundos \u00b7 ${c} / ${d} desafíos`],
+        worldCompleteShort: ['World complete', 'Mundo completado'],
+        worldComplete: [(n) => `World complete: ${n}!`, (n) => `¡Mundo completado: ${n}!`],
+        toStart: ['Back to the start of this world', 'Volver al inicio de este mundo'],
+        areaLabel: [(n) => `Area ${n}`, (n) => `Zona ${n}`],
+        requiredWord: ['required', 'obligatorios'],
+        optionalWord: ['optional', 'opcionales'],
+        requiredRoute: ['Required route', 'Ruta obligatoria'],
+        optionalRoute: ['Optional side challenge', 'Desafío opcional'],
+        miniBoss: ['Checkpoint boss', 'Jefe de control'],
+        worldBoss: ['World boss', 'Jefe del mundo'],
+        enterWorld: ['Enter world', 'Entrar al mundo'],
+        worldGroups: [(a, b) => `Verb groups ${a} to ${b}, across every tense you have unlocked.`, (a, b) => `Grupos de verbos ${a} a ${b}, en todos los tiempos que hayas desbloqueado.`],
+        worldProgress: [(a, b, c, d) => `Required challenges: ${a} / ${b}. Optional: ${c} / ${d}.`, (a, b, c, d) => `Desafíos obligatorios: ${a} / ${b}. Opcionales: ${c} / ${d}.`],
+        keyEarned: ['Key earned', 'Llave ganada'],
+        keyOpens: [(list, g) => `Opens group ${g} of: ${list}.`, (list, g) => `Abre el grupo ${g} de: ${list}.`],
+        keyNote: ['Keys are earned by finishing groups. They are permanent and cannot be bought.', 'Las llaves se ganan completando grupos. Son permanentes y no se pueden comprar.'],
+        miniBossWhy: ['A checkpoint on the way. Beat it to help complete this world. It tests the required challenges of the first areas.', 'Un punto de control en el camino. Véncelo para completar este mundo. Evalúa los desafíos obligatorios de las primeras zonas.'],
+        worldBossWhy: ['The final boss of this world. It mixes every required challenge of the world.', 'El jefe final de este mundo. Mezcla todos los desafíos obligatorios del mundo.'],
+        miniBossNeeds: ['Complete the required challenges of the first two areas.', 'Completa los desafíos obligatorios de las dos primeras zonas.'],
+        worldBossNeeds: ['Complete every required challenge in this world and beat the checkpoint boss.', 'Completa todos los desafíos obligatorios de este mundo y vence al jefe de control.'],
+        worldBossKeys: ['Bosses give coins and XP. They never give keys and never unlock groups.', 'Los jefes dan monedas y XP. Nunca dan llaves ni desbloquean grupos.'],
         gateLocked: ['Gate locked', 'Puerta cerrada'],
         gateOpen: ['Gate open', 'Puerta abierta'],
         startHere: ['Start here', 'Empieza aquí'],
@@ -14266,79 +14334,141 @@
         if (meta) chStart(meta);
       });
 
-      // ---- World map: one connected world that grows outwards from the starting kingdom ----
-      // Layout is computed from the progression graph (which tense's key opens which), plus a few
-      // presentation hints in CH_PROG.tenses[t].map. Nothing here decides what is locked or open.
-      const CH_WORLD = { rOut: 440, pitch: 118, step: 86, island: 560, nodeR: 27 };
-      let chWorldCache = null;
-      function chParents(t) {
-        const cfg = CH_PROG.tenses[t];
-        return cfg.requiresKey ? CH_PROG.keys[cfg.requiresKey].earnedBy : [];
-      }
-      function chWorldLayout() {
-        if (chWorldCache) return chWorldCache;
+      // ---- Adventure worlds: hub, world maps, areas, branching nodes ----
+      // The progression graph (CH_PROG) still decides what is locked, open or finished. This section only
+      // groups its nodes into worlds and areas (a world = a band of verb groups, an area = one group across
+      // every tense) and draws them. World definitions are data: add or reorder entries to change the game.
+      const CH_WORLD_CFG = {
+        optionalTenses: ['condicional', 'imperativo_neg'], // side challenges: never needed to finish a world
+        areaGap: 720,
+        mini: { questions: 15, seconds: 180, xp: 80, coins: 120 },
+        final: { questions: 20, seconds: 240, xp: 150, coins: 250 },
+        replayFactor: 0.25,
+      };
+      const CH_WORLD_THEMES = [
+        { key: 'medieval', en: 'Medieval Kingdom', es: 'Reino medieval', emoji: '\uD83C\uDFF0', hue: 120, sea: '#9ccbe0', deco: ['\uD83C\uDF32', '\uD83C\uDFE0', '\u26EA', '\uD83C\uDF3E'], mini: '\uD83C\uDFEF', final: '\uD83D\uDC09', areas: [['The Village Green', 'La aldea'], ['The Royal Forest', 'El bosque real'], ['Dragon Keep', 'Fortaleza del dragón']] },
+        { key: 'pirate', en: 'Pirate Archipelago', es: 'Archipiélago pirata', emoji: '\uD83C\uDFF4\u200D\u2620\uFE0F', hue: 190, sea: '#6bb6d6', deco: ['\u26F5', '\uD83C\uDF34', '\uD83E\uDD9C', '\uD83D\uDCB0'], mini: '\uD83C\uDFDD\uFE0F', final: '\uD83D\uDC19', areas: [['The Harbour', 'El puerto'], ['Treasure Island', 'Isla del tesoro'], ['The Cursed Fortress', 'La fortaleza maldita']] },
+        { key: 'prehistoric', en: 'Prehistoric Wilderness', es: 'Naturaleza prehistórica', emoji: '\uD83E\uDD96', hue: 85, sea: '#8fc0a8', deco: ['\uD83C\uDF34', '\uD83C\uDF0B', '\uD83E\uDDB4', '\uD83C\uDF3F'], mini: '\uD83C\uDF0B', final: '\uD83E\uDD96', areas: [['Fern Valley', 'Valle de helechos'], ['Volcano Ridge', 'Cresta del volcán'], ['Mammoth Plains', 'Llanuras de mamuts']] },
+        { key: 'steampunk', en: 'Steampunk Empire', es: 'Imperio steampunk', emoji: '\u2699\uFE0F', hue: 28, sea: '#b9b49a', deco: ['\u2699\uFE0F', '\uD83C\uDFED', '\uD83C\uDF88', '\uD83D\uDD70\uFE0F'], mini: '\uD83D\uDE82', final: '\uD83E\uDD16', areas: [['Gear Town', 'Ciudad engranaje'], ['Airship Docks', 'Muelles de dirigibles'], ['Clockwork Citadel', 'Ciudadela mecánica']] },
+        { key: 'scifi', en: 'Sci-Fi Frontier', es: 'Frontera de ciencia ficción', emoji: '\uD83D\uDE80', hue: 265, sea: '#2d3a63', deco: ['\uD83D\uDEF8', '\uD83D\uDC7E', '\uD83E\uDE90', '\uD83D\uDCE1'], mini: '\uD83D\uDEF0\uFE0F', final: '\uD83D\uDC7D', areas: [['Landing Pad', 'Plataforma de aterrizaje'], ['Alien Jungle', 'Selva alienígena'], ['Orbital Station', 'Estación orbital']] },
+        { key: 'forest', en: 'Enchanted Forest', es: 'Bosque encantado', emoji: '\uD83E\uDDDA', hue: 150, sea: '#7fb5a0', deco: ['\uD83C\uDF44', '\uD83E\uDD8B', '\uD83C\uDF33', '\u2728'], mini: '\uD83C\uDF33', final: '\uD83E\uDD84', areas: [['Mushroom Glade', 'Claro de setas'], ['Fairy Lake', 'Lago de hadas'], ['The Elder Tree', 'El árbol anciano']] },
+        { key: 'desert', en: 'Desert Kingdom', es: 'Reino del desierto', emoji: '\uD83C\uDFDC\uFE0F', hue: 42, sea: '#d9c28a', deco: ['\uD83C\uDF35', '\uD83D\uDC2B', '\uD83C\uDFDC\uFE0F', '\u2600\uFE0F'], mini: '\uD83D\uDD4C', final: '\uD83D\uDC0D', areas: [['The Oasis', 'El oasis'], ['Sand Bazaar', 'Bazar de arena'], ['Sun Pyramid', 'Pirámide del sol']] },
+        { key: 'sea', en: 'Underwater World', es: 'Mundo submarino', emoji: '\uD83D\uDC20', hue: 200, sea: '#3d7fae', deco: ['\uD83D\uDC20', '\uD83E\uDEB8', '\uD83D\uDC22', '\uD83C\uDF0A'], mini: '\uD83D\uDC1A', final: '\uD83E\uDD88', areas: [['Coral Reef', 'Arrecife de coral'], ['Kelp Forest', 'Bosque de algas'], ['Sunken Palace', 'Palacio hundido']] },
+        { key: 'ancient', en: 'Ancient Civilisations', es: 'Civilizaciones antiguas', emoji: '\uD83C\uDFDB\uFE0F', hue: 18, sea: '#a7c4cf', deco: ['\uD83C\uDFDB\uFE0F', '\uD83C\uDFFA', '\uD83D\uDDFF', '\uD83D\uDCDC'], mini: '\uD83D\uDDFF', final: '\uD83D\uDC02', areas: [['The Forum', 'El foro'], ['Temple Steps', 'Escalinata del templo'], ['The Labyrinth', 'El laberinto']] },
+        { key: 'cosmic', en: 'Cosmic Realm', es: 'Reino cósmico', emoji: '\uD83C\uDF0C', hue: 290, sea: '#1f1f4d', deco: ['\u2B50', '\uD83C\uDF20', '\uD83E\uDE90', '\uD83C\uDF19'], mini: '\uD83C\uDF11', final: '\u2604\uFE0F', areas: [['Star Bridge', 'Puente de estrellas'], ['Nebula Gardens', 'Jardines de la nebulosa'], ['The Throne of Time', 'El trono del tiempo']] },
+      ];
+      let chWorldsCache = null;
+      function chWorlds() {
         const gc = chGroupCount();
-        const out = {};
-        const place = (t) => {
-          if (out[t]) return out[t];
-          const m = CH_PROG.tenses[t].map;
-          let c, facing, spin, dir;
-          if (m.at) {
-            c = { x: m.at[0], y: m.at[1] };
-            facing = m.facing;
-            spin = m.spin;
-            dir = m.facing + 180;
-          } else {
-            const par = chParents(t);
-            const pc = par.length > 1 ? { x: 0, y: 0, dir: m.angle } : (() => { const p = place(par[0]); return { x: p.c.x, y: p.c.y, dir: p.dir + (m.turn || 0) }; })();
-            const a = (m.angle != null ? m.angle : pc.dir) * (Math.PI / 180);
-            dir = (m.angle != null ? m.angle : pc.dir);
-            c = { x: pc.x + Math.cos(a) * m.dist, y: pc.y + Math.sin(a) * m.dist };
-            facing = dir + 180;
-            spin = m.spin || 1;
-          }
-          // groups wind inwards along a spiral that starts on the shore facing the parent
-          const pts = [];
-          let th = 0;
-          let r = CH_WORLD.rOut;
-          for (let g = 1; g <= gc; g++) {
-            const ang = (facing + spin * th * (180 / Math.PI)) * (Math.PI / 180);
-            pts.push({ x: c.x + Math.cos(ang) * r, y: c.y + Math.sin(ang) * r, a: ang });
-            th += CH_WORLD.step / r;
-            r = CH_WORLD.rOut - (CH_WORLD.pitch * th) / (2 * Math.PI);
-          }
-          const rad = ((dir) * Math.PI) / 180;
-          out[t] = { c, dir, facing, spin, pts, tow: { x: Math.cos((facing * Math.PI) / 180), y: Math.sin((facing * Math.PI) / 180) } };
-          return out[t];
-        };
-        CH_PROG.order.forEach(place);
-        chWorldCache = out;
+        if (chWorldsCache && chWorldsCache.gc === gc) return chWorldsCache.list;
+        const per = Math.max(1, Math.ceil(gc / CH_WORLD_THEMES.length));
+        const list = [];
+        CH_WORLD_THEMES.forEach((th, i) => {
+          const from = i * per + 1;
+          if (from > gc) return;
+          const to = Math.min(gc, from + per - 1);
+          const areas = [];
+          for (let g = from; g <= to; g++) areas.push({ id: `w${i + 1}a${g - from + 1}`, n: g - from + 1, group: g, name: { en: th.areas[(g - from) % 3][0], es: th.areas[(g - from) % 3][1] } });
+          list.push({ id: `w${i + 1}`, n: i + 1, theme: th, from, to, areas, name: { en: th.en, es: th.es } });
+        });
+        chWorldsCache = { gc, list };
+        return list;
+      }
+      const chWorldById = (id) => chWorlds().find((w) => w.id === id);
+      const chIsOptional = (t) => CH_WORLD_CFG.optionalTenses.includes(t);
+      // Every node of a world with its live state.
+      function chWorldNodes(w) {
+        const out = [];
+        w.areas.forEach((a, ai) =>
+          CH_PROG.order.forEach((t) => {
+            const st = chNodeStatus(t, a.group);
+            if (st.state === 'none') return;
+            out.push({ tense: t, group: a.group, area: ai, optional: chIsOptional(t), st });
+          }),
+        );
         return out;
       }
-      const chMapPos = (t, g) => {
-        const p = chWorldLayout()[t].pts[g - 1];
-        return { x: p.x, y: p.y };
-      };
-      // Landmark for each five-group section: just off the path, towards the coast.
-      function chMapCastle(t, k) {
-        const L = chWorldLayout()[t];
-        const p = L.pts[k * CH_PROG.regionalEvery - 1];
-        const dx = p.x - L.c.x, dy = p.y - L.c.y;
-        const d = Math.hypot(dx, dy) || 1;
-        return { x: p.x + (dx / d) * 74, y: p.y + (dy / d) * 74 };
+      const chBossDone = (id) => !!(chData.bosses[id] && chData.bosses[id].defeated);
+      // Progress of a world: required nodes, areas, mini-boss and final boss.
+      function chWorldInfo(w) {
+        const nodes = chWorldNodes(w);
+        const done = (n) => n.st.state === 'complete';
+        const req = nodes.filter((n) => !n.optional);
+        const areas = w.areas.map((a, ai) => {
+          const rs = req.filter((n) => n.area === ai);
+          const all = nodes.filter((n) => n.area === ai);
+          return { area: a, required: rs.length, requiredDone: rs.filter(done).length, optional: all.length - rs.length, optionalDone: all.filter((n) => n.optional && done(n)).length, complete: rs.every(done) };
+        });
+        const miniArea = w.areas.length >= 2 ? 1 : -1; // the checkpoint boss waits at the end of the second area
+        const reqUpToMini = miniArea < 0 ? [] : req.filter((n) => n.area <= miniArea);
+        const mini = miniArea < 0 ? null : { id: `mini:${w.id}`, kind: 'mini', appears: reqUpToMini.every(done), defeated: chBossDone(`mini:${w.id}`) };
+        const reqDone = req.every(done);
+        const fin = { id: `final:${w.id}`, kind: 'final', appears: reqDone && (!mini || mini.defeated), defeated: chBossDone(`final:${w.id}`) };
+        const first = chNodeStatus('inf', w.from);
+        const unlocked = first.state !== 'none' && first.state !== 'locked';
+        const complete = unlocked && reqDone && (!mini || mini.defeated) && fin.defeated;
+        return { w, nodes, unlocked, needs: unlocked ? [] : first.needs || [], required: req.length, requiredDone: req.filter(done).length, optional: nodes.length - req.length, optionalDone: nodes.filter((n) => n.optional && done(n)).length, areas, mini, final: fin, reqDone, complete, miniArea };
       }
-      const chOpened = (t) => {
-        const cfg = CH_PROG.tenses[t];
-        return cfg.foundation || chKeyEarned(cfg.requiresKey, 1);
-      };
-      // A region is drawn once its door is open, or when the region it hangs off is open (a glimpse of what is next).
-      const chVisible = (t) => chOpened(t) || chParents(t).every(chOpened);
+      // Items for a world boss: required nodes of the world (all areas, or up to the checkpoint), mixed.
+      function chWorldBossScope(w, kind) {
+        const info = chWorldInfo(w);
+        return info.nodes.filter((n) => !n.optional && (kind === 'final' || n.area <= info.miniArea));
+      }
+      function chOpenWorldBoss(w, kind) {
+        const cfg = CH_WORLD_CFG[kind];
+        const scope = chWorldBossScope(w, kind);
+        const id = `${kind}:${w.id}`;
+        const state = { before: null };
+        const tenses = [...new Set(scope.map((n) => n.tense))];
+        const meta = {
+          mode: 'boss',
+          bossId: id,
+          seconds: cfg.seconds,
+          returnTo: 'map',
+          title: `${kind === 'final' ? w.theme.final : w.theme.mini} ${chName(w.name)} \u00b7 ${chs(kind === 'final' ? 'worldBoss' : 'miniBoss')}`,
+          makeSession: () => {
+            state.before = chSnapshot();
+            const lists = scope.map((n) => CH.shuffle(chNodeDef(n.tense, n.group).items.slice()));
+            const picked = [];
+            for (let k = 0; picked.length < cfg.questions && lists.some((l) => l.length); k++)
+              lists.forEach((l) => {
+                if (picked.length < cfg.questions && l.length) picked.push(l.shift());
+              });
+            return { items: CH.shuffle(picked), pool: chInfItems(chVerbRows().slice(0, w.to * CH_PROG.groupSize)), fallback: [] };
+          },
+          onFinish: (s, won, info) => {
+            const result = { xp: 0, coins: 0, keys: [], unlocked: [], bosses: [], boss: true, notes: [] };
+            if (won) {
+              const first = !chBossDone(id);
+              const f = first ? 1 : CH_WORLD_CFG.replayFactor;
+              result.coins = Math.round(cfg.coins * f) + Math.floor(((info && info.secondsLeft) || 0) / 10) * CH_ECON.coins.timeBonusPer10s;
+              result.xp = Math.round(cfg.xp * f);
+              const per = Math.max(1, Math.round(result.xp / tenses.length));
+              tenses.forEach((t) => (chData.xp[t] = chXp(t) + per));
+              chAddCoins(result.coins);
+              chData.bosses[id] = { defeated: true, count: ((chData.bosses[id] && chData.bosses[id].count) || 0) + 1 };
+              if (first && kind === 'final' && chWorldInfo(w).complete) result.notes.push(chs('worldComplete', chName(w.name)));
+            }
+            if (s.best > (chData.best.verbs || 0)) chData.best.verbs = s.best;
+            result.won = won;
+            result.timeout = info && info.timeout;
+            result.secondsLeft = info ? info.secondsLeft : 0;
+            result.secondsTaken = info ? info.secondsTaken : 0;
+            chSave();
+            meta.result = result;
+          },
+        };
+        return meta;
+      }
+      const chWorldsDone = () => chWorlds().filter((w) => chWorldInfo(w).complete).length;
+
+      // ---- Geometry ----
       const chHash = (s) => {
         let h = 0;
         for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
         return h;
       };
-      const chRnd = (s, i) => ((chHash(s + ':' + i) % 10007) / 10007);
+      const chRnd = (s, i) => (chHash(s + ':' + i) % 10007) / 10007;
       function chSmooth(pts) {
         if (pts.length < 3) return pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('');
         let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
@@ -14350,13 +14480,14 @@
         }
         return d;
       }
-      // A closed, slightly irregular coastline around a centre.
-      function chBlob(cx, cy, r, seed) {
+      // A closed, slightly irregular coastline (an ellipse when ry differs from r).
+      function chBlob(cx, cy, r, seed, ry) {
         const n = 36, pts = [];
+        ry = ry || r;
         for (let i = 0; i < n; i++) {
           const a = (i / n) * Math.PI * 2;
-          const w = 1 + 0.07 * Math.sin(a * 3 + chRnd(seed, 1) * 6) + 0.05 * Math.sin(a * 5 + chRnd(seed, 2) * 6) + 0.03 * Math.sin(a * 9 + chRnd(seed, 3) * 6);
-          pts.push({ x: cx + Math.cos(a) * r * w, y: cy + Math.sin(a) * r * w });
+          const w = 1 + 0.06 * Math.sin(a * 3 + chRnd(seed, 1) * 6) + 0.045 * Math.sin(a * 5 + chRnd(seed, 2) * 6) + 0.03 * Math.sin(a * 9 + chRnd(seed, 3) * 6);
+          pts.push({ x: cx + Math.cos(a) * r * w, y: cy + Math.sin(a) * ry * w });
         }
         let d = '';
         for (let i = 0; i < n; i++) {
@@ -14366,171 +14497,91 @@
         }
         return d + 'Z';
       }
-      function renderChMap() {
-        const L = chWorldLayout();
-        const gc = chGroupCount();
-        const vis = CH_PROG.order.filter(chVisible);
-        const statuses = {};
-        vis.forEach((t) => {
-          for (let g = 1; g <= gc; g++) statuses[`${t}:${g}`] = chNodeStatus(t, g);
+      // Local layout of one area, computed from the tense dependency graph (no hand-placed positions):
+      // foundation tenses on top, a key junction below them, then each tense below the key that opens it.
+      let chAreaCache = null;
+      function chAreaLayout() {
+        if (chAreaCache) return chAreaCache;
+        const T = CH_PROG.tenses;
+        const kids = {};
+        const depth = {};
+        CH_PROG.order.forEach((t) => {
+          const k = T[t].requiresKey;
+          if (!k) return (depth[t] = 0);
+          const par = CH_PROG.keys[k].earnedBy;
+          const owner = par.length > 1 ? `key:${k}` : par[0];
+          (kids[owner] = kids[owner] || []).push(t);
         });
-        // world bounds from what is drawn
-        let x0 = -300, y0 = -300, x1 = 300, y1 = 300;
-        vis.forEach((t) => {
-          const c = L[t].c, r = CH_WORLD.island + 160;
-          x0 = Math.min(x0, c.x - r); x1 = Math.max(x1, c.x + r);
-          y0 = Math.min(y0, c.y - r); y1 = Math.max(y1, c.y + r);
+        const place = (owner, d) => (kids[owner] || []).forEach((t) => ((depth[t] = d), place(t, d + 1)));
+        Object.keys(kids)
+          .filter((o) => o.startsWith('key:'))
+          .forEach((o) => place(o, 1));
+        const pos = {};
+        const Y = [0, 245, 395, 545, 695];
+        // leaves get evenly spaced slots; parents sit over their children
+        let slot = 0;
+        const leaves = [];
+        const walk = (t) => {
+          const c = kids[t] || [];
+          if (!c.length) return leaves.push(t);
+          c.forEach(walk);
+        };
+        const rootKeys = Object.keys(kids).filter((o) => o.startsWith('key:'));
+        rootKeys.forEach((o) => (kids[o] || []).forEach(walk));
+        const gap = 165;
+        leaves.forEach((t, i) => (pos[t] = { x: (i - (leaves.length - 1) / 2) * gap, y: Y[depth[t]] }));
+        const settle = (t) => {
+          const c = kids[t] || [];
+          if (!c.length) return;
+          c.forEach(settle);
+          pos[t] = { x: c.reduce((a, k) => a + pos[k].x, 0) / c.length, y: Y[depth[t]] };
+        };
+        rootKeys.forEach((o) => (kids[o] || []).forEach(settle));
+        const found = CH_PROG.order.filter((t) => T[t].foundation);
+        found.forEach((t, i) => (pos[t] = { x: (i - (found.length - 1) / 2) * 220, y: 0 }));
+        rootKeys.forEach((o) => {
+          const k = o.slice(4);
+          const par = CH_PROG.keys[k].earnedBy;
+          pos[o] = { x: par.reduce((a, t) => a + pos[t].x, 0) / par.length, y: 115, key: k };
         });
-        chWorld.bounds = { x0, y0, x1, y1 };
-        const o = [];
-        o.push(`<rect class="ch-sea" x="${x0 - 2000}" y="${y0 - 2000}" width="${x1 - x0 + 4000}" height="${y1 - y0 + 4000}"/>`);
-        // sea details
-        for (let i = 0; i < 60; i++) {
-          const x = x0 + chRnd('w', i) * (x1 - x0), y = y0 + chRnd('w', i + 100) * (y1 - y0);
-          o.push(`<path class="ch-wave" d="M${(x - 22).toFixed(0)} ${y.toFixed(0)}q11 -10 22 0t22 0"/>`);
-        }
-        // land
-        const hubOpen = true;
-        vis.forEach((t) => {
-          const R = L[t], cfg = CH_PROG.tenses[t];
-          const dim = !chOpened(t);
-          o.push(`<g class="ch-island${dim ? ' is-dim' : ''}" style="--h:${cfg.hue}">`);
-          o.push(`<path class="ch-shore" d="${chBlob(R.c.x, R.c.y, CH_WORLD.island + 34, t)}"/>`);
-          o.push(`<path class="ch-land" d="${chBlob(R.c.x, R.c.y, CH_WORLD.island, t)}"/>`);
-          o.push(`<path class="ch-land-in" d="${chBlob(R.c.x, R.c.y, CH_WORLD.island - 130, t + 'x')}"/>`);
-          o.push('</g>');
+        const edges = [];
+        CH_PROG.order.forEach((t) => {
+          const k = T[t].requiresKey;
+          if (!k) return;
+          const par = CH_PROG.keys[k].earnedBy;
+          if (par.length > 1) {
+            par.forEach((p) => edges.push([p, `key:${k}`]));
+            edges.push([`key:${k}`, t]);
+          } else edges.push([par[0], t]);
         });
-        // the starting kingdom joins the two foundation islands
-        o.push(`<g class="ch-island ch-hub-land" style="--h:38"><path class="ch-shore" d="${chBlob(0, 0, 230, 'hub')}"/><path class="ch-land" d="${chBlob(0, 0, 200, 'hub')}"/></g>`);
-        // scenery
-        vis.forEach((t) => {
-          const R = L[t], cfg = CH_PROG.tenses[t];
-          for (let i = 0; i < 26; i++) {
-            const a = chRnd(t, i) * Math.PI * 2;
-            const rr = i % 3 === 0 ? 40 + chRnd(t, i + 50) * 150 : CH_WORLD.rOut + 58 + chRnd(t, i + 50) * 46;
-            const e = cfg.deco[i % cfg.deco.length];
-            o.push(`<text class="ch-deco" x="${(R.c.x + Math.cos(a) * rr).toFixed(0)}" y="${(R.c.y + Math.sin(a) * rr).toFixed(0)}" text-anchor="middle">${e}</text>`);
-          }
-        });
-        // roads between regions (kept as single, gently curved routes)
-        vis.forEach((t) => {
-          const cfg = CH_PROG.tenses[t];
-          if (!cfg.requiresKey) return;
-          const open = chKeyEarned(cfg.requiresKey, 1);
-          const par = chParents(t);
-          const R = L[t];
-          const entry = R.pts[0];
-          const from = par.length > 1 ? { x: 0, y: 0 } : (() => {
-            const P = L[par[0]];
-            const dx = R.c.x - P.c.x, dy = R.c.y - P.c.y, d = Math.hypot(dx, dy);
-            return { x: P.c.x + (dx / d) * (CH_WORLD.island - 20), y: P.c.y + (dy / d) * (CH_WORLD.island - 20) };
-          })();
-          const mx = (from.x + entry.x) / 2, my = (from.y + entry.y) / 2;
-          const nx = -(entry.y - from.y), ny = entry.x - from.x, nl = Math.hypot(nx, ny) || 1;
-          const bend = 50 * (chRnd(t, 7) - 0.5) * 2;
-          const cx = mx + (nx / nl) * bend, cy = my + (ny / nl) * bend;
-          o.push(`<path class="ch-road${open ? ' is-open' : ''}" d="M${from.x.toFixed(0)} ${from.y.toFixed(0)}Q${cx.toFixed(0)} ${cy.toFixed(0)} ${entry.x.toFixed(0)} ${entry.y.toFixed(0)}"/>`);
-          const gx = 0.25 * from.x + 0.5 * cx + 0.25 * entry.x, gy = 0.25 * from.y + 0.5 * cy + 0.25 * entry.y;
-          const t2 = 0.82;
-          const bx = (1 - t2) * (1 - t2) * from.x + 2 * (1 - t2) * t2 * cx + t2 * t2 * entry.x;
-          const by = (1 - t2) * (1 - t2) * from.y + 2 * (1 - t2) * t2 * cy + t2 * t2 * entry.y;
-          const label = chs(open ? 'gateOpen' : 'gateLocked') + ': ' + chName(cfg);
-          o.push(`<g class="ch-gate${open ? ' is-open' : ''}" data-gate="${t}" tabindex="0" role="button" aria-label="${escapeHtml(label)}" transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><circle r="28"/><text y="9" text-anchor="middle">${open ? '\uD83C\uDF09' : '\uD83D\uDD12'}</text></g>`);
-        });
-        // trails, arrows, nodes
-        vis.forEach((t) => {
-          const R = L[t], cfg = CH_PROG.tenses[t];
-          const live = [];
-          for (let g = 1; g <= gc; g++) if (statuses[`${t}:${g}`].state !== 'none') live.push(g);
-          if (!live.length) return;
-          const dim = !chOpened(t);
-          o.push(`<g class="ch-region${dim ? ' is-dim' : ''}" style="--h:${cfg.hue}">`);
-          o.push(`<path class="ch-trail" d="${chSmooth(live.map((g) => chMapPos(t, g)))}"/>`);
-          let n = 0;
-          for (const g of live) {
-            if (statuses[`${t}:${g}`].state === 'complete') n++;
-            else break;
-          }
-          if (n > 1) o.push(`<path class="ch-trail is-done" d="${chSmooth(live.slice(0, n).map((g) => chMapPos(t, g)))}"/>`);
-          // direction of travel
-          live.forEach((g, i) => {
-            if (i % 2 || i >= live.length - 1) return;
-            const a = chMapPos(t, g), b = chMapPos(t, live[i + 1]);
-            const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
-            o.push(`<path class="ch-arrow" d="M-7 -7L7 0L-7 7Z" transform="translate(${((a.x + b.x) / 2).toFixed(0)} ${((a.y + b.y) / 2).toFixed(0)}) rotate(${ang.toFixed(0)})"/>`);
-          });
-          // region name sits in the hollow in the middle
-          const open = chOpened(t);
-          const rk = chRank(t);
-          o.push(`<text class="ch-region-icon" x="${R.c.x.toFixed(0)}" y="${(R.c.y - 36).toFixed(0)}" text-anchor="middle">${cfg.emoji}</text>`);
-          o.push(`<text class="ch-region-name" x="${R.c.x.toFixed(0)}" y="${(R.c.y + 6).toFixed(0)}" text-anchor="middle">${escapeHtml(chName(cfg.region))}</text>`);
-          o.push(`<text class="ch-region-sub" x="${R.c.x.toFixed(0)}" y="${(R.c.y + 36).toFixed(0)}" text-anchor="middle">${escapeHtml(chName(cfg))}${open ? ' \u00b7 ' + escapeHtml(chName(rk.rank)) : ''}</text>`);
-          o.push('</g>');
-        });
-        vis.forEach((t) => {
-          const cfg = CH_PROG.tenses[t];
-          for (let g = 1; g <= gc; g++) {
-            const st = statuses[`${t}:${g}`];
-            if (st.state === 'none') continue;
-            const p = chMapPos(t, g);
-            const pr = st.progress, R = CH_WORLD.nodeR;
-            const frac = pr.total ? pr.done / pr.total : 0;
-            const ring = !pr.complete && frac > 0 ? `<circle class="ch-ring" r="${R + 2}" stroke-dasharray="${(2 * Math.PI * (R + 2) * frac).toFixed(1)} ${(2 * Math.PI * (R + 2)).toFixed(1)}" transform="rotate(-90)"/>` : '';
-            const glyph = st.mastered ? '\u2605' : st.state === 'complete' ? '\u2713' : st.state === 'locked' ? '\uD83D\uDD12' : g;
-            const label = `${chNodeTitle(st.def)} \u2014 ${chs(st.mastered ? 'stMastered' : st.state === 'complete' ? 'stComplete' : st.state === 'locked' ? 'stLocked' : 'stAvailable')}`;
-            const start = g === 1 && CH_PROG.tenses[t].foundation && st.state !== 'complete' ? `<g class="ch-start"><text y="-46" text-anchor="middle">${escapeHtml(chs('startHere'))}</text></g>` : '';
-            o.push(`<g class="ch-node is-${st.mastered ? 'mastered' : st.state}" style="--h:${cfg.hue}" data-node="${t}:${g}" tabindex="0" role="button" aria-label="${escapeHtml(label)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle class="ch-node-pulse" r="${R + 3}"/><circle class="ch-node-dot" r="${R}"/>${ring}<text class="ch-node-text" y="8" text-anchor="middle">${glyph}</text>${start}</g>`);
-          }
-        });
-        // starting kingdom
-        o.push(`<g class="ch-hub"><text class="ch-hub-icon" x="0" y="8" text-anchor="middle">\uD83C\uDFF0</text><text class="ch-hub-name" x="0" y="52" text-anchor="middle">${escapeHtml(chs('hubName'))}</text><text class="ch-hub-sub" x="0" y="78" text-anchor="middle">${escapeHtml(chs('hubTip'))}</text></g>`);
-        // castles = regional bosses, roaming bosses
-        const bosses = chBosses();
-        bosses.forEach((b) => {
-          if (b.type !== 'regional' || !chVisible(b.tense) || !chOpened(b.tense)) return;
-          const c = chMapCastle(b.tense, b.k);
-          const cls = b.defeated ? 'is-defeated' : b.appears ? 'is-ready' : 'is-hidden';
-          o.push(`<g class="ch-castle ${cls}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('regionalBoss') + ' ' + chName(CH_PROG.tenses[b.tense]) + ' ' + b.k)}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"><circle r="34" class="ch-castle-bg"/><text class="ch-castle-icon" text-anchor="middle" y="14">${b.appears || b.defeated ? '\uD83C\uDFF0' : '\u2753'}</text>${b.defeated ? '<text class="ch-flag" x="14" y="-16">\uD83D\uDEA9</text>' : ''}</g>`);
-        });
-        bosses.forEach((b) => {
-          if (b.type !== 'cross') return;
-          const open = b.tenses.filter((t) => !CH_PROG.tenses[t].foundation && chVisible(t));
-          const t = (open.length ? open : b.tenses)[chHash(b.id) % (open.length || b.tenses.length)];
-          const R = L[t];
-          const a = chRnd(b.id, 1) * Math.PI * 2;
-          const rr = CH_WORLD.island + 70;
-          o.push(`<g class="ch-roamer${b.defeated ? ' is-defeated' : ''}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('crossBoss') + ' ' + chs('group') + ' ' + b.group)}" transform="translate(${(R.c.x + Math.cos(a) * rr).toFixed(0)} ${(R.c.y + Math.sin(a) * rr).toFixed(0)})"><g class="ch-roamer-bob"><circle r="40" class="ch-roamer-halo"/><text text-anchor="middle" y="16" class="ch-roamer-icon">\uD83D\uDC09</text></g></g>`);
-        });
-        chMapEls.world.innerHTML = o.join('');
-        document.getElementById('ch-map-title').textContent = chs('mapTitle');
-        document.getElementById('ch-map-enc').textContent = `\uD83C\uDFF0 ${chs('encounters')} (${bosses.filter((b) => b.appears && !b.defeated).length})`;
-        document.getElementById('ch-map-shop').textContent = `\uD83E\uDE99 ${chCoins()} \u00b7 ${chs('shopProfile')}`;
-        document.getElementById('ch-zoom-in').setAttribute('aria-label', chs('zoomIn'));
-        document.getElementById('ch-zoom-out').setAttribute('aria-label', chs('zoomOut'));
-        document.getElementById('ch-zoom-hub').setAttribute('aria-label', chs('toHub'));
-        document.getElementById('ch-zoom-me').setAttribute('aria-label', chs('toActive'));
-        chMapEls.sheet.hidden = true;
+        const xs = Object.values(pos).map((p) => p.x), ys = Object.values(pos).map((p) => p.y);
+        chAreaCache = { pos, edges, w: Math.max(...xs) - Math.min(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
+        return chAreaCache;
       }
-      // Camera
-      const chWorld = { bounds: { x0: -300, y0: -300, x1: 300, y1: 300 }, anim: 0 };
-      const chMapView = { k: 0.85, x: 0, y: 0, ready: false };
+
+      // ---- Scenes: the hub and one world at a time share a single pan/zoom view ----
+      const chScene = { name: 'hub', world: null };
+      const chViews = {};
+      const chWorld = { bounds: { x0: -600, y0: -600, x1: 600, y1: 600 }, anim: 0, home: { x: 0, y: 0 }, current: null };
       const chMapEls = {
         vp: document.getElementById('ch-map-vp'),
         svg: document.getElementById('ch-map-svg'),
         world: document.getElementById('ch-map-world'),
         sheet: document.getElementById('ch-sheet'),
       };
+      const chMapView = { k: 0.6, x: 0, y: 0, ready: false };
       const chReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const chSceneKey = () => (chScene.name === 'hub' ? 'hub' : chScene.world);
+      const chRect = () => chMapEls.vp.getBoundingClientRect();
       function chApplyView() {
         chMapEls.world.setAttribute('transform', `translate(${chMapView.x.toFixed(1)} ${chMapView.y.toFixed(1)}) scale(${chMapView.k.toFixed(3)})`);
       }
-      // Move the camera so a world point sits in the middle of the screen (smoothly unless motion is reduced).
-      function chCentreOn(wx, wy, k) {
-        const r = chMapEls.vp.getBoundingClientRect();
+      function chCentreOn(wx, wy, k, instant) {
+        const r = chRect();
         const nk = k || chMapView.k;
         const tx = r.width / 2 - wx * nk, ty = r.height / 2 - wy * nk;
         cancelAnimationFrame(chWorld.anim);
-        if (chReduced()) {
+        if (instant || chReduced()) {
           Object.assign(chMapView, { k: nk, x: tx, y: ty });
           return chApplyView();
         }
@@ -14545,24 +14596,9 @@
         };
         chWorld.anim = requestAnimationFrame(step);
       }
-      const chHomeK = () => Math.max(0.8, Math.min(1.1, chMapEls.vp.getBoundingClientRect().width / 520));
-      function chShowMap() {
-        renderChMap();
-        showSetupStep(el.stepChMap);
-        requestAnimationFrame(() => {
-          if (!chMapView.ready) {
-            // the journey always opens on the starting kingdom
-            const r = chMapEls.vp.getBoundingClientRect();
-            chMapView.k = chHomeK();
-            chMapView.x = r.width / 2;
-            chMapView.y = r.height / 2;
-            chMapView.ready = true;
-          }
-          chApplyView();
-        });
-      }
+      const chHomeK = () => (chScene.name === 'hub' ? Math.max(0.3, Math.min(0.9, chRect().width / 1000)) : Math.max(0.55, Math.min(1, chRect().width / 760)));
       const chFitK = () => {
-        const r = chMapEls.vp.getBoundingClientRect(), b = chWorld.bounds;
+        const r = chRect(), b = chWorld.bounds;
         return Math.min(r.width / (b.x1 - b.x0), r.height / (b.y1 - b.y0));
       };
       function chZoomAt(cx, cy, factor) {
@@ -14574,6 +14610,229 @@
         chMapView.k = nk;
         chApplyView();
       }
+      function chRememberView() {
+        if (chMapView.ready) chViews[chSceneKey()] = { k: chMapView.k, x: chMapView.x, y: chMapView.y };
+      }
+      // Draws whichever scene is current. Called after progress changes too.
+      function renderChMap() {
+        chRememberView();
+        chScene.name === 'hub' ? chDrawHub() : chDrawWorld();
+        chMapEls.sheet.hidden = true;
+        const hub = chScene.name === 'hub';
+        const encN = chBossesAvailable().filter((b) => !b.defeated).length;
+        const encBtn = document.getElementById('ch-map-enc');
+        const shopBtn = document.getElementById('ch-map-shop');
+        encBtn.textContent = `\uD83D\uDCDC ${encN}`;
+        encBtn.setAttribute('aria-label', `${chs('encounters')} (${encN})`);
+        encBtn.title = chs('encounters');
+        shopBtn.textContent = `\uD83E\uDE99 ${chCoins()}`;
+        shopBtn.setAttribute('aria-label', chs('shopProfile'));
+        shopBtn.title = chs('shopProfile');
+        document.getElementById('ch-zoom-in').setAttribute('aria-label', chs('zoomIn'));
+        document.getElementById('ch-zoom-out').setAttribute('aria-label', chs('zoomOut'));
+        document.getElementById('ch-zoom-hub').setAttribute('aria-label', chs(hub ? 'toHub' : 'toStart'));
+        document.getElementById('ch-zoom-me').setAttribute('aria-label', chs('toActive'));
+        document.getElementById('ch-zoom-hub').textContent = hub ? '\uD83C\uDFD8\uFE0F' : '\uD83C\uDFC1';
+        const v = chViews[chSceneKey()];
+        if (v && !chMapView.fresh) Object.assign(chMapView, v, { ready: true });
+      }
+      function chOpenScene(name, worldId) {
+        chRememberView();
+        chScene.name = name;
+        chScene.world = worldId || null;
+        chMapView.ready = false;
+        renderChMap();
+        showSetupStep(el.stepChMap);
+        requestAnimationFrame(() => {
+          const v = chViews[chSceneKey()];
+          if (v) {
+            Object.assign(chMapView, v, { ready: true });
+            chApplyView();
+          } else {
+            const h = chWorld.home;
+            chCentreOn(h.x, h.y, chHomeK(), true);
+            chMapView.ready = true;
+          }
+        });
+        chViews.last = chScene.name === 'hub' ? null : chScene.world;
+      }
+      const chShowMap = () => chOpenScene('hub');
+      const chShowWorld = (id) => chOpenScene('world', id);
+      const chSceneHome = () => {
+        const h = chWorld.home;
+        chCentreOn(h.x, h.y, chHomeK());
+      };
+      const chSceneActive = () => {
+        const c = chWorld.current;
+        if (!c) return chSceneHome();
+        chCentreOn(c.x, c.y, Math.max(chHomeK(), 0.7));
+      };
+
+      // ---- Hub drawing ----
+      const CH_HUB_R = 400;
+      const chPortalPos = (i, n) => {
+        const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
+        return { x: Math.cos(a) * CH_HUB_R, y: Math.sin(a) * CH_HUB_R };
+      };
+      function chDrawHub() {
+        const worlds = chWorlds();
+        const infos = worlds.map(chWorldInfo);
+        const o = [];
+        const R = CH_HUB_R + 230;
+        chWorld.bounds = { x0: -R - 100, y0: -R - 100, x1: R + 100, y1: R + 100 };
+        chWorld.home = { x: 0, y: 0 };
+        o.push(`<rect class="ch-sea" style="fill:#8fc3dc" x="-3000" y="-3000" width="6000" height="6000"/>`);
+        for (let i = 0; i < 40; i++) o.push(`<path class="ch-wave" d="M${(-R + chRnd('hw', i) * R * 2).toFixed(0)} ${(-R + chRnd('hw', i + 60) * R * 2).toFixed(0)}q11 -10 22 0t22 0"/>`);
+        o.push(`<g class="ch-island" style="--h:38"><path class="ch-shore" d="${chBlob(0, 0, 360, 'hubm')}"/><path class="ch-land" d="${chBlob(0, 0, 330, 'hubm')}"/><path class="ch-land-in" d="${chBlob(0, 0, 230, 'hubn')}"/></g>`);
+        // village scenery
+        ['\uD83C\uDFE0', '\uD83C\uDF33', '\uD83C\uDFE1', '\uD83C\uDF32', '\u26F2', '\uD83C\uDF3B', '\uD83C\uDFD8\uFE0F', '\uD83C\uDF33'].forEach((e, i) => {
+          const a = (i / 8) * Math.PI * 2 + 0.3;
+          o.push(`<text class="ch-deco" x="${(Math.cos(a) * 255).toFixed(0)}" y="${(Math.sin(a) * 255 + 12).toFixed(0)}" text-anchor="middle">${e}</text>`);
+        });
+        // buildings
+        const bld = (id, x, y, icon, label) => `<g class="ch-building" data-act="${id}" tabindex="0" role="button" aria-label="${escapeHtml(label)}" transform="translate(${x} ${y})"><circle r="46"/><text class="ch-building-icon" y="14" text-anchor="middle">${icon}</text><text class="ch-building-label" y="72" text-anchor="middle">${escapeHtml(label)}</text></g>`;
+        o.push(bld('shop', -120, -40, '\uD83C\uDFEA', chs('shopName')));
+        o.push(bld('profile', 120, -40, '\uD83C\uDFC5', chs('profileName')));
+        o.push(bld('board', 0, 108, '\uD83D\uDCDC', chs('encounters')));
+        const nodesDone = chCompletedCount();
+        o.push(`<text class="ch-hub-name" x="0" y="-130" text-anchor="middle">${escapeHtml(chs('hubTitle'))}</text>`);
+        o.push(`<text class="ch-hub-sub" x="0" y="-104" text-anchor="middle" data-no-i18n>${escapeHtml(chName(chTitle()))} \u00b7 \uD83E\uDE99 ${chCoins()} \u00b7 ${escapeHtml(chs('hubProgress', chWorldsDone(), worlds.length, nodesDone, chAllNodes().length))}</text>`);
+        // roads and portals
+        let next = -1;
+        infos.forEach((inf, i) => {
+          if (next < 0 && inf.unlocked && !inf.complete) next = i;
+        });
+        infos.forEach((inf, i) => {
+          const p = chPortalPos(i, worlds.length), w = inf.w;
+          o.push(`<path class="ch-road${inf.unlocked ? ' is-open' : ''}" d="M${(p.x * 0.42).toFixed(0)} ${(p.y * 0.42).toFixed(0)}L${(p.x * 0.8).toFixed(0)} ${(p.y * 0.8).toFixed(0)}"/>`);
+        });
+        infos.forEach((inf, i) => {
+          const p = chPortalPos(i, worlds.length), w = inf.w;
+          const state = inf.complete ? 'complete' : inf.unlocked ? (inf.requiredDone ? 'progress' : 'available') : 'locked';
+          const label = `${chName(w.name)} \u2014 ${chs(inf.complete ? 'worldCompleteShort' : inf.unlocked ? 'stAvailable' : 'stLocked')}`;
+          const frac = inf.required ? inf.requiredDone / inf.required : 1;
+          const rr = 62;
+          const ring = inf.unlocked && !inf.complete && frac > 0 ? `<circle class="ch-ring" r="${rr + 4}" stroke-dasharray="${(2 * Math.PI * (rr + 4) * frac).toFixed(1)} ${(2 * Math.PI * (rr + 4)).toFixed(1)}" transform="rotate(-90)"/>` : '';
+          o.push(
+            `<g class="ch-portal is-${state}${i === next ? ' is-next' : ''}" style="--h:${w.theme.hue}" data-portal="${w.id}" tabindex="0" role="button" aria-label="${escapeHtml(label)}" transform="translate(${p.x.toFixed(0)} ${p.y.toFixed(0)})"><circle class="ch-portal-pulse" r="${rr + 6}"/><circle class="ch-portal-dot" r="${rr}"/>${ring}<text class="ch-portal-icon" y="12" text-anchor="middle">${inf.unlocked ? w.theme.emoji : '\uD83D\uDD12'}</text><text class="ch-portal-name" y="${rr + 30}" text-anchor="middle" data-no-i18n>${escapeHtml(chName(w.name))}</text><text class="ch-portal-sub" y="${rr + 54}" text-anchor="middle">${inf.complete ? '\u2605 ' + escapeHtml(chs('worldCompleteShort')) : inf.unlocked ? inf.requiredDone + ' / ' + inf.required : ''}</text></g>`,
+          );
+        });
+        chWorld.current = next >= 0 ? chPortalPos(next, worlds.length) : null;
+        chMapEls.world.innerHTML = o.join('');
+        document.getElementById('ch-map-title').textContent = chs('hubTitle');
+      }
+
+      // Long tense names wrap onto two lines so neighbouring labels never collide.
+      function chNodeLabel(name, y) {
+        const parts = name.length > 11 && name.includes(' ') ? [name.slice(0, name.indexOf(' ')), name.slice(name.indexOf(' ') + 1)] : [name];
+        return parts.map((t, i) => `<text class="ch-node-label" y="${y + i * 22}" text-anchor="middle" data-no-i18n>${escapeHtml(t)}</text>`).join('');
+      }
+      // ---- World drawing ----
+      function chDrawWorld() {
+        const w = chWorldById(chScene.world) || chWorlds()[0];
+        chScene.world = w.id;
+        const info = chWorldInfo(w);
+        const L = chAreaLayout();
+        const th = w.theme;
+        const nodeAt = (t, ai) => ({ x: L.pos[t].x, y: L.pos[t].y + ai * CH_WORLD_CFG.areaGap });
+        const byKey = {};
+        info.nodes.forEach((n) => (byKey[`${n.tense}:${n.area}`] = n));
+        const o = [];
+        const W = L.w / 2 + 330, H = info.w ? w.areas.length * CH_WORLD_CFG.areaGap + 200 : 1000;
+        chWorld.bounds = { x0: -W, y0: -220, x1: W, y1: H - 180 };
+        chWorld.home = { x: 0, y: 160 };
+        o.push(`<rect class="ch-sea" style="fill:${th.sea}" x="-3000" y="-3000" width="6000" height="${H + 6000}"/>`);
+        for (let i = 0; i < 70; i++) o.push(`<path class="ch-wave" d="M${(-W + chRnd(w.id, i) * W * 2).toFixed(0)} ${(-200 + chRnd(w.id, i + 90) * H).toFixed(0)}q11 -10 22 0t22 0"/>`);
+        let current = null;
+        w.areas.forEach((a, ai) => {
+          const oy = ai * CH_WORLD_CFG.areaGap;
+          const ai_info = info.areas[ai];
+          o.push(`<g class="ch-island${ai_info.complete ? ' is-done' : ''}" style="--h:${th.hue}"><path class="ch-shore" d="${chBlob(0, oy + 215, W - 30, a.id, 360)}"/><path class="ch-land" d="${chBlob(0, oy + 215, W - 62, a.id, 330)}"/><path class="ch-land-in" d="${chBlob(0, oy + 215, W - 180, a.id + 'x', 230)}"/></g>`);
+          for (let i = 0; i < 9; i++) {
+            const ang = chRnd(a.id, i) * Math.PI * 2;
+            o.push(`<text class="ch-deco" x="${(Math.cos(ang) * (W - 120)).toFixed(0)}" y="${(oy + 215 + Math.sin(ang) * 270).toFixed(0)}" text-anchor="middle">${th.deco[i % th.deco.length]}</text>`);
+          }
+          o.push(`<text class="ch-area-name" x="0" y="${oy - 150}" text-anchor="middle">${escapeHtml(chs('areaLabel', a.n))} \u00b7 ${escapeHtml(chName(a.name))}</text>`);
+          o.push(`<text class="ch-area-sub" x="0" y="${oy - 118}" text-anchor="middle">${ai_info.requiredDone} / ${ai_info.required} ${escapeHtml(chs('requiredWord'))}${ai_info.optional ? ' \u00b7 ' + ai_info.optionalDone + ' / ' + ai_info.optional + ' ' + escapeHtml(chs('optionalWord')) : ''}${ai_info.complete ? ' \u00b7 \u2713' : ''}</text>`);
+        });
+        // roads between areas (carry on towards the boss, then the next area)
+        w.areas.forEach((a, ai) => {
+          if (ai >= w.areas.length - 1) return;
+          const y0 = ai * CH_WORLD_CFG.areaGap + 560, y1 = (ai + 1) * CH_WORLD_CFG.areaGap - 40;
+          o.push(`<path class="ch-road${info.areas[ai].complete ? ' is-open' : ''}" d="M0 ${y0}C${ai % 2 ? 60 : -60} ${(y0 + y1) / 2} 0 ${(y0 + y1) / 2} 0 ${y1}"/>`);
+        });
+        // paths between nodes
+        w.areas.forEach((a, ai) => {
+          L.edges.forEach(([from, to]) => {
+            const A = nodeAt(from, ai), B = nodeAt(to, ai);
+            const target = byKey[`${to}:${ai}`];
+            if (to.startsWith('key:') ? false : !target) return;
+            const fromN = byKey[`${from}:${ai}`];
+            const open = from.startsWith('key:') ? chKeyEarned(from.slice(4), a.group) : fromN && fromN.st.state === 'complete';
+            const opt = target && target.optional;
+            const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1;
+            const sx = A.x + (dx / len) * 44, sy = A.y + (dy / len) * 44, ex = B.x - (dx / len) * 44, ey = B.y - (dy / len) * 44;
+            const mx = (sx + ex) / 2 + (-dy / len) * 14, my = (sy + ey) / 2 + (dx / len) * 14;
+            o.push(`<path class="ch-edge${open ? ' is-open' : ''}${opt ? ' is-optional' : ''}" style="--h:${th.hue}" d="M${sx.toFixed(0)} ${sy.toFixed(0)}Q${mx.toFixed(0)} ${my.toFixed(0)} ${ex.toFixed(0)} ${ey.toFixed(0)}"/>`);
+            const ang = (Math.atan2(ey - my, ex - mx) * 180) / Math.PI;
+            o.push(`<path class="ch-arrow" d="M-8 -8L8 0L-8 8Z" transform="translate(${(ex - (dx / len) * 12).toFixed(0)} ${(ey - (dy / len) * 12).toFixed(0)}) rotate(${ang.toFixed(0)})"/>`);
+          });
+        });
+        // key junctions
+        w.areas.forEach((a, ai) => {
+          Object.keys(L.pos)
+            .filter((k) => k.startsWith('key:'))
+            .forEach((k) => {
+              const p = nodeAt(k, ai), key = CH_PROG.keys[k.slice(4)];
+              const earned = chKeyEarned(k.slice(4), a.group);
+              o.push(`<g class="ch-keynode${earned ? ' is-open' : ''}" data-key="${k.slice(4)}:${a.group}" tabindex="0" role="button" aria-label="${escapeHtml(chName(key) + ' ' + a.group)}" transform="translate(${p.x} ${p.y})"><circle r="30"/><text y="10" text-anchor="middle">${earned ? '\uD83D\uDD11' : '\uD83D\uDD12'}</text></g>`);
+            });
+        });
+        // regional bosses attach to the node that finishes their five groups
+        const regional = chBosses().filter((b) => b.type === 'regional');
+        // nodes
+        info.nodes.forEach((n) => {
+          const t = n.tense, st = n.st, cfg = CH_PROG.tenses[t];
+          const p = nodeAt(t, n.area);
+          const pr = st.progress, R = 36;
+          const frac = pr.total ? pr.done / pr.total : 0;
+          const ring = !pr.complete && frac > 0 ? `<circle class="ch-ring" r="${R + 4}" stroke-dasharray="${(2 * Math.PI * (R + 4) * frac).toFixed(1)} ${(2 * Math.PI * (R + 4)).toFixed(1)}" transform="rotate(-90)"/>` : '';
+          const glyph = st.mastered ? '\u2605' : st.state === 'complete' ? '\u2713' : st.state === 'locked' ? '\uD83D\uDD12' : cfg.emoji;
+          const stKey = st.mastered ? 'stMastered' : st.state === 'complete' ? 'stComplete' : st.state === 'locked' ? 'stLocked' : pr.done ? 'stInProgress' : 'stAvailable';
+          const label = `${chNodeTitle(st.def)} \u2014 ${chs(stKey)}${n.optional ? ', ' + chs('optionalWord') : ''}`;
+          const isNext = st.state === 'available' && !n.optional && !current;
+          if (isNext) current = p;
+          const start = n.area === 0 && n.group === 1 && cfg.foundation && st.state !== 'complete' ? `<text class="ch-start" y="-56" text-anchor="middle">${escapeHtml(chs('startHere'))}</text>` : '';
+          const rb = regional.find((b) => b.tense === t && b.to === n.group);
+          const castle = rb ? `<g class="ch-castle-badge${rb.defeated ? ' is-defeated' : rb.appears ? ' is-ready' : ''}" data-boss="${rb.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('regionalBoss') + ' ' + chName(cfg))}" transform="translate(46 -46)"><circle r="20"/><text y="8" text-anchor="middle">${rb.defeated ? '\uD83D\uDEA9' : rb.appears ? '\uD83C\uDFF0' : '\u2753'}</text></g>` : '';
+          o.push(`<g class="ch-node is-${st.mastered ? 'mastered' : st.state}${n.optional ? ' is-optional' : ''}${isNext ? ' is-next' : ''}" style="--h:${cfg.hue}" data-node="${t}:${n.group}" tabindex="0" role="button" aria-label="${escapeHtml(label)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle class="ch-node-pulse" r="${R + 4}"/><circle class="ch-node-dot" r="${R}"/>${ring}<text class="ch-node-text" y="10" text-anchor="middle">${glyph}</text>${n.optional ? '<text class="ch-opt-badge" x="-34" y="-26">\u2726</text>' : ''}${chNodeLabel(chName(cfg), R + 24)}${start}${castle}</g>`);
+        });
+        // checkpoint and world bosses
+        const bossNode = (kind, ai) => {
+          const b = kind === 'mini' ? info.mini : info.final;
+          if (!b) return;
+          const y = ai * CH_WORLD_CFG.areaGap + 520;
+          const icon = kind === 'mini' ? th.mini : th.final;
+          const stt = b.defeated ? 'is-defeated' : b.appears ? 'is-ready' : 'is-locked';
+          if (b.appears && !b.defeated && !current) current = { x: 0, y };
+          o.push(`<g class="ch-worldboss ${stt}" data-wboss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs(kind === 'mini' ? 'miniBoss' : 'worldBoss'))}" transform="translate(0 ${y})"><circle r="${kind === 'final' ? 58 : 48}"/><text class="ch-worldboss-icon" y="${kind === 'final' ? 20 : 16}" text-anchor="middle">${b.appears || b.defeated ? icon : '\uD83D\uDD12'}</text><text class="ch-node-label" y="${kind === 'final' ? 92 : 82}" text-anchor="middle">${escapeHtml(chs(kind === 'mini' ? 'miniBoss' : 'worldBoss'))}${b.defeated ? ' \u2713' : ''}</text></g>`);
+        };
+        if (info.mini) bossNode('mini', info.miniArea);
+        bossNode('final', w.areas.length - 1);
+        // roaming bosses wander the area of the group they test
+        chBosses()
+          .filter((b) => b.type === 'cross' && b.group >= w.from && b.group <= w.to)
+          .forEach((b) => {
+            const ai = b.group - w.from;
+            const side = chRnd(b.id, 3) < 0.5 ? -1 : 1;
+            o.push(`<g class="ch-roamer${b.defeated ? ' is-defeated' : ''}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('crossBoss'))}" transform="translate(${side * (W - 170)} ${ai * CH_WORLD_CFG.areaGap + 300 + chRnd(b.id, 4) * 120})"><g class="ch-roamer-bob"><circle r="42" class="ch-roamer-halo"/><text text-anchor="middle" y="16" class="ch-roamer-icon">\uD83D\uDC09</text></g></g>`);
+          });
+        chWorld.current = current;
+        chMapEls.world.innerHTML = o.join('');
+        document.getElementById('ch-map-title').textContent = `${th.emoji} ${chName(w.name)}`;
+      }
+
+      const CH_HITS = '[data-node],[data-boss],[data-key],[data-portal],[data-act],[data-wboss]';
       // Drag to pan, wheel / pinch / buttons to zoom. A short press without movement is a tap.
       (function chMapInput() {
         const vp = chMapEls.vp;
@@ -14617,7 +14876,7 @@
           pinch = 0;
           if (wasTap) {
             const t = document.elementFromPoint(e.clientX, e.clientY);
-            const hit = t && t.closest && t.closest('[data-node],[data-boss],[data-gate]');
+            const hit = t && t.closest && t.closest(CH_HITS);
             if (hit) chMapSelect(hit);
             else chMapEls.sheet.hidden = true;
           }
@@ -14635,7 +14894,7 @@
         );
         vp.addEventListener('keydown', (e) => {
           if ((e.key === 'Enter' || e.key === ' ') && e.target.closest) {
-            const hit = e.target.closest('[data-node],[data-boss],[data-gate]');
+            const hit = e.target.closest(CH_HITS);
             if (hit) {
               e.preventDefault();
               chMapSelect(hit);
@@ -14648,14 +14907,10 @@
         };
         document.getElementById('ch-zoom-in').addEventListener('click', () => chZoomAt(...centre(), 1.3));
         document.getElementById('ch-zoom-out').addEventListener('click', () => chZoomAt(...centre(), 1 / 1.3));
-        document.getElementById('ch-zoom-hub').addEventListener('click', () => chCentreOn(0, 0, chHomeK()));
-        document.getElementById('ch-zoom-me').addEventListener('click', () => {
-          const nx = chNextNode();
-          if (!nx) return chCentreOn(0, 0, chHomeK());
-          const p = chMapPos(nx.tense, nx.group);
-          chCentreOn(p.x, p.y, chHomeK());
-        });
+        document.getElementById('ch-zoom-hub').addEventListener('click', () => chSceneHome());
+        document.getElementById('ch-zoom-me').addEventListener('click', () => chSceneActive());
       })();
+
 
       // ---- Details sheet: nodes, gates, bosses ----
       function chSheet(html) {
@@ -14663,12 +14918,17 @@
         chMapEls.sheet.hidden = false;
       }
       function chMapSelect(hit) {
-        if (hit.dataset.node) {
-          const [t, g] = hit.dataset.node.split(':');
+        const d = hit.dataset;
+        if (d.node) {
+          const [t, g] = d.node.split(':');
           return chNodeSheet(t, Number(g));
         }
-        if (hit.dataset.gate) return chGateSheet(hit.dataset.gate);
-        if (hit.dataset.boss) return chBossSheet(hit.dataset.boss);
+        if (d.portal) return chPortalSheet(d.portal);
+        if (d.key) return chKeySheet(d.key);
+        if (d.wboss) return chWorldBossSheet(d.wboss);
+        if (d.boss) return chBossSheet(d.boss);
+        if (d.act === 'shop' || d.act === 'profile') return chShowShop();
+        if (d.act === 'board') return chEncountersSheet();
       }
       function chNodeSheet(t, g) {
         const st = chNodeStatus(t, g);
@@ -14677,6 +14937,8 @@
         const stateKey = st.mastered ? 'stMastered' : st.state === 'complete' ? 'stComplete' : st.state === 'locked' ? 'stLocked' : st.progress.done ? 'stInProgress' : 'stAvailable';
         const rk = chRank(t);
         let body = `<h3 data-no-i18n>${cfg.emoji} ${escapeHtml(chNodeTitle(st.def))} <span class="ch-badge is-${st.mastered ? 'mastered' : st.state}">${escapeHtml(chs(stateKey))}</span></h3>`;
+        const wInfo = chWorlds().find((w) => g >= w.from && g <= w.to);
+        if (wInfo) body += `<p class="ch-note" data-no-i18n>${escapeHtml(chName(wInfo.name))} \u00b7 ${escapeHtml(chs('areaLabel', g - wInfo.from + 1))} \u00b7 ${escapeHtml(chs(chIsOptional(t) ? 'optionalRoute' : 'requiredRoute'))}</p>`;
         body += `<p class="ch-sheet-verbs" data-no-i18n>${escapeHtml(st.def.sub)}</p>`;
         body += `<p>${escapeHtml(chs('progressLabel', st.progress.done, st.progress.total))}</p>`;
         body += `<p class="ch-note">${escapeHtml(chs('rewardsLine', CH_ECON.xp.firstCorrect * st.progress.total + CH_ECON.xp.groupBonus, CH_ECON.coins.session + st.progress.total + CH_ECON.coins.groupBonus))}</p>`;
@@ -14688,18 +14950,55 @@
         body += `<p class="ch-note" data-no-i18n>${escapeHtml(chName(rk.rank))} \u00b7 ${rk.xp} XP</p>`;
         chSheet(body);
       }
-      function chGateSheet(t) {
-        const cfg = CH_PROG.tenses[t];
-        const key = CH_PROG.keys[cfg.requiresKey];
-        const gc = chGroupCount();
-        let n = 0;
-        for (let g = 1; g <= gc; g++) chKeyEarned(cfg.requiresKey, g) && n++;
-        const open = n > 0;
-        const need = chNeedText({ type: 'key', key: cfg.requiresKey, group: 1 });
+      function chKeySheet(spec) {
+        const [k, g] = spec.split(':');
+        const key = CH_PROG.keys[k];
+        const earned = chKeyEarned(k, Number(g));
+        const kids = CH_PROG.order.filter((t) => CH_PROG.tenses[t].requiresKey === k).map((t) => chName(CH_PROG.tenses[t]));
         chSheet(
-          `<h3 data-no-i18n>${open ? '\uD83C\uDF09' : '\uD83D\uDD12'} ${escapeHtml(chName(cfg.region))}</h3><p>${escapeHtml(chs(open ? 'gateOpen' : 'gateLocked'))} \u00b7 \uD83D\uDD11 ${escapeHtml(chName(key))}: ${n} / ${gc}</p>` +
-            `<p><strong>${escapeHtml(chs('needsTitle'))}</strong></p><ul class="ch-needs"><li>${escapeHtml(need)}</li></ul>`,
+          `<h3 data-no-i18n>${earned ? '\uD83D\uDD11' : '\uD83D\uDD12'} ${escapeHtml(chName(key))} ${g} <span class="ch-badge ${earned ? 'is-complete' : 'is-locked'}">${escapeHtml(chs(earned ? 'keyEarned' : 'stLocked'))}</span></h3>` +
+            `<p>${escapeHtml(chs('keyOpens', kids.join(', '), g))}</p>` +
+            (earned ? '' : `<p><strong>${escapeHtml(chs('needsTitle'))}</strong></p><ul class="ch-needs"><li>${escapeHtml(chNeedText({ type: 'key', key: k, group: Number(g) }))}</li></ul>`) +
+            `<p class="ch-note">${escapeHtml(chs('keyNote'))}</p>`,
         );
+      }
+      function chPortalSheet(id) {
+        const w = chWorldById(id);
+        if (!w) return;
+        const inf = chWorldInfo(w);
+        let body = `<h3 data-no-i18n>${w.theme.emoji} ${escapeHtml(chName(w.name))} <span class="ch-badge ${inf.complete ? 'is-mastered' : inf.unlocked ? 'is-available' : 'is-locked'}">${escapeHtml(chs(inf.complete ? 'worldCompleteShort' : inf.unlocked ? 'stAvailable' : 'stLocked'))}</span></h3>`;
+        body += `<p>${escapeHtml(chs('worldGroups', w.from, w.to))}</p>`;
+        if (inf.unlocked) {
+          body += `<p>${escapeHtml(chs('worldProgress', inf.requiredDone, inf.required, inf.optionalDone, inf.optional))}</p>`;
+          body += `<ul class="ch-needs">${inf.areas.map((a) => `<li data-no-i18n>${escapeHtml(chs('areaLabel', a.area.n) + ' \u00b7 ' + chName(a.area.name))}: ${a.requiredDone} / ${a.required}${a.complete ? ' \u2713' : ''}</li>`).join('')}</ul>`;
+          const bs = [inf.mini && `${w.theme.mini} ${chs('miniBoss')}: ${chs(inf.mini.defeated ? 'bossDefeated' : inf.mini.appears ? 'bossWaiting' : 'stLocked')}`, `${w.theme.final} ${chs('worldBoss')}: ${chs(inf.final.defeated ? 'bossDefeated' : inf.final.appears ? 'bossWaiting' : 'stLocked')}`].filter(Boolean);
+          body += `<p class="ch-note" data-no-i18n>${escapeHtml(bs.join(' \u00b7 '))}</p>`;
+          body += `<button type="button" class="primary-button" data-enter-world="${w.id}">${escapeHtml(chs('enterWorld'))}</button>`;
+        } else {
+          body += `<p><strong>${escapeHtml(chs('needsTitle'))}</strong></p><ul class="ch-needs">${inf.needs.map((r) => `<li>${escapeHtml(chNeedText(r))}</li>`).join('')}</ul>`;
+        }
+        chSheet(body);
+      }
+      function chWorldBossSheet(id) {
+        const [kind, wid] = id.split(':');
+        const w = chWorldById(wid);
+        if (!w) return;
+        const inf = chWorldInfo(w);
+        const b = kind === 'mini' ? inf.mini : inf.final;
+        if (!b) return;
+        const cfg = CH_WORLD_CFG[kind];
+        const icon = kind === 'mini' ? w.theme.mini : w.theme.final;
+        let body = `<h3 data-no-i18n>${icon} ${escapeHtml(chName(w.name))} \u00b7 ${escapeHtml(chs(kind === 'mini' ? 'miniBoss' : 'worldBoss'))} <span class="ch-badge ${b.defeated ? 'is-complete' : b.appears ? 'is-available' : 'is-locked'}">${escapeHtml(chs(b.defeated ? 'bossDefeated' : b.appears ? 'bossWaiting' : 'stLocked'))}</span></h3>`;
+        body += `<p>${escapeHtml(chs(kind === 'mini' ? 'miniBossWhy' : 'worldBossWhy'))}</p>`;
+        if (!b.appears) {
+          const need = kind === 'mini' ? chs('miniBossNeeds') : chs('worldBossNeeds');
+          body += `<p><strong>${escapeHtml(chs('needsTitle'))}</strong></p><ul class="ch-needs"><li>${escapeHtml(need)}</li></ul>`;
+        } else {
+          body += `<p>${escapeHtml(chs('bossRules', cfg.questions, cfg.seconds, CH.LIVES))}</p><p class="ch-note">${escapeHtml(chs('rewardsLine', cfg.xp, cfg.coins))}</p>`;
+          body += `<p class="ch-note">${escapeHtml(chs('worldBossKeys'))}</p>`;
+          body += `<button type="button" class="primary-button" data-start-wboss="${b.id}">${escapeHtml(b.defeated ? chs('replay') : chs('start'))}</button>`;
+        }
+        chSheet(body);
       }
       function chBossSheet(id) {
         const b = chBosses().find((x) => x.id === id);
@@ -14749,6 +15048,16 @@
         if (sb) {
           const b = chBosses().find((x) => x.id === sb.dataset.startBoss);
           if (b && b.appears) chStart(chOpenBoss(b));
+        }
+        const ew = e.target.closest('[data-enter-world]');
+        if (ew) chShowWorld(ew.dataset.enterWorld);
+        const sw = e.target.closest('[data-start-wboss]');
+        if (sw) {
+          const [kind, wid] = sw.dataset.startWboss.split(':');
+          const w = chWorldById(wid);
+          const inf = w && chWorldInfo(w);
+          const b = inf && (kind === 'mini' ? inf.mini : inf.final);
+          if (b && b.appears) chStart(chOpenWorldBoss(w, kind));
         }
         const ob = e.target.closest('[data-open-boss]');
         if (ob) chBossSheet(ob.dataset.openBoss);
@@ -14822,7 +15131,8 @@
       );
 
       function viewDepth() {
-        if (!el.challengeScreen.hidden) return 3;
+        if (!el.challengeScreen.hidden) return chState.meta && chState.meta.returnTo === 'map' && chScene.name === 'world' ? 4 : 3;
+        if (!el.stepChMap.hidden && chScene.name === 'world') return 3;
         if (!el.completeScreen.hidden || !el.sessionScreen.hidden) return 3;
         if (!el.stepHome.hidden) return 0;
         if (!el.stepCategory.hidden || !el.stepChallenge.hidden || !el.stepLearn.hidden) return 1;
