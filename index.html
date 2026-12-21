@@ -3321,6 +3321,28 @@
         .ch-answer.is-wrong { animation: none; }
         .ch-bar-fill, .ch-heart, .ch-answer { transition: none; }
       }
+    
+      .mode-card:disabled { opacity: 0.55; cursor: default; }
+      .ch-path-total { font-size: 0.8em; color: var(--muted); font-weight: 600; margin-left: 6px; }
+      .ch-level { margin: 0 0 22px; text-align: left; }
+      .ch-level header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+      .ch-level h3 { margin: 0; flex: 1; font-size: 1.1rem; }
+      .ch-level-count { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .ch-level-num { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; font-weight: 800; background: var(--accent-purple); color: #fff; }
+      .ch-level.is-complete .ch-level-num { background: var(--accent-green); }
+      .ch-level.is-locked .ch-level-num { background: var(--card-border); color: var(--muted); }
+      .ch-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .ch-cat { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px 12px; font: inherit; color: inherit; background: var(--card-bg); border: 2px solid var(--card-border); border-radius: var(--radius-md, 14px); box-shadow: var(--shadow-card); cursor: pointer; min-height: 112px; }
+      .ch-cat:hover:not(:disabled) { border-color: var(--accent-purple); }
+      .ch-cat:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
+      .ch-cat:disabled { opacity: 0.5; cursor: default; }
+      .ch-cat.is-complete { border-color: var(--accent-green); }
+      .ch-cat-emoji { font-size: 1.7rem; line-height: 1; }
+      .ch-cat-title { font-weight: 700; text-align: center; overflow-wrap: break-word; max-width: 100%; }
+      .ch-cat-bar { width: 80%; height: 6px; border-radius: 999px; background: var(--card-border); overflow: hidden; margin-top: auto; }
+      .ch-cat-bar span { display: block; height: 100%; background: var(--accent-purple); }
+      .ch-cat.is-complete .ch-cat-bar span { background: var(--accent-green); }
+      .ch-cat-count { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     </style>
   </head>
   <body>
@@ -3413,17 +3435,35 @@
           </button>
         </div>
 
-        <div class="setup-step mode-placeholder" id="step-challenge" hidden>
-          <span class="mode-icon is-large" aria-hidden="true" style="--mode: var(--accent-purple)">🏆</span>
+        <div class="setup-step home-menu" id="step-challenge" hidden>
           <h2>Challenge</h2>
-          <p class="mode-soon">Coming soon</p>
-          <p class="mode-note">Level pathways are on their way. Meanwhile, try a quick round.</p>
-          <div class="ch-quick">
-            <button type="button" class="secondary-button" data-quick="verbs">Verbs</button>
-            <button type="button" class="secondary-button" data-quick="nouns">Nouns</button>
-            <button type="button" class="secondary-button" data-quick="adjectives">Adjectives</button>
-            <button type="button" class="secondary-button" data-quick="grammar">Grammar</button>
+          <div class="home-modes">
+            <button type="button" class="mode-card" data-deck="verbs" disabled style="--mode: var(--accent-blue)">
+              <span class="mode-icon" aria-hidden="true">⚡</span>
+              <span class="mode-title">Verbs</span>
+              <span class="mode-sub">Coming soon</span>
+            </button>
+            <button type="button" class="mode-card" data-deck="nouns" style="--mode: var(--accent-purple)">
+              <span class="mode-icon" aria-hidden="true">🏠</span>
+              <span class="mode-title">Nouns</span>
+              <span class="mode-sub"></span>
+            </button>
+            <button type="button" class="mode-card" data-deck="adjectives" style="--mode: var(--accent-green)">
+              <span class="mode-icon" aria-hidden="true">🎨</span>
+              <span class="mode-title">Adjectives</span>
+              <span class="mode-sub"></span>
+            </button>
+            <button type="button" class="mode-card" data-deck="grammar" style="--mode: var(--accent-blue)">
+              <span class="mode-icon" aria-hidden="true">🧩</span>
+              <span class="mode-title">Grammar</span>
+              <span class="mode-sub"></span>
+            </button>
           </div>
+        </div>
+
+        <div class="setup-step ch-path" id="step-ch-path" hidden>
+          <h2><span id="ch-path-title"></span> <span class="ch-path-total" id="ch-path-total" data-no-i18n></span></h2>
+          <div id="ch-path-levels"></div>
         </div>
 
         <div class="setup-step mode-placeholder" id="step-learn" hidden>
@@ -9065,6 +9105,7 @@
         challengeScreen: document.getElementById('challenge-screen'),
         stepHome: document.getElementById('step-home'),
         stepChallenge: document.getElementById('step-challenge'),
+        stepChPath: document.getElementById('step-ch-path'),
         stepLearn: document.getElementById('step-learn'),
         stepCategory: document.getElementById('step-category'),
         stepVocab: document.getElementById('step-vocab'),
@@ -9406,6 +9447,7 @@
       const SETUP_STEPS = [
         el.stepHome,
         el.stepChallenge,
+        el.stepChPath,
         el.stepLearn,
         el.stepCategory,
         el.stepVerbs,
@@ -9566,6 +9608,10 @@
         // Customise verbs goes back to whichever menu opened it (Options, or
         // the verbs menu's Customise card).
         if (!el.stepCustomise.hidden) showSetupStep(state.customiseFrom || el.stepOptions);
+        else if (!el.stepChPath.hidden) {
+          renderChHub();
+          showSetupStep(el.stepChallenge);
+        }
         else if (!el.stepCategory.hidden || !el.stepChallenge.hidden || !el.stepLearn.hidden)
           showSetupStep(el.stepHome);
         else showSetupStep(el.stepCategory);
@@ -12602,7 +12648,8 @@
         chState.locked = true;
         chState.session = null;
         showScreen('setup');
-        showSetupStep(el.stepChallenge);
+        renderChPath();
+        showSetupStep(el.stepChPath);
       }
       chEl.back.addEventListener('click', chExit);
       chEl.answers.addEventListener('click', (e) => {
@@ -12624,22 +12671,205 @@
         }
       });
 
-      // ---- Temporary entry point: quick practice per deck (replaced by the level pathways) ----
-      function chQuick(deck) {
-        const all = CH.deckItems(deck);
-        const max = 20;
-        const meta = {
-          title: { nouns: 'Nouns', adjectives: 'Adjectives', grammar: 'Grammar', verbs: 'Verbs' }[deck],
-          makeSession: () => ({ items: CH.shuffle(all).slice(0, max), pool: all, fallback: [] }),
-        };
-        chStart(meta);
+
+      // ---- Challenge progress, ordering and pathways ----
+      // Challenge progress lives under its own key and never touches Flashcards scores.
+      const CH_STORE = 'spanish-flashcards:challenge';
+      const CH_VERSION = 1;
+      const CH_SESSION_MAX = 20;
+      const CH_LEVEL_SIZE = 4;
+      // Most useful first (everyday Spain Spanish). Categories not listed keep their
+      // existing order after these, so added / renamed categories still appear.
+      const CH_ORDER = {
+        nouns: ['greetings', 'family', 'people', 'numbers', 'food', 'body', 'days', 'months', 'home', 'fashion', 'places', 'objects', 'work', 'farming', 'nature', 'travel', 'ideas', 'colours', 'animals', 'time', 'tens', 'kitchen', 'health', 'school', 'money', 'transit', 'tech', 'shapes', 'sports', 'arts', 'games', 'world', 'tools', 'society', 'hundreds', 'faith', 'army', 'other'],
+        adjectives: ['basic', 'size', 'age', 'looks', 'mood', 'traits', 'things', 'amount', 'compare', 'order', 'temperature', 'taste', 'state', 'place', 'value', 'health', 'shape', 'origin', 'latin'],
+        grammar: ['articles', 'subject', 'questions', 'demonstratives', 'possessives', 'prepositions', 'connectors', 'timeadverbs', 'object', 'reflexive', 'quantities', 'placemanner'],
+      };
+      const CH_DECKS = {
+        nouns: { icon: '\uD83C\uDFE0', label: 'Nouns', cats: () => nounCategories, field: 'nouns', kind: 'noun' },
+        adjectives: { icon: '\uD83C\uDFA8', label: 'Adjectives', cats: () => adjectiveCategories, field: 'adjectives', kind: 'adjective' },
+        grammar: { icon: '\uD83E\uDDE9', label: 'Grammar', cats: () => grammarCategories, field: 'words', kind: 'grammar' },
+      };
+      function chLoad() {
+        let data = null;
+        try {
+          data = JSON.parse(localStorage.getItem(CH_STORE));
+        } catch (e) {}
+        if (!data || typeof data !== 'object') data = {};
+        if (!data.decks || typeof data.decks !== 'object') data.decks = {};
+        if (!data.best || typeof data.best !== 'object') data.best = {};
+        data.version = CH_VERSION;
+        return data;
       }
-      document.querySelectorAll('#step-challenge [data-quick]').forEach((btn) =>
-        btn.addEventListener('click', () => chQuick(btn.dataset.quick)),
+      const chData = chLoad();
+      function chSave() {
+        try {
+          localStorage.setItem(CH_STORE, JSON.stringify(chData));
+        } catch (e) {}
+      }
+      function chDoneSet(deck, key) {
+        const d = chData.decks[deck] || (chData.decks[deck] = { done: {} });
+        if (!d.done) d.done = {};
+        return d.done[key] || (d.done[key] = []);
+      }
+      // Ordered category list of a deck, each with its unique questions.
+      function chCategories(deck) {
+        const cfg = CH_DECKS[deck];
+        const cats = cfg.cats();
+        const rank = (c) => {
+          const i = CH_ORDER[deck].indexOf(c.key);
+          return i < 0 ? 1000 : i;
+        };
+        const sorted = cats.map((c, i) => [c, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]);
+        return sorted.map((c) => {
+          const seen = new Set();
+          const items = [];
+          c[cfg.field].forEach((e) => {
+            const id = `${cfg.kind}:${e[0]}|${e[1]}`;
+            if (seen.has(id)) return;
+            seen.add(id);
+            items.push({ id, en: e[0], es: e[1], groups: [c.key], kind: cfg.kind });
+          });
+          return { key: c.key, title: c.title, emoji: c.emoji, items };
+        });
+      }
+      function chCatProgress(deck, cat) {
+        const done = new Set(chDoneSet(deck, cat.key));
+        const n = cat.items.filter((i) => done.has(i.id)).length;
+        return { done: n, total: cat.items.length, complete: cat.items.length > 0 && n >= cat.items.length };
+      }
+      // Levels of four categories; a level opens when every category of the one before is complete.
+      function chLevels(deck) {
+        const cats = chCategories(deck);
+        const levels = [];
+        for (let i = 0; i < cats.length; i += CH_LEVEL_SIZE) {
+          const list = cats.slice(i, i + CH_LEVEL_SIZE).map((c) => Object.assign({ progress: chCatProgress(deck, c) }, c));
+          const prev = levels[levels.length - 1];
+          const unlocked = !prev || prev.cats.every((c) => c.progress.complete);
+          levels.push({ number: levels.length + 1, cats: list, unlocked, complete: list.every((c) => c.progress.complete) });
+        }
+        return levels;
+      }
+      function chSessionChunks(cat) {
+        const count = Math.max(1, Math.ceil(cat.items.length / CH_SESSION_MAX));
+        const size = Math.ceil(cat.items.length / count);
+        return Array.from({ length: count }, (_, i) => cat.items.slice(i * size, (i + 1) * size));
+      }
+      function chOpenCategory(deck, key, chunkIndex) {
+        const cfg = CH_DECKS[deck];
+        const cat = chCategories(deck).find((c) => c.key === key);
+        if (!cat || !cat.items.length) return;
+        const chunks = chSessionChunks(cat);
+        const doneSet = () => new Set(chDoneSet(deck, key));
+        let index = chunkIndex;
+        if (index === undefined) {
+          const d = doneSet();
+          index = chunks.findIndex((ch) => ch.some((i) => !d.has(i.id)));
+          if (index < 0) index = 0; // already complete: replay the first session
+        }
+        const chunk = chunks[index];
+        const levelsBefore = chLevels(deck).filter((l) => l.unlocked).length;
+        const d0 = doneSet();
+        const todo = chunk.filter((i) => !d0.has(i.id));
+        const sessionItems = todo.length ? todo : chunk;
+        const all = CH.itemsFrom(cfg.kind, cfg.cats(), cfg.field);
+        const meta = {
+          title: `${cat.emoji ? cat.emoji + ' ' : ''}${cat.title}`,
+          deck,
+          makeSession: () => ({ items: sessionItems, pool: all, fallback: [] }),
+          onCorrect: (item) => {
+            const list = chDoneSet(deck, key);
+            if (!list.includes(item.id)) {
+              list.push(item.id);
+              chSave();
+            }
+          },
+          onFinish: (s) => {
+            if (s.best > (chData.best[deck] || 0)) {
+              chData.best[deck] = s.best;
+              chSave();
+            }
+          },
+          summary: (s, won) => {
+            const fresh = chCategories(deck).find((c) => c.key === key);
+            const p = chCatProgress(deck, fresh);
+            const notes = [];
+            if (p.complete) notes.push('Category complete!');
+            else notes.push(`Category progress: ${p.done} / ${p.total} questions answered correctly.`);
+            const after = chLevels(deck).filter((l) => l.unlocked).length;
+            if (after > levelsBefore) notes.push(`Level ${after} unlocked!`);
+            return notes;
+          },
+          next: () => {
+            const fresh = chCategories(deck).find((c) => c.key === key);
+            const d = doneSet();
+            const j = chSessionChunks(fresh).findIndex((ch) => ch.some((i) => !d.has(i.id)));
+            return j >= 0 ? chOpenCategory.make(deck, key, j) : null;
+          },
+        };
+        return meta;
+      }
+      // chOpenCategory builds the session description; make() is the same call, named for readability.
+      chOpenCategory.make = (deck, key, index) => chOpenCategory(deck, key, index);
+
+      let chPathDeck = null;
+      function chShowPath(deck) {
+        chPathDeck = deck;
+        renderChPath();
+        showSetupStep(el.stepChPath);
+      }
+      function renderChPath() {
+        if (!chPathDeck) return;
+        const cfg = CH_DECKS[chPathDeck];
+        const levels = chLevels(chPathDeck);
+        const all = levels.flatMap((l) => l.cats);
+        const doneCats = all.filter((c) => c.progress.complete).length;
+        document.getElementById('ch-path-title').textContent = cfg.label;
+        document.getElementById('ch-path-total').textContent = `${doneCats} / ${all.length}`;
+        document.getElementById('ch-path-levels').innerHTML = levels
+          .map((l) => {
+            const done = l.cats.filter((c) => c.progress.complete).length;
+            const state = l.complete ? 'is-complete' : l.unlocked ? 'is-open' : 'is-locked';
+            const cards = l.cats
+              .map((c) => {
+                const pct = c.progress.total ? Math.round((c.progress.done / c.progress.total) * 100) : 0;
+                return `<button type="button" class="ch-cat${c.progress.complete ? ' is-complete' : ''}" data-key="${escapeHtml(c.key)}"${l.unlocked ? '' : ' disabled'}>
+                  <span class="ch-cat-emoji" aria-hidden="true">${l.unlocked ? c.emoji || '' : '\uD83D\uDD12'}</span>
+                  <span class="ch-cat-title" data-no-i18n>${escapeHtml(c.title)}</span>
+                  <span class="ch-cat-bar"><span style="width:${pct}%"></span></span>
+                  <span class="ch-cat-count">${c.progress.complete ? '\u2713 ' : ''}${c.progress.done} / ${c.progress.total}</span>
+                </button>`;
+              })
+              .join('');
+            return `<section class="ch-level ${state}"><header><span class="ch-level-num">${l.complete ? '\u2713' : l.unlocked ? l.number : '\uD83D\uDD12'}</span><h3>Level ${l.number}</h3><span class="ch-level-count">${done} / ${l.cats.length}</span></header>${l.unlocked ? '' : '<p class="ch-note">Complete every category in the previous level to unlock this one.</p>'}<div class="ch-cats">${cards}</div></section>`;
+          })
+          .join('');
+        const first = document.querySelector('#ch-path-levels .ch-cat:not(:disabled)');
+        if (first && !el.stepChPath.hidden) first.focus({ preventScroll: true });
+      }
+      document.getElementById('ch-path-levels').addEventListener('click', (e) => {
+        const b = e.target.closest('.ch-cat');
+        if (!b || b.disabled) return;
+        const meta = chOpenCategory(chPathDeck, b.dataset.key);
+        if (meta) chStart(meta);
+      });
+      function renderChHub() {
+        Object.keys(CH_DECKS).forEach((deck) => {
+          const all = chLevels(deck).flatMap((l) => l.cats);
+          const n = all.filter((c) => c.progress.complete).length;
+          const sub = document.querySelector(`#step-challenge [data-deck="${deck}"] .mode-sub`);
+          if (sub) sub.textContent = `${n} / ${all.length}`;
+        });
+      }
+      document.querySelectorAll('#step-challenge [data-deck]').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          if (!btn.disabled) chShowPath(btn.dataset.deck);
+        }),
       );
+      renderChHub();
 
       function viewDepth() {
-        if (!el.challengeScreen.hidden) return 2;
+        if (!el.challengeScreen.hidden) return 3;
         if (!el.completeScreen.hidden || !el.sessionScreen.hidden) return 3;
         if (!el.stepHome.hidden) return 0;
         if (!el.stepCategory.hidden || !el.stepChallenge.hidden || !el.stepLearn.hidden) return 1;
@@ -12690,6 +12920,8 @@
       // node and aria-label / title / placeholder is looked up here and swapped,
       // the English kept so switching back restores it exactly.
       const UI_ES = {
+        'Category complete!': '¡Categoría completada!',
+        'Complete every category in the previous level to unlock this one.': 'Completa todas las categorías del nivel anterior para desbloquear este.',
         'Back to pathway': 'Volver al camino',
         'Translate to Spanish': 'Traduce al español',
         'Translate to English': 'Traduce al inglés',
@@ -12840,6 +13072,9 @@
         'Articles': 'Art\u00edculos',
       };
       const UI_ES_PATTERNS = [
+        [/^Level (\d+)$/, (m) => `Nivel ${m[1]}`],
+        [/^Level (\d+) unlocked!$/, (m) => `\u00a1Nivel ${m[1]} desbloqueado!`],
+        [/^Category progress: (\d+) \/ (\d+) questions answered correctly\.$/, (m) => `Progreso de la categor\u00eda: ${m[1]} / ${m[2]} preguntas correctas.`],
         [/^Confident \((\d+)\)$/, (m) => `Seguras (${m[1]})`],
         [/^Improve \((\d+)\)$/, (m) => `Mejorar (${m[1]})`],
         [/^Card (\d+) of (\d+)$/, (m) => `Tarjeta ${m[1]} de ${m[2]}`],
