@@ -12711,7 +12711,7 @@
       // Challenge progress lives under its own key and never touches Flashcards scores.
       const CH_STORE = 'spanish-flashcards:challenge';
       const CH_VERSION = 1;
-      const CH_SESSION_MAX = 20;
+      const CH_SESSION_MAX = 15; // no session ever has more than 15 questions
       const CH_LEVEL_SIZE = 4;
       // Most useful first (everyday Spain Spanish). Categories not listed keep their
       // existing order after these, so added / renamed categories still appear.
@@ -12729,7 +12729,7 @@
 
       // ---- Verb pathway: frequency-ranked groups of five, infinitive + conjugation tracks ----
       const CH_VERB_GROUP = 5;
-      const CH_CONJ_SESSION_MAX = 25;
+      const CH_CONJ_SESSION_MAX = 15;
       // Most frequent first (Spain Spanish, everyday use). Verbs not listed follow in app order.
       const CH_VERB_RANK = ['ser', 'estar', 'haber', 'tener', 'hacer', 'poder', 'decir', 'ir', 'ver', 'dar', 'saber', 'querer', 'llegar', 'pasar', 'poner', 'parecer', 'creer', 'hablar', 'llevar', 'dejar', 'seguir', 'encontrar', 'llamar', 'venir', 'pensar', 'salir', 'volver', 'tomar', 'conocer', 'vivir', 'sentir', 'mirar', 'empezar', 'esperar', 'buscar', 'entrar', 'trabajar', 'escribir', 'perder', 'entender', 'pedir', 'recibir', 'recordar', 'terminar', 'permitir', 'aparecer', 'conseguir', 'servir', 'sacar', 'necesitar', 'mantener', 'leer', 'caer', 'cambiar', 'abrir', 'considerar', 'oír', 'convertirse', 'ganar', 'traer', 'morir', 'explicar', 'preguntar', 'tocar', 'estudiar', 'alcanzar', 'nacer', 'correr', 'pagar', 'ayudar', 'gustar', 'jugar', 'escuchar', 'ofrecer', 'levantar', 'intentar', 'usar', 'decidir', 'repetir', 'olvidar', 'comer', 'mostrar', 'enseñar', 'aprender', 'cortar', 'beber', 'vivir', 'cerrar', 'continuar', 'preferir', 'significar', 'responder', 'viajar', 'comprar', 'visitar', 'caminar', 'bailar', 'cantar', 'practicar', 'preparar', 'limpiar', 'compartir', 'descansar', 'dormir', 'andar', 'cocinar', 'romper'];
       // Tracks. `unit` = what one question asks for.
@@ -12742,17 +12742,18 @@
         condicional: { label: 'Condicional', emoji: '\uD83E\uDD14' },
         imperativo: { label: 'Imperativo', emoji: '\uD83D\uDCE3' },
         participio: { label: 'Participio', emoji: '\u2705' },
+        perfecto: { label: 'Perfecto', emoji: '\uD83D\uDCDC' },
+        proximo: { label: 'Futuro pr\u00f3ximo', emoji: '\uD83E\uDDED' },
         gerundio: { label: 'Gerundio', emoji: '\uD83C\uDFC3' },
       };
       // Central progression config. A stage opens when every group of the stage before
       // it is complete. Later stages are generated: one per verb group, adding the next
       // group of every track that is not placed yet (so each track's groups stay in order).
-      const CH_VERB_FIRST_STAGES = [
-        [['inf', 1], ['presente', 1]],
-        [['inf', 2], ['participio', 1]],
-        [['futuro', 1]],
-      ];
-      const CH_VERB_TRACK_ORDER = ['inf', 'presente', 'preterito', 'participio', 'futuro', 'imperfecto', 'gerundio', 'condicional', 'imperativo'];
+      // Order the tenses are introduced in (most useful for everyday Spanish first). Stages 1 to
+      // CH_VERB_BASE_STAGES only teach infinitives and the present; new tenses start after that.
+      const CH_VERB_BASE_STAGES = 4;
+      const CH_VERB_TENSE_ORDER = ['participio', 'perfecto', 'preterito', 'proximo', 'imperfecto', 'futuro', 'gerundio', 'imperativo', 'condicional'];
+      const CH_VERB_TENSES_PER_STAGE = 3; // new tense groups added per stage
       const CH_PERSONS = ['yo (I)', 't\u00fa (you, informal)', '\u00e9l / ella / usted (he / she / you, formal)', 'nosotros / nosotras (we)', 'vosotros / vosotras (you all, informal)', 'ellos / ellas / ustedes (they / you all, formal)'];
       const CH_IMP_PERSONS = ['t\u00fa (you, informal)', 'usted (you, formal)', 'nosotros / nosotras (let\u2019s)', 'vosotros / vosotras (you all, informal)', 'ustedes (you all, formal)'];
       const chForm = (f) => String(f).replace(/^\*/, '').replace(/-/g, '');
@@ -12835,7 +12836,6 @@
         const q = qual === 'temporal' ? 'temporary' : qual;
         const base = all((h) => h);
         if (track === 'participio') return [{ main: cap(all((h) => chEnForm(h, 'pp'))), tags: [q].filter(Boolean), pron: [] }];
-        if (track === 'gerundio') return [{ main: cap(all((h) => chEnForm(h, 'ger'))), tags: [q].filter(Boolean), pron: [] }];
         if (track === 'imperativo') {
           const neg = index >= 5;
           const who = index % 5;
@@ -12850,6 +12850,9 @@
           else if (track === 'preterito') v = all((h) => (h === 'be' ? (agree === 'I' || agree === '3' ? 'was' : 'were') : chEnForm(h, 'past')));
           else if (track === 'futuro') v = `will ${base}`;
           else if (track === 'condicional') v = `would ${base}`;
+          else if (track === 'perfecto') v = `${agree === '3' ? 'has' : 'have'} ${all((h) => chEnForm(h, 'pp'))}`;
+          else if (track === 'gerundio') v = `${agree === 'I' ? 'am' : agree === '3' ? 'is' : 'are'} ${all((h) => chEnForm(h, 'ger'))}`;
+          else if (track === 'proximo') v = `${agree === 'I' ? 'am' : agree === '3' ? 'is' : 'are'} going to ${base}`;
           else v = `used to ${base}`; // imperfecto
           return { main: `${subj} ${v}`, tags: [tag, q].filter(Boolean), pron };
         });
@@ -12870,7 +12873,10 @@
         const t = verbTenses[row[0]];
         if (track === 'presente') return row.slice(2, 8).map((f, i) => [chForm(f), CH_PERSONS[i]]);
         if (track === 'participio') return [[chForm(row[9]), 'past participle']];
-        if (track === 'gerundio') return [[chForm(row[8]), 'gerund']];
+        // Compound / periphrastic tenses: one form per person, as the words after the pronoun.
+        if (track === 'perfecto') return CH_HABER.map((h, i) => [`${h} ${chForm(row[9])}`, CH_PERSONS[i]]);
+        if (track === 'gerundio') return CH_ESTAR.map((h, i) => [`${h} ${chForm(row[8])}`, CH_PERSONS[i]]);
+        if (track === 'proximo') return CH_IR.map((h, i) => [`${h} a ${row[0]}`, CH_PERSONS[i]]);
         if (!t || !t[track]) return [];
         if (track === 'imperativo') {
           const out = [];
@@ -12887,6 +12893,7 @@
       const CH_IMP_PRONOUNS = [['t\u00fa'], ['usted'], ['nosotros', 'nosotras'], ['vosotros', 'vosotras'], ['ustedes']];
       const CH_HABER = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
       const CH_ESTAR = ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'];
+      const CH_IR = ['voy', 'vas', 'va', 'vamos', 'vais', 'van'];
       const chPick = (list) => list[Math.floor(Math.random() * list.length)];
       // Three wrong answers, one from each list in turn, so the options are mixed.
       function chMix(correct, a, b, c) {
@@ -12910,12 +12917,12 @@
       // ever use those verbs, so nothing the learner has not met yet shows up as an option.
       function chConjItems(track, rows, peerForms, allowed) {
         const out = [];
-        const personTrack = ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional'].includes(track);
+        const personTrack = ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional', 'perfecto', 'gerundio', 'proximo'].includes(track);
         const peers = () => CH.shuffle(peerForms).filter((e) => allowed.has(e.row));
         rows.forEach((row) => {
           const forms = chVerbForms(track, row);
           const other = [];
-          ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional', 'participio', 'gerundio'].forEach((tr) => {
+          ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional', 'participio', 'perfecto', 'gerundio', 'proximo'].forEach((tr) => {
             if (tr !== track) chVerbForms(tr, row).forEach((f) => other.push(f[0]));
           });
           forms.forEach(([text, who], i) => {
@@ -12952,24 +12959,10 @@
                 return { prompt: v.main, tags: v.tags, correct, wrong: chMix(correct, a, b, c) };
               };
             } else {
-              // Participle ("She has spoken" -> Ella ha hablado) and gerund ("She is speaking" ->
-              // Ella est\u00e1 hablando): asked with a pronoun, in the person picked at random.
-              const aux = track === 'participio' ? CH_HABER : CH_ESTAR;
-              const { alts, qual } = chEnParts(row);
-              const q = qual === 'temporal' ? 'temporary' : qual;
-              item.build = () => {
-                const p = Math.floor(Math.random() * 6);
-                const [subj, agree, tag, prons] = chPick(CH_EN_SUBJECTS[p]);
-                const pron = chPick(prons);
-                const be = track === 'participio' ? (agree === '3' ? 'has' : 'have') : agree === 'I' ? 'am' : agree === '3' ? 'is' : 'are';
-                const part = alts.map((a) => [chEnForm(a.head, track === 'participio' ? 'pp' : 'ger'), a.rest].filter(Boolean).join(' ')).join(' / ');
-                const correct = `${pron} ${aux[p]} ${text}`;
-                const o = others();
-                const a = aux.map((x, j) => (j === p ? null : `${chPick(CH_PRONOUNS[j])} ${x} ${text}`)).filter(Boolean);
-                const b = o.map((e) => `${pron} ${aux[p]} ${e.forms[0][0]}`);
-                const c = o.map((e) => { const j = (p + 1 + Math.floor(Math.random() * 5)) % 6; return `${chPick(CH_PRONOUNS[j])} ${aux[j]} ${e.forms[0][0]}`; });
-                return { prompt: `${subj} ${be} ${part}`, tags: [tag].concat(variants[0].tags).filter(Boolean), correct, wrong: chMix(correct, a, b, c) };
-              };
+              // Bare past participle ("Spoken" -> hablado): wrong answers are participles of the
+              // verbs seen so far, plus this verb's other forms.
+              const peerTexts = peers().filter((e) => e.row !== row[0]).map((e) => e.forms[0][0]);
+              item.wrongTiers = [peerTexts, [chForm(row[8]), row[0]]];
             }
             out.push(item);
           });
@@ -12978,17 +12971,22 @@
       }
 
       function chVerbStageList(groupCount) {
-        const stages = CH_VERB_FIRST_STAGES.map((st) => st.slice());
-        const placed = new Set(stages.flat().map((n) => n.join(':')));
-        for (let g = 1; g <= groupCount; g++) {
-          const add = [];
-          CH_VERB_TRACK_ORDER.forEach((tr) => {
-            if (!placed.has(`${tr}:${g}`)) {
-              placed.add(`${tr}:${g}`);
-              add.push([tr, g]);
-            }
-          });
-          if (add.length) stages.push(add);
+        const stages = [];
+        // Tense groups in teaching order: group 1 of every tense, then group 2 of every tense...
+        const queue = [];
+        for (let g = 1; g <= groupCount; g++) CH_VERB_TENSE_ORDER.forEach((tr) => queue.push([tr, g]));
+        let nextBase = 1;
+        while (nextBase <= groupCount || queue.length) {
+          const stage = [];
+          if (nextBase <= groupCount) {
+            stage.push(['inf', nextBase], ['presente', nextBase]);
+            nextBase++;
+          }
+          if (stages.length >= CH_VERB_BASE_STAGES)
+            // A tense group only appears once its verbs' infinitive group has been placed.
+            for (let k = 0; k < CH_VERB_TENSES_PER_STAGE && queue.length && queue[0][1] < nextBase; k++) stage.push(queue.shift());
+          if (stage.length) stages.push(stage);
+          else break;
         }
         return stages;
       }
@@ -13011,7 +13009,7 @@
         // would be identical for different Spanish answers, the infinitive is added as a hint.
         const seen = {};
         const clashing = new Set();
-        ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional', 'imperativo', 'participio', 'gerundio'].forEach((tr) =>
+        ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional', 'imperativo', 'participio', 'perfecto', 'gerundio', 'proximo'].forEach((tr) =>
           rows.forEach((r) => {
             chVerbForms(tr, r).forEach((f, i) => {
               const v0 = chEnglish(tr, r, i)[0];
