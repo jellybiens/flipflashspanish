@@ -12756,6 +12756,8 @@
       // CH_VERB_FIRST_TENSE_LEVEL only teach infinitives and the present; new tenses start after that.
       const CH_VERB_FIRST_TENSE_LEVEL = 4; // the first new tense appears at level 4, one new tense per level
       const CH_VERB_LEVEL_MAX = 4; // no level has more than 4 groups to complete
+      const CH_VERB_LEVEL_MIN = 3; // levels are topped up to 3 groups while infinitive groups remain
+      const CH_VERB_INF_PATTERN = [2, 1, 2, 1, 1, 2]; // infinitive groups per level, repeating
       const CH_VERB_TENSE_ORDER = ['participio', 'perfecto', 'preterito', 'proximo', 'imperfecto', 'futuro', 'gerundio', 'imperativo', 'condicional'];
       const CH_PERSONS = ['yo (I)', 't\u00fa (you, informal)', '\u00e9l / ella / usted (he / she / you, formal)', 'nosotros / nosotras (we)', 'vosotros / vosotras (you all, informal)', 'ellos / ellas / ustedes (they / you all, formal)'];
       const CH_IMP_PERSONS = ['t\u00fa (you, informal)', 'usted (you, formal)', 'nosotros / nosotras (let\u2019s)', 'vosotros / vosotras (you all, informal)', 'ustedes (you all, formal)'];
@@ -12975,38 +12977,38 @@
 
       function chVerbStageList(groupCount) {
         const stages = [];
-        // Tense groups in teaching order: group 1 of every tense, then group 2 of every tense...
+        // Conjugation groups in teaching order: group 1 of every tense, then group 2 of every tense...
         const queue = [];
-        for (let g = 1; g <= groupCount; g++) CH_VERB_TENSE_ORDER.forEach((tr) => queue.push([tr, g]));
+        for (let g = 1; g <= groupCount; g++) ['presente'].concat(CH_VERB_TENSE_ORDER).forEach((tr) => queue.push([tr, g]));
         const placedGroups = {}; // tense -> groups placed so far
         const placedAt = {}; // "tense:group" -> stage index
-        let nextBase = 1;
-        for (let guard = 0; (nextBase <= groupCount || queue.length) && guard < 1000; guard++) {
+        let nextInf = 1;
+        for (let guard = 0; (nextInf <= groupCount || queue.length) && guard < 1000; guard++) {
           const level = stages.length + 1;
           const stage = [];
-          if (nextBase <= groupCount) {
-            stage.push(['inf', nextBase], ['presente', nextBase]);
-            nextBase++;
+          const addInf = (n) => {
+            for (let k = 0; k < n && nextInf <= groupCount && stage.length < CH_VERB_LEVEL_MAX; k++) stage.push(['inf', nextInf++]);
+          };
+          // A mix of infinitive and conjugation groups; how many infinitive groups varies by level.
+          addInf(CH_VERB_INF_PATTERN[(level - 1) % CH_VERB_INF_PATTERN.length]);
+          let opened = false; // at most one brand-new tense per level
+          for (let i = 0; i < queue.length && stage.length < CH_VERB_LEVEL_MAX; ) {
+            const [tr, g] = queue[i];
+            const sequential = (placedGroups[tr] || 0) === g - 1 && (g === 1 || placedAt[`${tr}:${g - 1}`] < stages.length);
+            const verbsSeen = g < nextInf; // infinitive group g has been placed
+            const tenseOpen = tr === 'presente' || level >= CH_VERB_FIRST_TENSE_LEVEL;
+            if (sequential && verbsSeen && tenseOpen && !(g === 1 && opened)) {
+              if (g === 1) opened = true;
+              stage.push(queue.splice(i, 1)[0]);
+              placedGroups[tr] = g;
+              placedAt[`${tr}:${g}`] = stages.length;
+            } else i++;
           }
-          if (level >= CH_VERB_FIRST_TENSE_LEVEL) {
-            let slots = CH_VERB_LEVEL_MAX - stage.length;
-            let opened = false; // at most one brand-new tense per level
-            for (let i = 0; i < queue.length && slots > 0; ) {
-              const [tr, g] = queue[i];
-              const sequential = (placedGroups[tr] || 0) === g - 1 && (g === 1 || placedAt[`${tr}:${g - 1}`] < stages.length);
-              const verbsSeen = g < nextBase; // infinitive group g has been placed
-              if (sequential && verbsSeen && !(g === 1 && opened)) {
-                if (g === 1) opened = true;
-                stage.push(queue.splice(i, 1)[0]);
-                placedGroups[tr] = g;
-                placedAt[`${tr}:${g}`] = stages.length;
-                slots--;
-              } else i++;
-            }
-          }
+          // Not enough conjugation groups available yet: top the level up with infinitives.
+          addInf(CH_VERB_LEVEL_MIN - stage.length);
           if (stage.length) stages.push(stage);
           else if (!queue.length) break;
-          else stages.push([]); // waiting for an earlier level to finish; dropped below
+          else stages.push([]); // nothing can open until an earlier level is finished; dropped below
         }
         return stages.filter((st) => st.length);
       }
