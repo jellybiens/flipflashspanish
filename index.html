@@ -12818,13 +12818,13 @@
       // [English subject, agreement, small tag, Spanish pronouns that fit]
       const CH_EN_SUBJECTS = [
         [['I', 'I', '', ['yo']]],
-        [['You', 'pl', 'informal', ['t\u00fa']]],
-        [['He', '3', '', ['\u00e9l']], ['She', '3', '', ['ella']], ['You', 'pl', 'formal', ['usted']]],
+        [['You', 'pl', 'singular \u00b7 informal', ['t\u00fa']]],
+        [['He', '3', '', ['\u00e9l']], ['She', '3', '', ['ella']], ['You', 'pl', 'singular \u00b7 formal', ['usted']]],
         [['We', 'pl', '', ['nosotros', 'nosotras']]],
-        [['You all', 'pl', 'informal', ['vosotros', 'vosotras']]],
-        [['They', 'pl', '', ['ellos', 'ellas']], ['You all', 'pl', 'formal', ['ustedes']]],
+        [['You all', 'pl', 'plural \u00b7 informal', ['vosotros', 'vosotras']]],
+        [['They', 'pl', '', ['ellos', 'ellas']], ['You all', 'pl', 'plural \u00b7 formal', ['ustedes']]],
       ];
-      const CH_EN_IMP_TAG = ['informal', 'formal', '', 'you all, informal', 'you all, formal'];
+      const CH_EN_IMP_TAG = ['singular \u00b7 informal', 'singular \u00b7 formal', '', 'plural \u00b7 informal', 'plural \u00b7 formal'];
       // One prompt per way of saying the form in English: { main, tags[], pron[] }. Several when the
       // same Spanish form serves several pronouns ("He has" / "She has" / "You have").
       function chEnglish(track, row, index) {
