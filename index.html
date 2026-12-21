@@ -12884,11 +12884,34 @@
         return t[track].map((f, i) => [chForm(f), CH_PERSONS[i]]);
       }
       const CH_PRONOUNS = [['yo'], ['t\u00fa'], ['\u00e9l', 'ella', 'usted'], ['nosotros', 'nosotras'], ['vosotros', 'vosotras'], ['ellos', 'ellas', 'ustedes']];
+      const CH_IMP_PRONOUNS = [['t\u00fa'], ['usted'], ['nosotros', 'nosotras'], ['vosotros', 'vosotras'], ['ustedes']];
+      const CH_HABER = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
+      const CH_ESTAR = ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'];
       const chPick = (list) => list[Math.floor(Math.random() * list.length)];
-      function chConjItems(track, rows, peerForms) {
+      // Three wrong answers, one from each list in turn, so the options are mixed.
+      function chMix(correct, a, b, c) {
+        const seen = new Set([correct.toLowerCase()]);
+        const clean = (list) => {
+          const res = [];
+          CH.shuffle(list).forEach((t) => {
+            if (!seen.has(t.toLowerCase())) {
+              seen.add(t.toLowerCase());
+              res.push(t);
+            }
+          });
+          return res;
+        };
+        const tiers = [clean(a), clean(b), clean(c)];
+        const wrong = [];
+        for (let k = 0; wrong.length < 3 && k < 40; k++) tiers.forEach((tier) => wrong.length < 3 && tier[k] && wrong.push(tier[k]));
+        return wrong;
+      }
+      // `allowed`: the infinitives of this group and every group before it. Wrong answers only
+      // ever use those verbs, so nothing the learner has not met yet shows up as an option.
+      function chConjItems(track, rows, peerForms, allowed) {
         const out = [];
-        const inGroup = new Set(rows.map((r) => r[0])); // other verbs in the options come only from this group
         const personTrack = ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional'].includes(track);
+        const peers = () => CH.shuffle(peerForms).filter((e) => allowed.has(e.row));
         rows.forEach((row) => {
           const forms = chVerbForms(track, row);
           const other = [];
@@ -12897,57 +12920,63 @@
           });
           forms.forEach(([text, who], i) => {
             const variants = chEnglish(track, row, i);
-            const item = {
-              id: `${track}:${row[0]}:${i}`,
-              en: variants[0].main,
-              enVariants: variants,
-              inf: row[0],
-              es: text,
-              dir: 'en2es',
-              label: track === 'participio' ? 'Past participle' : track === 'gerundio' ? 'Gerund' : '',
-              kind: 'conj',
-              groups: [track],
-            };
+            const item = { id: `${track}:${row[0]}:${i}`, en: variants[0].main, enVariants: variants, inf: row[0], es: text, dir: 'en2es', label: '', kind: 'conj', groups: [track] };
+            const others = () => peers().filter((e) => e.row !== row[0]);
             if (personTrack) {
-              // Answers are "pronoun + form". The wrong ones are mixed: another person of the same
-              // verb, the same person of another verb, and another person of another verb.
+              // Answers are "pronoun + form": another person of the same verb, the same person of
+              // another verb, and another person of another verb.
               item.build = () => {
                 const v = chPick(variants);
                 const pron = chPick(v.pron);
                 const correct = `${pron} ${text}`;
-                const seen = new Set([correct.toLowerCase()]);
-                const mk = (list) => {
-                  const res = [];
-                  CH.shuffle(list).forEach((c) => {
-                    if (!seen.has(c.toLowerCase())) {
-                      seen.add(c.toLowerCase());
-                      res.push(c);
-                    }
-                  });
-                  return res;
-                };
-                const others = CH.shuffle(peerForms).filter((e) => e.row !== row[0] && inGroup.has(e.row));
-                const a = mk(forms.map((f, j) => (j === i ? null : `${chPick(CH_PRONOUNS[j])} ${f[0]}`)).filter(Boolean));
-                const b = mk(others.filter((e) => e.forms[i]).map((e) => `${pron} ${e.forms[i][0]}`));
-                const c = mk(others.map((e) => { const j = (i + 1 + Math.floor(Math.random() * 5)) % 6; return e.forms[j] ? `${chPick(CH_PRONOUNS[j])} ${e.forms[j][0]}` : null; }).filter(Boolean));
-                const wrong = [];
-                for (let k = 0; wrong.length < 3 && k < 12; k++) [a, b, c].forEach((tier) => wrong.length < 3 && tier[k] && wrong.push(tier[k]));
-                return { prompt: v.main, tags: v.tags, correct, wrong };
+                const o = others();
+                const a = forms.map((f, j) => (j === i ? null : `${chPick(CH_PRONOUNS[j])} ${f[0]}`)).filter(Boolean);
+                const b = o.filter((e) => e.forms[i]).map((e) => `${pron} ${e.forms[i][0]}`);
+                const c = o.map((e) => { const j = (i + 1 + Math.floor(Math.random() * 5)) % 6; return e.forms[j] ? `${chPick(CH_PRONOUNS[j])} ${e.forms[j][0]}` : null; }).filter(Boolean);
+                return { prompt: v.main, tags: v.tags, correct, wrong: chMix(correct, a, b, c) };
+              };
+            } else if (track === 'imperativo') {
+              const neg = i >= 5;
+              const mood = neg ? [5, 10] : [0, 5];
+              const sameMood = (list) => list.slice(mood[0], mood[1]);
+              item.build = () => {
+                const v = variants[0];
+                const who = i % 5;
+                const pron = neg ? chPick(CH_IMP_PRONOUNS[who]) : '';
+                const fmt = (t, pr) => (pr ? `${pr} ${t}` : t);
+                const correct = fmt(text, pron);
+                const o = others();
+                const a = sameMood(forms).filter((_, j) => j !== (i % 5)).map((f, j) => fmt(f[0], neg ? chPick(CH_IMP_PRONOUNS[sameMood(forms).findIndex((x) => x === f)]) : ''));
+                const b = o.map((e) => (e.forms[i] ? fmt(e.forms[i][0], pron) : null)).filter(Boolean);
+                const c = o.map((e) => { const jj = (i % 5 + 1 + Math.floor(Math.random() * 4)) % 5 + mood[0]; return e.forms[jj] ? fmt(e.forms[jj][0], neg ? chPick(CH_IMP_PRONOUNS[jj - mood[0]]) : '') : null; }).filter(Boolean);
+                return { prompt: v.main, tags: v.tags, correct, wrong: chMix(correct, a, b, c) };
               };
             } else {
-              const same = forms.filter((_, j) => j !== i).map((f) => f[0]);
-              const peers = [];
-              for (let k = 0; k < peerForms.length; k++) {
-                const f = peerForms[k].row !== row[0] && inGroup.has(peerForms[k].row) && peerForms[k].forms[i];
-                if (f) peers.push(f[0]);
-              }
-              item.wrongTiers = [peers, same, other];
+              // Participle ("She has spoken" -> Ella ha hablado) and gerund ("She is speaking" ->
+              // Ella est\u00e1 hablando): asked with a pronoun, in the person picked at random.
+              const aux = track === 'participio' ? CH_HABER : CH_ESTAR;
+              const { alts, qual } = chEnParts(row);
+              const q = qual === 'temporal' ? 'temporary' : qual;
+              item.build = () => {
+                const p = Math.floor(Math.random() * 6);
+                const [subj, agree, tag, prons] = chPick(CH_EN_SUBJECTS[p]);
+                const pron = chPick(prons);
+                const be = track === 'participio' ? (agree === '3' ? 'has' : 'have') : agree === 'I' ? 'am' : agree === '3' ? 'is' : 'are';
+                const part = alts.map((a) => [chEnForm(a.head, track === 'participio' ? 'pp' : 'ger'), a.rest].filter(Boolean).join(' ')).join(' / ');
+                const correct = `${pron} ${aux[p]} ${text}`;
+                const o = others();
+                const a = aux.map((x, j) => (j === p ? null : `${chPick(CH_PRONOUNS[j])} ${x} ${text}`)).filter(Boolean);
+                const b = o.map((e) => `${pron} ${aux[p]} ${e.forms[0][0]}`);
+                const c = o.map((e) => { const j = (p + 1 + Math.floor(Math.random() * 5)) % 6; return `${chPick(CH_PRONOUNS[j])} ${aux[j]} ${e.forms[0][0]}`; });
+                return { prompt: `${subj} ${be} ${part}`, tags: [tag].concat(variants[0].tags).filter(Boolean), correct, wrong: chMix(correct, a, b, c) };
+              };
             }
             out.push(item);
           });
         });
         return out;
       }
+
       function chVerbStageList(groupCount) {
         const stages = CH_VERB_FIRST_STAGES.map((st) => st.slice());
         const placed = new Set(stages.flat().map((n) => n.join(':')));
@@ -13000,8 +13029,9 @@
             stage
               .map(([track, g]) => {
                 const group = rows.slice((g - 1) * CH_VERB_GROUP, g * CH_VERB_GROUP);
+                const upto = new Set(rows.slice(0, g * CH_VERB_GROUP).map((r) => r[0]));
                 if (!group.length) return null;
-                const items = track === 'inf' ? chInfItems(group) : chConjItems(track, group, peersOf(track));
+                const items = track === 'inf' ? chInfItems(group) : chConjItems(track, group, peersOf(track), upto);
                 if (track !== 'inf') items.forEach((it) => clash(track, it.enVariants[0]) && it.enVariants.forEach((v) => v.tags.push(it.inf)));
                 if (!items.length) return null;
                 const name = CH_VERB_TRACKS[track].label;
@@ -13012,7 +13042,7 @@
                   sub: group.map((r) => r[0]).join(' \u00b7 '),
                   items,
                   max: track === 'inf' ? CH_SESSION_MAX : CH_CONJ_SESSION_MAX,
-                  pool: track === 'inf' ? all : [],
+                  pool: track === 'inf' ? chInfItems(rows.slice(0, g * CH_VERB_GROUP)) : [],
                   stage: si,
                 };
               })
