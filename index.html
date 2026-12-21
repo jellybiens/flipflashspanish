@@ -3339,14 +3339,13 @@
       .ch-cat.is-complete { border-color: var(--accent-green); }
       .ch-cat-emoji { font-size: 1.7rem; line-height: 1; }
       .ch-cat-title { font-weight: 700; text-align: center; overflow-wrap: break-word; max-width: 100%; }
-      .ch-cat-bar { width: 80%; height: 6px; border-radius: 999px; background: var(--card-border); overflow: hidden; margin-top: auto; }
-      .ch-cat-bar span { display: block; height: 100%; background: var(--accent-purple); }
-      .ch-cat.is-complete .ch-cat-bar span { background: var(--accent-green); }
+      .ch-stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: auto; font-size: 1.35rem; line-height: 1; }
+      .ch-star { color: var(--muted); opacity: 0.6; }
+      .ch-star.is-on { color: #f2b01e; opacity: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.12); }
       .ch-cat-sub { font-size: 0.72rem; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
       .ch-sub { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); min-height: 1.2em; }
       .ch-sub[hidden] { display: block; visibility: hidden; }
       .ch-prompt.is-long { font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
-      .ch-cat-count { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     </style>
   </head>
   <body>
@@ -12659,6 +12658,7 @@
         chEl.end.hidden = false;
         const won = s.status === 'won';
         const pct = s.total ? Math.round((s.done.size / s.total) * 100) : 100;
+        if (meta.onFinish) meta.onFinish(s, won); // saves the star before the summary reads it
         const notes = (meta.summary ? meta.summary(s, won) : []).map((t) => `<p class="ch-note">${t}</p>`).join('');
         const next = won && meta.next ? meta.next() : null;
         chState.nextMeta = next;
@@ -12674,7 +12674,6 @@
           `<button type="button" class="${next ? 'secondary-button' : 'primary-button'}" data-act="again">${won ? 'Replay' : 'Restart session'}</button>` +
           `<button type="button" class="secondary-button" data-act="exit">Back to pathway</button>` +
           `</div>`;
-        if (meta.onFinish) meta.onFinish(s, won);
         chEl.end.querySelector('button').focus();
       }
       function chExit() {
@@ -12729,7 +12728,11 @@
 
       // ---- Verb pathway: frequency-ranked groups of five, infinitive + conjugation tracks ----
       const CH_VERB_GROUP = 5;
-      const CH_CONJ_SESSION_MAX = 15;
+      // Verb groups: infinitives are 2 rounds of 5 questions (2 stars), every tense is 3 rounds of 10 (3 stars).
+      const CH_INF_STARS = 2;
+      const CH_INF_ROUND = 5;
+      const CH_CONJ_STARS = 3;
+      const CH_CONJ_ROUND = 10;
       // Most frequent first (Spain Spanish, everyday use). Verbs not listed follow in app order.
       const CH_VERB_RANK = ['ser', 'estar', 'haber', 'tener', 'hacer', 'poder', 'decir', 'ir', 'ver', 'dar', 'saber', 'querer', 'llegar', 'pasar', 'poner', 'parecer', 'creer', 'hablar', 'llevar', 'dejar', 'seguir', 'encontrar', 'llamar', 'venir', 'pensar', 'salir', 'volver', 'tomar', 'conocer', 'vivir', 'sentir', 'mirar', 'empezar', 'esperar', 'buscar', 'entrar', 'trabajar', 'escribir', 'perder', 'entender', 'pedir', 'recibir', 'recordar', 'terminar', 'permitir', 'aparecer', 'conseguir', 'servir', 'sacar', 'necesitar', 'mantener', 'leer', 'caer', 'cambiar', 'abrir', 'considerar', 'oír', 'convertirse', 'ganar', 'traer', 'morir', 'explicar', 'preguntar', 'tocar', 'estudiar', 'alcanzar', 'nacer', 'correr', 'pagar', 'ayudar', 'gustar', 'jugar', 'escuchar', 'ofrecer', 'levantar', 'intentar', 'usar', 'decidir', 'repetir', 'olvidar', 'comer', 'mostrar', 'enseñar', 'aprender', 'cortar', 'beber', 'vivir', 'cerrar', 'continuar', 'preferir', 'significar', 'responder', 'viajar', 'comprar', 'visitar', 'caminar', 'bailar', 'cantar', 'practicar', 'preparar', 'limpiar', 'compartir', 'descansar', 'dormir', 'andar', 'cocinar', 'romper'];
       // Tracks. `unit` = what one question asks for.
@@ -12750,10 +12753,10 @@
       // it is complete. Later stages are generated: one per verb group, adding the next
       // group of every track that is not placed yet (so each track's groups stay in order).
       // Order the tenses are introduced in (most useful for everyday Spanish first). Stages 1 to
-      // CH_VERB_BASE_STAGES only teach infinitives and the present; new tenses start after that.
-      const CH_VERB_BASE_STAGES = 4;
+      // CH_VERB_FIRST_TENSE_LEVEL only teach infinitives and the present; new tenses start after that.
+      const CH_VERB_FIRST_TENSE_LEVEL = 4; // the first new tense appears at level 4, one new tense per level
+      const CH_VERB_LEVEL_MAX = 4; // no level has more than 4 groups to complete
       const CH_VERB_TENSE_ORDER = ['participio', 'perfecto', 'preterito', 'proximo', 'imperfecto', 'futuro', 'gerundio', 'imperativo', 'condicional'];
-      const CH_VERB_TENSES_PER_STAGE = 3; // new tense groups added per stage
       const CH_PERSONS = ['yo (I)', 't\u00fa (you, informal)', '\u00e9l / ella / usted (he / she / you, formal)', 'nosotros / nosotras (we)', 'vosotros / vosotras (you all, informal)', 'ellos / ellas / ustedes (they / you all, formal)'];
       const CH_IMP_PERSONS = ['t\u00fa (you, informal)', 'usted (you, formal)', 'nosotros / nosotras (let\u2019s)', 'vosotros / vosotras (you all, informal)', 'ustedes (you all, formal)'];
       const chForm = (f) => String(f).replace(/^\*/, '').replace(/-/g, '');
@@ -12975,20 +12978,37 @@
         // Tense groups in teaching order: group 1 of every tense, then group 2 of every tense...
         const queue = [];
         for (let g = 1; g <= groupCount; g++) CH_VERB_TENSE_ORDER.forEach((tr) => queue.push([tr, g]));
+        const placedGroups = {}; // tense -> groups placed so far
+        const placedAt = {}; // "tense:group" -> stage index
         let nextBase = 1;
-        while (nextBase <= groupCount || queue.length) {
+        for (let guard = 0; (nextBase <= groupCount || queue.length) && guard < 1000; guard++) {
+          const level = stages.length + 1;
           const stage = [];
           if (nextBase <= groupCount) {
             stage.push(['inf', nextBase], ['presente', nextBase]);
             nextBase++;
           }
-          if (stages.length >= CH_VERB_BASE_STAGES)
-            // A tense group only appears once its verbs' infinitive group has been placed.
-            for (let k = 0; k < CH_VERB_TENSES_PER_STAGE && queue.length && queue[0][1] < nextBase; k++) stage.push(queue.shift());
+          if (level >= CH_VERB_FIRST_TENSE_LEVEL) {
+            let slots = CH_VERB_LEVEL_MAX - stage.length;
+            let opened = false; // at most one brand-new tense per level
+            for (let i = 0; i < queue.length && slots > 0; ) {
+              const [tr, g] = queue[i];
+              const sequential = (placedGroups[tr] || 0) === g - 1 && (g === 1 || placedAt[`${tr}:${g - 1}`] < stages.length);
+              const verbsSeen = g < nextBase; // infinitive group g has been placed
+              if (sequential && verbsSeen && !(g === 1 && opened)) {
+                if (g === 1) opened = true;
+                stage.push(queue.splice(i, 1)[0]);
+                placedGroups[tr] = g;
+                placedAt[`${tr}:${g}`] = stages.length;
+                slots--;
+              } else i++;
+            }
+          }
           if (stage.length) stages.push(stage);
-          else break;
+          else if (!queue.length) break;
+          else stages.push([]); // waiting for an earlier level to finish; dropped below
         }
-        return stages;
+        return stages.filter((st) => st.length);
       }
       // Stage list with each node's questions; nodes without any questions (e.g. no
       // imperative for any verb of the group) are dropped.
@@ -13039,7 +13059,8 @@
                   emoji: CH_VERB_TRACKS[track].emoji,
                   sub: group.map((r) => r[0]).join(' \u00b7 '),
                   items,
-                  max: track === 'inf' ? CH_SESSION_MAX : CH_CONJ_SESSION_MAX,
+                  stars: track === 'inf' ? CH_INF_STARS : CH_CONJ_STARS,
+                  round: track === 'inf' ? CH_INF_ROUND : CH_CONJ_ROUND,
                   pool: track === 'inf' ? chInfItems(rows.slice(0, g * CH_VERB_GROUP)) : [],
                   stage: si,
                 };
@@ -13092,10 +13113,21 @@
           return { key: c.key, title: c.title, emoji: c.emoji, items };
         });
       }
+      // Progress is shown as stars. Verb groups store the sessions finished (one star each);
+      // for words, a star is a session-sized part of the category whose words are all answered.
+      function chStarsEarned(deck, key) {
+        const d = chData.decks[deck];
+        return (d && d.stars && d.stars[key]) || 0;
+      }
       function chCatProgress(deck, cat) {
+        if (cat.stars) {
+          const n = Math.min(cat.stars, chStarsEarned(deck, cat.key));
+          return { done: n, total: cat.stars, complete: n >= cat.stars };
+        }
         const done = new Set(chDoneSet(deck, cat.key));
-        const n = cat.items.filter((i) => done.has(i.id)).length;
-        return { done: n, total: cat.items.length, complete: cat.items.length > 0 && n >= cat.items.length };
+        const chunks = chSessionChunks(cat);
+        const n = chunks.filter((ch) => ch.every((i) => done.has(i.id))).length;
+        return { done: n, total: chunks.length, complete: cat.items.length > 0 && n >= chunks.length };
       }
       // Levels of four categories; a level opens when every category of the one before is complete.
       function chLevels(deck) {
@@ -13127,6 +13159,7 @@
         const cfg = CH_DECKS[deck];
         const cat = chCategories(deck).find((c) => c.key === key);
         if (!cat || !cat.items.length) return;
+        if (deck === 'verbs') return chOpenVerbGroup(cat);
         const chunks = chSessionChunks(cat);
         const doneSet = () => new Set(chDoneSet(deck, key));
         let index = chunkIndex;
@@ -13162,8 +13195,9 @@
             const fresh = chCategories(deck).find((c) => c.key === key);
             const p = chCatProgress(deck, fresh);
             const notes = [];
+            if (!won) return notes;
+            notes.push(`Star earned: ${p.done} / ${p.total}`);
             if (p.complete) notes.push('Category complete!');
-            else notes.push(`Category progress: ${p.done} / ${p.total} questions answered correctly.`);
             const after = chLevels(deck).filter((l) => l.unlocked).length;
             if (after > levelsBefore) notes.push(`${deck === 'verbs' ? 'Stage' : 'Level'} ${after} unlocked!`);
             return notes;
@@ -13176,6 +13210,56 @@
           },
         };
         return meta;
+      }
+      // One round of a verb group. Infinitives: all five verbs. Tenses: ten questions, ones not yet
+      // answered correctly first. A successful round fills the next star; replaying a finished group
+      // gives no extra star.
+      function chOpenVerbGroup(cat) {
+        const deck = 'verbs';
+        const key = cat.key;
+        const earned = Math.min(cat.stars, chStarsEarned(deck, key));
+        const replay = earned >= cat.stars;
+        const done = new Set(chDoneSet(deck, key));
+        let sessionItems;
+        if (cat.round >= cat.items.length) sessionItems = cat.items.slice();
+        else {
+          const fresh = CH.shuffle(cat.items.filter((i) => !done.has(i.id)));
+          const rest = CH.shuffle(cat.items.filter((i) => done.has(i.id)));
+          sessionItems = fresh.concat(rest).slice(0, cat.round);
+        }
+        const levelsBefore = chLevels(deck).filter((l) => l.unlocked).length;
+        return {
+          title: `${cat.emoji ? cat.emoji + ' ' : ''}${chVerbTitle(cat)}`,
+          deck,
+          makeSession: () => ({ items: sessionItems, pool: cat.pool || [], fallback: [] }),
+          onCorrect: (item) => {
+            const list = chDoneSet(deck, key);
+            if (!list.includes(item.id)) {
+              list.push(item.id);
+              chSave();
+            }
+          },
+          onFinish: (s, won) => {
+            if (s.best > (chData.best[deck] || 0)) chData.best[deck] = s.best;
+            if (won && !replay) {
+              const d = chData.decks[deck];
+              if (!d.stars) d.stars = {};
+              d.stars[key] = Math.min(cat.stars, earned + 1);
+            }
+            chSave();
+          },
+          summary: (s, won) => {
+            if (!won) return [];
+            const notes = [];
+            const now = Math.min(cat.stars, chStarsEarned(deck, key));
+            if (!replay) notes.push(`Star earned: ${now} / ${cat.stars}`);
+            if (now >= cat.stars) notes.push('Group complete!');
+            const after = chLevels(deck).filter((l) => l.unlocked).length;
+            if (after > levelsBefore) notes.push(`Stage ${after} unlocked!`);
+            return notes;
+          },
+          next: () => (chStarsEarned(deck, key) < cat.stars ? chOpenVerbGroup(cat) : null),
+        };
       }
       // chOpenCategory builds the session description; make() is the same call, named for readability.
       chOpenCategory.make = (deck, key, index) => chOpenCategory(deck, key, index);
@@ -13204,12 +13288,10 @@
             const state = l.complete ? 'is-complete' : l.unlocked ? 'is-open' : 'is-locked';
             const cards = l.cats
               .map((c) => {
-                const pct = c.progress.total ? Math.round((c.progress.done / c.progress.total) * 100) : 0;
                 return `<button type="button" class="ch-cat${c.progress.complete ? ' is-complete' : ''}" data-key="${escapeHtml(c.key)}"${l.unlocked ? '' : ' disabled'}>
                   <span class="ch-cat-emoji" aria-hidden="true">${l.unlocked ? c.emoji || '' : '\uD83D\uDD12'}</span>
                   <span class="ch-cat-title" data-no-i18n>${escapeHtml(chPathDeck === 'verbs' ? chVerbTitle(c) : c.title)}</span>${c.sub ? `<span class="ch-cat-sub" data-no-i18n>${escapeHtml(c.sub)}</span>` : ''}
-                  <span class="ch-cat-bar"><span style="width:${pct}%"></span></span>
-                  <span class="ch-cat-count">${c.progress.complete ? '\u2713 ' : ''}${c.progress.done} / ${c.progress.total}</span>
+                  <span class="ch-stars" role="img" aria-label="${c.progress.done} / ${c.progress.total}">${Array.from({ length: c.progress.total }, (_, k) => `<span class="ch-star${k < c.progress.done ? ' is-on' : ''}">${k < c.progress.done ? '\u2605' : '\u2606'}</span>`).join('')}</span>
                 </button>`;
               })
               .join('');
@@ -13295,6 +13377,7 @@
         'Complete every group in the previous stage to unlock this one.': 'Completa todos los grupos de la etapa anterior para desbloquear esta.',
         'Past participle': 'Participio',
         'Gerund': 'Gerundio',
+        'Group complete!': '\u00a1Grupo completado!',
         'Category complete!': '¡Categoría completada!',
         'Complete every category in the previous level to unlock this one.': 'Completa todas las categorías del nivel anterior para desbloquear este.',
         'Back to pathway': 'Volver al camino',
@@ -13447,6 +13530,7 @@
         'Articles': 'Art\u00edculos',
       };
       const UI_ES_PATTERNS = [
+        [/^Star earned: (\d+) \/ (\d+)$/, (m) => `Estrella conseguida: ${m[1]} / ${m[2]}`],
         [/^Stage (\d+)$/, (m) => `Etapa ${m[1]}`],
         [/^Stage (\d+) unlocked!$/, (m) => `\u00a1Etapa ${m[1]} desbloqueada!`],
         [/^Level (\d+)$/, (m) => `Nivel ${m[1]}`],
