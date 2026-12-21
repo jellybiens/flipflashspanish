@@ -3274,6 +3274,53 @@
           animation-duration: 0.001ms !important;
         }
       }
+    
+      /* ---- Challenge mode ---- */
+      .ch-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 8px; }
+      .challenge-screen { justify-content: flex-start; padding-top: 56px; }
+      .ch-play, .ch-end { width: min(100%, 560px); box-sizing: border-box; }
+      .challenge-screen[hidden], .ch-play[hidden], .ch-end[hidden] { display: none; }
+      .ch-top { display: flex; align-items: center; gap: 10px; }
+      .ch-lives { display: flex; gap: 4px; margin-left: auto; }
+      .ch-heart { width: 26px; height: 26px; color: var(--accent-red, #e0525a); transition: transform 0.25s, opacity 0.25s; }
+      .ch-heart svg { width: 100%; height: 100%; fill: currentColor; display: block; }
+      .ch-heart.is-lost { opacity: 0.25; transform: scale(0.8); filter: grayscale(1); }
+      .ch-streak { min-width: 52px; text-align: right; font-weight: 700; color: var(--muted); }
+      .ch-streak.is-hot { color: var(--accent-red, #e0525a); }
+      .ch-progress { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; }
+      .ch-bar { flex: 1; height: 12px; border-radius: 999px; background: var(--card-border); overflow: hidden; }
+      .ch-bar-fill { height: 100%; width: 0; border-radius: 999px; background: var(--accent-purple); transition: width 0.4s ease; }
+      .ch-count { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .ch-question { text-align: center; padding: 22px 8px 16px; }
+      .ch-dir { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; }
+      .ch-prompt { margin: 0; font-size: clamp(1.7rem, 7vw, 2.4rem); line-height: 1.2; overflow-wrap: break-word; hyphens: manual; }
+      .ch-answers { display: grid; gap: 10px; }
+      .ch-answer { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 10px 14px; text-align: left; font: inherit; font-size: 1.15rem; color: inherit; background: var(--card-bg); border: 2px solid var(--card-border); border-radius: var(--radius-md, 14px); box-shadow: var(--shadow-card); cursor: pointer; transition: transform 0.12s, border-color 0.15s, background 0.15s; }
+      .ch-answer:hover:not(:disabled) { border-color: var(--accent-purple); transform: translateY(-1px); }
+      .ch-answer:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
+      .ch-answer:disabled { cursor: default; opacity: 1; color: inherit; }
+      .ch-key { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--card-border); font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+      .ch-text { flex: 1; min-width: 0; overflow-wrap: break-word; }
+      .ch-answer.is-correct { background: color-mix(in srgb, var(--accent-green) 28%, var(--card-bg)); border-color: var(--accent-green); }
+      .ch-answer.is-wrong { background: color-mix(in srgb, var(--accent-red, #e0525a) 26%, var(--card-bg)); border-color: var(--accent-red, #e0525a); animation: ch-shake 0.35s; }
+      .ch-feedback { min-height: 1.6em; text-align: center; font-weight: 700; margin: 14px 0 0; }
+      .ch-feedback.is-good { color: var(--good-text, var(--accent-green)); }
+      .ch-feedback.is-bad { color: var(--bad-text, var(--accent-red)); }
+      .ch-end { text-align: center; padding: 28px 6px; }
+      .ch-end-icon { font-size: 3.4rem; }
+      .ch-end h2 { margin: 6px 0 4px; }
+      .ch-note { color: var(--muted); margin: 6px 0; }
+      .ch-where { font-weight: 700; margin: 10px 0 4px; }
+      .ch-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 18px 0 8px; }
+      .ch-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md, 14px); }
+      .ch-stat-value { font-size: 1.5rem; font-weight: 800; }
+      .ch-stat-label { font-size: 0.8rem; color: var(--muted); }
+      .ch-end-actions { display: grid; gap: 10px; margin-top: 18px; }
+      @keyframes ch-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+      @media (prefers-reduced-motion: reduce) {
+        .ch-answer.is-wrong { animation: none; }
+        .ch-bar-fill, .ch-heart, .ch-answer { transition: none; }
+      }
     </style>
   </head>
   <body>
@@ -3370,7 +3417,13 @@
           <span class="mode-icon is-large" aria-hidden="true" style="--mode: var(--accent-purple)">🏆</span>
           <h2>Challenge</h2>
           <p class="mode-soon">Coming soon</p>
-          <p class="mode-note">Level pathways and multiple-choice questions are on their way.</p>
+          <p class="mode-note">Level pathways are on their way. Meanwhile, try a quick round.</p>
+          <div class="ch-quick">
+            <button type="button" class="secondary-button" data-quick="verbs">Verbs</button>
+            <button type="button" class="secondary-button" data-quick="nouns">Nouns</button>
+            <button type="button" class="secondary-button" data-quick="adjectives">Adjectives</button>
+            <button type="button" class="secondary-button" data-quick="grammar">Grammar</button>
+          </div>
         </div>
 
         <div class="setup-step mode-placeholder" id="step-learn" hidden>
@@ -3938,6 +3991,27 @@
             <span class="label-stack"><span class="pl is-current">Ellos</span><span class="pl">Ellas</span><span class="pl">Ustedes</span></span>
           </button>
         </div>
+      </section>
+
+      <section class="screen challenge-screen" id="challenge-screen" hidden>
+        <div class="ch-play" id="ch-play">
+          <div class="ch-top">
+            <button type="button" class="back-button" id="ch-back" aria-label="Back to pathway">&larr; Back</button>
+            <div class="ch-lives" id="ch-lives" role="img"></div>
+            <div class="ch-streak" id="ch-streak" aria-live="off"></div>
+          </div>
+          <div class="ch-progress">
+            <div class="ch-bar" id="ch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Session progress"><div class="ch-bar-fill" id="ch-bar-fill"></div></div>
+            <span class="ch-count" id="ch-count" data-no-i18n></span>
+          </div>
+          <div class="ch-question">
+            <p class="ch-dir" id="ch-dir"></p>
+            <h2 class="ch-prompt" id="ch-prompt" data-no-i18n></h2>
+          </div>
+          <div class="ch-answers" id="ch-answers"></div>
+          <p class="ch-feedback" id="ch-feedback" aria-live="polite"></p>
+        </div>
+        <div class="ch-end" id="ch-end" hidden></div>
       </section>
 
       <section class="screen complete-screen" id="complete-screen" hidden>
@@ -8988,6 +9062,7 @@
         setupScreen: document.getElementById('setup-screen'),
         sessionScreen: document.getElementById('session-screen'),
         completeScreen: document.getElementById('complete-screen'),
+        challengeScreen: document.getElementById('challenge-screen'),
         stepHome: document.getElementById('step-home'),
         stepChallenge: document.getElementById('step-challenge'),
         stepLearn: document.getElementById('step-learn'),
@@ -10594,6 +10669,7 @@
         el.setupScreen.hidden = name !== 'setup';
         el.sessionScreen.hidden = name !== 'session';
         el.completeScreen.hidden = name !== 'complete';
+        el.challengeScreen.hidden = name !== 'challenge';
         syncHistory();
       }
 
@@ -12202,7 +12278,368 @@
       var navReady = false;
       var histDepth = 0;
       var histIgnore = 0;
+
+      // =========================================================================
+      // Challenge mode: multiple-choice sessions
+      // =========================================================================
+      // The engine part (items, questions, distractors, queue, lives, streaks) has
+      // no DOM code, so it is easy to test. The screen part follows it.
+      var CH = {
+        LIVES: 3,
+        MILESTONES: [5, 10, 15, 20],
+        FEEDBACK_MS: { correct: 750, wrong: 1500 },
+      };
+
+      CH.cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+      // Comparison form: lower case, no accents, punctuation or leading article, so
+      // "La puerta" / "puerta" or "to eat" / "eat" count as the same answer.
+      CH.norm = (s) =>
+        String(s)
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[\u00bf?\u00a1!.,]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .replace(/^(the|a|an|to|el|la|los|las|un|una|unos|unas)\s+/, '');
+      CH.article = (s) => {
+        const m = /^(el|un)\s|^(la|una)\s|^(los|unos)\s|^(las|unas)\s/i.exec(s);
+        return m ? (m[1] ? 'm' : m[2] ? 'f' : m[3] ? 'mp' : 'fp') : '';
+      };
+      CH.shuffle = (list) => {
+        const a = list.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
+
+      // ---- Items: one entry per thing that can be asked about ----
+      // { id, en, es, groups: [category keys], kind }  (en / es are what the learner sees)
+      CH.itemsFrom = (kind, categories, listField) => {
+        const byId = new Map();
+        categories.forEach((c) =>
+          c[listField].forEach((entry) => {
+            const id = `${kind}:${entry[0]}|${entry[1]}`;
+            if (!byId.has(id)) byId.set(id, { id, en: entry[0], es: entry[1], groups: [c.key], kind });
+            else byId.get(id).groups.push(c.key);
+          }),
+        );
+        return Array.from(byId.values());
+      };
+      CH.infinitiveItems = () =>
+        verbs.map((row) => ({ id: `inf:${row[0]}`, en: row[1], es: row[0].replace(/^\*/, ''), groups: ['verbs'], kind: 'infinitive' }));
+      CH.deckItems = (deck) =>
+        deck === 'nouns'
+          ? CH.itemsFrom('noun', nounCategories, 'nouns')
+          : deck === 'adjectives'
+            ? CH.itemsFrom('adjective', adjectiveCategories, 'adjectives')
+            : deck === 'grammar'
+              ? CH.itemsFrom('grammar', grammarCategories, 'words')
+              : CH.infinitiveItems();
+
+      // ---- Distractors ----
+      // Three wrong answers that are the same sort of word, can't also be right,
+      // and don't repeat each other. `side` is the language of the answers.
+      CH.distractors = (item, side, pool, fallback) => {
+        const prompt = side === 'es' ? 'en' : 'es';
+        const promptNorm = CH.norm(item[prompt]);
+        // Every answer that would be right for this prompt (several words can share a translation).
+        const valid = new Set([CH.norm(item[side])]);
+        pool.concat(fallback || []).forEach((p) => {
+          if (CH.norm(p[prompt]) === promptNorm) valid.add(CH.norm(p[side]));
+        });
+        const mine = CH.article(item[side]);
+        const rank = (p) => {
+          let score = Math.random();
+          if (p.groups && item.groups && p.groups.some((g) => item.groups.includes(g))) score += 3;
+          if (p.kind === item.kind) score += 2;
+          if (side === 'es' && CH.article(p[side]) === mine) score += 6; // the article shouldn't give it away
+          if (side === 'en' && /^to /.test(p[side]) === /^to /.test(item[side])) score += 1;
+          if (Math.abs(p[side].length - item[side].length) <= 3) score += 1;
+          return score;
+        };
+        const chosen = [];
+        const used = new Set(valid);
+        const take = (list, strict) => {
+          list
+            .filter((p) => p.id !== item.id)
+            .map((p) => [rank(p), p])
+            .sort((a, b) => b[0] - a[0])
+            .forEach(([, p]) => {
+              if (chosen.length >= 3) return;
+              const n = CH.norm(p[side]);
+              if (strict && (valid.has(n) || CH.norm(p[prompt]) === promptNorm)) return;
+              if (used.has(n) || !n) return;
+              used.add(n);
+              chosen.push(p);
+            });
+        };
+        take(pool, true);
+        if (chosen.length < 3) take(fallback || [], true);
+        if (chosen.length < 3) take(pool.concat(fallback || []), false); // last resort: still four distinct options
+        return chosen;
+      };
+
+      // ---- A session ----
+      CH.createSession = (items, pool, hooks) => {
+        const s = {
+          items: new Map(items.map((i) => [i.id, i])),
+          pool,
+          fallback: hooks && hooks.fallback ? hooks.fallback : [],
+          hooks: hooks || {},
+          queue: CH.shuffle(items.map((i) => i.id)),
+          total: items.length,
+          done: new Set(),
+          lives: CH.LIVES,
+          streak: 0,
+          best: 0,
+          wrong: 0,
+          dirs: { en2es: 0, es2en: 0 },
+          status: items.length ? 'playing' : 'won',
+          q: null,
+          lastId: null,
+        };
+        return s;
+      };
+      // Roughly even English->Spanish / Spanish->English over a session, still unpredictable.
+      CH.pickDirection = (s) => {
+        const diff = s.dirs.en2es - s.dirs.es2en;
+        if (diff >= 2) return 'es2en';
+        if (diff <= -2) return 'en2es';
+        return Math.random() < 0.5 ? 'en2es' : 'es2en';
+      };
+      CH.nextQuestion = (s) => {
+        if (s.status !== 'playing') return null;
+        if (!s.queue.length) {
+          s.status = 'won';
+          return null;
+        }
+        // Never the same question twice in a row (unless it's the only one left).
+        let at = 0;
+        if (s.queue.length > 1 && s.queue[0] === s.lastId) at = 1;
+        const id = s.queue[at];
+        const item = s.items.get(id);
+        const dir = CH.pickDirection(s);
+        const side = dir === 'en2es' ? 'es' : 'en';
+        const prompt = dir === 'en2es' ? 'en' : 'es';
+        const wrong = CH.distractors(item, side, s.pool, s.fallback);
+        const options = CH.shuffle([{ text: item[side], correct: true }, ...wrong.map((p) => ({ text: p[side], correct: false }))]);
+        s.dirs[dir]++;
+        s.q = {
+          id,
+          item,
+          dir,
+          prompt: item[prompt],
+          options,
+          correctIndex: options.findIndex((o) => o.correct),
+          answered: false,
+        };
+        return s.q;
+      };
+      // Returns null when the tap shouldn't count (already answered, or session over).
+      CH.answer = (s, index) => {
+        const q = s.q;
+        if (!q || q.answered || s.status !== 'playing' || index < 0 || index >= q.options.length) return null;
+        q.answered = true;
+        s.lastId = q.id;
+        const at = s.queue.indexOf(q.id);
+        if (at >= 0) s.queue.splice(at, 1);
+        const result = { correct: index === q.correctIndex, correctIndex: q.correctIndex, milestone: 0, q };
+        if (result.correct) {
+          s.done.add(q.id);
+          s.streak++;
+          s.best = Math.max(s.best, s.streak);
+          if (CH.MILESTONES.includes(s.streak)) result.milestone = s.streak;
+          if (s.hooks.onCorrect) s.hooks.onCorrect(q.item, s);
+          if (!s.queue.length) s.status = 'won';
+        } else {
+          s.wrong++;
+          s.streak = 0;
+          s.lives--;
+          s.queue.push(q.id); // asked again later
+          if (s.hooks.onWrong) s.hooks.onWrong(q.item, s);
+          if (s.lives <= 0) s.status = 'lost';
+        }
+        result.status = s.status;
+        return result;
+      };
+
+      // ---- Challenge screen ----
+      const chEl = {
+        screen: document.getElementById('challenge-screen'),
+        back: document.getElementById('ch-back'),
+        lives: document.getElementById('ch-lives'),
+        streak: document.getElementById('ch-streak'),
+        fill: document.getElementById('ch-bar-fill'),
+        bar: document.getElementById('ch-bar'),
+        count: document.getElementById('ch-count'),
+        dir: document.getElementById('ch-dir'),
+        prompt: document.getElementById('ch-prompt'),
+        answers: document.getElementById('ch-answers'),
+        feedback: document.getElementById('ch-feedback'),
+        play: document.getElementById('ch-play'),
+        end: document.getElementById('ch-end'),
+      };
+      const chState = { session: null, meta: null, token: 0, timer: null, locked: true };
+      const CH_HEART =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.6 5 6 5c2 0 3.4 1.1 4 2.2h4c.6-1.1 2-2.2 4-2.2 3.4 0 5.1 3.4 3.6 6.8C19.5 16.4 12 21 12 21z"/></svg>';
+      const CH_PRAISE = ['Correct!', 'Great!', 'Nice one!', 'Spot on!'];
+
+      // meta: { title, makeSession() -> {items, pool, fallback}, next() -> meta | null, summary(session) -> [lines],
+      //         onCorrect(item), onWrong(item), onFinish(session) }
+      function chStart(meta) {
+        clearTimeout(chState.timer);
+        chState.token++;
+        chState.meta = meta;
+        const made = meta.makeSession();
+        chState.session = CH.createSession(made.items, made.pool, {
+          fallback: made.fallback,
+          onCorrect: meta.onCorrect,
+          onWrong: meta.onWrong,
+        });
+        chEl.end.hidden = true;
+        chEl.play.hidden = false;
+        showScreen('challenge');
+        chRenderHud();
+        chAsk();
+      }
+      function chRenderHud() {
+        const s = chState.session;
+        chEl.lives.innerHTML = Array.from({ length: CH.LIVES }, (_, i) =>
+          `<span class="ch-heart${i < s.lives ? '' : ' is-lost'}">${CH_HEART}</span>`,
+        ).join('');
+        chEl.lives.setAttribute('aria-label', `${s.lives} lives left`);
+        chEl.streak.textContent = `\uD83D\uDD25 ${s.streak}`;
+        chEl.streak.classList.toggle('is-hot', s.streak >= 5);
+        const pct = s.total ? (s.done.size / s.total) * 100 : 0;
+        chEl.fill.style.width = `${pct}%`;
+        chEl.bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+        chEl.count.textContent = `${s.done.size} / ${s.total}`;
+      }
+      function chAsk() {
+        const s = chState.session;
+        const q = CH.nextQuestion(s);
+        if (!q) return chFinish();
+        chState.locked = false;
+        chEl.feedback.textContent = '';
+        chEl.feedback.className = 'ch-feedback';
+        chEl.dir.textContent = q.dir === 'en2es' ? 'Translate to Spanish' : 'Translate to English';
+        chEl.prompt.textContent = CH.cap(q.prompt);
+        chEl.prompt.lang = q.dir === 'en2es' ? 'en' : 'es';
+        chEl.answers.innerHTML = q.options
+          .map(
+            (o, i) =>
+              `<button type="button" class="ch-answer" data-i="${i}" data-no-i18n><span class="ch-key" aria-hidden="true">${i + 1}</span><span class="ch-text" lang="${q.dir === 'en2es' ? 'es' : 'en'}">${escapeHtml(CH.cap(o.text))}</span></button>`,
+          )
+          .join('');
+        // Drop focus on a new question so a stray key press can't re-trigger the last button.
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      }
+      function chChoose(index) {
+        if (chState.locked) return;
+        const s = chState.session;
+        const res = CH.answer(s, index);
+        if (!res) return;
+        chState.locked = true;
+        const buttons = chEl.answers.querySelectorAll('.ch-answer');
+        buttons.forEach((b) => (b.disabled = true));
+        buttons[res.correctIndex].classList.add('is-correct');
+        if (!res.correct) buttons[index].classList.add('is-wrong');
+        chEl.feedback.textContent = res.correct ? CH_PRAISE[Math.floor(Math.random() * CH_PRAISE.length)] : 'Not quite';
+        chEl.feedback.className = `ch-feedback ${res.correct ? 'is-good' : 'is-bad'}`;
+        chRenderHud();
+        if (res.milestone) chMilestone(res.milestone);
+        const token = chState.token;
+        clearTimeout(chState.timer);
+        chState.timer = setTimeout(
+          () => {
+            if (token !== chState.token) return; // the session was left or restarted
+            if (s.status === 'playing') chAsk();
+            else chFinish();
+          },
+          res.correct ? CH.FEEDBACK_MS.correct : CH.FEEDBACK_MS.wrong,
+        );
+      }
+      // Celebrations are added in a later stage; this is the hook they plug into.
+      function chMilestone(streak) {
+        if (typeof chCelebrate === 'function') chCelebrate(streak);
+      }
+      function chStat(label, value) {
+        return `<div class="ch-stat"><span class="ch-stat-value">${value}</span><span class="ch-stat-label">${label}</span></div>`;
+      }
+      function chFinish() {
+        const s = chState.session;
+        const meta = chState.meta;
+        chState.locked = true;
+        clearTimeout(chState.timer);
+        chEl.play.hidden = true;
+        chEl.end.hidden = false;
+        const won = s.status === 'won';
+        const pct = s.total ? Math.round((s.done.size / s.total) * 100) : 100;
+        const notes = (meta.summary ? meta.summary(s, won) : []).map((t) => `<p class="ch-note">${t}</p>`).join('');
+        const next = won && meta.next ? meta.next() : null;
+        chState.nextMeta = next;
+        chEl.end.innerHTML =
+          `<div class="ch-end-icon" aria-hidden="true">${won ? '\uD83C\uDF89' : '\uD83D\uDC94'}</div>` +
+          `<h2>${won ? 'Session complete!' : 'Game over'}</h2>` +
+          (won ? '' : '<p class="ch-note">You ran out of lives. Your earlier progress is safe.</p>') +
+          `<div class="ch-stats">${chStat('Questions completed', `${s.done.size} / ${s.total}`)}${chStat('Incorrect attempts', s.wrong)}${chStat('Best streak', s.best)}${chStat('Session completion', `${pct}%`)}</div>` +
+          `<p class="ch-where" data-no-i18n>${escapeHtml(meta.title || '')}</p>` +
+          notes +
+          `<div class="ch-end-actions">` +
+          (next ? `<button type="button" class="primary-button" data-act="next">Continue</button>` : '') +
+          `<button type="button" class="${next ? 'secondary-button' : 'primary-button'}" data-act="again">${won ? 'Replay' : 'Restart session'}</button>` +
+          `<button type="button" class="secondary-button" data-act="exit">Back to pathway</button>` +
+          `</div>`;
+        if (meta.onFinish) meta.onFinish(s, won);
+        chEl.end.querySelector('button').focus();
+      }
+      function chExit() {
+        clearTimeout(chState.timer);
+        chState.token++;
+        chState.locked = true;
+        chState.session = null;
+        showScreen('setup');
+        showSetupStep(el.stepChallenge);
+      }
+      chEl.back.addEventListener('click', chExit);
+      chEl.answers.addEventListener('click', (e) => {
+        const b = e.target.closest('.ch-answer');
+        if (b) chChoose(Number(b.dataset.i));
+      });
+      chEl.end.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-act]');
+        if (!b) return;
+        if (b.dataset.act === 'exit') chExit();
+        else if (b.dataset.act === 'next' && chState.nextMeta) chStart(chState.nextMeta);
+        else if (b.dataset.act === 'again') chStart(chState.meta);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (chEl.screen.hidden || chEl.play.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (/^[1-4]$/.test(e.key)) {
+          e.preventDefault();
+          chChoose(Number(e.key) - 1);
+        }
+      });
+
+      // ---- Temporary entry point: quick practice per deck (replaced by the level pathways) ----
+      function chQuick(deck) {
+        const all = CH.deckItems(deck);
+        const max = 20;
+        const meta = {
+          title: { nouns: 'Nouns', adjectives: 'Adjectives', grammar: 'Grammar', verbs: 'Verbs' }[deck],
+          makeSession: () => ({ items: CH.shuffle(all).slice(0, max), pool: all, fallback: [] }),
+        };
+        chStart(meta);
+      }
+      document.querySelectorAll('#step-challenge [data-quick]').forEach((btn) =>
+        btn.addEventListener('click', () => chQuick(btn.dataset.quick)),
+      );
+
       function viewDepth() {
+        if (!el.challengeScreen.hidden) return 2;
         if (!el.completeScreen.hidden || !el.sessionScreen.hidden) return 3;
         if (!el.stepHome.hidden) return 0;
         if (!el.stepCategory.hidden || !el.stepChallenge.hidden || !el.stepLearn.hidden) return 1;
@@ -12221,6 +12658,7 @@
         }
       }
       function appBack() {
+        if (!el.challengeScreen.hidden) return chExit();
         if (!el.completeScreen.hidden || !el.sessionScreen.hidden) returnToLastMenu();
         else if (!el.stepCustomise.hidden && !ap.root.hidden) hidePreview();
         else if (el.stepHome.hidden) onSetupBack();
@@ -12252,6 +12690,26 @@
       // node and aria-label / title / placeholder is looked up here and swapped,
       // the English kept so switching back restores it exactly.
       const UI_ES = {
+        'Back to pathway': 'Volver al camino',
+        'Translate to Spanish': 'Traduce al español',
+        'Translate to English': 'Traduce al inglés',
+        'Correct!': '¡Correcto!',
+        'Great!': '¡Genial!',
+        'Nice one!': '¡Bien hecho!',
+        'Spot on!': '¡Exacto!',
+        'Not quite': 'Casi',
+        'Session complete!': '¡Sesión completada!',
+        'Game over': 'Fin del juego',
+        'You ran out of lives. Your earlier progress is safe.': 'Te quedaste sin vidas. Tu progreso anterior está a salvo.',
+        'Questions completed': 'Preguntas completadas',
+        'Incorrect attempts': 'Intentos fallidos',
+        'Best streak': 'Mejor racha',
+        'Session completion': 'Sesión completada',
+        'Continue': 'Continuar',
+        'Replay': 'Repetir',
+        'Restart session': 'Reiniciar sesión',
+        'Session progress': 'Progreso de la sesión',
+        'Level pathways are on their way. Meanwhile, try a quick round.': 'Los caminos de niveles están en camino. Mientras tanto, prueba una ronda rápida.',
         '\u2190 Back': '\u2190 Atr\u00e1s',
         'Back to main menu': 'Volver al men\u00fa principal',
         'Add new verbs': 'A\u00f1adir verbos nuevos',
