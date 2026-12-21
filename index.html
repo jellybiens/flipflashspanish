@@ -12886,6 +12886,7 @@
       const chPick = (list) => list[Math.floor(Math.random() * list.length)];
       function chConjItems(track, rows, peerForms) {
         const out = [];
+        const inGroup = new Set(rows.map((r) => r[0])); // other verbs in the options come only from this group
         const personTrack = ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional'].includes(track);
         rows.forEach((row) => {
           const forms = chVerbForms(track, row);
@@ -12924,7 +12925,7 @@
                   });
                   return res;
                 };
-                const others = CH.shuffle(peerForms).filter((e) => e.row !== row[0]).slice(0, 12);
+                const others = CH.shuffle(peerForms).filter((e) => e.row !== row[0] && inGroup.has(e.row));
                 const a = mk(forms.map((f, j) => (j === i ? null : `${chPick(CH_PRONOUNS[j])} ${f[0]}`)).filter(Boolean));
                 const b = mk(others.filter((e) => e.forms[i]).map((e) => `${pron} ${e.forms[i][0]}`));
                 const c = mk(others.map((e) => { const j = (i + 1 + Math.floor(Math.random() * 5)) % 6; return e.forms[j] ? `${chPick(CH_PRONOUNS[j])} ${e.forms[j][0]}` : null; }).filter(Boolean));
@@ -12935,8 +12936,8 @@
             } else {
               const same = forms.filter((_, j) => j !== i).map((f) => f[0]);
               const peers = [];
-              for (let k = 0; k < peerForms.length && peers.length < 40; k++) {
-                const f = peerForms[k].row !== row[0] && peerForms[k].forms[i];
+              for (let k = 0; k < peerForms.length; k++) {
+                const f = peerForms[k].row !== row[0] && inGroup.has(peerForms[k].row) && peerForms[k].forms[i];
                 if (f) peers.push(f[0]);
               }
               item.wrongTiers = [peers, same, other];
