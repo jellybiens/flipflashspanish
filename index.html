@@ -3346,6 +3346,125 @@
       .ch-sub { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); min-height: 1.2em; }
       .ch-sub[hidden] { display: block; visibility: hidden; }
       .ch-prompt.is-long { font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
+    
+      /* ---- Challenge: items, timer, tips, celebration ---- */
+      .ch-subbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+      .ch-items { display: flex; gap: 8px; flex-wrap: wrap; }
+      .ch-item { position: relative; width: 46px; height: 46px; border-radius: 12px; border: 2px solid var(--card-border); background: var(--card-bg); font-size: 1.35rem; cursor: pointer; color: inherit; box-shadow: var(--shadow-card); }
+      .ch-item:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+      .ch-item:not(:disabled):hover { border-color: var(--accent-purple); }
+      .ch-item:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
+      .ch-item-count { position: absolute; right: -6px; bottom: -6px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 999px; background: var(--accent-purple); color: #fff; font-size: 0.72rem; font-weight: 700; display: grid; place-items: center; }
+      .ch-coins { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .ch-timer { font-weight: 800; font-variant-numeric: tabular-nums; margin-left: auto; padding: 4px 10px; border-radius: 999px; background: var(--card-bg); border: 2px solid var(--card-border); }
+      .ch-timer[hidden] { display: none; }
+      .ch-timer.is-low { color: var(--accent-red, #e0525a); border-color: var(--accent-red, #e0525a); }
+      .ch-timer ~ .ch-streak { min-width: 0; }
+      .ch-lives { margin-left: auto; }
+      .ch-timer:not([hidden]) ~ .ch-streak { margin-left: 0; }
+      .ch-timer:not([hidden]) { margin-left: 8px; }
+      .ch-answer.is-removed { opacity: 0.25; text-decoration: line-through; box-shadow: none; }
+      .ch-tip { margin: 12px 0 0; padding: 12px 14px; border-radius: var(--radius-md, 14px); border: 2px solid var(--accent-blue); background: color-mix(in srgb, var(--accent-blue) 14%, var(--card-bg)); }
+      .ch-tip[hidden] { display: none; }
+      .ch-tip p { margin: 0 0 8px; }
+      .ch-rewards { display: grid; gap: 6px; margin: 12px 0; }
+      .ch-reward { display: flex; justify-content: space-between; gap: 10px; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--card-border); text-align: left; }
+      .ch-celebrate { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+      .ch-piece { position: absolute; top: var(--top); width: 10px; height: 16px; border-radius: 2px; opacity: 0; animation: ch-fall var(--t) ease-in var(--d) forwards; }
+      .ch-piece.from-left { left: -12px; }
+      .ch-piece.from-right { right: -12px; }
+      @keyframes ch-fall {
+        0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+        45% { opacity: 1; transform: translate(var(--dx), 38vh) rotate(calc(var(--rot) / 2)); }
+        100% { opacity: 0; transform: translate(calc(var(--dx) + var(--sway)), 108vh) rotate(var(--rot)); }
+      }
+      .ch-spark { position: absolute; font-size: 1.4rem; opacity: 0; animation: ch-twinkle 1.4s ease-in-out var(--d) 2; }
+      @keyframes ch-twinkle { 0%, 100% { opacity: 0; transform: scale(0.4); } 50% { opacity: 1; transform: scale(1.2); } }
+      .ch-toast { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); padding: 12px 20px; border-radius: 999px; font-weight: 800; font-size: 1.15rem; background: var(--card-bg); border: 2px solid var(--accent-purple); box-shadow: var(--shadow-card); animation: ch-pop 3s ease forwards; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+      @keyframes ch-pop { 0% { opacity: 0; transform: translateX(-50%) scale(0.7); } 12% { opacity: 1; transform: translateX(-50%) scale(1.05); } 20%, 85% { opacity: 1; transform: translateX(-50%) scale(1); } 100% { opacity: 0; transform: translateX(-50%) translateY(-10px); } }
+      @media (prefers-reduced-motion: reduce) { .ch-toast { animation: none; } .ch-node-pulse, .ch-roamer-bob { animation: none !important; } }
+
+      /* ---- Challenge hub, map, sheet, shop ---- */
+      .ch-hub-status { text-align: center; color: var(--muted); font-weight: 700; margin: 14px 0 8px; }
+      .ch-hub-shop { width: 100%; }
+      .ch-map-step { width: min(100%, 1100px); }
+      .ch-map-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 44px 0 8px; }
+      .ch-map-bar h2 { margin: 0; }
+      .ch-map-actions { display: flex; gap: 6px; flex: 1; justify-content: flex-end; }
+      .ch-map-actions .secondary-button { padding: 8px 10px; font-size: 0.85rem; min-height: 40px; }
+      .ch-map-bar h2 { font-size: 1rem; white-space: nowrap; }
+      .ch-map-vp { position: relative; height: calc(100dvh - 170px); min-height: 360px; border-radius: var(--radius-lg, 18px); border: 2px solid var(--card-border); overflow: hidden; touch-action: none; background: color-mix(in srgb, var(--accent-blue) 14%, var(--card-bg)); cursor: grab; user-select: none; -webkit-user-select: none; }
+      .ch-map-vp:active { cursor: grabbing; }
+      #ch-map-svg { width: 100%; height: 100%; display: block; }
+      .ch-map-bg { fill: color-mix(in srgb, var(--accent-blue) 16%, var(--card-bg)); }
+      .ch-region-bg { fill: color-mix(in srgb, hsl(var(--h) 60% 55%) 20%, var(--card-bg)); stroke: color-mix(in srgb, hsl(var(--h) 60% 50%) 55%, transparent); stroke-width: 3; }
+      .ch-region.is-dim .ch-region-bg { fill: color-mix(in srgb, hsl(var(--h) 20% 50%) 12%, var(--card-bg)); stroke-dasharray: 10 8; }
+      .ch-region.is-dim { opacity: 0.8; }
+      .ch-region-name { font-size: 30px; font-weight: 800; fill: currentColor; }
+      .ch-region-sub { font-size: 20px; fill: var(--muted); }
+      .ch-deco { font-size: 38px; opacity: 0.55; pointer-events: none; }
+      .ch-trail { fill: none; stroke: color-mix(in srgb, hsl(var(--h) 40% 50%) 45%, transparent); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 2 16; }
+      .ch-trail.is-done { stroke: hsl(var(--h) 65% 52%); stroke-dasharray: none; stroke-width: 8; opacity: 0.85; }
+      .ch-bridge { fill: none; stroke: var(--muted); stroke-width: 6; stroke-dasharray: 14 12; opacity: 0.55; }
+      .ch-bridge.is-open { stroke: var(--accent-green); opacity: 0.9; stroke-dasharray: none; }
+      .ch-gate { cursor: pointer; }
+      .ch-gate circle { fill: var(--card-bg); stroke: var(--muted); stroke-width: 3; }
+      .ch-gate.is-open circle { stroke: var(--accent-green); }
+      .ch-gate text { font-size: 24px; }
+      .ch-node { cursor: pointer; }
+      .ch-node-dot { fill: hsl(var(--h) 65% 50%); stroke: #fff; stroke-width: 4; }
+      .ch-node-text { font-size: 22px; font-weight: 800; fill: #fff; pointer-events: none; }
+      .ch-node-pulse { fill: none; stroke: hsl(var(--h) 70% 55%); stroke-width: 3; opacity: 0; }
+      .ch-node.is-available .ch-node-pulse { animation: ch-pulse 2s ease-out infinite; }
+      @keyframes ch-pulse { 0% { opacity: 0.9; transform: scale(0.9); } 100% { opacity: 0; transform: scale(1.5); } }
+      .ch-node-pulse { transform-box: fill-box; transform-origin: center; }
+      .ch-node.is-locked .ch-node-dot { fill: color-mix(in srgb, var(--muted) 55%, var(--card-bg)); }
+      .ch-node.is-complete .ch-node-dot { fill: var(--accent-green); }
+      .ch-node.is-mastered .ch-node-dot { fill: #e6a800; }
+      .ch-ring { fill: none; stroke: #fff; stroke-width: 5; opacity: 0.9; }
+      .ch-node:focus-visible .ch-node-dot, .ch-castle:focus-visible, .ch-roamer:focus-visible { outline: none; stroke: var(--focus-ring, var(--accent-blue)); stroke-width: 7; }
+      .ch-castle { cursor: pointer; }
+      .ch-castle-icon { font-size: 44px; }
+      .ch-castle.is-hidden { opacity: 0.45; }
+      .ch-castle.is-ready .ch-castle-icon { filter: drop-shadow(0 0 8px #f2b01e); }
+      .ch-flag { font-size: 24px; }
+      .ch-roamer { cursor: pointer; }
+      .ch-roamer-halo { fill: color-mix(in srgb, var(--accent-red, #e0525a) 25%, transparent); stroke: var(--accent-red, #e0525a); stroke-width: 3; }
+      .ch-roamer-icon { font-size: 44px; }
+      .ch-roamer-bob { animation: ch-bob 3.2s ease-in-out infinite; }
+      @keyframes ch-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+      .ch-roamer.is-defeated { opacity: 0.55; }
+      .ch-map-zoom { position: absolute; right: 10px; bottom: 10px; display: grid; gap: 6px; }
+      .ch-map-zoom button { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--card-border); background: var(--card-bg); color: inherit; font-size: 1.3rem; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-card); }
+      .ch-sheet { position: relative; margin-top: 10px; padding: 14px 16px 16px; text-align: left; border-radius: var(--radius-lg, 18px); border: 2px solid var(--accent-purple); background: var(--card-bg); box-shadow: var(--shadow-card); max-height: 46vh; overflow: auto; }
+      .ch-sheet[hidden] { display: none; }
+      .ch-sheet h3 { margin: 0 0 6px; }
+      .ch-sheet p { margin: 6px 0; }
+      .ch-sheet-verbs { color: var(--muted); }
+      .ch-sheet .primary-button { margin: 8px 8px 4px 0; }
+      .ch-sheet-close { margin-top: 6px; }
+      .ch-needs { margin: 4px 0 8px; padding-left: 20px; }
+      .ch-enc { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+      .ch-enc button { width: 100%; text-align: left; }
+      .ch-badge { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; vertical-align: middle; background: var(--card-border); }
+      .ch-badge.is-available { background: var(--accent-purple); color: #fff; }
+      .ch-badge.is-complete { background: var(--accent-green); color: #fff; }
+      .ch-badge.is-mastered { background: #e6a800; color: #fff; }
+      .ch-shop-step { width: min(100%, 560px); text-align: left; }
+      .ch-shop-step h2 { margin: 44px 0 10px; }
+      .ch-profile { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+      .ch-profile .ch-stat-value { font-size: 0.95rem; overflow-wrap: anywhere; }
+      .ch-shop, .ch-ranks { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+      .ch-shop-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-md, 14px); border: 1px solid var(--card-border); background: var(--card-bg); }
+      .ch-shop-icon { font-size: 1.8rem; }
+      .ch-shop-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+      .ch-shop-text small { color: var(--muted); }
+      .ch-shop-msg { min-height: 1.3em; font-weight: 700; color: var(--good-text, var(--accent-green)); }
+      .ch-ranks li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--card-border); background: var(--card-bg); }
+      .ch-rank-badge { font-weight: 700; }
+      .ch-rank-bar { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--card-border); overflow: hidden; }
+      .ch-rank-bar span { display: block; height: 100%; background: hsl(var(--h) 65% 52%); }
+      .ch-rank-xp { grid-column: 1 / -1; font-size: 0.8rem; color: var(--muted); }
     </style>
   </head>
   <body>
@@ -3462,11 +3581,37 @@
               <span class="mode-sub"></span>
             </button>
           </div>
+          <p class="ch-hub-status" id="ch-hub-status" data-no-i18n></p>
+          <button type="button" class="secondary-button ch-hub-shop" id="ch-open-shop" data-no-i18n></button>
         </div>
 
         <div class="setup-step ch-path" id="step-ch-path" hidden>
           <h2><span id="ch-path-title"></span> <span class="ch-path-total" id="ch-path-total" data-no-i18n></span></h2>
           <div id="ch-path-levels"></div>
+        </div>
+
+        <div class="setup-step ch-map-step" id="step-ch-map" hidden>
+          <div class="ch-map-bar">
+            <h2 id="ch-map-title" data-no-i18n></h2>
+            <div class="ch-map-actions">
+              <button type="button" class="secondary-button" id="ch-map-enc" data-no-i18n></button>
+              <button type="button" class="secondary-button" id="ch-map-shop" data-no-i18n></button>
+            </div>
+          </div>
+          <div class="ch-map-vp" id="ch-map-vp">
+            <svg id="ch-map-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="World map"><g id="ch-map-world"></g></svg>
+            <div class="ch-map-zoom">
+              <button type="button" id="ch-zoom-in">+</button>
+              <button type="button" id="ch-zoom-out">&minus;</button>
+              <button type="button" id="ch-zoom-fit">&#x2922;</button>
+            </div>
+          </div>
+          <div class="ch-sheet" id="ch-sheet" hidden></div>
+        </div>
+
+        <div class="setup-step ch-shop-step" id="step-ch-shop" hidden>
+          <h2 id="ch-shop-title" data-no-i18n></h2>
+          <div id="ch-shop-body"></div>
         </div>
 
         <div class="setup-step mode-placeholder" id="step-learn" hidden>
@@ -4041,8 +4186,14 @@
           <div class="ch-top">
             <button type="button" class="back-button" id="ch-back" aria-label="Back to pathway">&larr; Back</button>
             <div class="ch-lives" id="ch-lives" role="img"></div>
+            <div class="ch-timer" id="ch-timer" hidden data-no-i18n></div>
             <div class="ch-streak" id="ch-streak" aria-live="off"></div>
           </div>
+          <div class="ch-subbar">
+            <div class="ch-items" id="ch-items"></div>
+            <div class="ch-coins" id="ch-coins" data-no-i18n></div>
+          </div>
+          <div class="ch-tip" id="ch-tip" hidden></div>
           <div class="ch-progress">
             <div class="ch-bar" id="ch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Session progress"><div class="ch-bar-fill" id="ch-bar-fill"></div></div>
             <span class="ch-count" id="ch-count" data-no-i18n></span>
@@ -9110,6 +9261,8 @@
         stepHome: document.getElementById('step-home'),
         stepChallenge: document.getElementById('step-challenge'),
         stepChPath: document.getElementById('step-ch-path'),
+        stepChMap: document.getElementById('step-ch-map'),
+        stepChShop: document.getElementById('step-ch-shop'),
         stepLearn: document.getElementById('step-learn'),
         stepCategory: document.getElementById('step-category'),
         stepVocab: document.getElementById('step-vocab'),
@@ -9452,6 +9605,8 @@
         el.stepHome,
         el.stepChallenge,
         el.stepChPath,
+        el.stepChMap,
+        el.stepChShop,
         el.stepLearn,
         el.stepCategory,
         el.stepVerbs,
@@ -9612,7 +9767,11 @@
         // Customise verbs goes back to whichever menu opened it (Options, or
         // the verbs menu's Customise card).
         if (!el.stepCustomise.hidden) showSetupStep(state.customiseFrom || el.stepOptions);
-        else if (!el.stepChPath.hidden) {
+        else if (!el.stepChPath.hidden || !el.stepChMap.hidden) {
+          renderChHub();
+          showSetupStep(el.stepChallenge);
+        } else if (!el.stepChShop.hidden) {
+          // the shop opens from the hub or from the map: go back to the hub
           renderChHub();
           showSetupStep(el.stepChallenge);
         }
@@ -12195,6 +12354,7 @@
       document.querySelectorAll('#step-home .mode-card').forEach((btn) =>
         btn.addEventListener('click', () => {
           const mode = btn.dataset.mode;
+          if (mode === 'challenge') renderChHub();
           showSetupStep(
             mode === 'challenge' ? el.stepChallenge : mode === 'learn' ? el.stepLearn : el.stepCategory,
           );
@@ -12433,7 +12593,7 @@
       };
 
       // ---- A session ----
-      CH.createSession = (items, pool, hooks) => {
+      CH.createSession = (items, pool, hooks, opts) => {
         const s = {
           items: new Map(items.map((i) => [i.id, i])),
           pool,
@@ -12447,6 +12607,8 @@
           best: 0,
           wrong: 0,
           dirs: { en2es: 0, es2en: 0 },
+          mode: (opts && opts.mode) || 'normal',
+          skipped: 0,
           status: items.length ? 'playing' : 'won',
           q: null,
           lastId: null,
@@ -12517,7 +12679,7 @@
       // Returns null when the tap shouldn't count (already answered, or session over).
       CH.answer = (s, index) => {
         const q = s.q;
-        if (!q || q.answered || s.status !== 'playing' || index < 0 || index >= q.options.length) return null;
+        if (!q || q.answered || s.status !== 'playing' || index < 0 || index >= q.options.length || q.options[index].removed) return null;
         q.answered = true;
         s.lastId = q.id;
         const at = s.queue.indexOf(q.id);
@@ -12541,6 +12703,129 @@
         result.status = s.status;
         return result;
       };
+      // Shop items. None of them can remove the correct answer or count as a correct answer.
+      CH.eliminate = (s) => {
+        const q = s.q;
+        if (!q || q.answered || q.eliminated || s.status !== 'playing') return false;
+        const wrong = q.options.map((o, i) => i).filter((i) => !q.options[i].correct && !q.options[i].removed);
+        CH.shuffle(wrong).slice(0, 2).forEach((i) => (q.options[i].removed = true));
+        q.eliminated = true;
+        return true;
+      };
+      CH.skip = (s) => {
+        const q = s.q;
+        if (!q || q.answered || s.status !== 'playing') return false;
+        q.answered = true;
+        s.lastId = q.id;
+        const at = s.queue.indexOf(q.id);
+        if (at >= 0) s.queue.splice(at, 1);
+        s.skipped++;
+        if (s.mode === 'boss') s.total--; // a boss encounter simply drops the question
+        else s.queue.push(q.id); // otherwise it comes back later, still unanswered
+        if (!s.queue.length) s.status = 'won';
+        return true;
+      };
+      CH.heal = (s) => {
+        if (s.status !== 'playing' || s.lives >= CH.LIVES) return false;
+        s.lives++;
+        return true;
+      };
+
+
+
+      // ---- Bilingual text for the Challenge UI: chs('key', ...args) ----
+      const CH_S = {
+        gotIt: ['Got it', 'Entendido'],
+        tipAnswer: ['Pick the right answer. Each question has four choices and only one is correct. You can also press 1 to 4.', 'Elige la respuesta correcta. Cada pregunta tiene cuatro opciones y solo una es correcta. También puedes pulsar del 1 al 4.'],
+        tipLives: ['A wrong answer costs a heart. Lose all three and the session ends, but progress you already earned is kept. Missed questions come back later.', 'Una respuesta incorrecta cuesta un corazón. Si pierdes los tres, la sesión termina, pero el progreso ganado se conserva. Las preguntas falladas vuelven más tarde.'],
+        tipProgress: ['The bar shows how many different questions you have answered correctly. It never goes backwards.', 'La barra muestra cuántas preguntas distintas has acertado. Nunca retrocede.'],
+        tipStreak: ['Answer correctly in a row to build a streak. Long streaks bring a celebration!', 'Acierta seguidas para formar una racha. ¡Las rachas largas traen una celebración!'],
+        tipGroups: ['Each group has five verbs. Finish Infinitive 1 and Present 1 to earn the Foundation Key. It opens more groups and the next regions of the map.', 'Cada grupo tiene cinco verbos. Completa Infinitivo 1 y Presente 1 para ganar la Llave de los cimientos. Abre más grupos y las siguientes regiones del mapa.'],
+        streak5: ['5 in a row! Nice streak!', '¡5 seguidas! ¡Buena racha!'],
+        streak10: ['10 in a row! You are on fire!', '¡10 seguidas! ¡Estás en racha!'],
+        streak15: ['15 in a row! Unstoppable!', '¡15 seguidas! ¡Imparable!'],
+        streak20: ['20 in a row! Legendary!', '¡20 seguidas! ¡Legendario!'],
+        xpEarned: ['XP earned', 'XP ganada'],
+        coinsEarned: ['Coins earned', 'Monedas ganadas'],
+        livesLeft: ['Lives remaining', 'Vidas restantes'],
+        keysEarned: ['Keys earned', 'Llaves ganadas'],
+        newlyUnlocked: ['Newly unlocked', 'Recién desbloqueado'],
+        newEncounter: ['New encounter', 'Nuevo encuentro'],
+        groupComplete: ['Group complete!', '¡Grupo completado!'],
+        groupProgress: [(a, b) => `Group progress: ${a} / ${b} questions answered correctly.`, (a, b) => `Progreso del grupo: ${a} / ${b} preguntas acertadas.`],
+        backToMap: ['Back to the world map', 'Volver al mapa del mundo'],
+        backToPath: ['Back to pathway', 'Volver al camino'],
+        continueNext: ['Continue', 'Continuar'],
+        replay: ['Replay', 'Repetir'],
+        restart: ['Restart session', 'Reiniciar sesión'],
+        retry: ['Try again', 'Reintentar'],
+        bossVictory: ['Boss defeated!', '¡Jefe derrotado!'],
+        bossDefeat: ['Boss challenge failed', 'Desafío de jefe fallido'],
+        timeUp: ["Time's up!", '¡Se acabó el tiempo!'],
+        timeLeft: ['Time remaining', 'Tiempo restante'],
+        timeTaken: ['Time taken', 'Tiempo empleado'],
+        bossReward: ['Boss reward', 'Recompensa del jefe'],
+        mastered: ['Flawless! Group mastered.', '¡Impecable! Grupo dominado.'],
+        // map and sheet
+        mapTitle: ['World map', 'Mapa del mundo'],
+        encounters: ['Encounters', 'Encuentros'],
+        shopProfile: ['Shop & profile', 'Tienda y perfil'],
+        zoomIn: ['Zoom in', 'Acercar'],
+        zoomOut: ['Zoom out', 'Alejar'],
+        fitMap: ['Show whole map', 'Ver todo el mapa'],
+        start: ['Start', 'Empezar'],
+        close: ['Close', 'Cerrar'],
+        stLocked: ['Locked', 'Bloqueado'],
+        stAvailable: ['Available', 'Disponible'],
+        stComplete: ['Completed', 'Completado'],
+        stMastered: ['Mastered', 'Dominado'],
+        stInProgress: ['In progress', 'En curso'],
+        progressLabel: [(a, b) => `${a} / ${b} questions answered correctly`, (a, b) => `${a} / ${b} preguntas acertadas`],
+        needsTitle: ['To unlock this you need:', 'Para desbloquear esto necesitas:'],
+        needKey: [(k, g, list) => `the ${k} ${g}: complete ${list}.`, (k, g, list) => `la ${k} ${g}: completa ${list}.`],
+        needGroup: [(n) => `Complete ${n} first.`, (n) => `Completa antes ${n}.`],
+        needXp: [(t, n) => `${n} ${t} XP (you can't buy this).`, (t, n) => `${n} XP de ${t} (no se puede comprar).`],
+        rewardsLine: [(xp, c) => `Rewards: up to ${xp} XP and ${c} coins`, (xp, c) => `Recompensas: hasta ${xp} XP y ${c} monedas`],
+        questionsLine: [(n) => `${n} questions`, (n) => `${n} preguntas`],
+        gateLocked: ['Gate locked', 'Puerta cerrada'],
+        gateOpen: ['Gate open', 'Puerta abierta'],
+        regionalBoss: ['Regional boss', 'Jefe regional'],
+        crossBoss: ['Roaming boss', 'Jefe errante'],
+        bossNotYet: [(t, a, b) => `The ${t} regional boss appears when you complete groups ${a} to ${b}.`, (t, a, b) => `El jefe regional de ${t} aparece al completar los grupos ${a} a ${b}.`],
+        bossDefeated: ['Defeated', 'Derrotado'],
+        bossWaiting: ['Waiting for you', 'Te espera'],
+        bossRules: [(n, s, lives) => `Answer ${n} questions before the time runs out (${s} seconds). You have ${lives} lives. Missed questions come back. Optional: use items from your bag.`, (n, s, lives) => `Responde ${n} preguntas antes de que se acabe el tiempo (${s} segundos). Tienes ${lives} vidas. Las preguntas falladas vuelven. Opcional: usa objetos de tu bolsa.`],
+        bossWhyRegional: [(t, a, b) => `It appeared because you completed ${t} groups ${a} to ${b}. It only asks about those five groups.`, (t, a, b) => `Ha aparecido porque completaste los grupos ${a} a ${b} de ${t}. Solo pregunta sobre esos cinco grupos.`],
+        bossWhyCross: [(g, n) => `It appeared because you completed Group ${g} in ${n} extra tenses. It mixes every tense you have finished for that group.`, (g, n) => `Ha aparecido porque completaste el grupo ${g} en ${n} tiempos extra. Mezcla todos los tiempos que has terminado de ese grupo.`],
+        bossVerbs: ['Verbs tested', 'Verbos evaluados'],
+        bossTenses: ['Tenses included', 'Tiempos incluidos'],
+        bossNever: ['Bosses are optional. You never need to beat one to keep progressing.', 'Los jefes son opcionales. Nunca necesitas vencer a uno para seguir avanzando.'],
+        noEncounters: ['No encounters yet. Complete five groups of one tense for a regional boss, or three extra tenses of one group for a roaming boss.', 'Aún no hay encuentros. Completa cinco grupos de un tiempo para un jefe regional, o tres tiempos extra de un grupo para un jefe errante.'],
+        group: ['Group', 'Grupo'],
+        // shop / profile
+        shopTitle: ['Shop & profile', 'Tienda y perfil'],
+        yourTitle: ['Your title', 'Tu título'],
+        coinsLabel: ['Coins', 'Monedas'],
+        keysLabel: ['Keys', 'Llaves'],
+        tenseRanks: ['Tense ranks', 'Rangos por tiempo'],
+        bag: ['Bag', 'Bolsa'],
+        buy: ['Buy', 'Comprar'],
+        owned: [(n) => `Owned: ${n}`, (n) => `Tienes: ${n}`],
+        cantAfford: ['Not enough coins', 'Monedas insuficientes'],
+        bought: [(n) => `Bought: ${n}`, (n) => `Comprado: ${n}`],
+        itemsOptional: ['Items are optional. You can always progress without buying anything.', 'Los objetos son opcionales. Siempre puedes avanzar sin comprar nada.'],
+        used: [(n) => `Used: ${n}`, (n) => `Usado: ${n}`],
+        xpTo: [(n, r) => `${n} XP to ${r}`, (n, r) => `${n} XP para ${r}`],
+        maxRank: ['Top rank', 'Rango máximo'],
+        verbsDone: [(a, b) => `${a} / ${b} groups`, (a, b) => `${a} / ${b} grupos`],
+      };
+      const chs = (key, ...a) => {
+        const e = CH_S[key];
+        if (!e) return key;
+        const v = e[settings.lang === 'es' ? 1 : 0];
+        return typeof v === 'function' ? v(...a) : v;
+      };
+      const chName = (o) => (settings.lang === 'es' ? o.es : o.en);
 
       // ---- Challenge screen ----
       const chEl = {
@@ -12548,6 +12833,10 @@
         back: document.getElementById('ch-back'),
         lives: document.getElementById('ch-lives'),
         streak: document.getElementById('ch-streak'),
+        coins: document.getElementById('ch-coins'),
+        timer: document.getElementById('ch-timer'),
+        items: document.getElementById('ch-items'),
+        tip: document.getElementById('ch-tip'),
         fill: document.getElementById('ch-bar-fill'),
         bar: document.getElementById('ch-bar'),
         count: document.getElementById('ch-count'),
@@ -12559,41 +12848,94 @@
         play: document.getElementById('ch-play'),
         end: document.getElementById('ch-end'),
       };
-      const chState = { session: null, meta: null, token: 0, timer: null, locked: true };
+      const chState = { session: null, meta: null, token: 0, timer: null, tick: null, deadline: 0, startedAt: 0, locked: true, nextMeta: null };
       const CH_HEART =
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.6 5 6 5c2 0 3.4 1.1 4 2.2h4c.6-1.1 2-2.2 4-2.2 3.4 0 5.1 3.4 3.6 6.8C19.5 16.4 12 21 12 21z"/></svg>';
       const CH_PRAISE = ['Correct!', 'Great!', 'Nice one!', 'Spot on!'];
+      const chBoss = () => !!(chState.meta && chState.meta.mode === 'boss');
 
-      // meta: { title, makeSession() -> {items, pool, fallback}, next() -> meta | null, summary(session) -> [lines],
-      //         onCorrect(item), onWrong(item), onFinish(session) }
+      // meta: { title, mode, seconds, returnTo, tutorial, makeSession() -> {items, pool, fallback},
+      //         next() -> meta | null, onCorrect(item), onFinish(session, won, info), result }
       function chStart(meta) {
         clearTimeout(chState.timer);
+        clearInterval(chState.tick);
         chState.token++;
         chState.meta = meta;
+        meta.result = null;
         const made = meta.makeSession();
-        chState.session = CH.createSession(made.items, made.pool, {
-          fallback: made.fallback,
-          onCorrect: meta.onCorrect,
-          onWrong: meta.onWrong,
-        });
+        chState.session = CH.createSession(made.items, made.pool, { fallback: made.fallback, onCorrect: meta.onCorrect, onWrong: meta.onWrong }, { mode: meta.mode || 'normal' });
+        chState.startedAt = Date.now();
+        if (chBoss()) {
+          chState.deadline = Date.now() + meta.seconds * 1000;
+          chState.tick = setInterval(chTick, 250);
+        }
         chEl.end.hidden = true;
         chEl.play.hidden = false;
+        chEl.tip.hidden = true;
         showScreen('challenge');
         chRenderHud();
         chAsk();
+        if (meta.tutorial) chTip('tipAnswer');
+      }
+      const chClock = (ms) => {
+        const t = Math.max(0, Math.ceil(ms / 1000));
+        return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
+      };
+      function chTick() {
+        const s = chState.session;
+        if (!s || s.status !== 'playing') return;
+        const left = chState.deadline - Date.now();
+        chEl.timer.textContent = `\u23F1 ${chClock(left)}`;
+        chEl.timer.classList.toggle('is-low', left <= 15000);
+        if (left <= 0) {
+          s.status = 'timeout';
+          chState.locked = true;
+          chFinish();
+        }
       }
       function chRenderHud() {
         const s = chState.session;
         chEl.lives.innerHTML = Array.from({ length: CH.LIVES }, (_, i) =>
           `<span class="ch-heart${i < s.lives ? '' : ' is-lost'}">${CH_HEART}</span>`,
         ).join('');
-        chEl.lives.setAttribute('aria-label', `${s.lives} lives left`);
+        chEl.lives.setAttribute('aria-label', `${s.lives} / ${CH.LIVES}`);
         chEl.streak.textContent = `\uD83D\uDD25 ${s.streak}`;
         chEl.streak.classList.toggle('is-hot', s.streak >= 5);
+        chEl.coins.textContent = `\uD83E\uDE99 ${chCoins()}`;
+        const boss = chBoss();
+        chEl.timer.hidden = !boss;
+        if (boss) chEl.timer.textContent = `\u23F1 ${chClock(chState.deadline - Date.now())}`;
         const pct = s.total ? (s.done.size / s.total) * 100 : 0;
         chEl.fill.style.width = `${pct}%`;
         chEl.bar.setAttribute('aria-valuenow', String(Math.round(pct)));
         chEl.count.textContent = `${s.done.size} / ${s.total}`;
+        chRenderItems();
+      }
+      function chRenderItems() {
+        const s = chState.session;
+        const q = s && s.q;
+        const live = s && s.status === 'playing' && !chState.locked;
+        chEl.items.innerHTML = CH_ITEM_ORDER.filter((id) => id !== 'time' || chBoss())
+          .map((id) => {
+            const it = CH_ECON.items[id];
+            const n = chInv(id);
+            let ok = live && n > 0;
+            if (id === 'potion') ok = ok && s.lives < CH.LIVES;
+            if (id === 'elimination') ok = ok && q && !q.eliminated && !q.answered;
+            if (id === 'skip') ok = ok && q && !q.answered;
+            const name = settings.lang === 'es' ? it.es : it.en;
+            const desc = settings.lang === 'es' ? it.descEs : it.descEn;
+            return `<button type="button" class="ch-item" data-item="${id}" title="${escapeHtml(name + ': ' + desc)}" aria-label="${escapeHtml(name)} (${n})"${ok ? '' : ' disabled'}><span class="ch-item-icon" aria-hidden="true">${it.icon}</span><span class="ch-item-count">${n}</span></button>`;
+          })
+          .join('');
+      }
+      function chTip(id) {
+        const m = chState.meta;
+        if (!m || !m.tutorial || chData.tips[id]) return;
+        chData.tips[id] = true;
+        chSave();
+        chEl.tip.innerHTML = `<p>${escapeHtml(chs(id))}</p><button type="button" class="secondary-button" data-tip-close>${escapeHtml(chs('gotIt'))}</button>`;
+        chEl.tip.hidden = false;
       }
       function chAsk() {
         const s = chState.session;
@@ -12611,9 +12953,10 @@
         chEl.answers.innerHTML = q.options
           .map(
             (o, i) =>
-              `<button type="button" class="ch-answer" data-i="${i}" data-no-i18n><span class="ch-key" aria-hidden="true">${i + 1}</span><span class="ch-text" lang="${q.dir === 'en2es' ? 'es' : 'en'}">${escapeHtml(CH.cap(o.text))}</span></button>`,
+              `<button type="button" class="ch-answer${o.removed ? ' is-removed' : ''}" data-i="${i}"${o.removed ? ' disabled' : ''} data-no-i18n><span class="ch-key" aria-hidden="true">${i + 1}</span><span class="ch-text" lang="${q.dir === 'en2es' ? 'es' : 'en'}">${escapeHtml(CH.cap(o.text))}</span></button>`,
           )
           .join('');
+        chRenderItems();
         // Drop focus on a new question so a stray key press can't re-trigger the last button.
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       }
@@ -12630,7 +12973,10 @@
         chEl.feedback.textContent = res.correct ? CH_PRAISE[Math.floor(Math.random() * CH_PRAISE.length)] : 'Not quite';
         chEl.feedback.className = `ch-feedback ${res.correct ? 'is-good' : 'is-bad'}`;
         chRenderHud();
-        if (res.milestone) chMilestone(res.milestone);
+        if (res.milestone) chCelebrate(res.milestone);
+        if (!res.correct) chTip('tipLives');
+        else if (s.done.size === 3) chTip('tipProgress');
+        if (s.streak === 3) chTip('tipStreak');
         const token = chState.token;
         clearTimeout(chState.timer);
         chState.timer = setTimeout(
@@ -12642,9 +12988,63 @@
           res.correct ? CH.FEEDBACK_MS.correct : CH.FEEDBACK_MS.wrong,
         );
       }
-      // Celebrations are added in a later stage; this is the hook they plug into.
-      function chMilestone(streak) {
-        if (typeof chCelebrate === 'function') chCelebrate(streak);
+      // Shop items during a question. None of them can touch the correct answer or award mastery.
+      function chUseItem(id) {
+        const s = chState.session;
+        if (!s || chState.locked || s.status !== 'playing' || chInv(id) < 1) return;
+        let ok = false;
+        if (id === 'potion') ok = CH.heal(s);
+        else if (id === 'elimination') ok = CH.eliminate(s);
+        else if (id === 'skip') ok = CH.skip(s);
+        else if (id === 'time' && chBoss()) {
+          chState.deadline += CH_ECON.items.time.seconds * 1000;
+          ok = true;
+        }
+        if (!ok) return;
+        chConsume(id);
+        const it = CH_ECON.items[id];
+        chEl.feedback.textContent = chs('used', settings.lang === 'es' ? it.es : it.en);
+        chEl.feedback.className = 'ch-feedback is-good';
+        if (id === 'skip') {
+          chRenderHud();
+          if (s.status === 'playing') chAsk();
+          else chFinish();
+          return;
+        }
+        if (id === 'elimination') chEl.answers.querySelectorAll('.ch-answer').forEach((b, i) => s.q.options[i].removed && ((b.disabled = true), b.classList.add('is-removed')));
+        chRenderHud();
+      }
+      // Streak celebration: confetti from both sides, sparkles, a short message. Skipped motion for reduced-motion.
+      function chCelebrate(streak) {
+        const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const layer = document.createElement('div');
+        layer.className = 'ch-celebrate';
+        layer.setAttribute('aria-hidden', 'true');
+        if (!reduce) {
+          const hues = [0, 35, 55, 130, 200, 270, 320];
+          for (let side = 0; side < 2; side++)
+            for (let i = 0; i < 16; i++) {
+              const p = document.createElement('span');
+              p.className = `ch-piece ${side ? 'from-right' : 'from-left'}`;
+              const dir = side ? -1 : 1;
+              p.style.cssText = `--dx:${dir * (10 + Math.random() * 40)}vw;--sway:${dir * (4 + Math.random() * 10)}vw;--rot:${Math.round(Math.random() * 720 - 360)}deg;--d:${(Math.random() * 0.5).toFixed(2)}s;--t:${(1.8 + Math.random() * 1.2).toFixed(2)}s;--top:${Math.round(Math.random() * 25)}vh;background:hsl(${hues[i % hues.length]} 85% 58%)`;
+              layer.appendChild(p);
+            }
+          for (let i = 0; i < 10; i++) {
+            const sp = document.createElement('span');
+            sp.className = 'ch-spark';
+            sp.textContent = '\u2728';
+            sp.style.cssText = `left:${Math.round(8 + Math.random() * 84)}%;top:${Math.round(10 + Math.random() * 55)}%;--d:${(Math.random() * 0.9).toFixed(2)}s`;
+            layer.appendChild(sp);
+          }
+        }
+        const msg = document.createElement('div');
+        msg.className = 'ch-toast';
+        msg.setAttribute('role', 'status');
+        msg.textContent = chs('streak' + streak);
+        layer.appendChild(msg);
+        document.body.appendChild(layer);
+        setTimeout(() => layer.remove(), 3200);
       }
       function chStat(label, value) {
         return `<div class="ch-stat"><span class="ch-stat-value">${value}</span><span class="ch-stat-label">${label}</span></div>`;
@@ -12654,41 +13054,87 @@
         const meta = chState.meta;
         chState.locked = true;
         clearTimeout(chState.timer);
+        clearInterval(chState.tick);
         chEl.play.hidden = true;
         chEl.end.hidden = false;
+        const boss = chBoss();
         const won = s.status === 'won';
+        const timeout = s.status === 'timeout';
         const pct = s.total ? Math.round((s.done.size / s.total) * 100) : 100;
-        if (meta.onFinish) meta.onFinish(s, won); // saves the star before the summary reads it
-        const notes = (meta.summary ? meta.summary(s, won) : []).map((t) => `<p class="ch-note">${t}</p>`).join('');
-        const next = won && meta.next ? meta.next() : null;
+        const elapsed = Math.round((Date.now() - chState.startedAt) / 1000);
+        const left = boss ? Math.max(0, Math.round((chState.deadline - Date.now()) / 1000)) : 0;
+        if (meta.onFinish) meta.onFinish(s, won, { timeout, secondsLeft: left, secondsTaken: elapsed }); // saves progress before the summary reads it
+        const r = meta.result || {};
+        const line = (label, value) => `<p class="ch-reward"><span>${label}</span><strong>${value}</strong></p>`;
+        const rewards = [];
+        if (r.xp) rewards.push(line(chs('xpEarned'), `+${r.xp}`));
+        if (r.coins) rewards.push(line(chs('coinsEarned'), `\uD83E\uDE99 +${r.coins}`));
+        if (r.keys && r.keys.length) rewards.push(line(`\uD83D\uDD11 ${chs('keysEarned')}`, escapeHtml(r.keys.join(', '))));
+        if (r.unlocked && r.unlocked.length) rewards.push(line(chs('newlyUnlocked'), escapeHtml(r.unlocked.join(', '))));
+        if (r.bosses && r.bosses.length) rewards.push(line(`\uD83C\uDFF0 ${chs('newEncounter')}`, r.bosses.length));
+        const notes = [];
+        if (!boss && r.progress) {
+          if (r.complete) notes.push(meta.deck === 'verbs' ? chs('groupComplete') : 'Category complete!');
+          else if (won) notes.push(meta.deck === 'verbs' ? chs('groupProgress', r.progress.done, r.progress.total) : `Category progress: ${r.progress.done} / ${r.progress.total} questions answered correctly.`);
+          if (r.mastered) notes.push(chs('mastered'));
+        }
+        (r.notes || []).forEach((n) => notes.push(n));
+        if (meta.tutorial && won && !chData.tips.tipGroups) {
+          chData.tips.tipGroups = true;
+          chSave();
+          notes.push(chs('tipGroups'));
+        }
+        const next = won && !boss && meta.next ? meta.next() : null;
         chState.nextMeta = next;
+        const heading = boss ? (won ? chs('bossVictory') : timeout ? chs('timeUp') : chs('bossDefeat')) : won ? 'Session complete!' : 'Game over';
+        const icon = boss ? (won ? '\uD83C\uDFC6' : timeout ? '\u231B' : '\uD83D\uDC80') : won ? '\uD83C\uDF89' : '\uD83D\uDC94';
+        const backLabel = meta.returnTo === 'map' ? chs('backToMap') : chs('backToPath');
+        const stats = [chStat('Questions completed', `${s.done.size} / ${s.total}`), chStat('Incorrect attempts', s.wrong), chStat('Best streak', s.best), chStat(boss ? (won ? chs('timeLeft') : chs('timeTaken')) : 'Session completion', boss ? chClock((won ? left : elapsed) * 1000) : `${pct}%`)];
+        if (!boss || won) stats.splice(3, 0, chStat(chs('livesLeft'), `${s.lives} / ${CH.LIVES}`));
         chEl.end.innerHTML =
-          `<div class="ch-end-icon" aria-hidden="true">${won ? '\uD83C\uDF89' : '\uD83D\uDC94'}</div>` +
-          `<h2>${won ? 'Session complete!' : 'Game over'}</h2>` +
-          (won ? '' : '<p class="ch-note">You ran out of lives. Your earlier progress is safe.</p>') +
-          `<div class="ch-stats">${chStat('Questions completed', `${s.done.size} / ${s.total}`)}${chStat('Incorrect attempts', s.wrong)}${chStat('Best streak', s.best)}${chStat('Session completion', `${pct}%`)}</div>` +
+          `<div class="ch-end-icon" aria-hidden="true">${icon}</div>` +
+          `<h2 data-no-i18n>${escapeHtml(heading === 'Session complete!' || heading === 'Game over' ? tr(heading) : heading)}</h2>` +
+          (won || timeout ? '' : `<p class="ch-note">${escapeHtml(tr('You ran out of lives. Your earlier progress is safe.'))}</p>`) +
+          `<div class="ch-stats">${stats.join('')}</div>` +
           `<p class="ch-where" data-no-i18n>${escapeHtml(meta.title || '')}</p>` +
-          notes +
+          (rewards.length ? `<div class="ch-rewards">${rewards.join('')}</div>` : '') +
+          notes.map((t) => `<p class="ch-note">${escapeHtml(tr(t))}</p>`).join('') +
           `<div class="ch-end-actions">` +
-          (next ? `<button type="button" class="primary-button" data-act="next">Continue</button>` : '') +
-          `<button type="button" class="${next ? 'secondary-button' : 'primary-button'}" data-act="again">${won ? 'Replay' : 'Restart session'}</button>` +
-          `<button type="button" class="secondary-button" data-act="exit">Back to pathway</button>` +
+          (next ? `<button type="button" class="primary-button" data-act="next">${escapeHtml(chs('continueNext'))}</button>` : '') +
+          `<button type="button" class="${next ? 'secondary-button' : 'primary-button'}" data-act="again">${escapeHtml(boss ? chs('retry') : won ? chs('replay') : chs('restart'))}</button>` +
+          `<button type="button" class="secondary-button" data-act="exit">${escapeHtml(backLabel)}</button>` +
           `</div>`;
         chEl.end.querySelector('button').focus();
       }
+      // Existing interface strings (translated by the page-wide dictionary) used in generated text.
+      const tr = (s) => (settings.lang === 'es' && typeof UI_ES !== 'undefined' && UI_ES[s]) || (settings.lang === 'es' && typeof uiTranslate === 'function' && uiTranslate(s)) || s;
       function chExit() {
         clearTimeout(chState.timer);
+        clearInterval(chState.tick);
         chState.token++;
         chState.locked = true;
+        const rt = (chState.meta && chState.meta.returnTo) || 'path';
         chState.session = null;
         showScreen('setup');
-        renderChPath();
-        showSetupStep(el.stepChPath);
+        if (rt === 'map') {
+          renderChMap();
+          showSetupStep(el.stepChMap);
+        } else {
+          renderChPath();
+          showSetupStep(el.stepChPath);
+        }
       }
       chEl.back.addEventListener('click', chExit);
       chEl.answers.addEventListener('click', (e) => {
         const b = e.target.closest('.ch-answer');
-        if (b) chChoose(Number(b.dataset.i));
+        if (b && !b.disabled) chChoose(Number(b.dataset.i));
+      });
+      chEl.items.addEventListener('click', (e) => {
+        const b = e.target.closest('.ch-item');
+        if (b && !b.disabled) chUseItem(b.dataset.item);
+      });
+      chEl.tip.addEventListener('click', (e) => {
+        if (e.target.closest('[data-tip-close]')) chEl.tip.hidden = true;
       });
       chEl.end.addEventListener('click', (e) => {
         const b = e.target.closest('button[data-act]');
@@ -12705,13 +13151,7 @@
         }
       });
 
-
-      // ---- Challenge progress, ordering and pathways ----
-      // Challenge progress lives under its own key and never touches Flashcards scores.
-      const CH_STORE = 'spanish-flashcards:challenge';
-      const CH_VERSION = 1;
-      const CH_SESSION_MAX = 15; // no session ever has more than 15 questions
-      const CH_LEVEL_SIZE = 4;
+      // ---- Challenge ordering of words ----
       // Most useful first (everyday Spain Spanish). Categories not listed keep their
       // existing order after these, so added / renamed categories still appear.
       const CH_ORDER = {
@@ -12726,39 +13166,11 @@
         verbs: { icon: '\u26A1', label: 'Verbs', stage: 'Stage' },
       };
 
-      // ---- Verb pathway: frequency-ranked groups of five, infinitive + conjugation tracks ----
+
+      // ---- Verbs: frequency order, English prompts, conjugation questions ----
       const CH_VERB_GROUP = 5;
-      // Verb groups: infinitives are 2 rounds of 5 questions (2 stars), every tense is 3 rounds of 10 (3 stars).
-      const CH_INF_STARS = 2;
-      const CH_INF_ROUND = 5;
-      const CH_CONJ_STARS = 3;
-      const CH_CONJ_ROUND = 10;
       // Most frequent first (Spain Spanish, everyday use). Verbs not listed follow in app order.
       const CH_VERB_RANK = ['ser', 'estar', 'haber', 'tener', 'hacer', 'poder', 'decir', 'ir', 'ver', 'dar', 'saber', 'querer', 'llegar', 'pasar', 'poner', 'parecer', 'creer', 'hablar', 'llevar', 'dejar', 'seguir', 'encontrar', 'llamar', 'venir', 'pensar', 'salir', 'volver', 'tomar', 'conocer', 'vivir', 'sentir', 'mirar', 'empezar', 'esperar', 'buscar', 'entrar', 'trabajar', 'escribir', 'perder', 'entender', 'pedir', 'recibir', 'recordar', 'terminar', 'permitir', 'aparecer', 'conseguir', 'servir', 'sacar', 'necesitar', 'mantener', 'leer', 'caer', 'cambiar', 'abrir', 'considerar', 'oír', 'convertirse', 'ganar', 'traer', 'morir', 'explicar', 'preguntar', 'tocar', 'estudiar', 'alcanzar', 'nacer', 'correr', 'pagar', 'ayudar', 'gustar', 'jugar', 'escuchar', 'ofrecer', 'levantar', 'intentar', 'usar', 'decidir', 'repetir', 'olvidar', 'comer', 'mostrar', 'enseñar', 'aprender', 'cortar', 'beber', 'vivir', 'cerrar', 'continuar', 'preferir', 'significar', 'responder', 'viajar', 'comprar', 'visitar', 'caminar', 'bailar', 'cantar', 'practicar', 'preparar', 'limpiar', 'compartir', 'descansar', 'dormir', 'andar', 'cocinar', 'romper'];
-      // Tracks. `unit` = what one question asks for.
-      const CH_VERB_TRACKS = {
-        inf: { label: 'Infinitives', emoji: '\uD83D\uDCD8' },
-        presente: { label: 'Presente', emoji: '\u2600\uFE0F' },
-        preterito: { label: 'Pret\u00e9rito', emoji: '\u23EA' },
-        futuro: { label: 'Futuro', emoji: '\uD83D\uDD2E' },
-        imperfecto: { label: 'Imperfecto', emoji: '\uD83D\uDD70\uFE0F' },
-        condicional: { label: 'Condicional', emoji: '\uD83E\uDD14' },
-        imperativo: { label: 'Imperativo', emoji: '\uD83D\uDCE3' },
-        participio: { label: 'Participio', emoji: '\u2705' },
-        perfecto: { label: 'Perfecto', emoji: '\uD83D\uDCDC' },
-        proximo: { label: 'Futuro pr\u00f3ximo', emoji: '\uD83E\uDDED' },
-        gerundio: { label: 'Gerundio', emoji: '\uD83C\uDFC3' },
-      };
-      // Central progression config. A stage opens when every group of the stage before
-      // it is complete. Later stages are generated: one per verb group, adding the next
-      // group of every track that is not placed yet (so each track's groups stay in order).
-      // Order the tenses are introduced in (most useful for everyday Spanish first). Stages 1 to
-      // CH_VERB_FIRST_TENSE_LEVEL only teach infinitives and the present; new tenses start after that.
-      const CH_VERB_FIRST_TENSE_LEVEL = 4; // the first new tense appears at level 4, one new tense per level
-      const CH_VERB_LEVEL_MAX = 4; // no level has more than 4 groups to complete
-      const CH_VERB_LEVEL_MIN = 3; // levels are topped up to 3 groups while infinitive groups remain
-      const CH_VERB_INF_PATTERN = [2, 1, 2, 1, 1, 2]; // infinitive groups per level, repeating
-      const CH_VERB_TENSE_ORDER = ['participio', 'perfecto', 'preterito', 'proximo', 'imperfecto', 'futuro', 'gerundio', 'imperativo', 'condicional'];
       const CH_PERSONS = ['yo (I)', 't\u00fa (you, informal)', '\u00e9l / ella / usted (he / she / you, formal)', 'nosotros / nosotras (we)', 'vosotros / vosotras (you all, informal)', 'ellos / ellas / ustedes (they / you all, formal)'];
       const CH_IMP_PERSONS = ['t\u00fa (you, informal)', 'usted (you, formal)', 'nosotros / nosotras (let\u2019s)', 'vosotros / vosotras (you all, informal)', 'ustedes (you all, formal)'];
       const chForm = (f) => String(f).replace(/^\*/, '').replace(/-/g, '');
@@ -12841,9 +13253,9 @@
         const q = qual === 'temporal' ? 'temporary' : qual;
         const base = all((h) => h);
         if (track === 'participio') return [{ main: cap(all((h) => chEnForm(h, 'pp'))), tags: [q].filter(Boolean), pron: [] }];
-        if (track === 'imperativo') {
-          const neg = index >= 5;
-          const who = index % 5;
+        if (track === 'imperativo_aff' || track === 'imperativo_neg') {
+          const neg = track === 'imperativo_neg';
+          const who = index;
           const tags = [CH_EN_IMP_TAG[who], q].filter(Boolean);
           if (who === 2) return [{ main: (neg ? `Let\u2019s not ${base}` : `Let\u2019s ${base}`) + '!', tags: [q].filter(Boolean), pron: [] }];
           return [{ main: (neg ? `Don\u2019t ${base}` : cap(base)) + '!', tags, pron: [] }];
@@ -12882,16 +13294,12 @@
         if (track === 'perfecto') return CH_HABER.map((h, i) => [`${h} ${chForm(row[9])}`, CH_PERSONS[i]]);
         if (track === 'gerundio') return CH_ESTAR.map((h, i) => [`${h} ${chForm(row[8])}`, CH_PERSONS[i]]);
         if (track === 'proximo') return CH_IR.map((h, i) => [`${h} a ${row[0]}`, CH_PERSONS[i]]);
-        if (!t || !t[track]) return [];
-        if (track === 'imperativo') {
-          const out = [];
-          ['afirmativo', 'negativo'].forEach((mood) =>
-            t.imperativo[mood].forEach((f, i) =>
-              out.push([(mood === 'negativo' ? 'no ' : '') + chForm(f), `${mood} \u00b7 ${CH_IMP_PERSONS[i]}`]),
-            ),
-          );
-          return out;
+        if (track === 'imperativo_aff' || track === 'imperativo_neg') {
+          const mood = track === 'imperativo_aff' ? 'afirmativo' : 'negativo';
+          if (!t || !t.imperativo || !t.imperativo[mood]) return [];
+          return t.imperativo[mood].map((f, i) => [(mood === 'negativo' ? 'no ' : '') + chForm(f), CH_IMP_PERSONS[i]]);
         }
+        if (!t || !t[track]) return [];
         return t[track].map((f, i) => [chForm(f), CH_PERSONS[i]]);
       }
       const CH_PRONOUNS = [['yo'], ['t\u00fa'], ['\u00e9l', 'ella', 'usted'], ['nosotros', 'nosotras'], ['vosotros', 'vosotras'], ['ellos', 'ellas', 'ustedes']];
@@ -12922,12 +13330,12 @@
       // ever use those verbs, so nothing the learner has not met yet shows up as an option.
       function chConjItems(track, rows, peerForms, allowed) {
         const out = [];
-        const personTrack = ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional', 'perfecto', 'gerundio', 'proximo'].includes(track);
+        const personTrack = ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional', 'perfecto', 'gerundio'].includes(track);
         const peers = () => CH.shuffle(peerForms).filter((e) => allowed.has(e.row));
         rows.forEach((row) => {
           const forms = chVerbForms(track, row);
           const other = [];
-          ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional', 'participio', 'perfecto', 'gerundio', 'proximo'].forEach((tr) => {
+          ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional', 'perfecto', 'gerundio'].forEach((tr) => {
             if (tr !== track) chVerbForms(tr, row).forEach((f) => other.push(f[0]));
           });
           forms.forEach(([text, who], i) => {
@@ -12947,9 +13355,9 @@
                 const c = o.map((e) => { const j = (i + 1 + Math.floor(Math.random() * 5)) % 6; return e.forms[j] ? `${chPick(CH_PRONOUNS[j])} ${e.forms[j][0]}` : null; }).filter(Boolean);
                 return { prompt: v.main, tags: v.tags, correct, wrong: chMix(correct, a, b, c) };
               };
-            } else if (track === 'imperativo') {
-              const neg = i >= 5;
-              const mood = neg ? [5, 10] : [0, 5];
+            } else if (track === 'imperativo_aff' || track === 'imperativo_neg') {
+              const neg = track === 'imperativo_neg';
+              const mood = [0, 5];
               const sameMood = (list) => list.slice(mood[0], mood[1]);
               item.build = () => {
                 const v = variants[0];
@@ -12975,110 +13383,106 @@
         return out;
       }
 
-      function chVerbStageList(groupCount) {
-        const stages = [];
-        // Conjugation groups in teaching order: group 1 of every tense, then group 2 of every tense...
-        const queue = [];
-        for (let g = 1; g <= groupCount; g++) ['presente'].concat(CH_VERB_TENSE_ORDER).forEach((tr) => queue.push([tr, g]));
-        const placedGroups = {}; // tense -> groups placed so far
-        const placedAt = {}; // "tense:group" -> stage index
-        let nextInf = 1;
-        for (let guard = 0; (nextInf <= groupCount || queue.length) && guard < 1000; guard++) {
-          const level = stages.length + 1;
-          const stage = [];
-          const addInf = (n) => {
-            for (let k = 0; k < n && nextInf <= groupCount && stage.length < CH_VERB_LEVEL_MAX; k++) stage.push(['inf', nextInf++]);
-          };
-          // A mix of infinitive and conjugation groups; how many infinitive groups varies by level.
-          addInf(CH_VERB_INF_PATTERN[(level - 1) % CH_VERB_INF_PATTERN.length]);
-          let opened = false; // at most one brand-new tense per level
-          for (let i = 0; i < queue.length && stage.length < CH_VERB_LEVEL_MAX; ) {
-            const [tr, g] = queue[i];
-            const sequential = (placedGroups[tr] || 0) === g - 1 && (g === 1 || placedAt[`${tr}:${g - 1}`] < stages.length);
-            const verbsSeen = g < nextInf; // infinitive group g has been placed
-            const tenseOpen = tr === 'presente' || level >= CH_VERB_FIRST_TENSE_LEVEL;
-            if (sequential && verbsSeen && tenseOpen && !(g === 1 && opened)) {
-              if (g === 1) opened = true;
-              stage.push(queue.splice(i, 1)[0]);
-              placedGroups[tr] = g;
-              placedAt[`${tr}:${g}`] = stages.length;
-            } else i++;
-          }
-          // Not enough conjugation groups available yet: top the level up with infinitives.
-          addInf(CH_VERB_LEVEL_MIN - stage.length);
-          if (stage.length) stages.push(stage);
-          else if (!queue.length) break;
-          else stages.push([]); // nothing can open until an earlier level is finished; dropped below
-        }
-        return stages.filter((st) => st.length);
-      }
-      // Stage list with each node's questions; nodes without any questions (e.g. no
-      // imperative for any verb of the group) are dropped.
-      let chVerbCache = null;
-      function chVerbNodes() {
-        const rows = chVerbRows();
-        const sig = rows.map((r) => r[0]).join();
-        if (chVerbCache && chVerbCache.sig === sig) return chVerbCache.nodes;
-        const peerCache = {};
-        const peersOf = (track) =>
-          peerCache[track] || (peerCache[track] = rows.map((r) => ({ row: r[0], forms: chVerbForms(track, r) })));
-        const nodes = chVerbNodesBuild(rows, peersOf);
-        chVerbCache = { sig, nodes };
-        return nodes;
-      }
-      function chVerbNodesBuild(rows, peersOf) {
-        // Two verbs can share an English meaning ("to walk": andar / caminar). When a prompt
-        // would be identical for different Spanish answers, the infinitive is added as a hint.
-        const seen = {};
-        const clashing = new Set();
-        ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional', 'imperativo', 'participio', 'perfecto', 'gerundio', 'proximo'].forEach((tr) =>
-          rows.forEach((r) => {
-            chVerbForms(tr, r).forEach((f, i) => {
-              const v0 = chEnglish(tr, r, i)[0];
-              const key = `${tr}|${v0.main}|${v0.tags.join()}`;
-              if (seen[key] && seen[key] !== r[0]) clashing.add(key);
-              else seen[key] = r[0];
-            });
-          }),
-        );
-        const clash = (track, v) => clashing.has(`${track}|${v.main}|${v.tags.join()}`);
-        const groupCount = Math.ceil(rows.length / CH_VERB_GROUP);
-        const all = chInfItems(rows);
-        return chVerbStageList(groupCount)
-          .map((stage, si) =>
-            stage
-              .map(([track, g]) => {
-                const group = rows.slice((g - 1) * CH_VERB_GROUP, g * CH_VERB_GROUP);
-                const upto = new Set(rows.slice(0, g * CH_VERB_GROUP).map((r) => r[0]));
-                if (!group.length) return null;
-                const items = track === 'inf' ? chInfItems(group) : chConjItems(track, group, peersOf(track), upto);
-                if (track !== 'inf') items.forEach((it) => clash(track, it.enVariants[0]) && it.enVariants.forEach((v) => v.tags.push(it.inf)));
-                if (!items.length) return null;
-                const name = CH_VERB_TRACKS[track].label;
-                return {
-                  key: `${track}:${g}`,
-                  title: `${name} ${g}`,
-                  emoji: CH_VERB_TRACKS[track].emoji,
-                  sub: group.map((r) => r[0]).join(' \u00b7 '),
-                  items,
-                  stars: track === 'inf' ? CH_INF_STARS : CH_CONJ_STARS,
-                  round: track === 'inf' ? CH_INF_ROUND : CH_CONJ_ROUND,
-                  pool: track === 'inf' ? chInfItems(rows.slice(0, g * CH_VERB_GROUP)) : [],
-                  stage: si,
-                };
-              })
-              .filter(Boolean),
-          )
-          .filter((st) => st.length);
-      }
+
+      // =========================================================================
+      // Progression data. Rules live here as data; the map only draws what these say.
+      // =========================================================================
+      const CH_PROG = {
+        groupSize: 5,
+        tutorialGroups: 5, // groups 2-5 of the foundation branches open with the first Foundation Key
+        regionalEvery: 5, // a regional boss appears after this many completed groups in a tense
+        crossEvery: 3, // a roaming boss appears after this many extra tenses of one group
+        sequential: true, // group N of a dependent tense also needs group N-1 of the same tense
+        order: ['inf', 'presente', 'progresivo', 'preterito', 'futuro', 'perfecto', 'imperfecto', 'condicional', 'imperativo_aff', 'imperativo_neg'],
+        // kind: 'form' | 'tense' | 'mood' (infinitive and gerund are verb forms, not tenses).
+        tenses: {
+          inf: { en: 'Infinitive', es: 'Infinitivo', kind: 'form', track: 'inf', foundation: true, emoji: '\uD83D\uDCD8', hue: 215, map: { col: 0, row: 0 }, region: { en: 'Infinitive Hills', es: 'Colinas del Infinitivo' }, deco: ['\u26F0\uFE0F', '\uD83C\uDF32', '\uD83C\uDFD5\uFE0F'] },
+          presente: { en: 'Present', es: 'Presente', kind: 'tense', track: 'presente', foundation: true, emoji: '\u2600\uFE0F', hue: 45, map: { col: 0, row: 1 }, region: { en: 'Present Meadows', es: 'Prados del Presente' }, deco: ['\uD83C\uDF3B', '\uD83C\uDF33', '\uD83D\uDC11'] },
+          progresivo: { en: 'Progressive', es: 'Progresivo', kind: 'form', track: 'gerundio', requiresKey: 'foundation', emoji: '\uD83C\uDFC3', hue: 175, map: { col: 1, row: 0 }, region: { en: 'Progressive Coast', es: 'Costa del Progresivo' }, deco: ['\uD83C\uDF0A', '\u26F5', '\uD83C\uDF34'] },
+          preterito: { en: 'Preterite', es: 'Pretérito', kind: 'tense', track: 'preterito', requiresKey: 'foundation', emoji: '\u23EA', hue: 25, map: { col: 1, row: 1 }, region: { en: 'Preterite Ruins', es: 'Ruinas del Pretérito' }, deco: ['\uD83C\uDFDB\uFE0F', '\uD83C\uDFFA', '\uD83C\uDF35'] },
+          futuro: { en: 'Future', es: 'Futuro', kind: 'tense', track: 'futuro', requiresKey: 'foundation', emoji: '\uD83D\uDD2E', hue: 270, map: { col: 1, row: 2 }, region: { en: 'Future Peaks', es: 'Cumbres del Futuro' }, deco: ['\uD83C\uDFD4\uFE0F', '\u2728', '\uD83C\uDF20'] },
+          perfecto: { en: 'Perfect', es: 'Perfecto', kind: 'tense', track: 'perfecto', requiresKey: 'preterito', emoji: '\uD83D\uDCDC', hue: 340, map: { col: 2, row: 1 }, region: { en: 'Perfect Isles', es: 'Islas del Perfecto' }, deco: ['\uD83C\uDFDD\uFE0F', '\uD83D\uDC1A', '\uD83C\uDF34'] },
+          imperfecto: { en: 'Imperfect', es: 'Imperfecto', kind: 'tense', track: 'imperfecto', requiresKey: 'preterito', emoji: '\uD83D\uDD70\uFE0F', hue: 95, map: { col: 3, row: 1 }, region: { en: 'Imperfect Marsh', es: 'Marisma del Imperfecto' }, deco: ['\uD83C\uDF3F', '\uD83D\uDC38', '\uD83C\uDF3E'] },
+          condicional: { en: 'Conditional', es: 'Condicional', kind: 'mood', track: 'condicional', requiresKey: 'futuro', emoji: '\uD83E\uDD14', hue: 300, map: { col: 2, row: 2 }, region: { en: 'Conditional Canyon', es: 'Cañón del Condicional' }, deco: ['\uD83C\uDFDC\uFE0F', '\uD83E\uDD82', '\uD83C\uDF35'] },
+          imperativo_aff: { en: 'Imperative (do it)', es: 'Imperativo afirmativo', kind: 'mood', track: 'imperativo_aff', requiresKey: 'progresivo', emoji: '\uD83D\uDCE3', hue: 5, map: { col: 2, row: 0 }, region: { en: 'Command Citadel', es: 'Ciudadela de las Órdenes' }, deco: ['\uD83C\uDFF0', '\uD83D\uDEE1\uFE0F', '\u2694\uFE0F'] },
+          imperativo_neg: { en: "Imperative (don't)", es: 'Imperativo negativo', kind: 'mood', track: 'imperativo_neg', requiresKey: 'progresivo', emoji: '\uD83D\uDEAB', hue: 235, map: { col: 3, row: 0 }, region: { en: 'Forbidden Forest', es: 'Bosque Prohibido' }, deco: ['\uD83C\uDF32', '\uD83E\uDEA8', '\uD83E\uDD89'] },
+        },
+        // Keys are earned by finishing group N of every tense in earnedBy. They are never spent.
+        keys: {
+          foundation: { en: 'Foundation Key', es: 'Llave de los cimientos', earnedBy: ['inf', 'presente'] },
+          preterito: { en: 'Preterite Key', es: 'Llave del pretérito', earnedBy: ['preterito'] },
+          futuro: { en: 'Future Key', es: 'Llave del futuro', earnedBy: ['futuro'] },
+          progresivo: { en: 'Progressive Key', es: 'Llave del progresivo', earnedBy: ['progresivo'] },
+        },
+        // Optional extra gates: { tense, group, requires: { tense, xp } }. XP never replaces a key.
+        xpGates: [],
+      };
+      // Rewards, prices, thresholds. All balance numbers are here.
+      const CH_ECON = {
+        xp: { firstCorrect: 10, repeat: 2, groupBonus: 50, regionalBoss: 60, crossBoss: 90 },
+        coins: { session: 10, perNewCorrect: 1, groupBonus: 25, regionalBoss: 100, crossBoss: 150, replayFactor: 0.25 },
+        boss: { regional: { questions: 15, seconds: 150 }, cross: { questions: 20, seconds: 200 } },
+        ranks: [
+          { xp: 0, en: 'Beginner', es: 'Principiante' },
+          { xp: 200, en: 'Apprentice', es: 'Aprendiz' },
+          { xp: 600, en: 'Adept', es: 'Experto' },
+          { xp: 1400, en: 'Expert', es: 'Especialista' },
+          { xp: 3000, en: 'Master', es: 'Maestro' },
+        ],
+        // Overall titles use groups and categories completed across the whole game.
+        titles: [
+          { min: 0, en: 'Traveller', es: 'Viajero' },
+          { min: 5, en: 'Explorer', es: 'Explorador' },
+          { min: 20, en: 'Adventurer', es: 'Aventurero' },
+          { min: 60, en: 'Veteran', es: 'Veterano' },
+          { min: 150, en: 'Hero', es: 'Héroe' },
+          { min: 300, en: 'Legend', es: 'Leyenda' },
+        ],
+        items: {
+          potion: { price: 30, icon: '\uD83E\uDDEA', en: 'Health potion', es: 'Poción de salud', descEn: 'Restores one life (never above three).', descEs: 'Recupera una vida (nunca más de tres).' },
+          elimination: { price: 40, icon: '\uD83E\uDE84', en: 'Elimination spell', es: 'Hechizo de eliminación', descEn: 'Removes two wrong answers from the current question.', descEs: 'Elimina dos respuestas incorrectas de la pregunta actual.' },
+          skip: { price: 25, icon: '\uD83D\uDCDC', en: 'Skip scroll', es: 'Pergamino de salto', descEn: 'Skips the current question. It does not count as answered correctly.', descEs: 'Salta la pregunta actual. No cuenta como acertada.' },
+          time: { price: 35, icon: '\u231B', en: 'Time extension', es: 'Prórroga de tiempo', seconds: 20, descEn: 'Adds 20 seconds in a boss encounter.', descEs: 'Añade 20 segundos en un encuentro con jefe.' },
+        },
+      };
+      const CH_ITEM_ORDER = ['potion', 'elimination', 'skip', 'time'];
+
+      // ---- Saved Challenge data (own key, versioned; never touches Flashcards data) ----
+      const CH_STORE = 'spanish-flashcards:challenge';
+      const CH_VERSION = 2;
+      const CH_SESSION_MAX = 20;
+      const CH_CONJ_SESSION_MAX = 25;
+      const CH_LEVEL_SIZE = 4;
       function chLoad() {
         let data = null;
         try {
           data = JSON.parse(localStorage.getItem(CH_STORE));
         } catch (e) {}
-        if (!data || typeof data !== 'object') data = {};
-        if (!data.decks || typeof data.decks !== 'object') data.decks = {};
-        if (!data.best || typeof data.best !== 'object') data.best = {};
+        if (!data || typeof data !== 'object' || Array.isArray(data)) data = {};
+        const obj = (k) => {
+          if (!data[k] || typeof data[k] !== 'object' || Array.isArray(data[k])) data[k] = {};
+        };
+        ['decks', 'best', 'keys', 'xp', 'inv', 'bosses', 'mastered', 'tips'].forEach(obj);
+        if (typeof data.coins !== 'number' || !isFinite(data.coins) || data.coins < 0) data.coins = 0;
+        // Migration 1 -> 2: stars are gone, the gerund branch is now "progresivo", and the
+        // two imperative moods are separate groups. Answers already given are kept.
+        if (!(data.version >= 2)) {
+          const v = data.decks.verbs;
+          if (v) {
+            delete v.stars;
+            if (v.done && typeof v.done === 'object') {
+              Object.keys(v.done).forEach((k) => {
+                if (/^gerundio:/.test(k)) {
+                  v.done[k.replace('gerundio:', 'progresivo:')] = v.done[k];
+                  delete v.done[k];
+                }
+              });
+            }
+          }
+        }
+        Object.keys(data.decks).forEach((d) => {
+          if (data.decks[d] && typeof data.decks[d] === 'object') delete data.decks[d].stars;
+        });
         data.version = CH_VERSION;
         return data;
       }
@@ -13089,13 +13493,267 @@
         } catch (e) {}
       }
       function chDoneSet(deck, key) {
-        const d = chData.decks[deck] || (chData.decks[deck] = { done: {} });
-        if (!d.done) d.done = {};
-        return d.done[key] || (d.done[key] = []);
+        const d = chData.decks[deck] || (chData.decks[deck] = {});
+        if (!d.done || typeof d.done !== 'object') d.done = {};
+        if (!Array.isArray(d.done[key])) d.done[key] = [];
+        return d.done[key];
       }
-      // Ordered category list of a deck, each with its unique questions.
+
+      // ---- Wallet, bag, XP, ranks, titles ----
+      const chCoins = () => chData.coins | 0;
+      const chInv = (id) => (chData.inv[id] | 0);
+      function chAddCoins(n) {
+        chData.coins = Math.max(0, chCoins() + Math.round(n));
+      }
+      function chBuy(id) {
+        const item = CH_ECON.items[id];
+        if (!item || chCoins() < item.price) return false;
+        chData.coins -= item.price;
+        chData.inv[id] = chInv(id) + 1;
+        chSave();
+        return true;
+      }
+      function chConsume(id) {
+        if (chInv(id) < 1) return false;
+        chData.inv[id] = chInv(id) - 1;
+        chSave();
+        return true;
+      }
+      const chXp = (tense) => chData.xp[tense] | 0;
+      function chRank(tense) {
+        const xp = chXp(tense);
+        const ranks = CH_ECON.ranks;
+        let i = 0;
+        ranks.forEach((r, k) => {
+          if (xp >= r.xp) i = k;
+        });
+        const next = ranks[i + 1] || null;
+        return { rank: ranks[i], next, xp, toNext: next ? next.xp - xp : 0, pct: next ? Math.round(((xp - ranks[i].xp) / (next.xp - ranks[i].xp)) * 100) : 100 };
+      }
+      function chTitle() {
+        const score = chCompletedCount();
+        let t = CH_ECON.titles[0];
+        CH_ECON.titles.forEach((x) => {
+          if (score >= x.min) t = x;
+        });
+        return t;
+      }
+
+      // ---- Verb groups as graph nodes ----
+      const chGroupCount = () => Math.ceil(chVerbRows().length / CH_PROG.groupSize);
+      let chNodeCache = { sig: '', nodes: {}, peers: {} };
+      function chNodeDef(tense, g) {
+        const rows = chVerbRows();
+        const sig = rows.map((r) => r[0]).join();
+        if (chNodeCache.sig !== sig) chNodeCache = { sig, nodes: {}, peers: {} };
+        const id = `${tense}:${g}`;
+        if (id in chNodeCache.nodes) return chNodeCache.nodes[id];
+        const cfg = CH_PROG.tenses[tense];
+        const group = rows.slice((g - 1) * CH_PROG.groupSize, g * CH_PROG.groupSize);
+        let def = null;
+        if (cfg && group.length) {
+          const track = cfg.track;
+          const upto = new Set(rows.slice(0, g * CH_PROG.groupSize).map((r) => r[0]));
+          const peersOf = (tr) => chNodeCache.peers[tr] || (chNodeCache.peers[tr] = rows.map((r) => ({ row: r[0], forms: chVerbForms(tr, r) })));
+          const items = track === 'inf' ? chInfItems(group) : chConjItems(track, group, peersOf(track), upto);
+          if (items.length)
+            def = {
+              id,
+              key: id,
+              tense,
+              group: g,
+              track,
+              emoji: cfg.emoji,
+              sub: group.map((r) => r[0]).join(' \u00b7 '),
+              items,
+              max: track === 'inf' ? CH_SESSION_MAX : CH_CONJ_SESSION_MAX,
+              pool: track === 'inf' ? chInfItems(rows.slice(0, g * CH_PROG.groupSize)) : [],
+            };
+        }
+        chNodeCache.nodes[id] = def;
+        return def;
+      }
+      const chNodeTitle = (def) => `${chName(CH_PROG.tenses[def.tense])} ${def.group}`;
+      function chNodeProgress(def) {
+        const done = new Set(chDoneSet('verbs', def.id));
+        const n = def.items.filter((i) => done.has(i.id)).length;
+        return { done: n, total: def.items.length, complete: n >= def.items.length && def.items.length > 0 };
+      }
+      // A group that does not exist (no verbs, or no forms for any verb) counts as finished.
+      function chGroupComplete(tense, g) {
+        const def = chNodeDef(tense, g);
+        return def ? chNodeProgress(def).complete : true;
+      }
+      function chKeyEarned(key, g) {
+        const k = CH_PROG.keys[key];
+        return !!k && g >= 1 && g <= chGroupCount() && k.earnedBy.every((t) => chGroupComplete(t, g));
+      }
+      // The requirements of a group, as data.
+      function chRequirements(tense, g) {
+        const cfg = CH_PROG.tenses[tense];
+        const req = [];
+        if (cfg.foundation) {
+          if (g > 1 && g <= CH_PROG.tutorialGroups) req.push({ type: 'key', key: 'foundation', group: 1 });
+          else if (g > CH_PROG.tutorialGroups) req.push({ type: 'group', tense, group: g - 1 });
+        } else {
+          req.push({ type: 'key', key: cfg.requiresKey, group: g });
+          if (g > 1 && CH_PROG.sequential) req.push({ type: 'group', tense, group: g - 1 });
+        }
+        CH_PROG.xpGates.forEach((x) => {
+          if (x.tense === tense && x.group <= g) req.push({ type: 'xp', tense: x.requires.tense, xp: x.requires.xp });
+        });
+        return req;
+      }
+      function chReqMet(r) {
+        if (r.type === 'key') return chKeyEarned(r.key, r.group);
+        if (r.type === 'group') return chGroupComplete(r.tense, r.group);
+        if (r.type === 'xp') return chXp(r.tense) >= r.xp;
+        return true;
+      }
+      function chNodeStatus(tense, g) {
+        const def = chNodeDef(tense, g);
+        if (!def) return { state: 'none' };
+        const progress = chNodeProgress(def);
+        const needs = chRequirements(tense, g).filter((r) => !chReqMet(r));
+        const state = progress.complete ? 'complete' : needs.length ? 'locked' : 'available';
+        return { state, needs, progress, def, mastered: progress.complete && !!chData.mastered[def.id] };
+      }
+      function chNeedText(r) {
+        if (r.type === 'key') {
+          const k = CH_PROG.keys[r.key];
+          const list = k.earnedBy.map((t) => `${chName(CH_PROG.tenses[t])} ${r.group}`).join(chs('group') === 'Grupo' ? ' y ' : ' and ');
+          return chs('needKey', chName(k), r.group, list);
+        }
+        if (r.type === 'group') return chs('needGroup', `${chName(CH_PROG.tenses[r.tense])} ${r.group}`);
+        return chs('needXp', chName(CH_PROG.tenses[r.tense]), r.xp);
+      }
+      function chAllNodes() {
+        const out = [];
+        for (let g = 1; g <= chGroupCount(); g++) CH_PROG.order.forEach((t) => chNodeDef(t, g) && out.push({ tense: t, group: g }));
+        return out;
+      }
+      function chCompletedCount() {
+        let n = 0;
+        chAllNodes().forEach((x) => chNodeProgress(chNodeDef(x.tense, x.group)).complete && n++);
+        ['nouns', 'adjectives', 'grammar'].forEach((d) => chCategories(d).forEach((c) => chCatProgress(d, c).complete && n++));
+        return n;
+      }
+      // First available, unfinished group (lowest group number, then branch order).
+      function chNextNode(exceptId) {
+        for (let g = 1; g <= chGroupCount(); g++)
+          for (const t of CH_PROG.order) {
+            if (`${t}:${g}` === exceptId) continue;
+            const st = chNodeStatus(t, g);
+            if (st.state === 'available') return { tense: t, group: g };
+          }
+        return null;
+      }
+
+      // ---- Boss encounters (derived from progress, never blocking) ----
+      function chBosses() {
+        const out = [];
+        const gc = chGroupCount();
+        const every = CH_PROG.regionalEvery;
+        CH_PROG.order.forEach((t) => {
+          for (let k = 1; (k - 1) * every < gc; k++) {
+            const from = (k - 1) * every + 1;
+            const to = Math.min(k * every, gc);
+            const groups = [];
+            for (let g = from; g <= to; g++) if (chNodeDef(t, g)) groups.push(g);
+            const appears = groups.length > 0 && groups.every((g) => chNodeProgress(chNodeDef(t, g)).complete);
+            const id = `reg:${t}:${k}`;
+            out.push({ id, type: 'regional', tense: t, k, from, to, groups, appears, defeated: !!(chData.bosses[id] && chData.bosses[id].defeated) });
+          }
+        });
+        for (let g = 1; g <= gc; g++) {
+          const done = CH_PROG.order.filter((t) => chNodeDef(t, g) && chNodeProgress(chNodeDef(t, g)).complete);
+          const extra = done.filter((t) => !CH_PROG.tenses[t].foundation);
+          const milestones = Math.floor(extra.length / CH_PROG.crossEvery);
+          for (let m = 1; m <= milestones; m++) {
+            const id = `cross:${g}:${m}`;
+            out.push({ id, type: 'cross', group: g, m, tenses: done, extra: extra.length, appears: true, defeated: !!(chData.bosses[id] && chData.bosses[id].defeated) });
+          }
+        }
+        return out;
+      }
+      const chBossesAvailable = () => chBosses().filter((b) => b.appears);
+      function chBossNodes(b) {
+        return b.type === 'regional' ? b.groups.map((g) => chNodeDef(b.tense, g)) : b.tenses.map((t) => chNodeDef(t, b.group));
+      }
+      function chBossVerbs(b) {
+        const rows = chVerbRows();
+        const gs = b.type === 'regional' ? b.groups : [b.group];
+        return gs.flatMap((g) => rows.slice((g - 1) * CH_PROG.groupSize, g * CH_PROG.groupSize).map((r) => r[0]));
+      }
+      // Questions only from groups the learner has finished, mixed across the eligible tenses.
+      function chBossItems(b) {
+        const cfg = CH_ECON.boss[b.type === 'regional' ? 'regional' : 'cross'];
+        const lists = chBossNodes(b).map((d) => CH.shuffle(d.items.slice()));
+        const picked = [];
+        for (let k = 0; picked.length < cfg.questions && lists.some((l) => l.length); k++)
+          lists.forEach((l) => {
+            if (picked.length < cfg.questions && l.length) picked.push(l.shift());
+          });
+        return picked;
+      }
+      function chBossPool(b) {
+        const rows = chVerbRows();
+        const maxG = Math.max(...(b.type === 'regional' ? b.groups : [b.group]));
+        return chInfItems(rows.slice(0, maxG * CH_PROG.groupSize));
+      }
+      function chOpenBoss(b) {
+        const cfg = CH_ECON.boss[b.type === 'regional' ? 'regional' : 'cross'];
+        const state = { before: null };
+        const tenses = b.type === 'regional' ? [b.tense] : b.tenses;
+        const meta = {
+          mode: 'boss',
+          bossId: b.id,
+          seconds: cfg.seconds,
+          returnTo: 'map',
+          title: b.type === 'regional' ? `\uD83C\uDFF0 ${chName(CH_PROG.tenses[b.tense])} \u00b7 ${chs('regionalBoss')} ${b.k}` : `\uD83D\uDC09 ${chs('crossBoss')} \u00b7 ${chs('group')} ${b.group}`,
+          makeSession: () => {
+            state.before = chSnapshot();
+            return { items: chBossItems(b), pool: chBossPool(b), fallback: [] };
+          },
+          onFinish: (s, won, info) => {
+            const result = { xp: 0, coins: 0, keys: [], unlocked: [], bosses: [], boss: true };
+            if (won) {
+              const first = !chData.bosses[b.id] || !chData.bosses[b.id].defeated;
+              const f = first ? 1 : CH_ECON.coins.replayFactor;
+              result.coins = Math.round(CH_ECON.coins[b.type === 'regional' ? 'regionalBoss' : 'crossBoss'] * f);
+              result.xp = Math.round(CH_ECON.xp[b.type === 'regional' ? 'regionalBoss' : 'crossBoss'] * f);
+              const per = Math.max(1, Math.round(result.xp / tenses.length));
+              tenses.forEach((t) => (chData.xp[t] = chXp(t) + per));
+              chAddCoins(result.coins);
+              chData.bosses[b.id] = { defeated: true, count: ((chData.bosses[b.id] && chData.bosses[b.id].count) || 0) + 1 };
+            }
+            if (s.best > (chData.best.verbs || 0)) chData.best.verbs = s.best;
+            result.won = won;
+            result.timeout = info && info.timeout;
+            result.secondsLeft = info ? info.secondsLeft : 0;
+            result.secondsTaken = info ? info.secondsTaken : 0;
+            chSave();
+            meta.result = result;
+          },
+        };
+        return meta;
+      }
+      // What is open right now: used to tell the learner what a session unlocked.
+      function chSnapshot() {
+        const avail = new Set();
+        const keys = new Set();
+        for (let g = 1; g <= chGroupCount(); g++) {
+          Object.keys(CH_PROG.keys).forEach((k) => chKeyEarned(k, g) && keys.add(`${k}:${g}`));
+          CH_PROG.order.forEach((t) => {
+            const st = chNodeStatus(t, g);
+            if (st.state === 'available' || st.state === 'complete') avail.add(`${t}:${g}`);
+          });
+        }
+        return { avail, keys, bosses: new Set(chBossesAvailable().map((b) => b.id)) };
+      }
+
+      // ---- Words (nouns, adjectives, grammar): categories in levels of four ----
       function chCategories(deck) {
-        if (deck === 'verbs') return chVerbNodes().flat();
         const cfg = CH_DECKS[deck];
         const cats = cfg.cats();
         const rank = (c) => {
@@ -13115,33 +13773,12 @@
           return { key: c.key, title: c.title, emoji: c.emoji, items };
         });
       }
-      // Progress is shown as stars. Verb groups store the sessions finished (one star each);
-      // for words, a star is a session-sized part of the category whose words are all answered.
-      function chStarsEarned(deck, key) {
-        const d = chData.decks[deck];
-        return (d && d.stars && d.stars[key]) || 0;
-      }
       function chCatProgress(deck, cat) {
-        if (cat.stars) {
-          const n = Math.min(cat.stars, chStarsEarned(deck, cat.key));
-          return { done: n, total: cat.stars, complete: n >= cat.stars };
-        }
         const done = new Set(chDoneSet(deck, cat.key));
-        const chunks = chSessionChunks(cat);
-        const n = chunks.filter((ch) => ch.every((i) => done.has(i.id))).length;
-        return { done: n, total: chunks.length, complete: cat.items.length > 0 && n >= chunks.length };
+        const n = cat.items.filter((i) => done.has(i.id)).length;
+        return { done: n, total: cat.items.length, complete: cat.items.length > 0 && n >= cat.items.length };
       }
-      // Levels of four categories; a level opens when every category of the one before is complete.
       function chLevels(deck) {
-        if (deck === 'verbs') {
-          const levels = [];
-          chVerbNodes().forEach((nodes) => {
-            const list = nodes.map((c) => Object.assign({ progress: chCatProgress(deck, c) }, c));
-            const prev = levels[levels.length - 1];
-            levels.push({ number: levels.length + 1, cats: list, unlocked: !prev || prev.cats.every((c) => c.progress.complete), complete: list.every((c) => c.progress.complete) });
-          });
-          return levels;
-        }
         const cats = chCategories(deck);
         const levels = [];
         for (let i = 0; i < cats.length; i += CH_LEVEL_SIZE) {
@@ -13157,13 +13794,14 @@
         const size = Math.ceil(cat.items.length / count);
         return Array.from({ length: count }, (_, i) => cat.items.slice(i * size, (i + 1) * size));
       }
-      function chOpenCategory(deck, key, chunkIndex) {
-        const cfg = CH_DECKS[deck];
-        const cat = chCategories(deck).find((c) => c.key === key);
-        if (!cat || !cat.items.length) return;
-        if (deck === 'verbs') return chOpenVerbGroup(cat);
-        const chunks = chSessionChunks(cat);
+
+      // ---- Opening a normal session (words or one verb group) ----
+      // `cat` has { key, items, max, pool }; `node` is set for verb groups.
+      function chSessionMeta(o) {
+        const { deck, cat, chunkIndex, node } = o;
+        const key = cat.key;
         const doneSet = () => new Set(chDoneSet(deck, key));
+        const chunks = chSessionChunks(cat);
         let index = chunkIndex;
         if (index === undefined) {
           const d = doneSet();
@@ -13171,105 +13809,99 @@
           if (index < 0) index = 0; // already complete: replay the first session
         }
         const chunk = chunks[index];
-        const levelsBefore = chLevels(deck).filter((l) => l.unlocked).length;
         const d0 = doneSet();
         const todo = chunk.filter((i) => !d0.has(i.id));
         const sessionItems = todo.length ? todo : chunk;
+        const cfg = CH_DECKS[deck];
         const all = cat.pool || CH.itemsFrom(cfg.kind, cfg.cats(), cfg.field);
+        const run = { newCorrect: 0, before: null, wasComplete: false };
+        const progressNow = () => (node ? chNodeProgress(cat) : chCatProgress(deck, chCategories(deck).find((c) => c.key === key)));
         const meta = {
-          title: `${cat.emoji ? cat.emoji + ' ' : ''}${cat.title}`,
           deck,
-          makeSession: () => ({ items: sessionItems, pool: all, fallback: [] }),
+          returnTo: node ? 'map' : 'path',
+          tutorial: !!node && CH_PROG.tenses[node.tense].foundation && node.group === 1,
+          title: node ? `${cat.emoji} ${chNodeTitle(cat)}` : `${cat.emoji ? cat.emoji + ' ' : ''}${cat.title}`,
+          makeSession: () => {
+            run.newCorrect = 0;
+            run.wasComplete = progressNow().complete;
+            run.before = node ? chSnapshot() : null;
+            run.levelsBefore = node ? 0 : chLevels(deck).filter((l) => l.unlocked).length;
+            return { items: sessionItems, pool: all, fallback: [] };
+          },
           onCorrect: (item) => {
             const list = chDoneSet(deck, key);
             if (!list.includes(item.id)) {
               list.push(item.id);
-              chSave();
-            }
-          },
-          onFinish: (s) => {
-            if (s.best > (chData.best[deck] || 0)) {
-              chData.best[deck] = s.best;
-              chSave();
-            }
-          },
-          summary: (s, won) => {
-            const fresh = chCategories(deck).find((c) => c.key === key);
-            const p = chCatProgress(deck, fresh);
-            const notes = [];
-            if (!won) return notes;
-            notes.push(`Star earned: ${p.done} / ${p.total}`);
-            if (p.complete) notes.push('Category complete!');
-            const after = chLevels(deck).filter((l) => l.unlocked).length;
-            if (after > levelsBefore) notes.push(`${deck === 'verbs' ? 'Stage' : 'Level'} ${after} unlocked!`);
-            return notes;
-          },
-          next: () => {
-            const fresh = chCategories(deck).find((c) => c.key === key);
-            const d = doneSet();
-            const j = chSessionChunks(fresh).findIndex((ch) => ch.some((i) => !d.has(i.id)));
-            return j >= 0 ? chOpenCategory.make(deck, key, j) : null;
-          },
-        };
-        return meta;
-      }
-      // One round of a verb group. Infinitives: all five verbs. Tenses: ten questions, ones not yet
-      // answered correctly first. A successful round fills the next star; replaying a finished group
-      // gives no extra star.
-      function chOpenVerbGroup(cat) {
-        const deck = 'verbs';
-        const key = cat.key;
-        const earned = Math.min(cat.stars, chStarsEarned(deck, key));
-        const replay = earned >= cat.stars;
-        const done = new Set(chDoneSet(deck, key));
-        let sessionItems;
-        if (cat.round >= cat.items.length) sessionItems = cat.items.slice();
-        else {
-          const fresh = CH.shuffle(cat.items.filter((i) => !done.has(i.id)));
-          const rest = CH.shuffle(cat.items.filter((i) => done.has(i.id)));
-          sessionItems = fresh.concat(rest).slice(0, cat.round);
-        }
-        const levelsBefore = chLevels(deck).filter((l) => l.unlocked).length;
-        return {
-          title: `${cat.emoji ? cat.emoji + ' ' : ''}${chVerbTitle(cat)}`,
-          deck,
-          makeSession: () => ({ items: sessionItems, pool: cat.pool || [], fallback: [] }),
-          onCorrect: (item) => {
-            const list = chDoneSet(deck, key);
-            if (!list.includes(item.id)) {
-              list.push(item.id);
+              run.newCorrect++;
               chSave();
             }
           },
           onFinish: (s, won) => {
+            const result = { xp: 0, coins: 0, keys: [], unlocked: [], bosses: [], notes: [], won };
+            const p = progressNow();
+            const newlyComplete = p.complete && !run.wasComplete;
             if (s.best > (chData.best[deck] || 0)) chData.best[deck] = s.best;
-            if (won && !replay) {
-              const d = chData.decks[deck];
-              if (!d.stars) d.stars = {};
-              d.stars[key] = Math.min(cat.stars, earned + 1);
+            if (node) {
+              result.xp = run.newCorrect * CH_ECON.xp.firstCorrect + (s.done.size - run.newCorrect) * CH_ECON.xp.repeat + (newlyComplete ? CH_ECON.xp.groupBonus : 0);
+              chData.xp[node.tense] = chXp(node.tense) + result.xp;
+            }
+            if (won) result.coins = CH_ECON.coins.session + run.newCorrect * CH_ECON.coins.perNewCorrect;
+            if (newlyComplete) result.coins += CH_ECON.coins.groupBonus;
+            chAddCoins(result.coins);
+            result.complete = p.complete;
+            result.newlyComplete = newlyComplete;
+            result.progress = p;
+            if (won && node && s.wrong === 0 && p.complete) {
+              if (!chData.mastered[key]) result.mastered = true;
+              chData.mastered[key] = true;
+            }
+            if (node && run.before) {
+              const after = chSnapshot();
+              after.keys.forEach((k) => !run.before.keys.has(k) && result.keys.push(k));
+              after.avail.forEach((id) => {
+                if (!run.before.avail.has(id)) {
+                  const [t, g] = id.split(':');
+                  result.unlocked.push(`${chName(CH_PROG.tenses[t])} ${g}`);
+                }
+              });
+              after.bosses.forEach((id) => !run.before.bosses.has(id) && result.bosses.push(id));
+              result.keys = result.keys.map((k) => {
+                const [kid, g] = k.split(':');
+                return `${chName(CH_PROG.keys[kid])} ${g}`;
+              });
+            } else if (!node) {
+              const after = chLevels(deck).filter((l) => l.unlocked).length;
+              if (after > run.levelsBefore) result.notes.push(`Level ${after} unlocked!`);
             }
             chSave();
+            meta.result = result;
           },
-          summary: (s, won) => {
-            if (!won) return [];
-            const notes = [];
-            const now = Math.min(cat.stars, chStarsEarned(deck, key));
-            if (!replay) notes.push(`Star earned: ${now} / ${cat.stars}`);
-            if (now >= cat.stars) notes.push('Group complete!');
-            const after = chLevels(deck).filter((l) => l.unlocked).length;
-            if (after > levelsBefore) notes.push(`Stage ${after} unlocked!`);
-            return notes;
+          next: () => {
+            const d = doneSet();
+            const fresh = node ? chNodeDef(node.tense, node.group) : chCategories(deck).find((c) => c.key === key);
+            const j = chSessionChunks(fresh).findIndex((ch) => ch.some((i) => !d.has(i.id)));
+            if (j >= 0) return chSessionMeta({ deck, cat: fresh, chunkIndex: j, node });
+            if (node) {
+              const nx = chNextNode(node.id);
+              if (nx) return chOpenNode(nx.tense, nx.group);
+            }
+            return null;
           },
-          next: () => (chStarsEarned(deck, key) < cat.stars ? chOpenVerbGroup(cat) : null),
         };
+        return meta;
       }
-      // chOpenCategory builds the session description; make() is the same call, named for readability.
-      chOpenCategory.make = (deck, key, index) => chOpenCategory(deck, key, index);
+      function chOpenCategory(deck, key) {
+        const cat = chCategories(deck).find((c) => c.key === key);
+        if (!cat || !cat.items.length) return null;
+        return chSessionMeta({ deck, cat });
+      }
+      function chOpenNode(tense, g) {
+        const st = chNodeStatus(tense, g);
+        if (st.state === 'none' || st.state === 'locked') return null;
+        return chSessionMeta({ deck: 'verbs', cat: st.def, node: st.def });
+      }
 
-      // "Infinitives 2" in Spanish mode; tense names are Spanish already.
-      function chVerbTitle(c) {
-        return settings.lang === 'es' ? c.title.replace(/^Infinitives /, 'Infinitivos ') : c.title;
-      }
+      // ---- Word pathways (nouns, adjectives, grammar) ----
       let chPathDeck = null;
       function chShowPath(deck) {
         chPathDeck = deck;
@@ -13290,14 +13922,16 @@
             const state = l.complete ? 'is-complete' : l.unlocked ? 'is-open' : 'is-locked';
             const cards = l.cats
               .map((c) => {
+                const pct = c.progress.total ? Math.round((c.progress.done / c.progress.total) * 100) : 0;
                 return `<button type="button" class="ch-cat${c.progress.complete ? ' is-complete' : ''}" data-key="${escapeHtml(c.key)}"${l.unlocked ? '' : ' disabled'}>
                   <span class="ch-cat-emoji" aria-hidden="true">${l.unlocked ? c.emoji || '' : '\uD83D\uDD12'}</span>
-                  <span class="ch-cat-title" data-no-i18n>${escapeHtml(chPathDeck === 'verbs' ? chVerbTitle(c) : c.title)}</span>${c.sub ? `<span class="ch-cat-sub" data-no-i18n>${escapeHtml(c.sub)}</span>` : ''}
-                  <span class="ch-stars" role="img" aria-label="${c.progress.done} / ${c.progress.total}">${Array.from({ length: c.progress.total }, (_, k) => `<span class="ch-star${k < c.progress.done ? ' is-on' : ''}">${k < c.progress.done ? '\u2605' : '\u2606'}</span>`).join('')}</span>
+                  <span class="ch-cat-title" data-no-i18n>${escapeHtml(c.title)}</span>
+                  <span class="ch-cat-bar"><span style="width:${pct}%"></span></span>
+                  <span class="ch-cat-count">${c.progress.complete ? '\u2713 ' : ''}${c.progress.done} / ${c.progress.total}</span>
                 </button>`;
               })
               .join('');
-            return `<section class="ch-level ${state}"><header><span class="ch-level-num">${l.complete ? '\u2713' : l.unlocked ? l.number : '\uD83D\uDD12'}</span><h3>${chPathDeck === 'verbs' ? 'Stage' : 'Level'} ${l.number}</h3><span class="ch-level-count">${done} / ${l.cats.length}</span></header>${l.unlocked ? '' : `<p class="ch-note">${chPathDeck === 'verbs' ? 'Complete every group in the previous stage to unlock this one.' : 'Complete every category in the previous level to unlock this one.'}</p>`}<div class="ch-cats">${cards}</div></section>`;
+            return `<section class="ch-level ${state}"><header><span class="ch-level-num">${l.complete ? '\u2713' : l.unlocked ? l.number : '\uD83D\uDD12'}</span><h3>Level ${l.number}</h3><span class="ch-level-count">${done} / ${l.cats.length}</span></header>${l.unlocked ? '' : '<p class="ch-note">Complete every category in the previous level to unlock this one.</p>'}<div class="ch-cats">${cards}</div></section>`;
           })
           .join('');
         const first = document.querySelector('#ch-path-levels .ch-cat:not(:disabled)');
@@ -13309,20 +13943,445 @@
         const meta = chOpenCategory(chPathDeck, b.dataset.key);
         if (meta) chStart(meta);
       });
+
+      // ---- World map: a drawing of the progression graph above. No unlock rules in here. ----
+      const CH_MAP = { cellW: 700, cellH: 940, cols: 4, rows: 3 };
+      const chMapView = { k: 0.6, x: 0, y: 0, ready: false };
+      const chMapEls = {
+        vp: document.getElementById('ch-map-vp'),
+        svg: document.getElementById('ch-map-svg'),
+        world: document.getElementById('ch-map-world'),
+        sheet: document.getElementById('ch-sheet'),
+      };
+      const chMapSize = () => ({ w: CH_MAP.cols * CH_MAP.cellW, h: CH_MAP.rows * CH_MAP.cellH });
+      // Groups run in a winding line, five to a row; each row ends at a castle (regional boss).
+      function chMapPos(tense, g) {
+        const m = CH_PROG.tenses[tense].map;
+        const row = Math.floor((g - 1) / CH_PROG.regionalEvery);
+        const i = (g - 1) % CH_PROG.regionalEvery;
+        const col = row % 2 === 0 ? i : CH_PROG.regionalEvery - 1 - i;
+        return {
+          x: m.col * CH_MAP.cellW + 130 + col * 105,
+          y: m.row * CH_MAP.cellH + 150 + row * 125 + Math.sin(i * 1.4 + row) * 16,
+        };
+      }
+      function chMapCastle(tense, k) {
+        const end = chMapPos(tense, k * CH_PROG.regionalEvery);
+        const even = (k - 1) % 2 === 0;
+        return { x: end.x + (even ? 66 : -66), y: end.y + 20 };
+      }
+      const chMapBanner = (tense) => {
+        const m = CH_PROG.tenses[tense].map;
+        return { x: m.col * CH_MAP.cellW + CH_MAP.cellW / 2, y: m.row * CH_MAP.cellH + 62 };
+      };
+      function chSmooth(pts) {
+        if (pts.length < 3) return pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('');
+        let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+          const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+          const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+          d += `C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        }
+        return d;
+      }
+      const chHash = (s) => {
+        let h = 0;
+        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+        return h;
+      };
+      function renderChMap() {
+        const { w, h } = chMapSize();
+        const gc = chGroupCount();
+        const out = [];
+        out.push(`<rect class="ch-map-bg" x="0" y="0" width="${w}" height="${h}"/>`);
+        const statuses = {};
+        CH_PROG.order.forEach((t) => {
+          for (let g = 1; g <= gc; g++) statuses[`${t}:${g}`] = chNodeStatus(t, g);
+        });
+        // Regions, trails, castles, nodes
+        CH_PROG.order.forEach((t) => {
+          const cfg = CH_PROG.tenses[t];
+          const m = cfg.map;
+          const rx = m.col * CH_MAP.cellW + 20;
+          const ry = m.row * CH_MAP.cellH + 20;
+          const rk = chRank(t);
+          const opened = statuses[`${t}:1`] && statuses[`${t}:1`].state !== 'locked';
+          out.push(`<g class="ch-region${opened ? '' : ' is-dim'}" style="--h:${cfg.hue}">`);
+          out.push(`<rect class="ch-region-bg" x="${rx}" y="${ry}" width="${CH_MAP.cellW - 40}" height="${CH_MAP.cellH - 40}" rx="40"/>`);
+          const b = chMapBanner(t);
+          out.push(`<text class="ch-region-name" x="${b.x}" y="${b.y}" text-anchor="middle">${cfg.emoji} ${escapeHtml(chName(cfg.region))}</text>`);
+          out.push(`<text class="ch-region-sub" x="${b.x}" y="${b.y + 26}" text-anchor="middle">${escapeHtml(chName(cfg))} \u00b7 ${escapeHtml(chName(rk.rank))} \u00b7 ${rk.xp} XP</text>`);
+          // scenery
+          cfg.deco.forEach((d, i) => {
+            const hs = chHash(t + i);
+            out.push(`<text class="ch-deco" x="${rx + 40 + (hs % (CH_MAP.cellW - 150))}" y="${ry + 120 + ((hs >> 5) % (CH_MAP.cellH - 260))}">${d}</text>`);
+          });
+          // trail through every group, with the castles on the way
+          const pts = [];
+          for (let g = 1; g <= gc; g++) {
+            if (!statuses[`${t}:${g}`] || statuses[`${t}:${g}`].state === 'none') continue;
+            pts.push(chMapPos(t, g));
+            if (g % CH_PROG.regionalEvery === 0 && g < gc) pts.push(chMapCastle(t, g / CH_PROG.regionalEvery));
+          }
+          if (pts.length) out.push(`<path class="ch-trail" d="${chSmooth(pts)}"/>`);
+          const doneUpTo = (() => {
+            let n = 0;
+            for (let g = 1; g <= gc; g++) {
+              const st = statuses[`${t}:${g}`];
+              if (st && st.state === 'complete') n = g;
+              else if (st && st.state !== 'none') break;
+            }
+            return n;
+          })();
+          if (doneUpTo > 1) {
+            const dp = [];
+            for (let g = 1; g <= doneUpTo; g++) {
+              dp.push(chMapPos(t, g));
+              if (g % CH_PROG.regionalEvery === 0 && g < doneUpTo) dp.push(chMapCastle(t, g / CH_PROG.regionalEvery));
+            }
+            out.push(`<path class="ch-trail is-done" d="${chSmooth(dp)}"/>`);
+          }
+          out.push('</g>');
+        });
+        // Gates: a bridge from each branch a key comes from, to the branch it opens.
+        CH_PROG.order.forEach((t) => {
+          const cfg = CH_PROG.tenses[t];
+          if (!cfg.requiresKey) return;
+          const open = chKeyEarned(cfg.requiresKey, 1);
+          CH_PROG.keys[cfg.requiresKey].earnedBy.forEach((p) => {
+            const a = chMapBanner(p);
+            const c = chMapBanner(t);
+            const mx = (a.x + c.x) / 2;
+            const my = Math.min(a.y, c.y) - 34 - Math.abs(a.x - c.x) * 0.03;
+            out.push(`<path class="ch-bridge${open ? ' is-open' : ''}" d="M${a.x} ${a.y - 24} Q${mx} ${my} ${c.x} ${c.y - 24}"/>`);
+          });
+          const first = chMapPos(t, 1);
+          out.push(`<g class="ch-gate${open ? ' is-open' : ''}" data-gate="${t}" tabindex="0" role="button" aria-label="${escapeHtml(chs(open ? 'gateOpen' : 'gateLocked') + ': ' + chName(CH_PROG.tenses[t]))}" transform="translate(${first.x - 62} ${first.y})"><circle r="22"/><text y="8" text-anchor="middle">${open ? '\uD83C\uDF09' : '\uD83D\uDD12'}</text></g>`);
+        });
+        // Group nodes
+        CH_PROG.order.forEach((t) => {
+          const cfg = CH_PROG.tenses[t];
+          for (let g = 1; g <= gc; g++) {
+            const st = statuses[`${t}:${g}`];
+            if (!st || st.state === 'none') continue;
+            const p = chMapPos(t, g);
+            const pr = st.progress;
+            const frac = pr.total ? pr.done / pr.total : 0;
+            const R = 29;
+            const ring = !pr.complete && frac > 0 ? `<circle class="ch-ring" r="${R}" stroke-dasharray="${(2 * Math.PI * R * frac).toFixed(1)} ${(2 * Math.PI * R).toFixed(1)}" transform="rotate(-90)"/>` : '';
+            const glyph = st.mastered ? '\u2605' : st.state === 'complete' ? '\u2713' : st.state === 'locked' ? '\uD83D\uDD12' : g;
+            const label = `${chNodeTitle(st.def)} \u2014 ${chs(st.mastered ? 'stMastered' : st.state === 'complete' ? 'stComplete' : st.state === 'locked' ? 'stLocked' : 'stAvailable')}`;
+            out.push(`<g class="ch-node is-${st.mastered ? 'mastered' : st.state}" style="--h:${cfg.hue}" data-node="${t}:${g}" tabindex="0" role="button" aria-label="${escapeHtml(label)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle class="ch-node-pulse" r="${R}"/><circle class="ch-node-dot" r="24"/>${ring}<text class="ch-node-text" y="6" text-anchor="middle">${glyph}</text></g>`);
+          }
+        });
+        // Castles (regional bosses) and roaming bosses
+        const bosses = chBosses();
+        bosses.forEach((b) => {
+          if (b.type !== 'regional') return;
+          const c = chMapCastle(b.tense, b.k);
+          if (!statuses[`${b.tense}:${b.from}`] || statuses[`${b.tense}:${b.from}`].state === 'none') return;
+          const cls = b.defeated ? 'is-defeated' : b.appears ? 'is-ready' : 'is-hidden';
+          out.push(`<g class="ch-castle ${cls}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('regionalBoss') + ' ' + chName(CH_PROG.tenses[b.tense]) + ' ' + b.k)}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"><text class="ch-castle-icon" text-anchor="middle" y="12">${b.defeated ? '\uD83C\uDFF0' : b.appears ? '\uD83C\uDFF0' : '\u2753'}</text>${b.defeated ? '<text class="ch-flag" x="14" y="-12">\uD83D\uDEA9</text>' : ''}</g>`);
+        });
+        bosses.forEach((b) => {
+          if (b.type !== 'cross') return;
+          const regionsDone = b.tenses.filter((t) => !CH_PROG.tenses[t].foundation);
+          const t = regionsDone.length ? regionsDone[chHash(b.id) % regionsDone.length] : b.tenses[0];
+          const m = CH_PROG.tenses[t].map;
+          const hs = chHash(b.id);
+          const x = m.col * CH_MAP.cellW + 540 + (hs % 60);
+          const y = m.row * CH_MAP.cellH + 330 + ((hs >> 4) % 380);
+          out.push(`<g class="ch-roamer${b.defeated ? ' is-defeated' : ''}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('crossBoss') + ' ' + chs('group') + ' ' + b.group)}" transform="translate(${x} ${y})"><g class="ch-roamer-bob"><circle r="34" class="ch-roamer-halo"/><text text-anchor="middle" y="14" class="ch-roamer-icon">\uD83D\uDC09</text></g></g>`);
+        });
+        chMapEls.world.innerHTML = out.join('');
+        document.getElementById('ch-map-title').textContent = chs('mapTitle');
+        document.getElementById('ch-map-enc').textContent = `\uD83C\uDFF0 ${chs('encounters')} (${bosses.filter((b) => b.appears && !b.defeated).length})`;
+        document.getElementById('ch-map-shop').textContent = `\uD83E\uDE99 ${chCoins()} \u00b7 ${chs('shopProfile')}`;
+        document.getElementById('ch-zoom-in').setAttribute('aria-label', chs('zoomIn'));
+        document.getElementById('ch-zoom-out').setAttribute('aria-label', chs('zoomOut'));
+        document.getElementById('ch-zoom-fit').setAttribute('aria-label', chs('fitMap'));
+        chMapEls.sheet.hidden = true;
+      }
+      function chShowMap() {
+        renderChMap();
+        showSetupStep(el.stepChMap);
+        requestAnimationFrame(() => {
+          if (!chMapView.ready) {
+            const nx = chNextNode();
+            const p = nx ? chMapPos(nx.tense, nx.group) : chMapPos('inf', 1);
+            const vp = chMapEls.vp.getBoundingClientRect();
+            chMapView.k = Math.min(0.95, Math.max(0.35, vp.width / 760));
+            chMapView.x = vp.width / 2 - p.x * chMapView.k;
+            chMapView.y = vp.height / 3 - p.y * chMapView.k;
+            chMapView.ready = true;
+          }
+          chApplyView();
+        });
+      }
+      function chApplyView() {
+        chMapEls.world.setAttribute('transform', `translate(${chMapView.x.toFixed(1)} ${chMapView.y.toFixed(1)}) scale(${chMapView.k.toFixed(3)})`);
+      }
+      const chFitK = () => {
+        const vp = chMapEls.vp.getBoundingClientRect();
+        const { w, h } = chMapSize();
+        return Math.min(vp.width / w, vp.height / h);
+      };
+      function chZoomAt(cx, cy, factor) {
+        const lo = chFitK() * 0.9;
+        const nk = Math.min(2.4, Math.max(lo, chMapView.k * factor));
+        const f = nk / chMapView.k;
+        chMapView.x = cx - (cx - chMapView.x) * f;
+        chMapView.y = cy - (cy - chMapView.y) * f;
+        chMapView.k = nk;
+        chApplyView();
+      }
+      // Drag to pan, wheel / pinch / buttons to zoom. A short press without movement is a tap.
+      (function chMapInput() {
+        const vp = chMapEls.vp;
+        const pts = new Map();
+        let moved = 0;
+        let pinch = 0;
+        vp.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('.ch-map-zoom')) return;
+          pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          vp.setPointerCapture(e.pointerId);
+          moved = 0;
+          pinch = 0;
+        });
+        vp.addEventListener('pointermove', (e) => {
+          const p = pts.get(e.pointerId);
+          if (!p) return;
+          const dx = e.clientX - p.x;
+          const dy = e.clientY - p.y;
+          p.x = e.clientX;
+          p.y = e.clientY;
+          moved += Math.abs(dx) + Math.abs(dy);
+          if (pts.size === 1) {
+            chMapView.x += dx;
+            chMapView.y += dy;
+            chApplyView();
+          } else if (pts.size === 2) {
+            const [a, b] = [...pts.values()];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (pinch) {
+              const r = vp.getBoundingClientRect();
+              chZoomAt((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, dist / pinch);
+            }
+            pinch = dist;
+          }
+        });
+        const end = (e) => {
+          const had = pts.has(e.pointerId);
+          const wasTap = had && pts.size === 1 && moved < 8 && e.type === 'pointerup';
+          pts.delete(e.pointerId);
+          pinch = 0;
+          if (wasTap) {
+            const t = document.elementFromPoint(e.clientX, e.clientY);
+            const hit = t && t.closest && t.closest('[data-node],[data-boss],[data-gate]');
+            if (hit) chMapSelect(hit);
+            else chMapEls.sheet.hidden = true;
+          }
+        };
+        vp.addEventListener('pointerup', end);
+        vp.addEventListener('pointercancel', end);
+        vp.addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault();
+            const r = vp.getBoundingClientRect();
+            chZoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.12 : 1 / 1.12);
+          },
+          { passive: false },
+        );
+        vp.addEventListener('keydown', (e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && e.target.closest) {
+            const hit = e.target.closest('[data-node],[data-boss],[data-gate]');
+            if (hit) {
+              e.preventDefault();
+              chMapSelect(hit);
+            }
+          }
+        });
+        const centre = () => {
+          const r = vp.getBoundingClientRect();
+          return [r.width / 2, r.height / 2];
+        };
+        document.getElementById('ch-zoom-in').addEventListener('click', () => chZoomAt(...centre(), 1.3));
+        document.getElementById('ch-zoom-out').addEventListener('click', () => chZoomAt(...centre(), 1 / 1.3));
+        document.getElementById('ch-zoom-fit').addEventListener('click', () => {
+          const r = vp.getBoundingClientRect();
+          const { w, h } = chMapSize();
+          chMapView.k = chFitK();
+          chMapView.x = (r.width - w * chMapView.k) / 2;
+          chMapView.y = (r.height - h * chMapView.k) / 2;
+          chApplyView();
+        });
+      })();
+
+      // ---- Details sheet: nodes, gates, bosses ----
+      function chSheet(html) {
+        chMapEls.sheet.innerHTML = html + `<button type="button" class="secondary-button ch-sheet-close" data-sheet-close>${escapeHtml(chs('close'))}</button>`;
+        chMapEls.sheet.hidden = false;
+      }
+      function chMapSelect(hit) {
+        if (hit.dataset.node) {
+          const [t, g] = hit.dataset.node.split(':');
+          return chNodeSheet(t, Number(g));
+        }
+        if (hit.dataset.gate) return chGateSheet(hit.dataset.gate);
+        if (hit.dataset.boss) return chBossSheet(hit.dataset.boss);
+      }
+      function chNodeSheet(t, g) {
+        const st = chNodeStatus(t, g);
+        if (st.state === 'none') return;
+        const cfg = CH_PROG.tenses[t];
+        const stateKey = st.mastered ? 'stMastered' : st.state === 'complete' ? 'stComplete' : st.state === 'locked' ? 'stLocked' : st.progress.done ? 'stInProgress' : 'stAvailable';
+        const rk = chRank(t);
+        let body = `<h3 data-no-i18n>${cfg.emoji} ${escapeHtml(chNodeTitle(st.def))} <span class="ch-badge is-${st.mastered ? 'mastered' : st.state}">${escapeHtml(chs(stateKey))}</span></h3>`;
+        body += `<p class="ch-sheet-verbs" data-no-i18n>${escapeHtml(st.def.sub)}</p>`;
+        body += `<p>${escapeHtml(chs('progressLabel', st.progress.done, st.progress.total))}</p>`;
+        body += `<p class="ch-note">${escapeHtml(chs('rewardsLine', CH_ECON.xp.firstCorrect * st.progress.total + CH_ECON.xp.groupBonus, CH_ECON.coins.session + st.progress.total + CH_ECON.coins.groupBonus))}</p>`;
+        if (st.state === 'locked') {
+          body += `<p><strong>${escapeHtml(chs('needsTitle'))}</strong></p><ul class="ch-needs">${st.needs.map((r) => `<li>${escapeHtml(chNeedText(r))}</li>`).join('')}</ul>`;
+        } else {
+          body += `<button type="button" class="primary-button" data-start-node="${t}:${g}">${escapeHtml(st.state === 'complete' ? chs('replay') : chs('start'))}</button>`;
+        }
+        body += `<p class="ch-note" data-no-i18n>${escapeHtml(chName(rk.rank))} \u00b7 ${rk.xp} XP</p>`;
+        chSheet(body);
+      }
+      function chGateSheet(t) {
+        const cfg = CH_PROG.tenses[t];
+        const key = CH_PROG.keys[cfg.requiresKey];
+        const gc = chGroupCount();
+        let n = 0;
+        for (let g = 1; g <= gc; g++) chKeyEarned(cfg.requiresKey, g) && n++;
+        const open = n > 0;
+        const need = chNeedText({ type: 'key', key: cfg.requiresKey, group: 1 });
+        chSheet(
+          `<h3 data-no-i18n>${open ? '\uD83C\uDF09' : '\uD83D\uDD12'} ${escapeHtml(chName(cfg.region))}</h3><p>${escapeHtml(chs(open ? 'gateOpen' : 'gateLocked'))} \u00b7 \uD83D\uDD11 ${escapeHtml(chName(key))}: ${n} / ${gc}</p>` +
+            `<p><strong>${escapeHtml(chs('needsTitle'))}</strong></p><ul class="ch-needs"><li>${escapeHtml(need)}</li></ul>`,
+        );
+      }
+      function chBossSheet(id) {
+        const b = chBosses().find((x) => x.id === id);
+        if (!b) return;
+        const cfg = CH_ECON.boss[b.type === 'regional' ? 'regional' : 'cross'];
+        const regional = b.type === 'regional';
+        const title = regional ? `\uD83C\uDFF0 ${chName(CH_PROG.tenses[b.tense])} \u00b7 ${chs('regionalBoss')} ${b.k}` : `\uD83D\uDC09 ${chs('crossBoss')} \u00b7 ${chs('group')} ${b.group}`;
+        let body = `<h3 data-no-i18n>${escapeHtml(title)} <span class="ch-badge ${b.defeated ? 'is-complete' : b.appears ? 'is-available' : 'is-locked'}">${escapeHtml(chs(b.defeated ? 'bossDefeated' : b.appears ? 'bossWaiting' : 'stLocked'))}</span></h3>`;
+        if (!b.appears) {
+          body += `<p>${escapeHtml(chs('bossNotYet', chName(CH_PROG.tenses[b.tense]), b.from, b.to))}</p>`;
+        } else {
+          body += `<p>${escapeHtml(regional ? chs('bossWhyRegional', chName(CH_PROG.tenses[b.tense]), b.from, b.to) : chs('bossWhyCross', b.group, b.extra))}</p>`;
+          body += `<p><strong>${escapeHtml(chs('bossVerbs'))}:</strong> <span data-no-i18n>${escapeHtml(chBossVerbs(b).join(', '))}</span></p>`;
+          const tenses = regional ? [b.tense] : b.tenses;
+          body += `<p><strong>${escapeHtml(chs('bossTenses'))}:</strong> <span data-no-i18n>${escapeHtml(tenses.map((t) => chName(CH_PROG.tenses[t])).join(', '))}</span></p>`;
+          body += `<p>${escapeHtml(chs('bossRules', cfg.questions, cfg.seconds, CH.LIVES))}</p>`;
+          const xp = CH_ECON.xp[regional ? 'regionalBoss' : 'crossBoss'];
+          const coins = CH_ECON.coins[regional ? 'regionalBoss' : 'crossBoss'];
+          body += `<p class="ch-note">${escapeHtml(chs('rewardsLine', xp, coins))}</p><p class="ch-note">${escapeHtml(chs('bossNever'))}</p>`;
+          body += `<button type="button" class="primary-button" data-start-boss="${b.id}">${escapeHtml(b.defeated ? chs('replay') : chs('start'))}</button>`;
+        }
+        chSheet(body);
+      }
+      function chEncountersSheet() {
+        const list = chBossesAvailable();
+        if (!list.length) return chSheet(`<h3>\uD83C\uDFF0 ${escapeHtml(chs('encounters'))}</h3><p>${escapeHtml(chs('noEncounters'))}</p>`);
+        chSheet(
+          `<h3>\uD83C\uDFF0 ${escapeHtml(chs('encounters'))}</h3><ul class="ch-enc">` +
+            list
+              .map((b) => {
+                const t = b.type === 'regional' ? `\uD83C\uDFF0 ${chName(CH_PROG.tenses[b.tense])} \u00b7 ${chs('regionalBoss')} ${b.k}` : `\uD83D\uDC09 ${chs('crossBoss')} \u00b7 ${chs('group')} ${b.group}`;
+                return `<li><button type="button" class="secondary-button" data-open-boss="${b.id}"><span data-no-i18n>${escapeHtml(t)}</span> <em>${escapeHtml(chs(b.defeated ? 'bossDefeated' : 'bossWaiting'))}</em></button></li>`;
+              })
+              .join('') +
+            '</ul>',
+        );
+      }
+      chMapEls.sheet.addEventListener('click', (e) => {
+        if (e.target.closest('[data-sheet-close]')) chMapEls.sheet.hidden = true;
+        const sn = e.target.closest('[data-start-node]');
+        if (sn) {
+          const [t, g] = sn.dataset.startNode.split(':');
+          const meta = chOpenNode(t, Number(g));
+          if (meta) chStart(meta);
+        }
+        const sb = e.target.closest('[data-start-boss]');
+        if (sb) {
+          const b = chBosses().find((x) => x.id === sb.dataset.startBoss);
+          if (b && b.appears) chStart(chOpenBoss(b));
+        }
+        const ob = e.target.closest('[data-open-boss]');
+        if (ob) chBossSheet(ob.dataset.openBoss);
+      });
+      document.getElementById('ch-map-enc').addEventListener('click', chEncountersSheet);
+
+      // ---- Shop and profile ----
+      let chShopMsg = '';
+      function renderChShop() {
+        const title = chTitle();
+        const keys = [];
+        for (let g = 1; g <= chGroupCount(); g++) Object.keys(CH_PROG.keys).forEach((k) => chKeyEarned(k, g) && keys.push(k));
+        const ranks = CH_PROG.order
+          .map((t) => {
+            const r = chRank(t);
+            const cfg = CH_PROG.tenses[t];
+            return `<li style="--h:${cfg.hue}"><span class="ch-rank-name" data-no-i18n>${cfg.emoji} ${escapeHtml(chName(cfg))}</span><span class="ch-rank-badge" data-no-i18n>${escapeHtml(chName(r.rank))}</span><span class="ch-rank-bar"><span style="width:${r.pct}%"></span></span><span class="ch-rank-xp" data-no-i18n>${r.xp} XP${r.next ? ' \u00b7 ' + escapeHtml(chs('xpTo', r.toNext, chName(r.next))) : ' \u00b7 ' + escapeHtml(chs('maxRank'))}</span></li>`;
+          })
+          .join('');
+        const shop = CH_ITEM_ORDER.map((id) => {
+          const it = CH_ECON.items[id];
+          const name = settings.lang === 'es' ? it.es : it.en;
+          return `<li class="ch-shop-item"><span class="ch-shop-icon" aria-hidden="true">${it.icon}</span><span class="ch-shop-text"><strong data-no-i18n>${escapeHtml(name)}</strong><small data-no-i18n>${escapeHtml(settings.lang === 'es' ? it.descEs : it.descEn)}</small><small data-no-i18n>${escapeHtml(chs('owned', chInv(id)))}</small></span><button type="button" class="secondary-button" data-buy="${id}"${chCoins() < it.price ? ' disabled' : ''}>\uD83E\uDE99 ${it.price} \u00b7 ${escapeHtml(chs('buy'))}</button></li>`;
+        }).join('');
+        document.getElementById('ch-shop-title').textContent = chs('shopTitle');
+        document.getElementById('ch-shop-body').innerHTML =
+          `<div class="ch-profile"><div class="ch-stat"><span class="ch-stat-value" data-no-i18n>${escapeHtml(chName(title))}</span><span class="ch-stat-label">${escapeHtml(chs('yourTitle'))}</span></div>` +
+          `<div class="ch-stat"><span class="ch-stat-value" data-no-i18n>\uD83E\uDE99 ${chCoins()}</span><span class="ch-stat-label">${escapeHtml(chs('coinsLabel'))}</span></div>` +
+          `<div class="ch-stat"><span class="ch-stat-value" data-no-i18n>\uD83D\uDD11 ${keys.length}</span><span class="ch-stat-label">${escapeHtml(chs('keysLabel'))}</span></div></div>` +
+          `<p class="ch-note">${escapeHtml(chs('itemsOptional'))}</p><p class="ch-shop-msg" role="status" data-no-i18n>${escapeHtml(chShopMsg)}</p>` +
+          `<h3>${escapeHtml(chs('bag'))}</h3><ul class="ch-shop">${shop}</ul><h3>${escapeHtml(chs('tenseRanks'))}</h3><ul class="ch-ranks">${ranks}</ul>`;
+      }
+      function chShowShop() {
+        chShopMsg = '';
+        renderChShop();
+        showSetupStep(el.stepChShop);
+      }
+      document.getElementById('ch-shop-body').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-buy]');
+        if (!b || b.disabled) return;
+        const it = CH_ECON.items[b.dataset.buy];
+        chShopMsg = chBuy(b.dataset.buy) ? chs('bought', settings.lang === 'es' ? it.es : it.en) : chs('cantAfford');
+        renderChShop();
+      });
+      document.getElementById('ch-map-shop').addEventListener('click', chShowShop);
+      document.getElementById('ch-open-shop').addEventListener('click', chShowShop);
+
+      // ---- Challenge hub ----
       function renderChHub() {
-        Object.keys(CH_DECKS).forEach((deck) => {
+        ['nouns', 'adjectives', 'grammar'].forEach((deck) => {
           const all = chLevels(deck).flatMap((l) => l.cats);
           const n = all.filter((c) => c.progress.complete).length;
           const sub = document.querySelector(`#step-challenge [data-deck="${deck}"] .mode-sub`);
           if (sub) sub.textContent = `${n} / ${all.length}`;
         });
+        const nodes = chAllNodes();
+        const doneNodes = nodes.filter((x) => chNodeProgress(chNodeDef(x.tense, x.group)).complete).length;
+        const vsub = document.querySelector('#step-challenge [data-deck="verbs"] .mode-sub');
+        if (vsub) vsub.textContent = chs('verbsDone', doneNodes, nodes.length);
+        const status = document.getElementById('ch-hub-status');
+        if (status) status.textContent = `${chName(chTitle())} \u00b7 \uD83E\uDE99 ${chCoins()}`;
+        const shopBtn = document.getElementById('ch-open-shop');
+        if (shopBtn) shopBtn.textContent = `\uD83E\uDE99 ${chs('shopProfile')}`;
       }
       document.querySelectorAll('#step-challenge [data-deck]').forEach((btn) =>
         btn.addEventListener('click', () => {
-          if (!btn.disabled) chShowPath(btn.dataset.deck);
+          if (btn.disabled) return;
+          if (btn.dataset.deck === 'verbs') chShowMap();
+          else chShowPath(btn.dataset.deck);
         }),
       );
-      renderChHub();
 
       function viewDepth() {
         if (!el.challengeScreen.hidden) return 3;
