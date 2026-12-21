@@ -3343,6 +3343,8 @@
       .ch-cat-bar span { display: block; height: 100%; background: var(--accent-purple); }
       .ch-cat.is-complete .ch-cat-bar span { background: var(--accent-green); }
       .ch-cat-sub { font-size: 0.72rem; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+      .ch-sub { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); min-height: 1.2em; }
+      .ch-sub[hidden] { display: block; visibility: hidden; }
       .ch-prompt.is-long { font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
       .ch-cat-count { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     </style>
@@ -4049,6 +4051,7 @@
           <div class="ch-question">
             <p class="ch-dir" id="ch-dir"></p>
             <h2 class="ch-prompt" id="ch-prompt" data-no-i18n></h2>
+            <p class="ch-sub" id="ch-sub" data-no-i18n></p>
           </div>
           <div class="ch-answers" id="ch-answers"></div>
           <p class="ch-feedback" id="ch-feedback" aria-live="polite"></p>
@@ -12475,26 +12478,37 @@
         // Conjugation questions bring their own wrong answers (tiers, best first); exact
         // spelling matters there, so accents are not folded away when removing duplicates.
         let wrongTexts;
-        if (item.wrongTiers) {
+        let built = null;
+        if (item.build) {
+          built = item.build();
+          wrongTexts = built.wrong;
+        } else if (item.wrongTiers) {
           const seen = new Set([item[side].toLowerCase()]);
           wrongTexts = [];
-          item.wrongTiers.forEach((tier) =>
-            CH.shuffle(tier).forEach((t) => {
-              if (wrongTexts.length < 3 && !seen.has(t.toLowerCase())) {
-                seen.add(t.toLowerCase());
-                wrongTexts.push(t);
+          // One from each tier first, so the options mix instead of coming from one list.
+          const tiers = item.wrongTiers.map((tier) => CH.shuffle(tier));
+          for (let k = 0; wrongTexts.length < 3 && k < 60; k++)
+            tiers.forEach((tier) => {
+              while (wrongTexts.length < 3 && tier.length) {
+                const t = tier.shift();
+                if (!seen.has(t.toLowerCase())) {
+                  seen.add(t.toLowerCase());
+                  wrongTexts.push(t);
+                  break;
+                }
               }
-            }),
-          );
+            });
         } else wrongTexts = CH.distractors(item, side, s.pool, s.fallback).map((p) => p[side]);
-        const options = CH.shuffle([{ text: item[side], correct: true }, ...wrongTexts.map((t) => ({ text: t, correct: false }))]);
+        const correctText = built ? built.correct : item[side];
+        const options = CH.shuffle([{ text: correctText, correct: true }, ...wrongTexts.map((t) => ({ text: t, correct: false }))]);
         if (!item.dir) s.dirs[dir]++;
         s.q = {
           id,
           item,
           dir,
           label: item.label || '',
-          prompt: item.enVariants && dir === 'en2es' ? item.enVariants[Math.floor(Math.random() * item.enVariants.length)] : item[prompt],
+          prompt: built ? built.prompt : item.enVariants && dir === 'en2es' ? item.enVariants[0].main : item[prompt],
+          tags: built ? built.tags : item.enVariants ? item.enVariants[0].tags : [],
           options,
           correctIndex: options.findIndex((o) => o.correct),
           answered: false,
@@ -12540,6 +12554,7 @@
         count: document.getElementById('ch-count'),
         dir: document.getElementById('ch-dir'),
         prompt: document.getElementById('ch-prompt'),
+        sub: document.getElementById('ch-sub'),
         answers: document.getElementById('ch-answers'),
         feedback: document.getElementById('ch-feedback'),
         play: document.getElementById('ch-play'),
@@ -12590,6 +12605,8 @@
         chEl.feedback.className = 'ch-feedback';
         chEl.dir.textContent = q.label || (q.dir === 'en2es' ? 'Translate to Spanish' : 'Translate to English');
         chEl.prompt.textContent = CH.cap(q.prompt);
+        chEl.sub.textContent = (q.tags || []).join(' \u00b7 ');
+        chEl.sub.hidden = !(q.tags && q.tags.length);
         chEl.prompt.lang = q.dir === 'en2es' ? 'en' : 'es';
         chEl.prompt.classList.toggle('is-long', q.prompt.length > 22);
         chEl.answers.innerHTML = q.options
@@ -12795,44 +12812,47 @@
         if (/[^aeiou]y$/.test(head)) return head.slice(0, -1) + 'ies';
         return head + 's';
       }
+      // [English subject, agreement, small tag, Spanish pronouns that fit]
       const CH_EN_SUBJECTS = [
-        [['I', 'I']],
-        [['You (informal)', 'pl']],
-        [['He', '3'], ['She', '3'], ['You (formal)', 'pl']],
-        [['We', 'pl']],
-        [['You all (informal)', 'pl']],
-        [['They', 'pl'], ['You all (formal)', 'pl']],
+        [['I', 'I', '', ['yo']]],
+        [['You', 'pl', 'informal', ['t\u00fa']]],
+        [['He', '3', '', ['\u00e9l']], ['She', '3', '', ['ella']], ['You', 'pl', 'formal', ['usted']]],
+        [['We', 'pl', '', ['nosotros', 'nosotras']]],
+        [['You all', 'pl', 'informal', ['vosotros', 'vosotras']]],
+        [['They', 'pl', '', ['ellos', 'ellas']], ['You all', 'pl', 'formal', ['ustedes']]],
       ];
-      const CH_EN_IMP_TAG = ['(informal)', '(formal)', '', '(you all, informal)', '(you all, formal)'];
-      // Returns the English prompt variants for one conjugated form (several when the same
-      // Spanish form serves several pronouns, e.g. "He has" / "She has" / "You (formal) have").
-      function chEnglish(track, row, index, total) {
+      const CH_EN_IMP_TAG = ['informal', 'formal', '', 'you all, informal', 'you all, formal'];
+      // One prompt per way of saying the form in English: { main, tags[], pron[] }. Several when the
+      // same Spanish form serves several pronouns ("He has" / "She has" / "You have").
+      function chEnglish(track, row, index) {
         const { head, rest, qual } = chEnParts(row);
         const tail = (word) => [word, rest].filter(Boolean).join(' ');
-        const hint = qual ? ` (${qual})` : '';
         const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-        if (track === 'participio') return [cap(tail(chEnForm(head, 'pp'))) + hint];
-        if (track === 'gerundio') return [cap(tail(chEnForm(head, 'ger'))) + hint];
+        const q = qual === 'temporal' ? 'temporary' : qual;
+        if (track === 'participio') return [{ main: cap(tail(chEnForm(head, 'pp'))), tags: [q].filter(Boolean), pron: [] }];
+        if (track === 'gerundio') return [{ main: cap(tail(chEnForm(head, 'ger'))), tags: [q].filter(Boolean), pron: [] }];
         if (track === 'imperativo') {
           const neg = index >= 5;
           const who = index % 5;
           const base = tail(head);
-          const tag = CH_EN_IMP_TAG[who] ? ' ' + CH_EN_IMP_TAG[who] : '';
-          if (who === 2) return [(neg ? `Let\u2019s not ${base}` : `Let\u2019s ${base}`) + hint + '!'];
-          return [(neg ? `Don\u2019t ${base}` : cap(base)) + hint + '!' + tag];
+          const tags = [CH_EN_IMP_TAG[who], q].filter(Boolean);
+          if (who === 2) return [{ main: (neg ? `Let\u2019s not ${base}` : `Let\u2019s ${base}`) + '!', tags: [q].filter(Boolean), pron: [] }];
+          return [{ main: (neg ? `Don\u2019t ${base}` : cap(base)) + '!', tags, pron: [] }];
         }
-        return CH_EN_SUBJECTS[index].map(([subj, agree]) => {
+        return CH_EN_SUBJECTS[index].map(([subj, agree, tag, pron]) => {
           let v;
           if (track === 'presente') {
             if (head === 'be') v = agree === 'I' ? 'am' : agree === '3' ? 'is' : 'are';
             else v = agree === '3' ? chEnForm(head, '3') : head;
           } else if (track === 'preterito') v = head === 'be' ? (agree === 'I' || agree === '3' ? 'was' : 'were') : chEnForm(head, 'past');
-          else if (track === 'futuro') return `${subj} will ${tail(head)}${hint}`;
-          else if (track === 'condicional') return `${subj} would ${tail(head)}${hint}`;
-          else return `${subj} used to ${tail(head)}${hint}`; // imperfecto
-          return `${subj} ${tail(v)}${hint}`;
+          else if (track === 'futuro') v = `will ${tail(head)}`;
+          else if (track === 'condicional') v = `would ${tail(head)}`;
+          else if (track === 'imperfecto') v = `used to ${tail(head)}`;
+          const phrase = track === 'presente' || track === 'preterito' ? tail(v) : v;
+          return { main: `${subj} ${phrase}`, tags: [tag, q].filter(Boolean), pron };
         });
       }
+
       function chVerbRows() {
         const rank = new Map();
         CH_VERB_RANK.forEach((v, i) => rank.has(v) || rank.set(v, i));
@@ -12862,9 +12882,11 @@
         }
         return t[track].map((f, i) => [chForm(f), CH_PERSONS[i]]);
       }
+      const CH_PRONOUNS = [['yo'], ['t\u00fa'], ['\u00e9l', 'ella', 'usted'], ['nosotros', 'nosotras'], ['vosotros', 'vosotras'], ['ellos', 'ellas', 'ustedes']];
+      const chPick = (list) => list[Math.floor(Math.random() * list.length)];
       function chConjItems(track, rows, peerForms) {
-        const label = CH_VERB_TRACKS[track].label;
         const out = [];
+        const personTrack = ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional'].includes(track);
         rows.forEach((row) => {
           const forms = chVerbForms(track, row);
           const other = [];
@@ -12872,17 +12894,10 @@
             if (tr !== track) chVerbForms(tr, row).forEach((f) => other.push(f[0]));
           });
           forms.forEach(([text, who], i) => {
-            const same = forms.filter((_, j) => j !== i).map((f) => f[0]);
-            // Same tense, same person, other verbs: the "comparable form" fallback.
-            const peers = [];
-            for (let k = 0; k < peerForms.length && peers.length < 40; k++) {
-              const f = peerForms[k].row !== row[0] && peerForms[k].forms[i];
-              if (f) peers.push(f[0]);
-            }
-            const variants = chEnglish(track, row, i, forms.length);
-            out.push({
+            const variants = chEnglish(track, row, i);
+            const item = {
               id: `${track}:${row[0]}:${i}`,
-              en: variants[0],
+              en: variants[0].main,
               enVariants: variants,
               inf: row[0],
               es: text,
@@ -12890,8 +12905,43 @@
               label: track === 'participio' ? 'Past participle' : track === 'gerundio' ? 'Gerund' : '',
               kind: 'conj',
               groups: [track],
-              wrongTiers: [same, other, peers],
-            });
+            };
+            if (personTrack) {
+              // Answers are "pronoun + form". The wrong ones are mixed: another person of the same
+              // verb, the same person of another verb, and another person of another verb.
+              item.build = () => {
+                const v = chPick(variants);
+                const pron = chPick(v.pron);
+                const correct = `${pron} ${text}`;
+                const seen = new Set([correct.toLowerCase()]);
+                const mk = (list) => {
+                  const res = [];
+                  CH.shuffle(list).forEach((c) => {
+                    if (!seen.has(c.toLowerCase())) {
+                      seen.add(c.toLowerCase());
+                      res.push(c);
+                    }
+                  });
+                  return res;
+                };
+                const others = CH.shuffle(peerForms).filter((e) => e.row !== row[0]).slice(0, 12);
+                const a = mk(forms.map((f, j) => (j === i ? null : `${chPick(CH_PRONOUNS[j])} ${f[0]}`)).filter(Boolean));
+                const b = mk(others.filter((e) => e.forms[i]).map((e) => `${pron} ${e.forms[i][0]}`));
+                const c = mk(others.map((e) => { const j = (i + 1 + Math.floor(Math.random() * 5)) % 6; return e.forms[j] ? `${chPick(CH_PRONOUNS[j])} ${e.forms[j][0]}` : null; }).filter(Boolean));
+                const wrong = [];
+                for (let k = 0; wrong.length < 3 && k < 12; k++) [a, b, c].forEach((tier) => wrong.length < 3 && tier[k] && wrong.push(tier[k]));
+                return { prompt: v.main, tags: v.tags, correct, wrong };
+              };
+            } else {
+              const same = forms.filter((_, j) => j !== i).map((f) => f[0]);
+              const peers = [];
+              for (let k = 0; k < peerForms.length && peers.length < 40; k++) {
+                const f = peerForms[k].row !== row[0] && peerForms[k].forms[i];
+                if (f) peers.push(f[0]);
+              }
+              item.wrongTiers = [peers, same, other];
+            }
+            out.push(item);
           });
         });
         return out;
@@ -12933,13 +12983,14 @@
         ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional', 'imperativo', 'participio', 'gerundio'].forEach((tr) =>
           rows.forEach((r) => {
             chVerbForms(tr, r).forEach((f, i) => {
-              const key = `${tr}|${chEnglish(tr, r, i)[0]}`;
+              const v0 = chEnglish(tr, r, i)[0];
+              const key = `${tr}|${v0.main}|${v0.tags.join()}`;
               if (seen[key] && seen[key] !== r[0]) clashing.add(key);
               else seen[key] = r[0];
             });
           }),
         );
-        const clash = (track, text) => clashing.has(`${track}|${text}`);
+        const clash = (track, v) => clashing.has(`${track}|${v.main}|${v.tags.join()}`);
         const groupCount = Math.ceil(rows.length / CH_VERB_GROUP);
         const all = chInfItems(rows);
         return chVerbStageList(groupCount)
@@ -12949,7 +13000,7 @@
                 const group = rows.slice((g - 1) * CH_VERB_GROUP, g * CH_VERB_GROUP);
                 if (!group.length) return null;
                 const items = track === 'inf' ? chInfItems(group) : chConjItems(track, group, peersOf(track));
-                if (track !== 'inf') items.forEach((it) => it.enVariants && (it.enVariants = it.enVariants.map((t) => (clash(track, it.en) ? `${t} (${it.inf})` : t))));
+                if (track !== 'inf') items.forEach((it) => clash(track, it.enVariants[0]) && it.enVariants.forEach((v) => v.tags.push(it.inf)));
                 if (!items.length) return null;
                 const name = CH_VERB_TRACKS[track].label;
                 return {
