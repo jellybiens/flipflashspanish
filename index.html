@@ -12494,7 +12494,7 @@
           item,
           dir,
           label: item.label || '',
-          prompt: item[prompt],
+          prompt: item.enVariants && dir === 'en2es' ? item.enVariants[Math.floor(Math.random() * item.enVariants.length)] : item[prompt],
           options,
           correctIndex: options.findIndex((o) => o.correct),
           answered: false,
@@ -12740,6 +12740,99 @@
       const CH_IMP_PERSONS = ['t\u00fa (you, informal)', 'usted (you, formal)', 'nosotros / nosotras (let\u2019s)', 'vosotros / vosotras (you all, informal)', 'ustedes (you all, formal)'];
       const chForm = (f) => String(f).replace(/^\*/, '').replace(/-/g, '');
 
+
+      // ---- English prompts for conjugation questions ("She has", "We will speak") ----
+      // Built from the English meaning stored with each verb; only the first meaning is used.
+      const CH_EN_IRREG = {
+        be: ['was', 'been'], have: ['had', 'had'], do: ['did', 'done'], go: ['went', 'gone'], make: ['made', 'made'], say: ['said', 'said'],
+        see: ['saw', 'seen'], give: ['gave', 'given'], take: ['took', 'taken'], know: ['knew', 'known'], think: ['thought', 'thought'],
+        come: ['came', 'come'], find: ['found', 'found'], bring: ['brought', 'brought'], hold: ['held', 'held'], keep: ['kept', 'kept'],
+        get: ['got', 'got'], set: ['set', 'set'], put: ['put', 'put'], leave: ['left', 'left'], win: ['won', 'won'], lose: ['lost', 'lost'],
+        send: ['sent', 'sent'], build: ['built', 'built'], buy: ['bought', 'bought'], pay: ['paid', 'paid'], feel: ['felt', 'felt'],
+        begin: ['began', 'begun'], grow: ['grew', 'grown'], fall: ['fell', 'fallen'], hear: ['heard', 'heard'], read: ['read', 'read'],
+        write: ['wrote', 'written'], run: ['ran', 'run'], swim: ['swam', 'swum'], drive: ['drove', 'driven'], sleep: ['slept', 'slept'],
+        wake: ['woke', 'woken'], eat: ['ate', 'eaten'], drink: ['drank', 'drunk'], sing: ['sang', 'sung'], speak: ['spoke', 'spoken'],
+        break: ['broke', 'broken'], mean: ['meant', 'meant'], meet: ['met', 'met'], lead: ['led', 'led'], spend: ['spent', 'spent'],
+        sell: ['sold', 'sold'], understand: ['understood', 'understood'], teach: ['taught', 'taught'], forget: ['forgot', 'forgotten'],
+        cut: ['cut', 'cut'], become: ['became', 'become'], wear: ['wore', 'worn'], show: ['showed', 'shown'], cost: ['cost', 'cost'],
+        learn: ['learned', 'learned'], die: ['died', 'died'], hug: ['hugged', 'hugged'], stop: ['stopped', 'stopped'],
+        prefer: ['preferred', 'preferred'], travel: ['travelled', 'travelled'],
+      };
+      const CH_EN_DOUBLE = ['run', 'swim', 'put', 'cut', 'set', 'get', 'win', 'begin', 'forget', 'hug', 'stop', 'prefer', 'travel'];
+      function chEnParts(row) {
+        const gloss = row[1];
+        const qualMatch = /\(([^)]*)\)/.exec(gloss);
+        let qual = qualMatch ? qualMatch[1] : '';
+        if (row[0] === 'haber') qual = 'auxiliary';
+        if (row[0] === 'gustar') qual = 'gustar';
+        const phrase = gloss.replace(/\(.*?\)/g, '').split(' / ')[0].replace(/^to /, '').trim().replace(/\s+/g, ' ');
+        const words = phrase.split(' ');
+        let head = words[0];
+        let rest = words.slice(1).join(' ');
+        if (row[0] === 'gustar') {
+          head = 'please';
+          rest = '';
+        }
+        return { head, rest, qual };
+      }
+      function chEnForm(head, kind) {
+        const irr = CH_EN_IRREG[head];
+        if (kind === 'past') return irr ? irr[0] : /e$/.test(head) ? head + 'd' : /[^aeiou]y$/.test(head) ? head.slice(0, -1) + 'ied' : head + 'ed';
+        if (kind === 'pp') return irr ? irr[1] : chEnForm(head, 'past');
+        if (kind === 'ger') {
+          if (head === 'be') return 'being';
+          if (/ie$/.test(head)) return head.slice(0, -2) + 'ying';
+          if (CH_EN_DOUBLE.includes(head)) return head + head.slice(-1) + 'ing';
+          if (/[^eo]e$/.test(head)) return head.slice(0, -1) + 'ing';
+          return head + 'ing';
+        }
+        // third person singular
+        if (head === 'be') return 'is';
+        if (head === 'have') return 'has';
+        if (head === 'go') return 'goes';
+        if (head === 'do') return 'does';
+        if (/(s|sh|ch|x|z)$/.test(head)) return head + 'es';
+        if (/[^aeiou]y$/.test(head)) return head.slice(0, -1) + 'ies';
+        return head + 's';
+      }
+      const CH_EN_SUBJECTS = [
+        [['I', 'I']],
+        [['You (informal)', 'pl']],
+        [['He', '3'], ['She', '3'], ['You (formal)', 'pl']],
+        [['We', 'pl']],
+        [['You all (informal)', 'pl']],
+        [['They', 'pl'], ['You all (formal)', 'pl']],
+      ];
+      const CH_EN_IMP_TAG = ['(informal)', '(formal)', '', '(you all, informal)', '(you all, formal)'];
+      // Returns the English prompt variants for one conjugated form (several when the same
+      // Spanish form serves several pronouns, e.g. "He has" / "She has" / "You (formal) have").
+      function chEnglish(track, row, index, total) {
+        const { head, rest, qual } = chEnParts(row);
+        const tail = (word) => [word, rest].filter(Boolean).join(' ');
+        const hint = qual ? ` (${qual})` : '';
+        const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+        if (track === 'participio') return [cap(tail(chEnForm(head, 'pp'))) + hint];
+        if (track === 'gerundio') return [cap(tail(chEnForm(head, 'ger'))) + hint];
+        if (track === 'imperativo') {
+          const neg = index >= 5;
+          const who = index % 5;
+          const base = tail(head);
+          const tag = CH_EN_IMP_TAG[who] ? ' ' + CH_EN_IMP_TAG[who] : '';
+          if (who === 2) return [(neg ? `Let\u2019s not ${base}` : `Let\u2019s ${base}`) + hint + '!'];
+          return [(neg ? `Don\u2019t ${base}` : cap(base)) + hint + '!' + tag];
+        }
+        return CH_EN_SUBJECTS[index].map(([subj, agree]) => {
+          let v;
+          if (track === 'presente') {
+            if (head === 'be') v = agree === 'I' ? 'am' : agree === '3' ? 'is' : 'are';
+            else v = agree === '3' ? chEnForm(head, '3') : head;
+          } else if (track === 'preterito') v = head === 'be' ? (agree === 'I' || agree === '3' ? 'was' : 'were') : chEnForm(head, 'past');
+          else if (track === 'futuro') return `${subj} will ${tail(head)}${hint}`;
+          else if (track === 'condicional') return `${subj} would ${tail(head)}${hint}`;
+          else return `${subj} used to ${tail(head)}${hint}`; // imperfecto
+          return `${subj} ${tail(v)}${hint}`;
+        });
+      }
       function chVerbRows() {
         const rank = new Map();
         CH_VERB_RANK.forEach((v, i) => rank.has(v) || rank.set(v, i));
@@ -12786,12 +12879,15 @@
               const f = peerForms[k].row !== row[0] && peerForms[k].forms[i];
               if (f) peers.push(f[0]);
             }
+            const variants = chEnglish(track, row, i, forms.length);
             out.push({
               id: `${track}:${row[0]}:${i}`,
-              en: row[1],
+              en: variants[0],
+              enVariants: variants,
+              inf: row[0],
               es: text,
               dir: 'en2es',
-              label: `${label} \u00b7 ${who}`,
+              label: track === 'participio' ? 'Past participle' : track === 'gerundio' ? 'Gerund' : '',
               kind: 'conj',
               groups: [track],
               wrongTiers: [same, other, peers],
@@ -12830,6 +12926,20 @@
         return nodes;
       }
       function chVerbNodesBuild(rows, peersOf) {
+        // Two verbs can share an English meaning ("to walk": andar / caminar). When a prompt
+        // would be identical for different Spanish answers, the infinitive is added as a hint.
+        const seen = {};
+        const clashing = new Set();
+        ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional', 'imperativo', 'participio', 'gerundio'].forEach((tr) =>
+          rows.forEach((r) => {
+            chVerbForms(tr, r).forEach((f, i) => {
+              const key = `${tr}|${chEnglish(tr, r, i)[0]}`;
+              if (seen[key] && seen[key] !== r[0]) clashing.add(key);
+              else seen[key] = r[0];
+            });
+          }),
+        );
+        const clash = (track, text) => clashing.has(`${track}|${text}`);
         const groupCount = Math.ceil(rows.length / CH_VERB_GROUP);
         const all = chInfItems(rows);
         return chVerbStageList(groupCount)
@@ -12839,6 +12949,7 @@
                 const group = rows.slice((g - 1) * CH_VERB_GROUP, g * CH_VERB_GROUP);
                 if (!group.length) return null;
                 const items = track === 'inf' ? chInfItems(group) : chConjItems(track, group, peersOf(track));
+                if (track !== 'inf') items.forEach((it) => it.enVariants && (it.enVariants = it.enVariants.map((t) => (clash(track, it.en) ? `${t} (${it.inf})` : t))));
                 if (!items.length) return null;
                 const name = CH_VERB_TRACKS[track].label;
                 return {
@@ -13101,6 +13212,8 @@
       // the English kept so switching back restores it exactly.
       const UI_ES = {
         'Complete every group in the previous stage to unlock this one.': 'Completa todos los grupos de la etapa anterior para desbloquear esta.',
+        'Past participle': 'Participio',
+        'Gerund': 'Gerundio',
         'Category complete!': '¡Categoría completada!',
         'Complete every category in the previous level to unlock this one.': 'Completa todas las categorías del nivel anterior para desbloquear este.',
         'Back to pathway': 'Volver al camino',
