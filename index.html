@@ -3478,6 +3478,28 @@
       .ch-rank-bar { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--card-border); overflow: hidden; }
       .ch-rank-bar span { display: block; height: 100%; background: hsl(var(--h) 65% 52%); }
       .ch-rank-xp { grid-column: 1 / -1; font-size: 0.8rem; color: var(--muted); }
+    
+      /* ---- Word tiles ---- */
+      .ch-instruction { margin: 4px 0 10px; color: var(--muted); font-size: 0.95rem; text-align: center; }
+      .ch-built { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 74px; padding: 10px; border-radius: var(--radius-md, 14px); border: 2px dashed var(--card-border); background: color-mix(in srgb, var(--card-bg) 70%, transparent); }
+      .ch-built.is-correct { border-style: solid; border-color: var(--accent-green); background: color-mix(in srgb, var(--accent-green) 18%, var(--card-bg)); }
+      .ch-built.is-wrong { border-style: solid; border-color: var(--accent-red, #e0525a); background: color-mix(in srgb, var(--accent-red, #e0525a) 14%, var(--card-bg)); }
+      .ch-built-hint { color: var(--muted); font-style: italic; padding: 0 4px; }
+      .ch-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 14px 0 6px; }
+      .ch-tile { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 16px; font: inherit; font-size: 1.2rem; color: inherit; background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 12px; box-shadow: var(--shadow-card); cursor: pointer; transition: transform 0.12s, border-color 0.15s; }
+      .ch-tile:hover:not(:disabled) { border-color: var(--accent-purple); transform: translateY(-1px); }
+      .ch-tile:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
+      .ch-tile:disabled { cursor: default; color: inherit; }
+      .ch-tile.is-placed { border-color: var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 16%, var(--card-bg)); }
+      .ch-tile.is-ghost { opacity: 0.25; box-shadow: none; border-style: dashed; cursor: default; }
+      .ch-tile.is-removed { visibility: hidden; padding: 0; min-width: 0; width: 0; border: 0; margin: 0 -5px; }
+      .ch-tile.is-wrong { border-color: var(--accent-red, #e0525a); background: color-mix(in srgb, var(--accent-red, #e0525a) 26%, var(--card-bg)); animation: ch-shake 0.35s; }
+      .ch-tile .ch-key { width: 22px; height: 22px; font-size: 0.75rem; }
+      .ch-tile .ch-key:empty { display: none; }
+      .ch-tile-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+      .ch-tile-actions button { min-height: 48px; }
+      .ch-tile-actions [hidden] { display: none; }
+      @media (prefers-reduced-motion: reduce) { .ch-tile.is-wrong { animation: none; } .ch-tile { transition: none; } }
     </style>
   </head>
   <body>
@@ -4217,7 +4239,14 @@
             <h2 class="ch-prompt" id="ch-prompt" data-no-i18n></h2>
             <p class="ch-sub" id="ch-sub" data-no-i18n></p>
           </div>
-          <div class="ch-answers" id="ch-answers"></div>
+          <p class="ch-instruction" id="ch-instruction"></p>
+          <div class="ch-built" id="ch-built" aria-live="polite"></div>
+          <div class="ch-tiles" id="ch-tiles" role="group"></div>
+          <div class="ch-tile-actions">
+            <button type="button" class="secondary-button" id="ch-undo"></button>
+            <button type="button" class="secondary-button" id="ch-clear"></button>
+            <button type="button" class="primary-button" id="ch-check"></button>
+          </div>
           <p class="ch-feedback" id="ch-feedback" aria-live="polite"></p>
         </div>
         <div class="ch-end" id="ch-end" hidden></div>
@@ -12511,7 +12540,7 @@
       var CH = {
         LIVES: 3,
         MILESTONES: [5, 10, 15, 20],
-        FEEDBACK_MS: { correct: 750, wrong: 1500 },
+        FEEDBACK_MS: { correct: 750, wrong: 2600 },
       };
 
       CH.cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
@@ -12622,6 +12651,10 @@
           wrong: 0,
           dirs: { en2es: 0, es2en: 0 },
           mode: (opts && opts.mode) || 'normal',
+          answerMode: (opts && opts.answerMode) || 'build', // 'build' = Build and Check, 'immediate' = Immediate Feedback
+          combo: 0,
+          bestCombo: 0,
+          listeners: hooks && hooks.listener ? [hooks.listener] : [],
           skipped: 0,
           status: items.length ? 'playing' : 'won',
           q: null,
@@ -12677,6 +12710,15 @@
         const correctText = built ? built.correct : item[side];
         const options = CH.shuffle([{ text: correctText, correct: true }, ...wrongTexts.map((t) => ({ text: t, correct: false }))]);
         if (!item.dir) s.dirs[dir]++;
+        // Other translations that are also right for this prompt (several words can share one meaning).
+        const variants = [];
+        if (!built && !item.wrongTiers) {
+          const pn = CH.norm(item[prompt]);
+          s.pool.concat(s.fallback || []).forEach((p) => {
+            if (p.id !== item.id && p[side] && p[prompt] && CH.norm(p[prompt]) === pn) variants.push(p[side]);
+          });
+        }
+        const tileSet = CH.makeTiles(correctText, wrongTexts, variants);
         s.q = {
           id,
           item,
@@ -12686,43 +12728,187 @@
           tags: built ? built.tags : item.enVariants ? item.enVariants[0].tags : [],
           options,
           correctIndex: options.findIndex((o) => o.correct),
+          tiles: tileSet.tiles,
+          accepted: tileSet.accepted,
+          correctText,
+          built: [],
+          missed: false,
+          misses: 0,
+          answerMode: s.answerMode,
           answered: false,
         };
         return s.q;
       };
-      // Returns null when the tap shouldn't count (already answered, or session over).
-      CH.answer = (s, index) => {
-        const q = s.q;
-        if (!q || q.answered || s.status !== 'playing' || index < 0 || index >= q.options.length || q.options[index].removed) return null;
+      // ---- Word tiles ----
+      // The answer is built from single words. Tiles = the words of the right answer plus a few
+      // words taken from the plausible wrong answers (wrong pronoun, wrong ending, wrong article...).
+      CH.words = (t) => String(t).split(/\s+/).filter(Boolean);
+      CH.makeTiles = (correct, wrongs, variants) => {
+        const words = CH.words(correct);
+        const accepted = [words];
+        const seenAns = new Set([words.join(' ').toLowerCase()]);
+        (variants || []).forEach((v) => {
+          const w = CH.words(v);
+          const k = w.join(' ').toLowerCase();
+          if (w.length && !seenAns.has(k)) {
+            seenAns.add(k);
+            accepted.push(w);
+          }
+        });
+        const forbidden = new Set();
+        accepted.forEach((a) => a.forEach((w) => forbidden.add(w.toLowerCase())));
+        // One new word from each wrong answer first, so the tiles mix mistakes instead of repeating one.
+        const cand = [];
+        const seen = new Set();
+        const perWrong = CH.shuffle(wrongs || []).map((w) => CH.shuffle(CH.words(w)));
+        for (let round = 0; round < 4; round++)
+          perWrong.forEach((ws) => {
+            while (ws.length) {
+              const w = ws.shift();
+              const k = w.toLowerCase();
+              if (forbidden.has(k) || seen.has(k)) continue;
+              seen.add(k);
+              cand.push(w);
+              break;
+            }
+          });
+        const n = words.length;
+        const extra = Math.min(cand.length, n === 1 ? 3 : n === 2 ? 2 + (Math.random() < 0.5 ? 1 : 0) : n === 3 ? 3 : 4);
+        const base = words.map((w) => ({ text: w, correct: true })).concat(cand.slice(0, extra).map((w) => ({ text: w, correct: false })));
+        let tiles = CH.shuffle(base);
+        for (let tries = 0; tries < 6 && n > 1 && tiles.slice(0, n).every((t, i) => t.text === words[i]); tries++) tiles = CH.shuffle(base);
+        tiles.forEach((t, i) => (t.id = 't' + i));
+        return { tiles, accepted };
+      };
+      CH.emit = (s, name, data) => (s.listeners || []).forEach((fn) => fn(name, data || {}, s));
+      CH.listen = (s, fn) => s.listeners.push(fn);
+      const chLower = (list) => list.map((w) => w.toLowerCase());
+      const chSameWords = (a, b) => a.length === b.length && a.every((w, i) => w === b[i]);
+      CH.builtWords = (q) => q.built.map((id) => q.tiles.find((t) => t.id === id).text);
+      // The answer so far can still become one of the accepted answers.
+      CH.onTrack = (q, words) => {
+        const w = chLower(words);
+        return q.accepted.some((a) => {
+          const l = chLower(a);
+          return w.length <= l.length && chSameWords(w, l.slice(0, w.length));
+        });
+      };
+      CH.isComplete = (q, words) => q.accepted.some((a) => chSameWords(chLower(words), chLower(a)));
+      // Marks a question finished and updates lives, streak and the queue. correct = no mistakes.
+      CH._resolve = (s, q, correct, late) => {
         q.answered = true;
         s.lastId = q.id;
         const at = s.queue.indexOf(q.id);
         if (at >= 0) s.queue.splice(at, 1);
-        const result = { correct: index === q.correctIndex, correctIndex: q.correctIndex, milestone: 0, q };
-        if (result.correct) {
+        const result = { correct, late: !!late, correctIndex: q.correctIndex, correctText: q.correctText, milestone: 0, q };
+        if (correct) {
           s.done.add(q.id);
           s.streak++;
           s.best = Math.max(s.best, s.streak);
           if (CH.MILESTONES.includes(s.streak)) result.milestone = s.streak;
           if (s.hooks.onCorrect) s.hooks.onCorrect(q.item, s);
+          CH.emit(s, 'answerCorrect', { q, streak: s.streak });
+          if (result.milestone) CH.emit(s, 'streak', { streak: s.streak });
           if (!s.queue.length) s.status = 'won';
         } else {
-          s.wrong++;
-          s.streak = 0;
-          s.lives--;
+          if (!late) {
+            s.wrong++;
+            s.streak = 0;
+            s.lives--;
+            if (s.hooks.onWrong) s.hooks.onWrong(q.item, s);
+            CH.emit(s, 'answerWrong', { q });
+            CH.emit(s, 'lifeLost', { lives: s.lives });
+            CH.emit(s, 'comboBreak', { combo: 0 });
+            if (s.lives <= 0) s.status = 'lost';
+          }
           s.queue.push(q.id); // asked again later
-          if (s.hooks.onWrong) s.hooks.onWrong(q.item, s);
-          if (s.lives <= 0) s.status = 'lost';
         }
+        CH.emit(s, 'questionDone', { q, correct });
+        if (s.status !== 'playing') CH.emit(s, 'challengeDone', { status: s.status });
         result.status = s.status;
         return result;
+      };
+      // Four-option form (kept for the old tests): the tap on option `index`.
+      CH.answer = (s, index) => {
+        const q = s.q;
+        if (!q || q.answered || s.status !== 'playing' || index < 0 || index >= q.options.length || q.options[index].removed) return null;
+        const r = CH._resolve(s, q, index === q.correctIndex);
+        return r;
+      };
+      // Pick a tile. Build and Check: it just moves into the answer. Immediate Feedback: it is judged now.
+      CH.place = (s, tid) => {
+        const q = s.q;
+        if (!q || q.answered || s.status !== 'playing') return null;
+        const tile = q.tiles.find((t) => t.id === tid);
+        if (!tile || tile.removed || q.built.includes(tid)) return null;
+        if (s.answerMode !== 'immediate') {
+          q.built.push(tid);
+          return { placed: true };
+        }
+        const next = CH.builtWords(q).concat(tile.text);
+        if (CH.onTrack(q, next)) {
+          q.built.push(tid);
+          s.combo++;
+          s.bestCombo = Math.max(s.bestCombo, s.combo);
+          CH.emit(s, 'tileCorrect', { tile, combo: s.combo });
+          const res = { placed: true, hit: true, combo: s.combo };
+          if (CH.isComplete(q, next)) {
+            res.complete = true;
+            res.result = CH._resolve(s, q, !q.missed, q.missed);
+          }
+          return res;
+        }
+        // A miss: costs a life, breaks the combo, and the tile stays in the bank.
+        q.missed = true;
+        q.misses++;
+        s.wrong++;
+        s.streak = 0;
+        s.combo = 0;
+        s.lives--;
+        CH.emit(s, 'tileWrong', { tile });
+        CH.emit(s, 'lifeLost', { lives: s.lives });
+        CH.emit(s, 'comboBreak', { combo: 0 });
+        if (s.hooks.onWrong && q.misses === 1) s.hooks.onWrong(q.item, s);
+        if (s.lives <= 0) {
+          s.status = 'lost';
+          q.answered = true;
+          CH.emit(s, 'challengeDone', { status: 'lost' });
+        }
+        return { placed: false, hit: false, miss: true, tile, status: s.status };
+      };
+      // Take a tile back out of the answer. Never gives a lost life back.
+      CH.unplace = (s, tid) => {
+        const q = s.q;
+        if (!q || q.answered || s.status !== 'playing') return false;
+        const at = q.built.indexOf(tid);
+        if (at < 0) return false;
+        q.built.splice(at, 1);
+        return true;
+      };
+      CH.undo = (s) => {
+        const q = s.q;
+        return q && q.built.length ? CH.unplace(s, q.built[q.built.length - 1]) : false;
+      };
+      CH.clear = (s) => {
+        const q = s.q;
+        if (!q || q.answered || s.status !== 'playing' || !q.built.length) return false;
+        q.built = [];
+        return true;
+      };
+      // Build and Check: judge the whole answer.
+      CH.check = (s) => {
+        const q = s.q;
+        if (!q || q.answered || s.status !== 'playing' || s.answerMode === 'immediate' || !q.built.length) return null;
+        return CH._resolve(s, q, CH.isComplete(q, CH.builtWords(q)));
       };
       // Shop items. None of them can remove the correct answer or count as a correct answer.
       CH.eliminate = (s) => {
         const q = s.q;
         if (!q || q.answered || q.eliminated || s.status !== 'playing') return false;
-        const wrong = q.options.map((o, i) => i).filter((i) => !q.options[i].correct && !q.options[i].removed);
-        CH.shuffle(wrong).slice(0, 2).forEach((i) => (q.options[i].removed = true));
+        // Remove up to two tiles that are not part of the answer (and are not placed).
+        const wrong = q.tiles.filter((t) => !t.correct && !t.removed && !q.built.includes(t.id));
+        if (!wrong.length) return false;
+        CH.shuffle(wrong).slice(0, 2).forEach((t) => (t.removed = true));
         q.eliminated = true;
         return true;
       };
@@ -12750,7 +12936,18 @@
       // ---- Bilingual text for the Challenge UI: chs('key', ...args) ----
       const CH_S = {
         gotIt: ['Got it', 'Entendido'],
-        tipAnswer: ['Pick the right answer. Each question has four choices and only one is correct. You can also press 1 to 4.', 'Elige la respuesta correcta. Cada pregunta tiene cuatro opciones y solo una es correcta. También puedes pulsar del 1 al 4.'],
+        instrBuild: ['Tap the words in order to build the answer, then press Check answer.', 'Toca las palabras en orden para formar la respuesta y pulsa Comprobar.'],
+        instrImmediate: ['Tap the next word. Each tile is checked straight away and a wrong one costs a heart.', 'Toca la siguiente palabra. Cada ficha se comprueba al instante y una incorrecta cuesta un corazón.'],
+        answerHere: ['Your answer appears here', 'Tu respuesta aparece aquí'],
+        undo: ['Undo', 'Deshacer'],
+        clear: ['Clear', 'Borrar'],
+        checkAnswer: ['Check answer', 'Comprobar'],
+        wrongAnswer: ['Not quite.', 'Casi.'],
+        correctAnswer: ['Answer', 'Respuesta'],
+        notThat: ['Not that word', 'Esa palabra no'],
+        lateDone: ['Finished, but you missed a word. This question will come back.', 'Terminada, pero fallaste una palabra. Esta pregunta volverá.'],
+        tipImmediate: ['New: Immediate Feedback. Every tile is judged as soon as you tap it. A wrong tile costs a heart, but right tiles stay in place. Undo never gives a heart back.', 'Nuevo: respuesta inmediata. Cada ficha se juzga al tocarla. Una ficha incorrecta cuesta un corazón, pero las correctas se quedan. Deshacer nunca devuelve un corazón.'],
+        tipAnswer: ['Build the answer word by word. Tap tiles to add them, tap a placed tile to take it back, then press Check answer. Some tiles are wrong on purpose. You can also press 1 to 9, Backspace to undo and Enter to check.', 'Forma la respuesta palabra por palabra. Toca fichas para añadirlas, toca una ficha colocada para quitarla y pulsa Comprobar. Algunas fichas son incorrectas a propósito. También puedes usar las teclas 1 a 9, Retroceso para deshacer e Intro para comprobar.'],
         tipLives: ['A wrong answer costs a heart. Lose all three and the session ends, but progress you already earned is kept. Missed questions come back later.', 'Una respuesta incorrecta cuesta un corazón. Si pierdes los tres, la sesión termina, pero el progreso ganado se conserva. Las preguntas falladas vuelven más tarde.'],
         tipProgress: ['The bar shows how many different questions you have answered correctly. It never goes backwards.', 'La barra muestra cuántas preguntas distintas has acertado. Nunca retrocede.'],
         tipStreak: ['Answer correctly in a row to build a streak. Long streaks bring a celebration!', 'Acierta seguidas para formar una racha. ¡Las rachas largas traen una celebración!'],
@@ -12862,7 +13059,12 @@
         dir: document.getElementById('ch-dir'),
         prompt: document.getElementById('ch-prompt'),
         sub: document.getElementById('ch-sub'),
-        answers: document.getElementById('ch-answers'),
+        instruction: document.getElementById('ch-instruction'),
+        built: document.getElementById('ch-built'),
+        tiles: document.getElementById('ch-tiles'),
+        undo: document.getElementById('ch-undo'),
+        clear: document.getElementById('ch-clear'),
+        check: document.getElementById('ch-check'),
         feedback: document.getElementById('ch-feedback'),
         play: document.getElementById('ch-play'),
         end: document.getElementById('ch-end'),
@@ -12882,7 +13084,7 @@
         chState.meta = meta;
         meta.result = null;
         const made = meta.makeSession();
-        chState.session = CH.createSession(made.items, made.pool, { fallback: made.fallback, onCorrect: meta.onCorrect, onWrong: meta.onWrong }, { mode: meta.mode || 'normal' });
+        chState.session = CH.createSession(made.items, made.pool, { fallback: made.fallback, onCorrect: meta.onCorrect, onWrong: meta.onWrong }, { mode: meta.mode || 'normal', answerMode: meta.mode === 'boss' ? 'immediate' : meta.answerMode || 'build' });
         chState.startedAt = Date.now();
         if (chBoss()) {
           chState.deadline = Date.now() + meta.seconds * 1000;
@@ -12895,6 +13097,7 @@
         chRenderHud();
         chAsk();
         if (meta.tutorial) chTip('tipAnswer');
+        if (chState.session.answerMode === 'immediate') chTip('tipImmediate', true);
       }
       const chClock = (ms) => {
         const t = Math.max(0, Math.ceil(ms / 1000));
@@ -12918,7 +13121,7 @@
           `<span class="ch-heart${i < s.lives ? '' : ' is-lost'}">${CH_HEART}</span>`,
         ).join('');
         chEl.lives.setAttribute('aria-label', `${s.lives} / ${CH.LIVES}`);
-        chEl.streak.textContent = `\uD83D\uDD25 ${s.streak}`;
+        chEl.streak.textContent = `\uD83D\uDD25 ${s.streak}` + (s.answerMode === 'immediate' ? ` \u00b7 \u26A1 ${s.combo}` : '');
         chEl.streak.classList.toggle('is-hot', s.streak >= 5);
         chEl.coins.textContent = `\uD83E\uDE99 ${chCoins()}`;
         const boss = chBoss();
@@ -12948,9 +13151,9 @@
           })
           .join('');
       }
-      function chTip(id) {
+      function chTip(id, force) {
         const m = chState.meta;
-        if (!m || !m.tutorial || chData.tips[id]) return;
+        if (!m || (!m.tutorial && !force) || chData.tips[id]) return;
         chData.tips[id] = true;
         chSave();
         chEl.tip.innerHTML = `<p>${escapeHtml(chs(id))}</p><button type="button" class="secondary-button" data-tip-close>${escapeHtml(chs('gotIt'))}</button>`;
@@ -12969,31 +13172,67 @@
         chEl.sub.hidden = !(q.tags && q.tags.length);
         chEl.prompt.lang = q.dir === 'en2es' ? 'en' : 'es';
         chEl.prompt.classList.toggle('is-long', q.prompt.length > 22);
-        chEl.answers.innerHTML = q.options
-          .map(
-            (o, i) =>
-              `<button type="button" class="ch-answer${o.removed ? ' is-removed' : ''}" data-i="${i}"${o.removed ? ' disabled' : ''} data-no-i18n><span class="ch-key" aria-hidden="true">${i + 1}</span><span class="ch-text" lang="${q.dir === 'en2es' ? 'es' : 'en'}">${escapeHtml(CH.cap(o.text))}</span></button>`,
-          )
-          .join('');
+        chEl.instruction.textContent = chs(q.answerMode === 'immediate' ? 'instrImmediate' : 'instrBuild');
+        chEl.built.classList.remove('is-correct', 'is-wrong');
+        chEl.check.hidden = q.answerMode === 'immediate';
+        chEl.built.lang = q.dir === 'en2es' ? 'es' : 'en';
+        chEl.tiles.lang = chEl.built.lang;
+        chRenderTiles();
         chRenderItems();
         // Drop focus on a new question so a stray key press can't re-trigger the last button.
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
       }
-      function chChoose(index) {
-        if (chState.locked) return;
+      // Shows the answer built so far and the tiles still available.
+      function chRenderTiles() {
         const s = chState.session;
-        const res = CH.answer(s, index);
-        if (!res) return;
+        const q = s && s.q;
+        if (!q) return;
+        const tile = (t, cls, extra, inner) => `<button type="button" class="ch-tile ${cls}" data-id="${t.id}"${extra || ''} data-no-i18n>${inner || ''}${escapeHtml(t.text)}</button>`;
+        chEl.built.innerHTML = q.built.length
+          ? q.built.map((id) => tile(q.tiles.find((t) => t.id === id), 'is-placed', chState.locked ? ' disabled' : '')).join('')
+          : `<span class="ch-built-hint">${escapeHtml(chs('answerHere'))}</span>`;
+        let n = 0;
+        chEl.tiles.innerHTML = q.tiles
+          .map((t) => {
+            if (t.removed) return `<span class="ch-tile is-removed" aria-hidden="true"></span>`;
+            if (q.built.includes(t.id)) return `<span class="ch-tile is-ghost" aria-hidden="true">${escapeHtml(t.text)}</span>`;
+            n++;
+            return tile(t, '', `${chState.locked ? ' disabled' : ''} data-n="${n}"`, n <= 9 ? `<span class="ch-key" aria-hidden="true">${n}</span>` : '');
+          })
+          .join('');
+        const empty = !q.built.length;
+        chEl.undo.textContent = chs('undo');
+        chEl.clear.textContent = chs('clear');
+        chEl.check.textContent = chs('checkAnswer');
+        chEl.undo.disabled = chState.locked || empty;
+        chEl.clear.disabled = chState.locked || empty;
+        chEl.check.disabled = chState.locked || empty;
+        chRenderItems();
+      }
+      function chFeedbackFor(res) {
+        if (res.correct) {
+          chEl.feedback.textContent = CH_PRAISE[Math.floor(Math.random() * CH_PRAISE.length)];
+          chEl.feedback.className = 'ch-feedback is-good';
+          chEl.built.classList.add('is-correct');
+        } else if (res.late) {
+          chEl.feedback.textContent = chs('lateDone');
+          chEl.feedback.className = 'ch-feedback is-bad';
+          chEl.built.classList.add('is-wrong');
+        } else {
+          chEl.feedback.textContent = `${chs('wrongAnswer')} ${chs('correctAnswer')}: ${CH.cap(res.correctText)}`;
+          chEl.feedback.className = 'ch-feedback is-bad';
+          chEl.built.classList.add('is-wrong');
+        }
+      }
+      // A question has just been judged (whole answer in Build and Check, last tile in Immediate Feedback).
+      function chAfterResult(res) {
+        const s = chState.session;
         chState.locked = true;
-        const buttons = chEl.answers.querySelectorAll('.ch-answer');
-        buttons.forEach((b) => (b.disabled = true));
-        buttons[res.correctIndex].classList.add('is-correct');
-        if (!res.correct) buttons[index].classList.add('is-wrong');
-        chEl.feedback.textContent = res.correct ? CH_PRAISE[Math.floor(Math.random() * CH_PRAISE.length)] : 'Not quite';
-        chEl.feedback.className = `ch-feedback ${res.correct ? 'is-good' : 'is-bad'}`;
+        chRenderTiles();
+        chFeedbackFor(res);
         chRenderHud();
         if (res.milestone) chCelebrate(res.milestone);
-        if (!res.correct) chTip('tipLives');
+        if (!res.correct && !res.late) chTip('tipLives');
         else if (s.done.size === 3) chTip('tipProgress');
         if (s.streak === 3) chTip('tipStreak');
         const token = chState.token;
@@ -13004,8 +13243,45 @@
             if (s.status === 'playing') chAsk();
             else chFinish();
           },
-          res.correct ? CH.FEEDBACK_MS.correct : CH.FEEDBACK_MS.wrong,
+          res.correct ? CH.FEEDBACK_MS.correct : res.late ? 1500 : CH.FEEDBACK_MS.wrong,
         );
+      }
+      function chPickTile(id) {
+        if (chState.locked) return;
+        const s = chState.session;
+        const res = CH.place(s, id);
+        if (!res) return;
+        if (res.miss) {
+          chRenderHud();
+          chEl.feedback.textContent = chs('notThat');
+          chEl.feedback.className = 'ch-feedback is-bad';
+          const b = chEl.tiles.querySelector(`[data-id="${id}"]`);
+          if (b) {
+            b.classList.add('is-wrong');
+            setTimeout(() => b.classList.remove('is-wrong'), 450);
+          }
+          if (s.status === 'lost') {
+            chState.locked = true;
+            chRenderTiles();
+            const token = chState.token;
+            clearTimeout(chState.timer);
+            chState.timer = setTimeout(() => token === chState.token && chFinish(), 1100);
+          }
+          return;
+        }
+        if (res.complete) return chAfterResult(res.result);
+        chEl.feedback.textContent = '';
+        chRenderTiles();
+        chRenderHud();
+      }
+      function chUnpick(id) {
+        if (chState.locked) return;
+        if (CH.unplace(chState.session, id)) chRenderTiles();
+      }
+      function chCheck() {
+        if (chState.locked) return;
+        const res = CH.check(chState.session);
+        if (res) chAfterResult(res);
       }
       // Shop items during a question. None of them can touch the correct answer or award mastery.
       function chUseItem(id) {
@@ -13030,7 +13306,7 @@
           else chFinish();
           return;
         }
-        if (id === 'elimination') chEl.answers.querySelectorAll('.ch-answer').forEach((b, i) => s.q.options[i].removed && ((b.disabled = true), b.classList.add('is-removed')));
+        if (id === 'elimination') chRenderTiles();
         chRenderHud();
       }
       // Streak celebration: confetti from both sides, sparkles, a short message. Skipped motion for reduced-motion.
@@ -13144,10 +13420,17 @@
         }
       }
       chEl.back.addEventListener('click', chExit);
-      chEl.answers.addEventListener('click', (e) => {
-        const b = e.target.closest('.ch-answer');
-        if (b && !b.disabled) chChoose(Number(b.dataset.i));
+      chEl.tiles.addEventListener('click', (e) => {
+        const b = e.target.closest('button.ch-tile');
+        if (b && !b.disabled) chPickTile(b.dataset.id);
       });
+      chEl.built.addEventListener('click', (e) => {
+        const b = e.target.closest('button.ch-tile');
+        if (b && !b.disabled) chUnpick(b.dataset.id);
+      });
+      chEl.undo.addEventListener('click', () => !chState.locked && CH.undo(chState.session) && chRenderTiles());
+      chEl.clear.addEventListener('click', () => !chState.locked && CH.clear(chState.session) && chRenderTiles());
+      chEl.check.addEventListener('click', chCheck);
       chEl.items.addEventListener('click', (e) => {
         const b = e.target.closest('.ch-item');
         if (b && !b.disabled) chUseItem(b.dataset.item);
@@ -13164,9 +13447,18 @@
       });
       document.addEventListener('keydown', (e) => {
         if (chEl.screen.hidden || chEl.play.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (/^[1-4]$/.test(e.key)) {
+        if (/^[1-9]$/.test(e.key)) {
+          const b = chEl.tiles.querySelector(`button[data-n="${e.key}"]`);
+          if (b && !b.disabled) {
+            e.preventDefault();
+            chPickTile(b.dataset.id);
+          }
+        } else if (e.key === 'Backspace' && !chState.locked) {
           e.preventDefault();
-          chChoose(Number(e.key) - 1);
+          if (CH.undo(chState.session)) chRenderTiles();
+        } else if (e.key === 'Enter' && !chEl.check.hidden && !chEl.check.disabled && document.activeElement === document.body) {
+          e.preventDefault();
+          chCheck();
         }
       });
 
@@ -13439,7 +13731,7 @@
       // Rewards, prices, thresholds. All balance numbers are here.
       const CH_ECON = {
         xp: { firstCorrect: 10, repeat: 2, groupBonus: 50, regionalBoss: 60, crossBoss: 90 },
-        coins: { session: 10, perNewCorrect: 1, groupBonus: 25, regionalBoss: 100, crossBoss: 150, replayFactor: 0.25 },
+        coins: { timeBonusPer10s: 2, session: 10, perNewCorrect: 1, groupBonus: 25, regionalBoss: 100, crossBoss: 150, replayFactor: 0.25 },
         boss: { regional: { questions: 15, seconds: 150 }, cross: { questions: 20, seconds: 200 } },
         ranks: [
           { xp: 0, en: 'Beginner', es: 'Principiante' },
@@ -13740,6 +14032,8 @@
               const first = !chData.bosses[b.id] || !chData.bosses[b.id].defeated;
               const f = first ? 1 : CH_ECON.coins.replayFactor;
               result.coins = Math.round(CH_ECON.coins[b.type === 'regional' ? 'regionalBoss' : 'crossBoss'] * f);
+              // Time Attack bonus: faster victories earn extra coins.
+              result.coins += Math.floor(((info && info.secondsLeft) || 0) / 10) * CH_ECON.coins.timeBonusPer10s;
               result.xp = Math.round(CH_ECON.xp[b.type === 'regional' ? 'regionalBoss' : 'crossBoss'] * f);
               const per = Math.max(1, Math.round(result.xp / tenses.length));
               tenses.forEach((t) => (chData.xp[t] = chXp(t) + per));
@@ -13814,6 +14108,14 @@
         return Array.from({ length: count }, (_, i) => cat.items.slice(i * size, (i + 1) * size));
       }
 
+      // Answer mode per challenge: Build and Check is the normal way to learn; later groups and levels use
+      // Immediate Feedback. Bosses always use it (with the countdown). Change the numbers here.
+      const CH_MODES = { verbImmediateFromGroup: 11, wordImmediateFromLevel: 8 };
+      function chAnswerMode(deck, node, key) {
+        if (node) return node.group >= CH_MODES.verbImmediateFromGroup ? 'immediate' : 'build';
+        const at = chCategories(deck).findIndex((c) => c.key === key);
+        return at >= 0 && Math.floor(at / CH_LEVEL_SIZE) + 1 >= CH_MODES.wordImmediateFromLevel ? 'immediate' : 'build';
+      }
       // ---- Opening a normal session (words or one verb group) ----
       // `cat` has { key, items, max, pool }; `node` is set for verb groups.
       function chSessionMeta(o) {
@@ -13837,6 +14139,7 @@
         const progressNow = () => (node ? chNodeProgress(cat) : chCatProgress(deck, chCategories(deck).find((c) => c.key === key)));
         const meta = {
           deck,
+          answerMode: chAnswerMode(deck, node, key),
           returnTo: node ? 'map' : 'path',
           tutorial: !!node && CH_PROG.tenses[node.tense].foundation && node.group === 1,
           title: node ? `${cat.emoji} ${chNodeTitle(cat)}` : `${cat.emoji ? cat.emoji + ' ' : ''}${cat.title}`,
