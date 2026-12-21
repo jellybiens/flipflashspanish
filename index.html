@@ -3342,6 +3342,8 @@
       .ch-cat-bar { width: 80%; height: 6px; border-radius: 999px; background: var(--card-border); overflow: hidden; margin-top: auto; }
       .ch-cat-bar span { display: block; height: 100%; background: var(--accent-purple); }
       .ch-cat.is-complete .ch-cat-bar span { background: var(--accent-green); }
+      .ch-cat-sub { font-size: 0.72rem; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+      .ch-prompt.is-long { font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
       .ch-cat-count { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     </style>
   </head>
@@ -3438,10 +3440,10 @@
         <div class="setup-step home-menu" id="step-challenge" hidden>
           <h2>Challenge</h2>
           <div class="home-modes">
-            <button type="button" class="mode-card" data-deck="verbs" disabled style="--mode: var(--accent-blue)">
+            <button type="button" class="mode-card" data-deck="verbs" style="--mode: var(--accent-blue)">
               <span class="mode-icon" aria-hidden="true">⚡</span>
               <span class="mode-title">Verbs</span>
-              <span class="mode-sub">Coming soon</span>
+              <span class="mode-sub"></span>
             </button>
             <button type="button" class="mode-card" data-deck="nouns" style="--mode: var(--accent-purple)">
               <span class="mode-icon" aria-hidden="true">🏠</span>
@@ -12467,16 +12469,31 @@
         if (s.queue.length > 1 && s.queue[0] === s.lastId) at = 1;
         const id = s.queue[at];
         const item = s.items.get(id);
-        const dir = CH.pickDirection(s);
+        const dir = item.dir || CH.pickDirection(s);
         const side = dir === 'en2es' ? 'es' : 'en';
         const prompt = dir === 'en2es' ? 'en' : 'es';
-        const wrong = CH.distractors(item, side, s.pool, s.fallback);
-        const options = CH.shuffle([{ text: item[side], correct: true }, ...wrong.map((p) => ({ text: p[side], correct: false }))]);
-        s.dirs[dir]++;
+        // Conjugation questions bring their own wrong answers (tiers, best first); exact
+        // spelling matters there, so accents are not folded away when removing duplicates.
+        let wrongTexts;
+        if (item.wrongTiers) {
+          const seen = new Set([item[side].toLowerCase()]);
+          wrongTexts = [];
+          item.wrongTiers.forEach((tier) =>
+            CH.shuffle(tier).forEach((t) => {
+              if (wrongTexts.length < 3 && !seen.has(t.toLowerCase())) {
+                seen.add(t.toLowerCase());
+                wrongTexts.push(t);
+              }
+            }),
+          );
+        } else wrongTexts = CH.distractors(item, side, s.pool, s.fallback).map((p) => p[side]);
+        const options = CH.shuffle([{ text: item[side], correct: true }, ...wrongTexts.map((t) => ({ text: t, correct: false }))]);
+        if (!item.dir) s.dirs[dir]++;
         s.q = {
           id,
           item,
           dir,
+          label: item.label || '',
           prompt: item[prompt],
           options,
           correctIndex: options.findIndex((o) => o.correct),
@@ -12571,9 +12588,10 @@
         chState.locked = false;
         chEl.feedback.textContent = '';
         chEl.feedback.className = 'ch-feedback';
-        chEl.dir.textContent = q.dir === 'en2es' ? 'Translate to Spanish' : 'Translate to English';
+        chEl.dir.textContent = q.label || (q.dir === 'en2es' ? 'Translate to Spanish' : 'Translate to English');
         chEl.prompt.textContent = CH.cap(q.prompt);
         chEl.prompt.lang = q.dir === 'en2es' ? 'en' : 'es';
+        chEl.prompt.classList.toggle('is-long', q.prompt.length > 22);
         chEl.answers.innerHTML = q.options
           .map(
             (o, i) =>
@@ -12689,7 +12707,155 @@
         nouns: { icon: '\uD83C\uDFE0', label: 'Nouns', cats: () => nounCategories, field: 'nouns', kind: 'noun' },
         adjectives: { icon: '\uD83C\uDFA8', label: 'Adjectives', cats: () => adjectiveCategories, field: 'adjectives', kind: 'adjective' },
         grammar: { icon: '\uD83E\uDDE9', label: 'Grammar', cats: () => grammarCategories, field: 'words', kind: 'grammar' },
+        verbs: { icon: '\u26A1', label: 'Verbs', stage: 'Stage' },
       };
+
+      // ---- Verb pathway: frequency-ranked groups of five, infinitive + conjugation tracks ----
+      const CH_VERB_GROUP = 5;
+      const CH_CONJ_SESSION_MAX = 25;
+      // Most frequent first (Spain Spanish, everyday use). Verbs not listed follow in app order.
+      const CH_VERB_RANK = ['ser', 'estar', 'haber', 'tener', 'hacer', 'poder', 'decir', 'ir', 'ver', 'dar', 'saber', 'querer', 'llegar', 'pasar', 'poner', 'parecer', 'creer', 'hablar', 'llevar', 'dejar', 'seguir', 'encontrar', 'llamar', 'venir', 'pensar', 'salir', 'volver', 'tomar', 'conocer', 'vivir', 'sentir', 'mirar', 'empezar', 'esperar', 'buscar', 'entrar', 'trabajar', 'escribir', 'perder', 'entender', 'pedir', 'recibir', 'recordar', 'terminar', 'permitir', 'aparecer', 'conseguir', 'servir', 'sacar', 'necesitar', 'mantener', 'leer', 'caer', 'cambiar', 'abrir', 'considerar', 'oír', 'convertirse', 'ganar', 'traer', 'morir', 'explicar', 'preguntar', 'tocar', 'estudiar', 'alcanzar', 'nacer', 'correr', 'pagar', 'ayudar', 'gustar', 'jugar', 'escuchar', 'ofrecer', 'levantar', 'intentar', 'usar', 'decidir', 'repetir', 'olvidar', 'comer', 'mostrar', 'enseñar', 'aprender', 'cortar', 'beber', 'vivir', 'cerrar', 'continuar', 'preferir', 'significar', 'responder', 'viajar', 'comprar', 'visitar', 'caminar', 'bailar', 'cantar', 'practicar', 'preparar', 'limpiar', 'compartir', 'descansar', 'dormir', 'andar', 'cocinar', 'romper'];
+      // Tracks. `unit` = what one question asks for.
+      const CH_VERB_TRACKS = {
+        inf: { label: 'Infinitives', emoji: '\uD83D\uDCD8' },
+        presente: { label: 'Presente', emoji: '\u2600\uFE0F' },
+        preterito: { label: 'Pret\u00e9rito', emoji: '\u23EA' },
+        futuro: { label: 'Futuro', emoji: '\uD83D\uDD2E' },
+        imperfecto: { label: 'Imperfecto', emoji: '\uD83D\uDD70\uFE0F' },
+        condicional: { label: 'Condicional', emoji: '\uD83E\uDD14' },
+        imperativo: { label: 'Imperativo', emoji: '\uD83D\uDCE3' },
+        participio: { label: 'Participio', emoji: '\u2705' },
+        gerundio: { label: 'Gerundio', emoji: '\uD83C\uDFC3' },
+      };
+      // Central progression config. A stage opens when every group of the stage before
+      // it is complete. Later stages are generated: one per verb group, adding the next
+      // group of every track that is not placed yet (so each track's groups stay in order).
+      const CH_VERB_FIRST_STAGES = [
+        [['inf', 1], ['presente', 1]],
+        [['inf', 2], ['participio', 1]],
+        [['futuro', 1]],
+      ];
+      const CH_VERB_TRACK_ORDER = ['inf', 'presente', 'preterito', 'participio', 'futuro', 'imperfecto', 'gerundio', 'condicional', 'imperativo'];
+      const CH_PERSONS = ['yo (I)', 't\u00fa (you, informal)', '\u00e9l / ella / usted (he / she / you, formal)', 'nosotros / nosotras (we)', 'vosotros / vosotras (you all, informal)', 'ellos / ellas / ustedes (they / you all, formal)'];
+      const CH_IMP_PERSONS = ['t\u00fa (you, informal)', 'usted (you, formal)', 'nosotros / nosotras (let\u2019s)', 'vosotros / vosotras (you all, informal)', 'ustedes (you all, formal)'];
+      const chForm = (f) => String(f).replace(/^\*/, '').replace(/-/g, '');
+
+      function chVerbRows() {
+        const rank = new Map();
+        CH_VERB_RANK.forEach((v, i) => rank.has(v) || rank.set(v, i));
+        return verbs
+          .map((r, i) => [r, rank.has(r[0]) ? rank.get(r[0]) : 1000 + i])
+          .sort((a, b) => a[1] - b[1])
+          .map((x) => x[0]);
+      }
+      function chInfItems(rows) {
+        return rows.map((r) => ({ id: `inf:${r[0]}`, en: r[1], es: r[0], groups: ['verbs'], kind: 'infinitive' }));
+      }
+      // Every form of a verb in a track, as [text, person label] pairs.
+      function chVerbForms(track, row) {
+        const t = verbTenses[row[0]];
+        if (track === 'presente') return row.slice(2, 8).map((f, i) => [chForm(f), CH_PERSONS[i]]);
+        if (track === 'participio') return [[chForm(row[9]), 'past participle']];
+        if (track === 'gerundio') return [[chForm(row[8]), 'gerund']];
+        if (!t || !t[track]) return [];
+        if (track === 'imperativo') {
+          const out = [];
+          ['afirmativo', 'negativo'].forEach((mood) =>
+            t.imperativo[mood].forEach((f, i) =>
+              out.push([(mood === 'negativo' ? 'no ' : '') + chForm(f), `${mood} \u00b7 ${CH_IMP_PERSONS[i]}`]),
+            ),
+          );
+          return out;
+        }
+        return t[track].map((f, i) => [chForm(f), CH_PERSONS[i]]);
+      }
+      function chConjItems(track, rows, peerForms) {
+        const label = CH_VERB_TRACKS[track].label;
+        const out = [];
+        rows.forEach((row) => {
+          const forms = chVerbForms(track, row);
+          const other = [];
+          ['presente', 'preterito', 'futuro', 'imperfecto', 'condicional', 'participio', 'gerundio'].forEach((tr) => {
+            if (tr !== track) chVerbForms(tr, row).forEach((f) => other.push(f[0]));
+          });
+          forms.forEach(([text, who], i) => {
+            const same = forms.filter((_, j) => j !== i).map((f) => f[0]);
+            // Same tense, same person, other verbs: the "comparable form" fallback.
+            const peers = [];
+            for (let k = 0; k < peerForms.length && peers.length < 40; k++) {
+              const f = peerForms[k].row !== row[0] && peerForms[k].forms[i];
+              if (f) peers.push(f[0]);
+            }
+            out.push({
+              id: `${track}:${row[0]}:${i}`,
+              en: row[1],
+              es: text,
+              dir: 'en2es',
+              label: `${label} \u00b7 ${who}`,
+              kind: 'conj',
+              groups: [track],
+              wrongTiers: [same, other, peers],
+            });
+          });
+        });
+        return out;
+      }
+      function chVerbStageList(groupCount) {
+        const stages = CH_VERB_FIRST_STAGES.map((st) => st.slice());
+        const placed = new Set(stages.flat().map((n) => n.join(':')));
+        for (let g = 1; g <= groupCount; g++) {
+          const add = [];
+          CH_VERB_TRACK_ORDER.forEach((tr) => {
+            if (!placed.has(`${tr}:${g}`)) {
+              placed.add(`${tr}:${g}`);
+              add.push([tr, g]);
+            }
+          });
+          if (add.length) stages.push(add);
+        }
+        return stages;
+      }
+      // Stage list with each node's questions; nodes without any questions (e.g. no
+      // imperative for any verb of the group) are dropped.
+      let chVerbCache = null;
+      function chVerbNodes() {
+        const rows = chVerbRows();
+        const sig = rows.map((r) => r[0]).join();
+        if (chVerbCache && chVerbCache.sig === sig) return chVerbCache.nodes;
+        const peerCache = {};
+        const peersOf = (track) =>
+          peerCache[track] || (peerCache[track] = rows.map((r) => ({ row: r[0], forms: chVerbForms(track, r) })));
+        const nodes = chVerbNodesBuild(rows, peersOf);
+        chVerbCache = { sig, nodes };
+        return nodes;
+      }
+      function chVerbNodesBuild(rows, peersOf) {
+        const groupCount = Math.ceil(rows.length / CH_VERB_GROUP);
+        const all = chInfItems(rows);
+        return chVerbStageList(groupCount)
+          .map((stage, si) =>
+            stage
+              .map(([track, g]) => {
+                const group = rows.slice((g - 1) * CH_VERB_GROUP, g * CH_VERB_GROUP);
+                if (!group.length) return null;
+                const items = track === 'inf' ? chInfItems(group) : chConjItems(track, group, peersOf(track));
+                if (!items.length) return null;
+                const name = CH_VERB_TRACKS[track].label;
+                return {
+                  key: `${track}:${g}`,
+                  title: `${name} ${g}`,
+                  emoji: CH_VERB_TRACKS[track].emoji,
+                  sub: group.map((r) => r[0]).join(' \u00b7 '),
+                  items,
+                  max: track === 'inf' ? CH_SESSION_MAX : CH_CONJ_SESSION_MAX,
+                  pool: track === 'inf' ? all : [],
+                  stage: si,
+                };
+              })
+              .filter(Boolean),
+          )
+          .filter((st) => st.length);
+      }
       function chLoad() {
         let data = null;
         try {
@@ -12714,6 +12880,7 @@
       }
       // Ordered category list of a deck, each with its unique questions.
       function chCategories(deck) {
+        if (deck === 'verbs') return chVerbNodes().flat();
         const cfg = CH_DECKS[deck];
         const cats = cfg.cats();
         const rank = (c) => {
@@ -12740,6 +12907,15 @@
       }
       // Levels of four categories; a level opens when every category of the one before is complete.
       function chLevels(deck) {
+        if (deck === 'verbs') {
+          const levels = [];
+          chVerbNodes().forEach((nodes) => {
+            const list = nodes.map((c) => Object.assign({ progress: chCatProgress(deck, c) }, c));
+            const prev = levels[levels.length - 1];
+            levels.push({ number: levels.length + 1, cats: list, unlocked: !prev || prev.cats.every((c) => c.progress.complete), complete: list.every((c) => c.progress.complete) });
+          });
+          return levels;
+        }
         const cats = chCategories(deck);
         const levels = [];
         for (let i = 0; i < cats.length; i += CH_LEVEL_SIZE) {
@@ -12751,7 +12927,7 @@
         return levels;
       }
       function chSessionChunks(cat) {
-        const count = Math.max(1, Math.ceil(cat.items.length / CH_SESSION_MAX));
+        const count = Math.max(1, Math.ceil(cat.items.length / (cat.max || CH_SESSION_MAX)));
         const size = Math.ceil(cat.items.length / count);
         return Array.from({ length: count }, (_, i) => cat.items.slice(i * size, (i + 1) * size));
       }
@@ -12772,7 +12948,7 @@
         const d0 = doneSet();
         const todo = chunk.filter((i) => !d0.has(i.id));
         const sessionItems = todo.length ? todo : chunk;
-        const all = CH.itemsFrom(cfg.kind, cfg.cats(), cfg.field);
+        const all = cat.pool || CH.itemsFrom(cfg.kind, cfg.cats(), cfg.field);
         const meta = {
           title: `${cat.emoji ? cat.emoji + ' ' : ''}${cat.title}`,
           deck,
@@ -12797,7 +12973,7 @@
             if (p.complete) notes.push('Category complete!');
             else notes.push(`Category progress: ${p.done} / ${p.total} questions answered correctly.`);
             const after = chLevels(deck).filter((l) => l.unlocked).length;
-            if (after > levelsBefore) notes.push(`Level ${after} unlocked!`);
+            if (after > levelsBefore) notes.push(`${deck === 'verbs' ? 'Stage' : 'Level'} ${after} unlocked!`);
             return notes;
           },
           next: () => {
@@ -12812,6 +12988,10 @@
       // chOpenCategory builds the session description; make() is the same call, named for readability.
       chOpenCategory.make = (deck, key, index) => chOpenCategory(deck, key, index);
 
+      // "Infinitives 2" in Spanish mode; tense names are Spanish already.
+      function chVerbTitle(c) {
+        return settings.lang === 'es' ? c.title.replace(/^Infinitives /, 'Infinitivos ') : c.title;
+      }
       let chPathDeck = null;
       function chShowPath(deck) {
         chPathDeck = deck;
@@ -12835,13 +13015,13 @@
                 const pct = c.progress.total ? Math.round((c.progress.done / c.progress.total) * 100) : 0;
                 return `<button type="button" class="ch-cat${c.progress.complete ? ' is-complete' : ''}" data-key="${escapeHtml(c.key)}"${l.unlocked ? '' : ' disabled'}>
                   <span class="ch-cat-emoji" aria-hidden="true">${l.unlocked ? c.emoji || '' : '\uD83D\uDD12'}</span>
-                  <span class="ch-cat-title" data-no-i18n>${escapeHtml(c.title)}</span>
+                  <span class="ch-cat-title" data-no-i18n>${escapeHtml(chPathDeck === 'verbs' ? chVerbTitle(c) : c.title)}</span>${c.sub ? `<span class="ch-cat-sub" data-no-i18n>${escapeHtml(c.sub)}</span>` : ''}
                   <span class="ch-cat-bar"><span style="width:${pct}%"></span></span>
                   <span class="ch-cat-count">${c.progress.complete ? '\u2713 ' : ''}${c.progress.done} / ${c.progress.total}</span>
                 </button>`;
               })
               .join('');
-            return `<section class="ch-level ${state}"><header><span class="ch-level-num">${l.complete ? '\u2713' : l.unlocked ? l.number : '\uD83D\uDD12'}</span><h3>Level ${l.number}</h3><span class="ch-level-count">${done} / ${l.cats.length}</span></header>${l.unlocked ? '' : '<p class="ch-note">Complete every category in the previous level to unlock this one.</p>'}<div class="ch-cats">${cards}</div></section>`;
+            return `<section class="ch-level ${state}"><header><span class="ch-level-num">${l.complete ? '\u2713' : l.unlocked ? l.number : '\uD83D\uDD12'}</span><h3>${chPathDeck === 'verbs' ? 'Stage' : 'Level'} ${l.number}</h3><span class="ch-level-count">${done} / ${l.cats.length}</span></header>${l.unlocked ? '' : `<p class="ch-note">${chPathDeck === 'verbs' ? 'Complete every group in the previous stage to unlock this one.' : 'Complete every category in the previous level to unlock this one.'}</p>`}<div class="ch-cats">${cards}</div></section>`;
           })
           .join('');
         const first = document.querySelector('#ch-path-levels .ch-cat:not(:disabled)');
@@ -12920,6 +13100,7 @@
       // node and aria-label / title / placeholder is looked up here and swapped,
       // the English kept so switching back restores it exactly.
       const UI_ES = {
+        'Complete every group in the previous stage to unlock this one.': 'Completa todos los grupos de la etapa anterior para desbloquear esta.',
         'Category complete!': '¡Categoría completada!',
         'Complete every category in the previous level to unlock this one.': 'Completa todas las categorías del nivel anterior para desbloquear este.',
         'Back to pathway': 'Volver al camino',
@@ -13072,6 +13253,8 @@
         'Articles': 'Art\u00edculos',
       };
       const UI_ES_PATTERNS = [
+        [/^Stage (\d+)$/, (m) => `Etapa ${m[1]}`],
+        [/^Stage (\d+) unlocked!$/, (m) => `\u00a1Etapa ${m[1]} desbloqueada!`],
         [/^Level (\d+)$/, (m) => `Nivel ${m[1]}`],
         [/^Level (\d+) unlocked!$/, (m) => `\u00a1Nivel ${m[1]} desbloqueado!`],
         [/^Category progress: (\d+) \/ (\d+) questions answered correctly\.$/, (m) => `Progreso de la categor\u00eda: ${m[1]} / ${m[2]} preguntas correctas.`],
