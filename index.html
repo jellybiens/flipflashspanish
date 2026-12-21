@@ -3396,24 +3396,37 @@
       .ch-map-vp { position: relative; height: calc(100dvh - 170px); min-height: 360px; border-radius: var(--radius-lg, 18px); border: 2px solid var(--card-border); overflow: hidden; touch-action: none; background: color-mix(in srgb, var(--accent-blue) 14%, var(--card-bg)); cursor: grab; user-select: none; -webkit-user-select: none; }
       .ch-map-vp:active { cursor: grabbing; }
       #ch-map-svg { width: 100%; height: 100%; display: block; }
-      .ch-map-bg { fill: color-mix(in srgb, var(--accent-blue) 16%, var(--card-bg)); }
-      .ch-region-bg { fill: color-mix(in srgb, hsl(var(--h) 60% 55%) 20%, var(--card-bg)); stroke: color-mix(in srgb, hsl(var(--h) 60% 50%) 55%, transparent); stroke-width: 3; }
-      .ch-region.is-dim .ch-region-bg { fill: color-mix(in srgb, hsl(var(--h) 20% 50%) 12%, var(--card-bg)); stroke-dasharray: 10 8; }
-      .ch-region.is-dim { opacity: 0.8; }
-      .ch-region-name { font-size: 30px; font-weight: 800; fill: currentColor; }
-      .ch-region-sub { font-size: 20px; fill: var(--muted); }
-      .ch-deco { font-size: 38px; opacity: 0.55; pointer-events: none; }
-      .ch-trail { fill: none; stroke: color-mix(in srgb, hsl(var(--h) 40% 50%) 45%, transparent); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 2 16; }
-      .ch-trail.is-done { stroke: hsl(var(--h) 65% 52%); stroke-dasharray: none; stroke-width: 8; opacity: 0.85; }
-      .ch-bridge { fill: none; stroke: var(--muted); stroke-width: 6; stroke-dasharray: 14 12; opacity: 0.55; }
-      .ch-bridge.is-open { stroke: var(--accent-green); opacity: 0.9; stroke-dasharray: none; }
+      .ch-sea { fill: #8fc3dc; }
+      .ch-wave { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 4; stroke-linecap: round; }
+      .ch-shore { fill: rgba(255, 255, 255, 0.7); }
+      .ch-land { fill: hsl(var(--h) 45% 78%); stroke: hsl(var(--h) 35% 55%); stroke-width: 3; }
+      .ch-land-in { fill: hsl(var(--h) 45% 84%); }
+      .ch-island.is-dim .ch-land { fill: hsl(var(--h) 12% 80%); stroke: #8a929c; stroke-dasharray: 14 10; }
+      .ch-island.is-dim .ch-land-in { fill: hsl(var(--h) 8% 85%); }
+      .ch-island.is-dim .ch-shore { opacity: 0.45; }
+      .ch-hub-land .ch-land { fill: #f3dfa4; stroke: #c9a24a; }
+      .ch-hub-icon { font-size: 92px; }
+      .ch-hub-name { font-size: 26px; font-weight: 800; fill: #5a4310; }
+      .ch-hub-sub { font-size: 15px; fill: #5a4310; }
+      .ch-region-icon { font-size: 64px; }
+      .ch-region-name { font-size: 28px; font-weight: 800; fill: #26303a; paint-order: stroke; stroke: rgba(255, 255, 255, 0.75); stroke-width: 5px; }
+      .ch-region-sub { font-size: 19px; fill: #3b4652; paint-order: stroke; stroke: rgba(255, 255, 255, 0.75); stroke-width: 4px; }
+      .ch-region.is-dim { opacity: 0.85; }
+      .ch-deco { font-size: 42px; opacity: 0.9; pointer-events: none; }
+      .ch-trail { fill: none; stroke: rgba(255, 255, 255, 0.85); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 24; }
+      .ch-trail.is-done { stroke: hsl(var(--h) 65% 42%); stroke-dasharray: none; stroke-width: 11; }
+      .ch-arrow { fill: hsl(var(--h) 40% 35%); opacity: 0.7; pointer-events: none; }
+      .ch-road { fill: none; stroke: #9a7b4f; stroke-width: 20; stroke-linecap: round; stroke-dasharray: 3 22; opacity: 0.85; }
+      .ch-road.is-open { stroke-dasharray: none; stroke: #c9a56a; stroke-width: 18; }
       .ch-gate { cursor: pointer; }
-      .ch-gate circle { fill: var(--card-bg); stroke: var(--muted); stroke-width: 3; }
+      .ch-gate circle { fill: var(--card-bg); stroke: #8a929c; stroke-width: 4; }
       .ch-gate.is-open circle { stroke: var(--accent-green); }
-      .ch-gate text { font-size: 24px; }
+      .ch-gate text { font-size: 28px; }
+      .ch-start text { font-size: 20px; font-weight: 800; fill: #1c3a8a; paint-order: stroke; stroke: #fff; stroke-width: 5px; }
+      .ch-castle-bg { fill: rgba(255, 255, 255, 0.85); stroke: #8a929c; stroke-width: 3; }
       .ch-node { cursor: pointer; }
       .ch-node-dot { fill: hsl(var(--h) 65% 50%); stroke: #fff; stroke-width: 4; }
-      .ch-node-text { font-size: 22px; font-weight: 800; fill: #fff; pointer-events: none; }
+      .ch-node-text { font-size: 26px; font-weight: 800; fill: #fff; pointer-events: none; }
       .ch-node-pulse { fill: none; stroke: hsl(var(--h) 70% 55%); stroke-width: 3; opacity: 0; }
       .ch-node.is-available .ch-node-pulse { animation: ch-pulse 2s ease-out infinite; }
       @keyframes ch-pulse { 0% { opacity: 0.9; transform: scale(0.9); } 100% { opacity: 0; transform: scale(1.5); } }
@@ -3424,7 +3437,7 @@
       .ch-ring { fill: none; stroke: #fff; stroke-width: 5; opacity: 0.9; }
       .ch-node:focus-visible .ch-node-dot, .ch-castle:focus-visible, .ch-roamer:focus-visible { outline: none; stroke: var(--focus-ring, var(--accent-blue)); stroke-width: 7; }
       .ch-castle { cursor: pointer; }
-      .ch-castle-icon { font-size: 44px; }
+      .ch-castle-icon { font-size: 40px; }
       .ch-castle.is-hidden { opacity: 0.45; }
       .ch-castle.is-ready .ch-castle-icon { filter: drop-shadow(0 0 8px #f2b01e); }
       .ch-flag { font-size: 24px; }
@@ -3603,7 +3616,8 @@
             <div class="ch-map-zoom">
               <button type="button" id="ch-zoom-in">+</button>
               <button type="button" id="ch-zoom-out">&minus;</button>
-              <button type="button" id="ch-zoom-fit">&#x2922;</button>
+              <button type="button" id="ch-zoom-me">&#x25CE;</button>
+              <button type="button" id="ch-zoom-hub">&#x1F3F0;</button>
             </div>
           </div>
           <div class="ch-sheet" id="ch-sheet" hidden></div>
@@ -12789,6 +12803,11 @@
         questionsLine: [(n) => `${n} questions`, (n) => `${n} preguntas`],
         gateLocked: ['Gate locked', 'Puerta cerrada'],
         gateOpen: ['Gate open', 'Puerta abierta'],
+        startHere: ['Start here', 'Empieza aquí'],
+        hubName: ['Starting Kingdom', 'Reino inicial'],
+        hubTip: ['Finish Infinitive 1 + Present 1 for the Foundation Key', 'Completa Infinitivo 1 + Presente 1 para la Llave Fundamental'],
+        toHub: ['Back to the starting kingdom', 'Volver al reino inicial'],
+        toActive: ['Go to my current group', 'Ir a mi grupo actual'],
         regionalBoss: ['Regional boss', 'Jefe regional'],
         crossBoss: ['Roaming boss', 'Jefe errante'],
         bossNotYet: [(t, a, b) => `The ${t} regional boss appears when you complete groups ${a} to ${b}.`, (t, a, b) => `El jefe regional de ${t} aparece al completar los grupos ${a} a ${b}.`],
@@ -13396,16 +13415,16 @@
         order: ['inf', 'presente', 'progresivo', 'preterito', 'futuro', 'perfecto', 'imperfecto', 'condicional', 'imperativo_aff', 'imperativo_neg'],
         // kind: 'form' | 'tense' | 'mood' (infinitive and gerund are verb forms, not tenses).
         tenses: {
-          inf: { en: 'Infinitive', es: 'Infinitivo', kind: 'form', track: 'inf', foundation: true, emoji: '\uD83D\uDCD8', hue: 215, map: { col: 0, row: 0 }, region: { en: 'Infinitive Hills', es: 'Colinas del Infinitivo' }, deco: ['\u26F0\uFE0F', '\uD83C\uDF32', '\uD83C\uDFD5\uFE0F'] },
-          presente: { en: 'Present', es: 'Presente', kind: 'tense', track: 'presente', foundation: true, emoji: '\u2600\uFE0F', hue: 45, map: { col: 0, row: 1 }, region: { en: 'Present Meadows', es: 'Prados del Presente' }, deco: ['\uD83C\uDF3B', '\uD83C\uDF33', '\uD83D\uDC11'] },
-          progresivo: { en: 'Progressive', es: 'Progresivo', kind: 'form', track: 'gerundio', requiresKey: 'foundation', emoji: '\uD83C\uDFC3', hue: 175, map: { col: 1, row: 0 }, region: { en: 'Progressive Coast', es: 'Costa del Progresivo' }, deco: ['\uD83C\uDF0A', '\u26F5', '\uD83C\uDF34'] },
-          preterito: { en: 'Preterite', es: 'Pretérito', kind: 'tense', track: 'preterito', requiresKey: 'foundation', emoji: '\u23EA', hue: 25, map: { col: 1, row: 1 }, region: { en: 'Preterite Ruins', es: 'Ruinas del Pretérito' }, deco: ['\uD83C\uDFDB\uFE0F', '\uD83C\uDFFA', '\uD83C\uDF35'] },
-          futuro: { en: 'Future', es: 'Futuro', kind: 'tense', track: 'futuro', requiresKey: 'foundation', emoji: '\uD83D\uDD2E', hue: 270, map: { col: 1, row: 2 }, region: { en: 'Future Peaks', es: 'Cumbres del Futuro' }, deco: ['\uD83C\uDFD4\uFE0F', '\u2728', '\uD83C\uDF20'] },
-          perfecto: { en: 'Perfect', es: 'Perfecto', kind: 'tense', track: 'perfecto', requiresKey: 'preterito', emoji: '\uD83D\uDCDC', hue: 340, map: { col: 2, row: 1 }, region: { en: 'Perfect Isles', es: 'Islas del Perfecto' }, deco: ['\uD83C\uDFDD\uFE0F', '\uD83D\uDC1A', '\uD83C\uDF34'] },
-          imperfecto: { en: 'Imperfect', es: 'Imperfecto', kind: 'tense', track: 'imperfecto', requiresKey: 'preterito', emoji: '\uD83D\uDD70\uFE0F', hue: 95, map: { col: 3, row: 1 }, region: { en: 'Imperfect Marsh', es: 'Marisma del Imperfecto' }, deco: ['\uD83C\uDF3F', '\uD83D\uDC38', '\uD83C\uDF3E'] },
-          condicional: { en: 'Conditional', es: 'Condicional', kind: 'mood', track: 'condicional', requiresKey: 'futuro', emoji: '\uD83E\uDD14', hue: 300, map: { col: 2, row: 2 }, region: { en: 'Conditional Canyon', es: 'Cañón del Condicional' }, deco: ['\uD83C\uDFDC\uFE0F', '\uD83E\uDD82', '\uD83C\uDF35'] },
-          imperativo_aff: { en: 'Imperative (do it)', es: 'Imperativo afirmativo', kind: 'mood', track: 'imperativo_aff', requiresKey: 'progresivo', emoji: '\uD83D\uDCE3', hue: 5, map: { col: 2, row: 0 }, region: { en: 'Command Citadel', es: 'Ciudadela de las Órdenes' }, deco: ['\uD83C\uDFF0', '\uD83D\uDEE1\uFE0F', '\u2694\uFE0F'] },
-          imperativo_neg: { en: "Imperative (don't)", es: 'Imperativo negativo', kind: 'mood', track: 'imperativo_neg', requiresKey: 'progresivo', emoji: '\uD83D\uDEAB', hue: 235, map: { col: 3, row: 0 }, region: { en: 'Forbidden Forest', es: 'Bosque Prohibido' }, deco: ['\uD83C\uDF32', '\uD83E\uDEA8', '\uD83E\uDD89'] },
+          inf: { en: 'Infinitive', es: 'Infinitivo', kind: 'form', track: 'inf', foundation: true, emoji: '\uD83D\uDCD8', hue: 215, map: { at: [-600, 0], facing: 0, spin: 1 }, region: { en: 'Infinitive Hills', es: 'Colinas del Infinitivo' }, deco: ['\u26F0\uFE0F', '\uD83C\uDF32', '\uD83C\uDFD5\uFE0F'] },
+          presente: { en: 'Present', es: 'Presente', kind: 'tense', track: 'presente', foundation: true, emoji: '\u2600\uFE0F', hue: 45, map: { at: [600, 0], facing: 180, spin: -1 }, region: { en: 'Present Meadows', es: 'Prados del Presente' }, deco: ['\uD83C\uDF3B', '\uD83C\uDF33', '\uD83D\uDC11'] },
+          progresivo: { en: 'Progressive', es: 'Progresivo', kind: 'form', track: 'gerundio', requiresKey: 'foundation', emoji: '\uD83C\uDFC3', hue: 175, map: { angle: 90, dist: 1480, spin: 1 }, region: { en: 'Progressive Coast', es: 'Costa del Progresivo' }, deco: ['\uD83C\uDF0A', '\u26F5', '\uD83C\uDF34'] },
+          preterito: { en: 'Preterite', es: 'Pretérito', kind: 'tense', track: 'preterito', requiresKey: 'foundation', emoji: '\u23EA', hue: 25, map: { angle: -125, dist: 1520, spin: 1 }, region: { en: 'Preterite Ruins', es: 'Ruinas del Pretérito' }, deco: ['\uD83C\uDFDB\uFE0F', '\uD83C\uDFFA', '\uD83C\uDF35'] },
+          futuro: { en: 'Future', es: 'Futuro', kind: 'tense', track: 'futuro', requiresKey: 'foundation', emoji: '\uD83D\uDD2E', hue: 270, map: { angle: -55, dist: 1520, spin: -1 }, region: { en: 'Future Peaks', es: 'Cumbres del Futuro' }, deco: ['\uD83C\uDFD4\uFE0F', '\u2728', '\uD83C\uDF20'] },
+          perfecto: { en: 'Perfect', es: 'Perfecto', kind: 'tense', track: 'perfecto', requiresKey: 'preterito', emoji: '\uD83D\uDCDC', hue: 340, map: { turn: -48, dist: 1400, spin: -1 }, region: { en: 'Perfect Isles', es: 'Islas del Perfecto' }, deco: ['\uD83C\uDFDD\uFE0F', '\uD83D\uDC1A', '\uD83C\uDF34'] },
+          imperfecto: { en: 'Imperfect', es: 'Imperfecto', kind: 'tense', track: 'imperfecto', requiresKey: 'preterito', emoji: '\uD83D\uDD70\uFE0F', hue: 95, map: { turn: 48, dist: 1400, spin: 1 }, region: { en: 'Imperfect Marsh', es: 'Marisma del Imperfecto' }, deco: ['\uD83C\uDF3F', '\uD83D\uDC38', '\uD83C\uDF3E'] },
+          condicional: { en: 'Conditional', es: 'Condicional', kind: 'mood', track: 'condicional', requiresKey: 'futuro', emoji: '\uD83E\uDD14', hue: 300, map: { turn: 0, dist: 1400, spin: 1 }, region: { en: 'Conditional Canyon', es: 'Cañón del Condicional' }, deco: ['\uD83C\uDFDC\uFE0F', '\uD83E\uDD82', '\uD83C\uDF35'] },
+          imperativo_aff: { en: 'Imperative (do it)', es: 'Imperativo afirmativo', kind: 'mood', track: 'imperativo_aff', requiresKey: 'progresivo', emoji: '\uD83D\uDCE3', hue: 5, map: { turn: -48, dist: 1400, spin: -1 }, region: { en: 'Command Citadel', es: 'Ciudadela de las Órdenes' }, deco: ['\uD83C\uDFF0', '\uD83D\uDEE1\uFE0F', '\u2694\uFE0F'] },
+          imperativo_neg: { en: "Imperative (don't)", es: 'Imperativo negativo', kind: 'mood', track: 'imperativo_neg', requiresKey: 'progresivo', emoji: '\uD83D\uDEAB', hue: 235, map: { turn: 48, dist: 1400, spin: 1 }, region: { en: 'Forbidden Forest', es: 'Bosque Prohibido' }, deco: ['\uD83C\uDF32', '\uD83E\uDEA8', '\uD83E\uDD89'] },
         },
         // Keys are earned by finishing group N of every tense in earnedBy. They are never spent.
         keys: {
@@ -13944,36 +13963,79 @@
         if (meta) chStart(meta);
       });
 
-      // ---- World map: a drawing of the progression graph above. No unlock rules in here. ----
-      const CH_MAP = { cellW: 700, cellH: 940, cols: 4, rows: 3 };
-      const chMapView = { k: 0.6, x: 0, y: 0, ready: false };
-      const chMapEls = {
-        vp: document.getElementById('ch-map-vp'),
-        svg: document.getElementById('ch-map-svg'),
-        world: document.getElementById('ch-map-world'),
-        sheet: document.getElementById('ch-sheet'),
-      };
-      const chMapSize = () => ({ w: CH_MAP.cols * CH_MAP.cellW, h: CH_MAP.rows * CH_MAP.cellH });
-      // Groups run in a winding line, five to a row; each row ends at a castle (regional boss).
-      function chMapPos(tense, g) {
-        const m = CH_PROG.tenses[tense].map;
-        const row = Math.floor((g - 1) / CH_PROG.regionalEvery);
-        const i = (g - 1) % CH_PROG.regionalEvery;
-        const col = row % 2 === 0 ? i : CH_PROG.regionalEvery - 1 - i;
-        return {
-          x: m.col * CH_MAP.cellW + 130 + col * 105,
-          y: m.row * CH_MAP.cellH + 150 + row * 125 + Math.sin(i * 1.4 + row) * 16,
+      // ---- World map: one connected world that grows outwards from the starting kingdom ----
+      // Layout is computed from the progression graph (which tense's key opens which), plus a few
+      // presentation hints in CH_PROG.tenses[t].map. Nothing here decides what is locked or open.
+      const CH_WORLD = { rOut: 440, pitch: 118, step: 86, island: 560, nodeR: 27 };
+      let chWorldCache = null;
+      function chParents(t) {
+        const cfg = CH_PROG.tenses[t];
+        return cfg.requiresKey ? CH_PROG.keys[cfg.requiresKey].earnedBy : [];
+      }
+      function chWorldLayout() {
+        if (chWorldCache) return chWorldCache;
+        const gc = chGroupCount();
+        const out = {};
+        const place = (t) => {
+          if (out[t]) return out[t];
+          const m = CH_PROG.tenses[t].map;
+          let c, facing, spin, dir;
+          if (m.at) {
+            c = { x: m.at[0], y: m.at[1] };
+            facing = m.facing;
+            spin = m.spin;
+            dir = m.facing + 180;
+          } else {
+            const par = chParents(t);
+            const pc = par.length > 1 ? { x: 0, y: 0, dir: m.angle } : (() => { const p = place(par[0]); return { x: p.c.x, y: p.c.y, dir: p.dir + (m.turn || 0) }; })();
+            const a = (m.angle != null ? m.angle : pc.dir) * (Math.PI / 180);
+            dir = (m.angle != null ? m.angle : pc.dir);
+            c = { x: pc.x + Math.cos(a) * m.dist, y: pc.y + Math.sin(a) * m.dist };
+            facing = dir + 180;
+            spin = m.spin || 1;
+          }
+          // groups wind inwards along a spiral that starts on the shore facing the parent
+          const pts = [];
+          let th = 0;
+          let r = CH_WORLD.rOut;
+          for (let g = 1; g <= gc; g++) {
+            const ang = (facing + spin * th * (180 / Math.PI)) * (Math.PI / 180);
+            pts.push({ x: c.x + Math.cos(ang) * r, y: c.y + Math.sin(ang) * r, a: ang });
+            th += CH_WORLD.step / r;
+            r = CH_WORLD.rOut - (CH_WORLD.pitch * th) / (2 * Math.PI);
+          }
+          const rad = ((dir) * Math.PI) / 180;
+          out[t] = { c, dir, facing, spin, pts, tow: { x: Math.cos((facing * Math.PI) / 180), y: Math.sin((facing * Math.PI) / 180) } };
+          return out[t];
         };
+        CH_PROG.order.forEach(place);
+        chWorldCache = out;
+        return out;
       }
-      function chMapCastle(tense, k) {
-        const end = chMapPos(tense, k * CH_PROG.regionalEvery);
-        const even = (k - 1) % 2 === 0;
-        return { x: end.x + (even ? 66 : -66), y: end.y + 20 };
-      }
-      const chMapBanner = (tense) => {
-        const m = CH_PROG.tenses[tense].map;
-        return { x: m.col * CH_MAP.cellW + CH_MAP.cellW / 2, y: m.row * CH_MAP.cellH + 62 };
+      const chMapPos = (t, g) => {
+        const p = chWorldLayout()[t].pts[g - 1];
+        return { x: p.x, y: p.y };
       };
+      // Landmark for each five-group section: just off the path, towards the coast.
+      function chMapCastle(t, k) {
+        const L = chWorldLayout()[t];
+        const p = L.pts[k * CH_PROG.regionalEvery - 1];
+        const dx = p.x - L.c.x, dy = p.y - L.c.y;
+        const d = Math.hypot(dx, dy) || 1;
+        return { x: p.x + (dx / d) * 74, y: p.y + (dy / d) * 74 };
+      }
+      const chOpened = (t) => {
+        const cfg = CH_PROG.tenses[t];
+        return cfg.foundation || chKeyEarned(cfg.requiresKey, 1);
+      };
+      // A region is drawn once its door is open, or when the region it hangs off is open (a glimpse of what is next).
+      const chVisible = (t) => chOpened(t) || chParents(t).every(chOpened);
+      const chHash = (s) => {
+        let h = 0;
+        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+        return h;
+      };
+      const chRnd = (s, i) => ((chHash(s + ':' + i) % 10007) / 10007);
       function chSmooth(pts) {
         if (pts.length < 3) return pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('');
         let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
@@ -13985,151 +14047,224 @@
         }
         return d;
       }
-      const chHash = (s) => {
-        let h = 0;
-        for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-        return h;
-      };
+      // A closed, slightly irregular coastline around a centre.
+      function chBlob(cx, cy, r, seed) {
+        const n = 36, pts = [];
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          const w = 1 + 0.07 * Math.sin(a * 3 + chRnd(seed, 1) * 6) + 0.05 * Math.sin(a * 5 + chRnd(seed, 2) * 6) + 0.03 * Math.sin(a * 9 + chRnd(seed, 3) * 6);
+          pts.push({ x: cx + Math.cos(a) * r * w, y: cy + Math.sin(a) * r * w });
+        }
+        let d = '';
+        for (let i = 0; i < n; i++) {
+          const p0 = pts[(i + n - 1) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+          if (!i) d = `M${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+          d += `C${(p1.x + (p2.x - p0.x) / 6).toFixed(1)} ${(p1.y + (p2.y - p0.y) / 6).toFixed(1)} ${(p2.x - (p3.x - p1.x) / 6).toFixed(1)} ${(p2.y - (p3.y - p1.y) / 6).toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        }
+        return d + 'Z';
+      }
       function renderChMap() {
-        const { w, h } = chMapSize();
+        const L = chWorldLayout();
         const gc = chGroupCount();
-        const out = [];
-        out.push(`<rect class="ch-map-bg" x="0" y="0" width="${w}" height="${h}"/>`);
+        const vis = CH_PROG.order.filter(chVisible);
         const statuses = {};
-        CH_PROG.order.forEach((t) => {
+        vis.forEach((t) => {
           for (let g = 1; g <= gc; g++) statuses[`${t}:${g}`] = chNodeStatus(t, g);
         });
-        // Regions, trails, castles, nodes
-        CH_PROG.order.forEach((t) => {
-          const cfg = CH_PROG.tenses[t];
-          const m = cfg.map;
-          const rx = m.col * CH_MAP.cellW + 20;
-          const ry = m.row * CH_MAP.cellH + 20;
-          const rk = chRank(t);
-          const opened = statuses[`${t}:1`] && statuses[`${t}:1`].state !== 'locked';
-          out.push(`<g class="ch-region${opened ? '' : ' is-dim'}" style="--h:${cfg.hue}">`);
-          out.push(`<rect class="ch-region-bg" x="${rx}" y="${ry}" width="${CH_MAP.cellW - 40}" height="${CH_MAP.cellH - 40}" rx="40"/>`);
-          const b = chMapBanner(t);
-          out.push(`<text class="ch-region-name" x="${b.x}" y="${b.y}" text-anchor="middle">${cfg.emoji} ${escapeHtml(chName(cfg.region))}</text>`);
-          out.push(`<text class="ch-region-sub" x="${b.x}" y="${b.y + 26}" text-anchor="middle">${escapeHtml(chName(cfg))} \u00b7 ${escapeHtml(chName(rk.rank))} \u00b7 ${rk.xp} XP</text>`);
-          // scenery
-          cfg.deco.forEach((d, i) => {
-            const hs = chHash(t + i);
-            out.push(`<text class="ch-deco" x="${rx + 40 + (hs % (CH_MAP.cellW - 150))}" y="${ry + 120 + ((hs >> 5) % (CH_MAP.cellH - 260))}">${d}</text>`);
-          });
-          // trail through every group, with the castles on the way
-          const pts = [];
-          for (let g = 1; g <= gc; g++) {
-            if (!statuses[`${t}:${g}`] || statuses[`${t}:${g}`].state === 'none') continue;
-            pts.push(chMapPos(t, g));
-            if (g % CH_PROG.regionalEvery === 0 && g < gc) pts.push(chMapCastle(t, g / CH_PROG.regionalEvery));
-          }
-          if (pts.length) out.push(`<path class="ch-trail" d="${chSmooth(pts)}"/>`);
-          const doneUpTo = (() => {
-            let n = 0;
-            for (let g = 1; g <= gc; g++) {
-              const st = statuses[`${t}:${g}`];
-              if (st && st.state === 'complete') n = g;
-              else if (st && st.state !== 'none') break;
-            }
-            return n;
-          })();
-          if (doneUpTo > 1) {
-            const dp = [];
-            for (let g = 1; g <= doneUpTo; g++) {
-              dp.push(chMapPos(t, g));
-              if (g % CH_PROG.regionalEvery === 0 && g < doneUpTo) dp.push(chMapCastle(t, g / CH_PROG.regionalEvery));
-            }
-            out.push(`<path class="ch-trail is-done" d="${chSmooth(dp)}"/>`);
-          }
-          out.push('</g>');
+        // world bounds from what is drawn
+        let x0 = -300, y0 = -300, x1 = 300, y1 = 300;
+        vis.forEach((t) => {
+          const c = L[t].c, r = CH_WORLD.island + 160;
+          x0 = Math.min(x0, c.x - r); x1 = Math.max(x1, c.x + r);
+          y0 = Math.min(y0, c.y - r); y1 = Math.max(y1, c.y + r);
         });
-        // Gates: a bridge from each branch a key comes from, to the branch it opens.
-        CH_PROG.order.forEach((t) => {
+        chWorld.bounds = { x0, y0, x1, y1 };
+        const o = [];
+        o.push(`<rect class="ch-sea" x="${x0 - 2000}" y="${y0 - 2000}" width="${x1 - x0 + 4000}" height="${y1 - y0 + 4000}"/>`);
+        // sea details
+        for (let i = 0; i < 60; i++) {
+          const x = x0 + chRnd('w', i) * (x1 - x0), y = y0 + chRnd('w', i + 100) * (y1 - y0);
+          o.push(`<path class="ch-wave" d="M${(x - 22).toFixed(0)} ${y.toFixed(0)}q11 -10 22 0t22 0"/>`);
+        }
+        // land
+        const hubOpen = true;
+        vis.forEach((t) => {
+          const R = L[t], cfg = CH_PROG.tenses[t];
+          const dim = !chOpened(t);
+          o.push(`<g class="ch-island${dim ? ' is-dim' : ''}" style="--h:${cfg.hue}">`);
+          o.push(`<path class="ch-shore" d="${chBlob(R.c.x, R.c.y, CH_WORLD.island + 34, t)}"/>`);
+          o.push(`<path class="ch-land" d="${chBlob(R.c.x, R.c.y, CH_WORLD.island, t)}"/>`);
+          o.push(`<path class="ch-land-in" d="${chBlob(R.c.x, R.c.y, CH_WORLD.island - 130, t + 'x')}"/>`);
+          o.push('</g>');
+        });
+        // the starting kingdom joins the two foundation islands
+        o.push(`<g class="ch-island ch-hub-land" style="--h:38"><path class="ch-shore" d="${chBlob(0, 0, 230, 'hub')}"/><path class="ch-land" d="${chBlob(0, 0, 200, 'hub')}"/></g>`);
+        // scenery
+        vis.forEach((t) => {
+          const R = L[t], cfg = CH_PROG.tenses[t];
+          for (let i = 0; i < 26; i++) {
+            const a = chRnd(t, i) * Math.PI * 2;
+            const rr = i % 3 === 0 ? 40 + chRnd(t, i + 50) * 150 : CH_WORLD.rOut + 58 + chRnd(t, i + 50) * 46;
+            const e = cfg.deco[i % cfg.deco.length];
+            o.push(`<text class="ch-deco" x="${(R.c.x + Math.cos(a) * rr).toFixed(0)}" y="${(R.c.y + Math.sin(a) * rr).toFixed(0)}" text-anchor="middle">${e}</text>`);
+          }
+        });
+        // roads between regions (kept as single, gently curved routes)
+        vis.forEach((t) => {
           const cfg = CH_PROG.tenses[t];
           if (!cfg.requiresKey) return;
           const open = chKeyEarned(cfg.requiresKey, 1);
-          CH_PROG.keys[cfg.requiresKey].earnedBy.forEach((p) => {
-            const a = chMapBanner(p);
-            const c = chMapBanner(t);
-            const mx = (a.x + c.x) / 2;
-            const my = Math.min(a.y, c.y) - 34 - Math.abs(a.x - c.x) * 0.03;
-            out.push(`<path class="ch-bridge${open ? ' is-open' : ''}" d="M${a.x} ${a.y - 24} Q${mx} ${my} ${c.x} ${c.y - 24}"/>`);
-          });
-          const first = chMapPos(t, 1);
-          out.push(`<g class="ch-gate${open ? ' is-open' : ''}" data-gate="${t}" tabindex="0" role="button" aria-label="${escapeHtml(chs(open ? 'gateOpen' : 'gateLocked') + ': ' + chName(CH_PROG.tenses[t]))}" transform="translate(${first.x - 62} ${first.y})"><circle r="22"/><text y="8" text-anchor="middle">${open ? '\uD83C\uDF09' : '\uD83D\uDD12'}</text></g>`);
+          const par = chParents(t);
+          const R = L[t];
+          const entry = R.pts[0];
+          const from = par.length > 1 ? { x: 0, y: 0 } : (() => {
+            const P = L[par[0]];
+            const dx = R.c.x - P.c.x, dy = R.c.y - P.c.y, d = Math.hypot(dx, dy);
+            return { x: P.c.x + (dx / d) * (CH_WORLD.island - 20), y: P.c.y + (dy / d) * (CH_WORLD.island - 20) };
+          })();
+          const mx = (from.x + entry.x) / 2, my = (from.y + entry.y) / 2;
+          const nx = -(entry.y - from.y), ny = entry.x - from.x, nl = Math.hypot(nx, ny) || 1;
+          const bend = 50 * (chRnd(t, 7) - 0.5) * 2;
+          const cx = mx + (nx / nl) * bend, cy = my + (ny / nl) * bend;
+          o.push(`<path class="ch-road${open ? ' is-open' : ''}" d="M${from.x.toFixed(0)} ${from.y.toFixed(0)}Q${cx.toFixed(0)} ${cy.toFixed(0)} ${entry.x.toFixed(0)} ${entry.y.toFixed(0)}"/>`);
+          const gx = 0.25 * from.x + 0.5 * cx + 0.25 * entry.x, gy = 0.25 * from.y + 0.5 * cy + 0.25 * entry.y;
+          const t2 = 0.82;
+          const bx = (1 - t2) * (1 - t2) * from.x + 2 * (1 - t2) * t2 * cx + t2 * t2 * entry.x;
+          const by = (1 - t2) * (1 - t2) * from.y + 2 * (1 - t2) * t2 * cy + t2 * t2 * entry.y;
+          const label = chs(open ? 'gateOpen' : 'gateLocked') + ': ' + chName(cfg);
+          o.push(`<g class="ch-gate${open ? ' is-open' : ''}" data-gate="${t}" tabindex="0" role="button" aria-label="${escapeHtml(label)}" transform="translate(${bx.toFixed(0)} ${by.toFixed(0)})"><circle r="28"/><text y="9" text-anchor="middle">${open ? '\uD83C\uDF09' : '\uD83D\uDD12'}</text></g>`);
         });
-        // Group nodes
-        CH_PROG.order.forEach((t) => {
+        // trails, arrows, nodes
+        vis.forEach((t) => {
+          const R = L[t], cfg = CH_PROG.tenses[t];
+          const live = [];
+          for (let g = 1; g <= gc; g++) if (statuses[`${t}:${g}`].state !== 'none') live.push(g);
+          if (!live.length) return;
+          const dim = !chOpened(t);
+          o.push(`<g class="ch-region${dim ? ' is-dim' : ''}" style="--h:${cfg.hue}">`);
+          o.push(`<path class="ch-trail" d="${chSmooth(live.map((g) => chMapPos(t, g)))}"/>`);
+          let n = 0;
+          for (const g of live) {
+            if (statuses[`${t}:${g}`].state === 'complete') n++;
+            else break;
+          }
+          if (n > 1) o.push(`<path class="ch-trail is-done" d="${chSmooth(live.slice(0, n).map((g) => chMapPos(t, g)))}"/>`);
+          // direction of travel
+          live.forEach((g, i) => {
+            if (i % 2 || i >= live.length - 1) return;
+            const a = chMapPos(t, g), b = chMapPos(t, live[i + 1]);
+            const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+            o.push(`<path class="ch-arrow" d="M-7 -7L7 0L-7 7Z" transform="translate(${((a.x + b.x) / 2).toFixed(0)} ${((a.y + b.y) / 2).toFixed(0)}) rotate(${ang.toFixed(0)})"/>`);
+          });
+          // region name sits in the hollow in the middle
+          const open = chOpened(t);
+          const rk = chRank(t);
+          o.push(`<text class="ch-region-icon" x="${R.c.x.toFixed(0)}" y="${(R.c.y - 36).toFixed(0)}" text-anchor="middle">${cfg.emoji}</text>`);
+          o.push(`<text class="ch-region-name" x="${R.c.x.toFixed(0)}" y="${(R.c.y + 6).toFixed(0)}" text-anchor="middle">${escapeHtml(chName(cfg.region))}</text>`);
+          o.push(`<text class="ch-region-sub" x="${R.c.x.toFixed(0)}" y="${(R.c.y + 36).toFixed(0)}" text-anchor="middle">${escapeHtml(chName(cfg))}${open ? ' \u00b7 ' + escapeHtml(chName(rk.rank)) : ''}</text>`);
+          o.push('</g>');
+        });
+        vis.forEach((t) => {
           const cfg = CH_PROG.tenses[t];
           for (let g = 1; g <= gc; g++) {
             const st = statuses[`${t}:${g}`];
-            if (!st || st.state === 'none') continue;
+            if (st.state === 'none') continue;
             const p = chMapPos(t, g);
-            const pr = st.progress;
+            const pr = st.progress, R = CH_WORLD.nodeR;
             const frac = pr.total ? pr.done / pr.total : 0;
-            const R = 29;
-            const ring = !pr.complete && frac > 0 ? `<circle class="ch-ring" r="${R}" stroke-dasharray="${(2 * Math.PI * R * frac).toFixed(1)} ${(2 * Math.PI * R).toFixed(1)}" transform="rotate(-90)"/>` : '';
+            const ring = !pr.complete && frac > 0 ? `<circle class="ch-ring" r="${R + 2}" stroke-dasharray="${(2 * Math.PI * (R + 2) * frac).toFixed(1)} ${(2 * Math.PI * (R + 2)).toFixed(1)}" transform="rotate(-90)"/>` : '';
             const glyph = st.mastered ? '\u2605' : st.state === 'complete' ? '\u2713' : st.state === 'locked' ? '\uD83D\uDD12' : g;
             const label = `${chNodeTitle(st.def)} \u2014 ${chs(st.mastered ? 'stMastered' : st.state === 'complete' ? 'stComplete' : st.state === 'locked' ? 'stLocked' : 'stAvailable')}`;
-            out.push(`<g class="ch-node is-${st.mastered ? 'mastered' : st.state}" style="--h:${cfg.hue}" data-node="${t}:${g}" tabindex="0" role="button" aria-label="${escapeHtml(label)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle class="ch-node-pulse" r="${R}"/><circle class="ch-node-dot" r="24"/>${ring}<text class="ch-node-text" y="6" text-anchor="middle">${glyph}</text></g>`);
+            const start = g === 1 && CH_PROG.tenses[t].foundation && st.state !== 'complete' ? `<g class="ch-start"><text y="-46" text-anchor="middle">${escapeHtml(chs('startHere'))}</text></g>` : '';
+            o.push(`<g class="ch-node is-${st.mastered ? 'mastered' : st.state}" style="--h:${cfg.hue}" data-node="${t}:${g}" tabindex="0" role="button" aria-label="${escapeHtml(label)}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle class="ch-node-pulse" r="${R + 3}"/><circle class="ch-node-dot" r="${R}"/>${ring}<text class="ch-node-text" y="8" text-anchor="middle">${glyph}</text>${start}</g>`);
           }
         });
-        // Castles (regional bosses) and roaming bosses
+        // starting kingdom
+        o.push(`<g class="ch-hub"><text class="ch-hub-icon" x="0" y="8" text-anchor="middle">\uD83C\uDFF0</text><text class="ch-hub-name" x="0" y="52" text-anchor="middle">${escapeHtml(chs('hubName'))}</text><text class="ch-hub-sub" x="0" y="78" text-anchor="middle">${escapeHtml(chs('hubTip'))}</text></g>`);
+        // castles = regional bosses, roaming bosses
         const bosses = chBosses();
         bosses.forEach((b) => {
-          if (b.type !== 'regional') return;
+          if (b.type !== 'regional' || !chVisible(b.tense) || !chOpened(b.tense)) return;
           const c = chMapCastle(b.tense, b.k);
-          if (!statuses[`${b.tense}:${b.from}`] || statuses[`${b.tense}:${b.from}`].state === 'none') return;
           const cls = b.defeated ? 'is-defeated' : b.appears ? 'is-ready' : 'is-hidden';
-          out.push(`<g class="ch-castle ${cls}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('regionalBoss') + ' ' + chName(CH_PROG.tenses[b.tense]) + ' ' + b.k)}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"><text class="ch-castle-icon" text-anchor="middle" y="12">${b.defeated ? '\uD83C\uDFF0' : b.appears ? '\uD83C\uDFF0' : '\u2753'}</text>${b.defeated ? '<text class="ch-flag" x="14" y="-12">\uD83D\uDEA9</text>' : ''}</g>`);
+          o.push(`<g class="ch-castle ${cls}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('regionalBoss') + ' ' + chName(CH_PROG.tenses[b.tense]) + ' ' + b.k)}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})"><circle r="34" class="ch-castle-bg"/><text class="ch-castle-icon" text-anchor="middle" y="14">${b.appears || b.defeated ? '\uD83C\uDFF0' : '\u2753'}</text>${b.defeated ? '<text class="ch-flag" x="14" y="-16">\uD83D\uDEA9</text>' : ''}</g>`);
         });
         bosses.forEach((b) => {
           if (b.type !== 'cross') return;
-          const regionsDone = b.tenses.filter((t) => !CH_PROG.tenses[t].foundation);
-          const t = regionsDone.length ? regionsDone[chHash(b.id) % regionsDone.length] : b.tenses[0];
-          const m = CH_PROG.tenses[t].map;
-          const hs = chHash(b.id);
-          const x = m.col * CH_MAP.cellW + 540 + (hs % 60);
-          const y = m.row * CH_MAP.cellH + 330 + ((hs >> 4) % 380);
-          out.push(`<g class="ch-roamer${b.defeated ? ' is-defeated' : ''}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('crossBoss') + ' ' + chs('group') + ' ' + b.group)}" transform="translate(${x} ${y})"><g class="ch-roamer-bob"><circle r="34" class="ch-roamer-halo"/><text text-anchor="middle" y="14" class="ch-roamer-icon">\uD83D\uDC09</text></g></g>`);
+          const open = b.tenses.filter((t) => !CH_PROG.tenses[t].foundation && chVisible(t));
+          const t = (open.length ? open : b.tenses)[chHash(b.id) % (open.length || b.tenses.length)];
+          const R = L[t];
+          const a = chRnd(b.id, 1) * Math.PI * 2;
+          const rr = CH_WORLD.island + 70;
+          o.push(`<g class="ch-roamer${b.defeated ? ' is-defeated' : ''}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('crossBoss') + ' ' + chs('group') + ' ' + b.group)}" transform="translate(${(R.c.x + Math.cos(a) * rr).toFixed(0)} ${(R.c.y + Math.sin(a) * rr).toFixed(0)})"><g class="ch-roamer-bob"><circle r="40" class="ch-roamer-halo"/><text text-anchor="middle" y="16" class="ch-roamer-icon">\uD83D\uDC09</text></g></g>`);
         });
-        chMapEls.world.innerHTML = out.join('');
+        chMapEls.world.innerHTML = o.join('');
         document.getElementById('ch-map-title').textContent = chs('mapTitle');
         document.getElementById('ch-map-enc').textContent = `\uD83C\uDFF0 ${chs('encounters')} (${bosses.filter((b) => b.appears && !b.defeated).length})`;
         document.getElementById('ch-map-shop').textContent = `\uD83E\uDE99 ${chCoins()} \u00b7 ${chs('shopProfile')}`;
         document.getElementById('ch-zoom-in').setAttribute('aria-label', chs('zoomIn'));
         document.getElementById('ch-zoom-out').setAttribute('aria-label', chs('zoomOut'));
-        document.getElementById('ch-zoom-fit').setAttribute('aria-label', chs('fitMap'));
+        document.getElementById('ch-zoom-hub').setAttribute('aria-label', chs('toHub'));
+        document.getElementById('ch-zoom-me').setAttribute('aria-label', chs('toActive'));
         chMapEls.sheet.hidden = true;
       }
+      // Camera
+      const chWorld = { bounds: { x0: -300, y0: -300, x1: 300, y1: 300 }, anim: 0 };
+      const chMapView = { k: 0.85, x: 0, y: 0, ready: false };
+      const chMapEls = {
+        vp: document.getElementById('ch-map-vp'),
+        svg: document.getElementById('ch-map-svg'),
+        world: document.getElementById('ch-map-world'),
+        sheet: document.getElementById('ch-sheet'),
+      };
+      const chReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function chApplyView() {
+        chMapEls.world.setAttribute('transform', `translate(${chMapView.x.toFixed(1)} ${chMapView.y.toFixed(1)}) scale(${chMapView.k.toFixed(3)})`);
+      }
+      // Move the camera so a world point sits in the middle of the screen (smoothly unless motion is reduced).
+      function chCentreOn(wx, wy, k) {
+        const r = chMapEls.vp.getBoundingClientRect();
+        const nk = k || chMapView.k;
+        const tx = r.width / 2 - wx * nk, ty = r.height / 2 - wy * nk;
+        cancelAnimationFrame(chWorld.anim);
+        if (chReduced()) {
+          Object.assign(chMapView, { k: nk, x: tx, y: ty });
+          return chApplyView();
+        }
+        const s = { k: chMapView.k, x: chMapView.x, y: chMapView.y }, t0 = performance.now();
+        const step = (now) => {
+          const u = Math.min(1, (now - t0) / 520), e = 1 - Math.pow(1 - u, 3);
+          chMapView.k = s.k + (nk - s.k) * e;
+          chMapView.x = s.x + (tx - s.x) * e;
+          chMapView.y = s.y + (ty - s.y) * e;
+          chApplyView();
+          if (u < 1) chWorld.anim = requestAnimationFrame(step);
+        };
+        chWorld.anim = requestAnimationFrame(step);
+      }
+      const chHomeK = () => Math.max(0.8, Math.min(1.1, chMapEls.vp.getBoundingClientRect().width / 520));
       function chShowMap() {
         renderChMap();
         showSetupStep(el.stepChMap);
         requestAnimationFrame(() => {
           if (!chMapView.ready) {
-            const nx = chNextNode();
-            const p = nx ? chMapPos(nx.tense, nx.group) : chMapPos('inf', 1);
-            const vp = chMapEls.vp.getBoundingClientRect();
-            chMapView.k = Math.min(0.95, Math.max(0.35, vp.width / 760));
-            chMapView.x = vp.width / 2 - p.x * chMapView.k;
-            chMapView.y = vp.height / 3 - p.y * chMapView.k;
+            // the journey always opens on the starting kingdom
+            const r = chMapEls.vp.getBoundingClientRect();
+            chMapView.k = chHomeK();
+            chMapView.x = r.width / 2;
+            chMapView.y = r.height / 2;
             chMapView.ready = true;
           }
           chApplyView();
         });
       }
-      function chApplyView() {
-        chMapEls.world.setAttribute('transform', `translate(${chMapView.x.toFixed(1)} ${chMapView.y.toFixed(1)}) scale(${chMapView.k.toFixed(3)})`);
-      }
       const chFitK = () => {
-        const vp = chMapEls.vp.getBoundingClientRect();
-        const { w, h } = chMapSize();
-        return Math.min(vp.width / w, vp.height / h);
+        const r = chMapEls.vp.getBoundingClientRect(), b = chWorld.bounds;
+        return Math.min(r.width / (b.x1 - b.x0), r.height / (b.y1 - b.y0));
       };
       function chZoomAt(cx, cy, factor) {
-        const lo = chFitK() * 0.9;
-        const nk = Math.min(2.4, Math.max(lo, chMapView.k * factor));
+        cancelAnimationFrame(chWorld.anim);
+        const nk = Math.min(2.4, Math.max(Math.min(0.2, chFitK()), chMapView.k * factor));
         const f = nk / chMapView.k;
         chMapView.x = cx - (cx - chMapView.x) * f;
         chMapView.y = cy - (cy - chMapView.y) * f;
@@ -14144,6 +14279,7 @@
         let pinch = 0;
         vp.addEventListener('pointerdown', (e) => {
           if (e.target.closest('.ch-map-zoom')) return;
+          cancelAnimationFrame(chWorld.anim);
           pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
           vp.setPointerCapture(e.pointerId);
           moved = 0;
@@ -14209,13 +14345,12 @@
         };
         document.getElementById('ch-zoom-in').addEventListener('click', () => chZoomAt(...centre(), 1.3));
         document.getElementById('ch-zoom-out').addEventListener('click', () => chZoomAt(...centre(), 1 / 1.3));
-        document.getElementById('ch-zoom-fit').addEventListener('click', () => {
-          const r = vp.getBoundingClientRect();
-          const { w, h } = chMapSize();
-          chMapView.k = chFitK();
-          chMapView.x = (r.width - w * chMapView.k) / 2;
-          chMapView.y = (r.height - h * chMapView.k) / 2;
-          chApplyView();
+        document.getElementById('ch-zoom-hub').addEventListener('click', () => chCentreOn(0, 0, chHomeK()));
+        document.getElementById('ch-zoom-me').addEventListener('click', () => {
+          const nx = chNextNode();
+          if (!nx) return chCentreOn(0, 0, chHomeK());
+          const p = chMapPos(nx.tense, nx.group);
+          chCentreOn(p.x, p.y, chHomeK());
         });
       })();
 
