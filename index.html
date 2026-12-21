@@ -2232,6 +2232,96 @@
       /* Main menu: cards centred on the screen; Options sits to the right,
       two thirds of the way from the bottom of the cards to the bottom of the
       screen (rows 3fr | cards | 2fr | 0 | 1fr). */
+      /* Home: three mode cards, each with its own accent colour from the theme. */
+      .home-menu,
+      .mode-placeholder {
+        width: min(100%, 520px);
+      }
+      .home-modes {
+        display: grid;
+        gap: 14px;
+      }
+      .mode-card {
+        appearance: none;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        width: 100%;
+        padding: 1.1rem 1.15rem;
+        text-align: left;
+        font-family: inherit;
+        color: var(--ink);
+        cursor: pointer;
+        border: 1.5px solid color-mix(in srgb, var(--mode) 35%, var(--card-border));
+        border-radius: var(--radius-lg);
+        background: linear-gradient(135deg, color-mix(in srgb, var(--mode) 14%, var(--card-bg)), var(--card-bg) 70%);
+        box-shadow: var(--shadow-card);
+        transition:
+          transform 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+      .mode-card:hover {
+        transform: translateY(-2px);
+      }
+      .mode-card:active {
+        transform: translateY(0);
+      }
+      .mode-card:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+      .mode-icon {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 3.4rem;
+        height: 3.4rem;
+        font-size: 1.7rem;
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--mode) 22%, var(--card-bg));
+        border: 2px solid color-mix(in srgb, var(--mode) 55%, transparent);
+      }
+      .mode-icon.is-large {
+        width: 5rem;
+        height: 5rem;
+        font-size: 2.4rem;
+        margin: 0 auto 1rem;
+      }
+      .mode-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+      }
+      .mode-title {
+        font-size: clamp(1.3rem, 5.4vw, 1.6rem);
+        font-weight: 800;
+        color: var(--mode);
+      }
+      .mode-sub {
+        font-size: clamp(0.88rem, 3.4vw, 1rem);
+        line-height: 1.35;
+        color: var(--muted);
+      }
+      .mode-placeholder {
+        text-align: center;
+      }
+      .mode-soon {
+        display: inline-block;
+        margin: 0.25rem 0 0.75rem;
+        padding: 0.2rem 0.8rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        background: var(--selected-bg);
+        color: var(--accent-blue);
+      }
+      .mode-note {
+        margin: 0;
+        color: var(--muted);
+      }
       #step-category {
         --menu-base: 1.5rem;
         display: grid;
@@ -3193,7 +3283,33 @@
           &larr; Back
         </button>
 
-        <div class="setup-step" id="step-category">
+        <div class="setup-step home-menu" id="step-home">
+          <div class="home-modes" role="group" aria-label="Choose a mode">
+            <button type="button" class="mode-card" data-mode="flashcards" style="--mode: var(--accent-blue)">
+              <span class="mode-icon" aria-hidden="true">🃏</span>
+              <span class="mode-text">
+                <span class="mode-title">Flashcards</span>
+                <span class="mode-sub">Practise remembering Spanish words using traditional flip cards.</span>
+              </span>
+            </button>
+            <button type="button" class="mode-card" data-mode="challenge" style="--mode: var(--accent-purple)">
+              <span class="mode-icon" aria-hidden="true">🏆</span>
+              <span class="mode-text">
+                <span class="mode-title">Challenge</span>
+                <span class="mode-sub">Test your knowledge, complete levels and unlock new vocabulary.</span>
+              </span>
+            </button>
+            <button type="button" class="mode-card" data-mode="learn" style="--mode: var(--accent-green)">
+              <span class="mode-icon" aria-hidden="true">💡</span>
+              <span class="mode-text">
+                <span class="mode-title">Learn</span>
+                <span class="mode-sub">A guided way to understand and learn Spanish.</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="setup-step" id="step-category" hidden>
           <div
             class="option-grid category-menu"
             role="group"
@@ -3248,6 +3364,20 @@
             </svg>
             Options
           </button>
+        </div>
+
+        <div class="setup-step mode-placeholder" id="step-challenge" hidden>
+          <span class="mode-icon is-large" aria-hidden="true" style="--mode: var(--accent-purple)">🏆</span>
+          <h2>Challenge</h2>
+          <p class="mode-soon">Coming soon</p>
+          <p class="mode-note">Level pathways and multiple-choice questions are on their way.</p>
+        </div>
+
+        <div class="setup-step mode-placeholder" id="step-learn" hidden>
+          <span class="mode-icon is-large" aria-hidden="true" style="--mode: var(--accent-green)">💡</span>
+          <h2>Learn</h2>
+          <p class="mode-soon">Coming soon</p>
+          <p class="mode-note">Guided lessons are on their way.</p>
         </div>
 
         <div class="setup-step options-menu" id="step-options" hidden>
@@ -8858,6 +8988,9 @@
         setupScreen: document.getElementById('setup-screen'),
         sessionScreen: document.getElementById('session-screen'),
         completeScreen: document.getElementById('complete-screen'),
+        stepHome: document.getElementById('step-home'),
+        stepChallenge: document.getElementById('step-challenge'),
+        stepLearn: document.getElementById('step-learn'),
         stepCategory: document.getElementById('step-category'),
         stepVocab: document.getElementById('step-vocab'),
         categoryGrid: document.getElementById('vv-categories'),
@@ -9196,6 +9329,9 @@
       }
 
       const SETUP_STEPS = [
+        el.stepHome,
+        el.stepChallenge,
+        el.stepLearn,
         el.stepCategory,
         el.stepVerbs,
         el.stepVocab,
@@ -9212,7 +9348,7 @@
         SETUP_STEPS.forEach((step) => {
           step.hidden = step !== stepEl;
         });
-        el.setupBackButton.hidden = stepEl === el.stepCategory;
+        el.setupBackButton.hidden = stepEl === el.stepHome;
         if (stepEl === el.stepVerbs) syncVerbsMenu();
         if (stepEl === el.stepVocab) renderCategoryGrid(state.category);
         if (stepEl === el.stepOptions) syncOptionsMenu();
@@ -9220,6 +9356,7 @@
         const firstOption =
           stepEl.querySelector('.option-card.is-selected') ||
           stepEl.querySelector('.option-card') ||
+          stepEl.querySelector('.mode-card') ||
           stepEl.querySelector('.cv-sort');
         if (firstOption && stepEl !== el.stepCustomise) firstOption.focus();
         syncHistory();
@@ -9354,6 +9491,8 @@
         // Customise verbs goes back to whichever menu opened it (Options, or
         // the verbs menu's Customise card).
         if (!el.stepCustomise.hidden) showSetupStep(state.customiseFrom || el.stepOptions);
+        else if (!el.stepCategory.hidden || !el.stepChallenge.hidden || !el.stepLearn.hidden)
+          showSetupStep(el.stepHome);
         else showSetupStep(el.stepCategory);
       }
 
@@ -11927,6 +12066,14 @@
       // Wire everything up
       // =========================================================================
 
+      document.querySelectorAll('#step-home .mode-card').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.mode;
+          showSetupStep(
+            mode === 'challenge' ? el.stepChallenge : mode === 'learn' ? el.stepLearn : el.stepCategory,
+          );
+        }),
+      );
       document
         .querySelectorAll('#step-category .option-card')
         .forEach((btn) => btn.addEventListener('click', onCategorySelect));
@@ -12047,18 +12194,20 @@
       }
     
       // ---- Phone back button / back gesture -----------------------------------
-      // The browser history mirrors how deep in the app you are (0 = main menu,
-      // 1 = a menu, 2 = customise verbs / cards / results, 3 = a verb preview),
+      // The browser history mirrors how deep in the app you are (0 = home,
+      // 1 = Flashcards menu / Challenge / Learn, 2 = a menu, 3 = customise verbs /
+      // cards / results, 4 = a verb preview),
       // so the Android back button and the iPhone edge swipe step back one screen
       // instead of leaving. At the main menu they leave the app as usual.
       var navReady = false;
       var histDepth = 0;
       var histIgnore = 0;
       function viewDepth() {
-        if (!el.completeScreen.hidden || !el.sessionScreen.hidden) return 2;
-        if (!el.stepCategory.hidden) return 0;
-        if (!el.stepCustomise.hidden) return ap.root.hidden ? 2 : 3;
-        return 1;
+        if (!el.completeScreen.hidden || !el.sessionScreen.hidden) return 3;
+        if (!el.stepHome.hidden) return 0;
+        if (!el.stepCategory.hidden || !el.stepChallenge.hidden || !el.stepLearn.hidden) return 1;
+        if (!el.stepCustomise.hidden) return ap.root.hidden ? 3 : 4;
+        return 2;
       }
       function syncHistory() {
         if (!navReady || histIgnore > 0) return;
@@ -12074,7 +12223,7 @@
       function appBack() {
         if (!el.completeScreen.hidden || !el.sessionScreen.hidden) returnToLastMenu();
         else if (!el.stepCustomise.hidden && !ap.root.hidden) hidePreview();
-        else if (el.stepCategory.hidden) onSetupBack();
+        else if (el.stepHome.hidden) onSetupBack();
       }
       window.addEventListener('popstate', (event) => {
         if (histIgnore > 0) {
@@ -12144,6 +12293,16 @@
         'Theme': 'Tema',
         'Verbs': 'Verbos',
         'Verbs to add': 'Verbos para a\u00f1adir',
+        'Flashcards': 'Tarjetas',
+        'Challenge': 'Desaf\u00edo',
+        'Learn': 'Aprender',
+        'Choose a mode': 'Elige un modo',
+        'Coming soon': 'Pr\u00f3ximamente',
+        'Practise remembering Spanish words using traditional flip cards.': 'Practica recordando palabras en espa\u00f1ol con tarjetas tradicionales.',
+        'Test your knowledge, complete levels and unlock new vocabulary.': 'Pon a prueba lo que sabes, completa niveles y desbloquea vocabulario nuevo.',
+        'A guided way to understand and learn Spanish.': 'Una forma guiada de entender y aprender espa\u00f1ol.',
+        'Level pathways and multiple-choice questions are on their way.': 'Los itinerarios de niveles y las preguntas de opci\u00f3n m\u00faltiple llegar\u00e1n pronto.',
+        'Guided lessons are on their way.': 'Las lecciones guiadas llegar\u00e1n pronto.',
         'What do you want to practice?': '\u00bfQu\u00e9 quieres practicar?',
         'Which categories?': '\u00bfQu\u00e9 categor\u00edas?',
         'Which face up?': '\u00bfQu\u00e9 cara hacia arriba?',
