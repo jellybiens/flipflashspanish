@@ -35,3 +35,15 @@
 - Navigation: hub <-> world, back button and history depth handled; per-scene camera memory; recentre on start / current challenge.
 - Service worker cache flashcards-v6.
 - Tests: hub/world rendering, world completion flow through both bosses, keys unaffected by bosses, back navigation, portals, Spanish UI, 320/390/1100 px.
+
+## Curriculum, worlds and full-screen map (redesign stages 1, 2 and 3)
+- The group-by-tense grid is replaced by a curriculum in data: 92 required and 17 optional lessons in eight worlds (`CH_WORLD_DEFS`, `CH_LESSON_DEFS`). Each verb group has an Infinitive and a Present lesson; other tenses come in between as regular, irregular, mixed and comparison lessons.
+- Regular / irregular / stem / spelling change is worked out from the conjugation data. Irregular verbs carry a yellow labelled badge.
+- New tenses: past perfect, future perfect, conditional perfect (haber + participle) and present subjunctive (from the negative imperative forms).
+- Six milestone keys. The next world opens when the required lessons are done; bosses are only needed for "World complete".
+- Throwback reviews (10 questions) and Time Attack lessons. Checkpoint, world, regional and roaming bosses now follow lessons.
+- Full-screen map: one continuous landscape per world, bottom to top, side routes, rivers, bridges, key gates, signposts. Selecting a place zooms to it and opens a panel inside the map. Finish-line button removed.
+- Saved data version 3: Infinitive and Present progress, coins, XP, items and word levels carry over; answers in other tenses count towards mastery; open worlds stay open; the old data is copied to `spanish-flashcards:challenge-backup-v2`.
+- Fixed: "convertirse" lost its reflexive pronoun in compound tenses; verbs with a shared English meaning could be offered as each other's wrong answer; infinitive answers no longer contain "/" tiles.
+- Service worker cache flashcards-v7.
+- Tests: unlock order of all 92 lessons, 35,979 generated questions, old/corrupt saves, lesson, Time Attack, throwback and boss play-throughs, pan, pinch, recentre, panel at 390 px.
