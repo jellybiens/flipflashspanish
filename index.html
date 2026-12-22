@@ -3415,6 +3415,8 @@
       .ch-tile:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
       .ch-tile:disabled { cursor: default; color: inherit; }
       .ch-tile.is-placed { border-color: var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 16%, var(--card-bg)); }
+      .ch-built .ch-tile { touch-action: none; }
+      .ch-tile.is-dragging { position: relative; z-index: 5; opacity: 0.9; transition: none; cursor: grabbing; }
       .ch-tile.is-ghost { opacity: 0.25; box-shadow: none; border-style: dashed; cursor: default; }
       .ch-tile.is-removed { visibility: hidden; padding: 0; min-width: 0; width: 0; border: 0; margin: 0 -5px; }
       .ch-tile.is-wrong { border-color: var(--accent-red, #e0525a); background: color-mix(in srgb, var(--accent-red, #e0525a) 26%, var(--card-bg)); animation: ch-shake 0.35s; }
@@ -12904,6 +12906,17 @@
         q.built.splice(at, 1);
         return true;
       };
+      // Move a placed tile to another position (Build and Check only).
+      CH.move = (s, tid, to) => {
+        const q = s.q;
+        if (!q || q.answered || s.status !== 'playing' || s.answerMode === 'immediate') return false;
+        const at = q.built.indexOf(tid);
+        const end = Math.max(0, Math.min(q.built.length - 1, to));
+        if (at < 0 || at === end) return false;
+        q.built.splice(at, 1);
+        q.built.splice(end, 0, tid);
+        return true;
+      };
       CH.undo = (s) => {
         const q = s.q;
         return q && q.built.length ? CH.unplace(s, q.built[q.built.length - 1]) : false;
@@ -12966,7 +12979,7 @@
         notThat: ['Not that word', 'Esa palabra no'],
         lateDone: ['Finished, but you missed a word. This question will come back.', 'Terminada, pero fallaste una palabra. Esta pregunta volverá.'],
         tipImmediate: ['New: Immediate Feedback. Every tile is judged as soon as you tap it. A wrong tile costs a heart, but right tiles stay in place. Undo never gives a heart back.', 'Nuevo: respuesta inmediata. Cada ficha se juzga al tocarla. Una ficha incorrecta cuesta un corazón, pero las correctas se quedan. Deshacer nunca devuelve un corazón.'],
-        tipAnswer: ['Build the answer word by word. Tap tiles to add them, tap a placed tile to take it back, then press Check answer. Some tiles are wrong on purpose. You can also press 1 to 9, Backspace to undo and Enter to check.', 'Forma la respuesta palabra por palabra. Toca fichas para añadirlas, toca una ficha colocada para quitarla y pulsa Comprobar. Algunas fichas son incorrectas a propósito. También puedes usar las teclas 1 a 9, Retroceso para deshacer e Intro para comprobar.'],
+        tipAnswer: ['Build the answer word by word. Tap tiles to add them, tap a placed tile to take it back, or drag it to change the order. Then press Check answer. Some tiles are wrong on purpose. You can also press 1 to 9, Backspace to undo and Enter to check.', 'Forma la respuesta palabra por palabra. Toca fichas para añadirlas, toca una ficha colocada para quitarla o arrástrala para cambiar el orden. Luego pulsa Comprobar. Algunas fichas son incorrectas a propósito. También puedes usar las teclas 1 a 9, Retroceso para deshacer e Intro para comprobar.'],
         tipLives: ['A wrong answer costs a heart. Lose all three and the session ends, but progress you already earned is kept. Missed questions come back later.', 'Una respuesta incorrecta cuesta un corazón. Si pierdes los tres, la sesión termina, pero el progreso ganado se conserva. Las preguntas falladas vuelven más tarde.'],
         tipProgress: ['The bar shows how many different questions you have answered correctly. It never goes backwards.', 'La barra muestra cuántas preguntas distintas has acertado. Nunca retrocede.'],
         tipStreak: ['Answer correctly in a row to build a streak. Long streaks bring a celebration!', 'Acierta seguidas para formar una racha. ¡Las rachas largas traen una celebración!'],
@@ -13502,9 +13515,58 @@
         const b = e.target.closest('button.ch-tile');
         if (b && !b.disabled) chPickTile(b.dataset.id);
       });
+      // Placed tiles: tap to take back, drag sideways to reorder, or use the arrow keys.
+      const chDrag = { id: null, el: null, x: 0, y: 0, on: false, justDragged: false };
+      chEl.built.addEventListener('pointerdown', (e) => {
+        const b = e.target.closest('button.ch-tile');
+        chDrag.justDragged = false;
+        if (!b || b.disabled || chState.session.answerMode === 'immediate') return;
+        Object.assign(chDrag, { id: b.dataset.id, el: b, x: e.clientX, y: e.clientY, on: false });
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!chDrag.id) return;
+        const dx = e.clientX - chDrag.x, dy = e.clientY - chDrag.y;
+        if (!chDrag.on && Math.hypot(dx, dy) < 8) return;
+        chDrag.on = true;
+        chDrag.el.classList.add('is-dragging');
+        chDrag.el.style.transform = `translate(${dx}px, ${dy}px)`;
+      });
+      const chDrop = (e) => {
+        const d = chDrag;
+        if (!d.id) return;
+        const { id, on } = d;
+        d.id = null;
+        if (!on) return;
+        d.justDragged = true;
+        d.el.classList.remove('is-dragging');
+        d.el.style.transform = '';
+        if (e.type === 'pointerup' && !chState.locked) {
+          // how many other tiles come before the drop point, reading row by row
+          const to = [...chEl.built.querySelectorAll('button.ch-tile')].filter((b) => {
+            if (b.dataset.id === id) return false;
+            const r = b.getBoundingClientRect();
+            return r.bottom < e.clientY || (r.top <= e.clientY && r.left + r.width / 2 < e.clientX);
+          }).length;
+          CH.move(chState.session, id, to);
+        }
+        chRenderTiles();
+      };
+      window.addEventListener('pointerup', chDrop);
+      window.addEventListener('pointercancel', chDrop);
       chEl.built.addEventListener('click', (e) => {
+        if (chDrag.justDragged) return (chDrag.justDragged = false);
         const b = e.target.closest('button.ch-tile');
         if (b && !b.disabled) chUnpick(b.dataset.id);
+      });
+      chEl.built.addEventListener('keydown', (e) => {
+        const b = e.target.closest('button.ch-tile');
+        if (!b || !/^Arrow(Left|Right)$/.test(e.key)) return;
+        e.preventDefault();
+        const id = b.dataset.id;
+        if (CH.move(chState.session, id, chState.session.q.built.indexOf(id) + (e.key === 'ArrowLeft' ? -1 : 1))) {
+          chRenderTiles();
+          chEl.built.querySelector(`[data-id="${id}"]`).focus();
+        }
       });
       chEl.undo.addEventListener('click', () => !chState.locked && CH.undo(chState.session) && chRenderTiles());
       chEl.clear.addEventListener('click', () => !chState.locked && CH.clear(chState.session) && chRenderTiles());

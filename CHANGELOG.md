@@ -55,3 +55,9 @@
 - The panel sits beside the lesson on wide and sideways screens, below it on phones.
 - Service worker cache flashcards-v8.
 - Tests: full Back order with browser history, 320x568, 740x360, 1280x800, Spanish, reload offline through the service worker.
+
+## Tile reordering and final checks (redesign stages 5 and 6)
+- Build and Check: drag a placed tile to change the order, or focus it and use the left and right arrow keys. Tapping still takes it back.
+- Service worker cache flashcards-v9.
+- Tests: reordering, 14 themes in light and dark (text contrast at least 4.5:1 in the map panel), reduced motion, Flashcards menus, full regression of lessons, bosses, saves and navigation.
+- Commits: stages 1-3 `50e23d9`, stage 4 `19f7155`, all pushed to `origin/main`.
