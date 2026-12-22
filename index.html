@@ -3446,7 +3446,7 @@
       @media (min-width: 720px) {
         .ch-sheet { left: auto; right: auto; bottom: auto; top: 80px; left: calc(50% - 170px); width: 340px; }
       }
-      @media (max-width: 719px) { .has-panel .ch-map-zoom { display: none; } }
+      @media (max-width: 999px) { .has-panel .ch-map-zoom { display: none; } }
       @keyframes ch-panel-in { from { opacity: 0; transform: translateY(14px); } }
       .ch-sheet h3 { margin: 0 44px 4px 0; font-size: 1.15rem; }
       .ch-sheet p { margin: 6px 0; }
@@ -3467,6 +3467,10 @@
       .ch-badge.is-optional { border-style: dashed; }
       .ch-irr { display: inline-block; margin: 6px auto 0; padding: 3px 12px; border-radius: 999px; background: #ffd23f; color: #3a2c00; font-size: 0.85rem; font-weight: 700; }
       .ch-irr[hidden] { display: none; }
+      .ch-exit { display: grid; gap: 10px; margin-top: 12px; }
+      .ch-exit button { min-height: 50px; width: 100%; }
+      #ch-map-svg.is-arriving { animation: ch-arrive 0.55s ease-out; }
+      @keyframes ch-arrive { from { opacity: 0; transform: scale(1.12); } }
       /* roads and places */
       .ch-walked { fill: none; stroke: #f0a92e; stroke-width: 14; stroke-linecap: round; }
       .ch-arrow { fill: none; stroke: #6d5a35; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; pointer-events: none; }
@@ -9826,15 +9830,11 @@
         // Customise verbs goes back to whichever menu opened it (Options, or
         // the verbs menu's Customise card).
         if (!el.stepCustomise.hidden) showSetupStep(state.customiseFrom || el.stepOptions);
-        else if (!el.stepChMap.hidden && chScene.name === 'world') chShowMap();
-        else if (!el.stepChPath.hidden || !el.stepChMap.hidden) {
-          renderChHub();
-          showSetupStep(el.stepChallenge);
-        } else if (!el.stepChShop.hidden) {
-          // the shop opens from the hub or from the map: go back to the hub
-          renderChHub();
-          showSetupStep(el.stepChallenge);
-        }
+        // Adventure: world -> hub -> "are you sure?" -> Challenge menu. The shop returns to where it was opened.
+        else if (!el.stepChMap.hidden && chScene.name === 'world') chShowMap(chScene.world);
+        else if (!el.stepChMap.hidden) chAskExit();
+        else if (!el.stepChShop.hidden && chShopFromMap) chOpenScene(chScene.name, chScene.world);
+        else if (!el.stepChPath.hidden || !el.stepChShop.hidden) chLeaveAdventure();
         else if (!el.stepCategory.hidden || !el.stepChallenge.hidden || !el.stepLearn.hidden)
           showSetupStep(el.stepHome);
         else showSetupStep(el.stepCategory);
@@ -15025,12 +15025,19 @@
         renderChMap();
         showSetupStep(el.stepChMap);
         const start = from && chWorld.spots[from];
-        if (start) {
+        // a short fade and zoom, so moving between places feels like travelling
+        chMapEls.svg.classList.remove('is-arriving');
+        void chMapEls.svg.getBoundingClientRect();
+        if (!chReduced()) chMapEls.svg.classList.add('is-arriving');
+        if (start && name === 'hub') {
+          chCentreOn(start, chHomeK() * 1.9, { instant: true }); // step out of the gateway into the square
+          chRecentre({ ms: 800 });
+        } else if (start) {
           chCentreOn(start, chHomeK(), { ay: 0.62, instant: true });
           if (chWorld.current && chWorld.current !== start) chRecentre({ ms: 900 });
         } else chRecentre({ instant: true });
       }
-      const chShowMap = () => chOpenScene('hub');
+      const chShowMap = (fromWorld) => chOpenScene('hub', null, fromWorld);
       const chShowWorld = (id, from) => chOpenScene('world', id, from);
 
       // ---- Drawing helpers ----
@@ -15353,13 +15360,14 @@
         sh.style.left = sh.style.top = '';
         if (!chPanelSpot) return;
         if (!wide) return chCentreOn(chPanelSpot, Math.min(k, 1.3), { ay: Math.max(0.24, (r.height - sh.offsetHeight) / 2 / r.height + 0.04) });
-        chCentreOn(chPanelSpot, k, { ax: 0.4, ay: 0.5 });
+        const w = sh.offsetWidth, h = sh.offsetHeight, gap = 75 * k;
+        const ax = Math.min(0.4, (r.width - 14 - w - gap) / r.width);
+        chCentreOn(chPanelSpot, k, { ax, ay: 0.5 });
         // the camera stops at the edge of the land, so work out where the place really ends up
         const b = chWorld.bounds, hold = (pos, size, lo, hi) => Math.min(size * 0.5 - lo * k, Math.max(size * 0.5 - hi * k, pos));
-        const x = hold(r.width * 0.4 - chPanelSpot.x * k, r.width, b.x0, b.x1) + chPanelSpot.x * k;
+        const x = hold(r.width * ax - chPanelSpot.x * k, r.width, b.x0, b.x1) + chPanelSpot.x * k;
         const y = hold(r.height * 0.5 - chPanelSpot.y * k, r.height, b.y0, b.y1) + chPanelSpot.y * k;
-        const w = sh.offsetWidth, h = sh.offsetHeight, gap = 95 * k;
-        sh.style.left = `${x + gap + w < r.width - 80 ? x + gap : Math.max(12, x - gap - w)}px`;
+        sh.style.left = `${x + gap + w <= r.width - 10 ? x + gap : Math.max(12, x - gap - w)}px`;
         sh.style.top = `${Math.max(72, Math.min(r.height - h - 16, y - h / 2))}px`;
       }
       // still: close without moving the camera
@@ -15375,6 +15383,14 @@
           chCentreOn({ x: (r.width / 2 - v.x) / v.k, y: (r.height / 2 - v.y) / v.k }, v.k);
         }
         syncHistory();
+      }
+      // Leaving the hub asks first, so nobody drops out of the adventure by accident.
+      function chAskExit() {
+        chOpenPanel(`<h3>${escapeHtml(chs('exitTitle'))}</h3><div class="ch-exit"><button type="button" class="primary-button" data-sheet-close>${escapeHtml(chs('exitStay'))}</button><button type="button" class="secondary-button" data-leave>${escapeHtml(chs('exitLeave'))}</button></div>`, null);
+      }
+      function chLeaveAdventure() {
+        renderChHub();
+        showSetupStep(el.stepChallenge);
       }
       function chMapSelect(hit) {
         const d = hit.dataset;
@@ -15444,6 +15460,10 @@
         const hit = (sel) => e.target.closest(sel);
         let b;
         if (hit('[data-sheet-close]')) return chClosePanel();
+        if (hit('[data-leave]')) {
+          chClosePanel(true);
+          return chLeaveAdventure();
+        }
         if ((b = hit('[data-start-lesson]'))) {
           const meta = chOpenLesson(b.dataset.startLesson);
           if (meta) chStart(meta);
@@ -15480,8 +15500,10 @@
           `<p class="ch-note">${escapeHtml(chs('itemsOptional'))}</p><p class="ch-shop-msg" role="status" data-no-i18n>${escapeHtml(chShopMsg)}</p>` +
           `<h3>${escapeHtml(chs('bag'))}</h3><ul class="ch-shop">${shop}</ul><h3>${escapeHtml(chs('tenseRanks'))}</h3><ul class="ch-ranks">${ranks}</ul>`;
       }
+      let chShopFromMap = false;
       function chShowShop() {
         chShopMsg = '';
+        chShopFromMap = !el.stepChMap.hidden;
         renderChShop();
         showSetupStep(el.stepChShop);
       }
@@ -15523,6 +15545,7 @@
 
       function viewDepth() {
         if (!el.challengeScreen.hidden) return chState.meta && chState.meta.returnTo === 'map' && chScene.name === 'world' ? 4 : 3;
+        if (!el.stepChShop.hidden && chShopFromMap) return chScene.name === 'world' ? 4 : 3;
         if (!el.stepChMap.hidden) return (chScene.name === 'world' ? 3 : 2) + (chMapEls.sheet.hidden ? 0 : 1);
         if (!el.completeScreen.hidden || !el.sessionScreen.hidden) return 3;
         if (!el.stepHome.hidden) return 0;

@@ -47,3 +47,11 @@
 - Fixed: "convertirse" lost its reflexive pronoun in compound tenses; verbs with a shared English meaning could be offered as each other's wrong answer; infinitive answers no longer contain "/" tiles.
 - Service worker cache flashcards-v7.
 - Tests: unlock order of all 92 lessons, 35,979 generated questions, old/corrupt saves, lesson, Time Attack, throwback and boss play-throughs, pan, pinch, recentre, panel at 390 px.
+
+## Hub and navigation (redesign stage 4)
+- Back order: panel closes first, challenge -> world -> hub -> "Are you sure you want to exit Adventure Mode?" -> Challenge menu. Same for the device Back button.
+- The shop returns to the hub or world it was opened from.
+- Travelling between hub and worlds has a short transition (off with reduced motion).
+- The panel sits beside the lesson on wide and sideways screens, below it on phones.
+- Service worker cache flashcards-v8.
+- Tests: full Back order with browser history, 320x568, 740x360, 1280x800, Spanish, reload offline through the service worker.
