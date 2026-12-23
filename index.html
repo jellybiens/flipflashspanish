@@ -3529,7 +3529,11 @@
       #setup-screen:has(#step-ch-map:not([hidden])) { transform: none; animation: none; filter: none; }
       .ch-map-vp { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
       .ch-map-vp:active { cursor: grabbing; }
-      #ch-map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .ch-map-scene { position: absolute; inset: 0; }
+      /* The world keeps its own coordinates and is moved and scaled as one piece. */
+      #ch-map-svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; transform-origin: 0 0; }
+      #ch-map-names { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; visibility: hidden; }
+      #ch-map-names.is-far { visibility: visible; }
       .ch-map-ui { cursor: default; }
       .ch-map-bar { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); display: flex; align-items: center; gap: 8px; pointer-events: none; }
       .ch-map-bar > * { pointer-events: auto; }
@@ -3567,7 +3571,7 @@
       .ch-irr[hidden] { display: none; }
       .ch-exit { display: grid; gap: 10px; margin-top: 12px; }
       .ch-exit button { min-height: 50px; width: 100%; }
-      #ch-map-svg.is-arriving { animation: ch-arrive 0.55s ease-out; }
+      .ch-map-scene.is-arriving { animation: ch-arrive 0.55s ease-out; }
       @keyframes ch-arrive { from { opacity: 0; transform: scale(1.12); } }
       /* roads and places */
       .ch-walked { fill: none; stroke: #f0a92e; stroke-width: 14; stroke-linecap: round; }
@@ -3614,17 +3618,15 @@
       .ch-drift-2 { animation-duration: 42s; }
       @keyframes ch-drift { from { transform: translateX(-70px); } to { transform: translateX(70px); } }
       /* zoomed out: names of lands instead of names of lessons */
-      .ch-region-name { display: none; pointer-events: none; }
-      .is-far .ch-region-name { display: block; }
-      .ch-region-scale { transform: scale(var(--inv, 1)); }
+      .ch-region-name { pointer-events: none; }
       .ch-region-name text { font-size: 17px; font-weight: 800; fill: #1f2a33; paint-order: stroke; stroke: rgba(255, 255, 255, 0.95); stroke-width: 5px; stroke-linejoin: round; }
       .ch-region-name .ch-region-sub { font-size: 13px; }
       .is-far .ch-node-label, .is-far .ch-arrow, .is-far .ch-sign text { display: none; }
       .is-far .ch-grow { transform: scale(var(--grow, 1)); }
-      .is-far .ch-here-in { transform: scale(calc(var(--inv, 1) * 0.62)); }
-      .ch-here-top { display: none; pointer-events: none; }
-      .is-far .ch-here-top { display: block; }
+      .ch-here-top .ch-here-in { transform: scale(0.62); }
       .is-far .ch-grow ~ .ch-here { display: none; }
+      /* endless little movements are for close by; from the overview they can't be seen */
+      .is-far .ch-roamer-bob, .is-far .ch-node-pulse, .is-far .ch-drift { animation: none; }
       #ch-zoom-out.is-limit { opacity: 0.45; }
       @media (prefers-reduced-motion: reduce) {
         .ch-sheet, .ch-roamer-bob, .ch-drift { animation: none; }
@@ -3783,7 +3785,7 @@
 
         <div class="setup-step ch-map-step" id="step-ch-map" hidden>
           <div class="ch-map-vp" id="ch-map-vp">
-            <svg id="ch-map-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Adventure map"><g id="ch-map-world"></g></svg>
+            <div class="ch-map-scene" id="ch-map-scene"><svg id="ch-map-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Adventure map"><g id="ch-map-world"></g></svg><svg id="ch-map-names" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div>
             <div class="ch-map-ui ch-map-bar">
               <button type="button" id="ch-map-back" data-no-i18n></button>
               <button type="button" id="ch-map-title" data-no-i18n></button>
@@ -15800,7 +15802,9 @@
       const chMapEls = {
         step: document.getElementById('step-ch-map'),
         vp: document.getElementById('ch-map-vp'),
+        scene: document.getElementById('ch-map-scene'),
         svg: document.getElementById('ch-map-svg'),
+        names: document.getElementById('ch-map-names'),
         world: document.getElementById('ch-map-world'),
         sheet: document.getElementById('ch-sheet'),
         title: document.getElementById('ch-map-title'),
@@ -15839,14 +15843,16 @@
         v.y = chHoldY(v.y, r.height, v.k);
         document.getElementById('ch-zoom-out').classList.toggle('is-limit', v.k <= chMinK() * 1.001);
         const g = chMapEls.world;
-        g.setAttribute('transform', `translate(${v.x.toFixed(1)} ${v.y.toFixed(1)}) scale(${v.k.toFixed(4)})`);
+        chMapEls.svg.style.transform = `translate(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px) scale(${v.k.toFixed(5)})`;
         const far = v.k < CH_MAP.far;
-        if (far !== chWorld.far) g.classList.toggle('is-far', (chWorld.far = far));
-        if (far && chWorld.sizedFor !== v.k) {
-          chWorld.sizedFor = v.k; // only when the zoom changes, so dragging stays cheap
-          g.style.setProperty('--inv', (1 / v.k).toFixed(3)); // keeps names readable
-          g.style.setProperty('--grow', Math.min(2, Math.max(1, 0.17 / v.k)).toFixed(3)); // and places visible
+        if (far !== chWorld.far) [g, chMapEls.names].forEach((e) => e.classList.toggle('is-far', (chWorld.far = far)));
+        if (far) {
+          // Names and the flag live on the screen, not on the land, so they keep their size by themselves.
+          chWorld.names.forEach((n) => n.el.setAttribute('transform', `translate(${(n.x * v.k + v.x).toFixed(1)} ${(n.y * v.k + v.y).toFixed(1)})`));
         }
+        // Places grow a little when far away, in a few steps, so most frames change nothing inside the drawing.
+        const grow = Math.min(2, Math.max(1, Math.round((0.17 / v.k) * 4) / 4));
+        if (grow !== chWorld.grow) g.style.setProperty('--grow', (chWorld.grow = grow));
         const top = -v.y / v.k, bottom = (r.height - v.y) / v.k;
         if (chWorld.state)
           chAtlas().regions.forEach((R) => {
@@ -15975,10 +15981,16 @@
           // painted from the top of the map down, so nearer things stand in front
           A.regions.slice(0, S.shown + 1).reverse().map((R) => `<g data-region="${R.id}"></g>`).join('') +
           chShores() +
-          chVeil(S) +
-          A.regions.slice(0, S.shown + 1).map((R) => `<g class="ch-region-name" transform="translate(${R.ox + 500} ${(R.i > S.open ? R.stops[0].y - 330 : (R.stops[0].y + R.stops[R.stops.length - 1].y) / 2).toFixed(0)})"><g class="ch-region-scale"><text y="-4" text-anchor="middle" data-no-i18n>${R.theme.emoji} ${escapeHtml(chName(R.theme))}</text><text class="ch-region-sub" y="16" text-anchor="middle" data-no-i18n>${R.w ? `${S.info[R.id].requiredDone} / ${S.info[R.id].required}` : escapeHtml(chs('plannedLand'))}</text></g></g>`).join('') +
-          // zoomed out, the flag on the current place stands in front of everything
-          `<g class="ch-here-top" transform="translate(${chN(chWorld.current.x)} ${chN(chWorld.current.y)})">${chHereFlag(-30)}</g>`;
+          chVeil(S);
+        const names = A.regions.slice(0, S.shown + 1).map((R) => ({
+          x: R.ox + 500,
+          y: R.i > S.open ? R.stops[0].y - 330 : (R.stops[0].y + R.stops[R.stops.length - 1].y) / 2,
+          svg: `<g class="ch-region-name"><text y="-4" text-anchor="middle" data-no-i18n>${R.theme.emoji} ${escapeHtml(chName(R.theme))}</text><text class="ch-region-sub" y="16" text-anchor="middle" data-no-i18n>${R.w ? `${S.info[R.id].requiredDone} / ${S.info[R.id].required}` : escapeHtml(chs('plannedLand'))}</text></g>`,
+        }));
+        names.push({ x: chWorld.current.x, y: chWorld.current.y, svg: `<g class="ch-here-top">${chHereFlag(-6)}</g>` });
+        chMapEls.names.innerHTML = names.map((n) => n.svg).join('');
+        chWorld.names = names.map((n, i) => ({ x: n.x, y: n.y, el: chMapEls.names.children[i] }));
+        chWorld.grow = undefined;
         chBands = [];
         chWorld.drawn = {};
         chWorld.here = null;
@@ -16058,9 +16070,9 @@
       function chOpenMap(from, keep) {
         renderChMap();
         showSetupStep(el.stepChMap);
-        chMapEls.svg.classList.remove('is-arriving');
-        void chMapEls.svg.getBoundingClientRect();
-        if (!chReduced()) chMapEls.svg.classList.add('is-arriving');
+        chMapEls.scene.classList.remove('is-arriving');
+        void chMapEls.scene.getBoundingClientRect();
+        if (!chReduced()) chMapEls.scene.classList.add('is-arriving');
         chLiftMist();
         if (keep) return chApplyView();
         const start = from && chWorld.spots[from];
