@@ -14890,12 +14890,12 @@
       const chCut = (en, es) => ({ kind: 'cut', emoji: '\u23E9', en, es, tenses: [], sel: [] });
       const CH_CUT_LESSONS = {
         'cut:1a': chCut('Woodcutter\u2019s path', 'Sendero del leñador'), 'cut:1b': chCut('Mountain pass', 'Paso de montaña'),
-        'cut:2a': chCut('Stepping stones', 'Paso de piedras'), 'cut:2b': chCut('Rope bridge', 'Puente colgante'),
-        'cut:3a': chCut('Fallen tree', 'Tronco caído'), 'cut:3b': chCut('Lava crossing', 'Cruce de lava'),
-        'cut:4a': chCut('Service tunnel', 'Túnel de servicio'), 'cut:4b': chCut('Cable car', 'Teleférico'),
-        'cut:5a': chCut('Crater ridge', 'Borde del cráter'), 'cut:5b': chCut('Crystal bridge', 'Puente de cristal'),
+        'cut:2a': chCut('Stepping stones', 'Paso de piedras'), 'cut:2b': chCut('The black reef', 'El arrecife negro'),
+        'cut:3a': chCut('Lava crossing', 'Cruce de lava'), 'cut:3b': chCut('Mammoth trail', 'Senda de los mamuts'),
+        'cut:4a': chCut('Cable car', 'Teleférico'), 'cut:4b': chCut('Service tunnel', 'Túnel de servicio'),
+        'cut:5a': chCut('Crystal bridge', 'Puente de cristal'), 'cut:5b': chCut('The airlock', 'La esclusa'),
         'cut:6a': chCut('Fairy ring', 'Círculo de hadas'), 'cut:6b': chCut('Hollow trunk', 'Tronco hueco'),
-        'cut:7a': chCut('The canyon', 'El cañón'), 'cut:7b': chCut('Over the dunes', 'Por las dunas'),
+        'cut:7a': chCut('Caravan trail', 'Ruta de caravanas'), 'cut:7b': chCut('Over the dunes', 'Por las dunas'),
         'cut:8a': chCut('The current', 'La corriente'), 'cut:8b': chCut('Shipwreck passage', 'Paso del naufragio'),
       };
       // =========================================================================
@@ -16407,17 +16407,121 @@
       // props: [symbol, how often]; big: large landmarks; river: colour of the river that crosses the land.
       const CH_THEMES = {
         medieval: { en: 'Medieval Kingdom', es: 'Reino medieval', emoji: '\uD83C\uDFF0', hue: 120, ground: '#a9d18e', patch: '#95c47a', path: '#ead9ae', edge: '#a98d58', river: '#7cc0e0', arch: ['#c5c2ba', '#5b78b5'], flank: ['tower', 'tower'], props: [['tree', 5], ['pine', 4], ['bush', 3], ['house', 2], ['rock', 1]], big: ['mountain', 'castle', 'tower'], mini: '\uD83D\uDDE1\uFE0F', final: '\uD83D\uDC32', areas: [['The Village Green', 'La aldea'], ['The Royal Forest', 'El bosque real'], ['Dragon Keep', 'Fortaleza del dragón']] },
-        pirate: { en: 'Pirate Archipelago', es: 'Archipiélago pirata', emoji: '\uD83C\uDFF4\u200D\u2620\uFE0F', hue: 190, ground: '#ecd9a0', patch: '#b9d48b', path: '#fff3cf', edge: '#b08a4a', river: '#5fc3d6', arch: ['#a9743f', '#6d4a26'], flank: ['lighthouse', 'ship', 'palm', 'palm', 'mountain', 'mountain'], coast: '#4fb6cf', props: [['palm', 6], ['bush', 3], ['rock', 2], ['barrel', 2], ['hut', 2]], big: ['ship', 'tower', 'mountain'], mini: '\uD83E\uDD9C', final: '\uD83D\uDC19', areas: [['The Harbour', 'El puerto'], ['Treasure Cove', 'Cala del tesoro'], ['The Cursed Fortress', 'La fortaleza maldita']] },
-        prehistoric: { en: 'Prehistoric Wilderness', es: 'Naturaleza prehistórica', emoji: '\uD83E\uDD96', hue: 85, ground: '#b4c77c', patch: '#9ab562', path: '#e4d1a2', edge: '#8d7443', river: '#e8743b', arch: ['#ece3cd', '#9c8a62'], flank: ['bigtree', 'bigtree', 'volcano', 'volcano', 'fern', 'fern'], props: [['fern', 6], ['palm', 3], ['rock', 3], ['bone', 2], ['bush', 2]], big: ['volcano', 'mountain'], mini: '\uD83E\uDDA3', final: '\uD83E\uDD96', areas: [['Fern Valley', 'Valle de helechos'], ['Volcano Ridge', 'Cresta del volcán'], ['Mammoth Plains', 'Llanuras de mamuts']] },
+        pirate: { en: 'Pirate Archipelago', es: 'Archipiélago pirata', emoji: '\uD83C\uDFF4\u200D\u2620\uFE0F', hue: 190, ground: '#ecd9a0', patch: '#b9d48b', path: '#fff3cf', edge: '#b08a4a', river: '#5fc3d6', arch: ['#a9743f', '#6d4a26'], flank: ['lighthouse', 'palm', 'palm', 'barrel', 'crate', 'palm'], props: [['palm', 6], ['bush', 3], ['rock', 2], ['barrel', 2], ['hut', 2]], big: ['ship', 'tower', 'mountain'], mini: '\uD83E\uDD9C', final: '\uD83D\uDC19', areas: [['The Harbour', 'El puerto'], ['Treasure Cove', 'Cala del tesoro'], ['The Cursed Fortress', 'La fortaleza maldita']] },
+        prehistoric: { en: 'Prehistoric Wilderness', es: 'Naturaleza prehistórica', emoji: '\uD83E\uDD96', hue: 85, ground: '#b4c77c', patch: '#9ab562', path: '#e4d1a2', edge: '#8d7443', river: '#e8743b', arch: ['#ece3cd', '#9c8a62'], flank: ['bigtree', 'bigtree', 'bigfern', 'bigfern', 'fern', 'fern'], props: [['fern', 6], ['palm', 3], ['rock', 3], ['bone', 2], ['bush', 2]], big: ['volcano', 'mountain'], mini: '\uD83E\uDDA3', final: '\uD83E\uDD96', areas: [['Fern Valley', 'Valle de helechos'], ['Volcano Ridge', 'Cresta del volcán'], ['Mammoth Plains', 'Llanuras de mamuts']] },
         steampunk: { en: 'Steampunk Empire', es: 'Imperio steampunk', emoji: '\u2699\uFE0F', hue: 28, ground: '#d2bd98', patch: '#bfa67c', path: '#f0e2c4', edge: '#7a5a34', river: '#8fa9a4', arch: ['#b27a35', '#5e3a22'], flank: ['mountain', 'mountain', 'factory', 'airship'], props: [['gear', 4], ['factory', 3], ['house', 3], ['rock', 2], ['barrel', 2]], big: ['factory', 'airship', 'tower'], mini: '\uD83D\uDE82', final: '\uD83E\uDD16', areas: [['Gear Town', 'Ciudad engranaje'], ['Airship Docks', 'Muelles de dirigibles'], ['Clockwork Citadel', 'Ciudadela mecánica']] },
         scifi: { en: 'Sci-Fi Frontier', es: 'Frontera espacial', emoji: '\uD83D\uDE80', hue: 265, ground: '#a99bd0', patch: '#9484c2', path: '#e2dcff', edge: '#5d4f95', river: '#63e0c8', arch: ['#dfe6f5', '#5d4f95'], flank: ['mesa', 'mesa', 'rocket', 'dome'], props: [['crystal', 5], ['crater', 4], ['dome', 3], ['rock', 3], ['antenna', 2]], big: ['dome', 'rocket', 'mountain'], mini: '\uD83D\uDEF0\uFE0F', final: '\uD83D\uDC7D', areas: [['Landing Site', 'Zona de aterrizaje'], ['Crystal Plain', 'Llanura de cristal'], ['Star Station', 'Estación estelar']] },
         forest: { en: 'Enchanted Forest', es: 'Bosque encantado', emoji: '\uD83E\uDDDA', hue: 150, ground: '#86bf95', patch: '#6fab80', path: '#efe3bd', edge: '#7c6a45', river: '#86d3e6', arch: ['#7d5230', '#39804e'], flank: ['bigtree', 'bigtree', 'pine', 'pine', 'bigtree', 'bigtree'], props: [['tree', 5], ['pine', 5], ['mushroom', 4], ['fern', 3], ['bush', 2]], big: ['bigtree', 'mountain'], mini: '\uD83E\uDD89', final: '\uD83E\uDD84', areas: [['Mushroom Glade', 'Claro de setas'], ['Fairy Hollow', 'Valle de las hadas'], ['The Elder Tree', 'El árbol anciano']] },
         desert: { en: 'Desert Kingdom', es: 'Reino del desierto', emoji: '\uD83C\uDFDC\uFE0F', hue: 42, ground: '#edcf93', patch: '#e2bd77', path: '#fff0c9', edge: '#b5853f', river: '#66bfc9', arch: ['#dcb168', '#a8742f'], flank: ['mesa', 'mesa', 'ruin', 'pyramid'], props: [['cactus', 5], ['dune', 4], ['rock', 3], ['palm', 2], ['tent', 2]], big: ['pyramid', 'ruin'], mini: '\uD83E\uDD82', final: '\uD83D\uDC0D', areas: [['The Oasis', 'El oasis'], ['Sand Bazaar', 'Bazar de arena'], ['Sun Pyramid', 'Pirámide del sol']] },
         ancient: { en: 'Ancient Civilisations', es: 'Civilizaciones antiguas', emoji: '\uD83C\uDFDB\uFE0F', hue: 18, ground: '#c9cf9c', patch: '#b5bd84', path: '#f2ead2', edge: '#8f8460', river: '#7cc0e0', arch: ['#e2dccd', '#b0a588'], flank: ['ruin', 'ruin', 'pyramid', 'mountain'], props: [['ruin', 3], ['pine', 3], ['rock', 3], ['bush', 3], ['tree', 2]], big: ['pyramid', 'ruin', 'mountain'] },
         cosmic: { en: 'Cosmic Realm', es: 'Reino cósmico', emoji: '\uD83C\uDF0C', hue: 290, ground: '#4b4585', patch: '#5a5399', path: '#d9d4ff', edge: '#2d2960', river: '#8c7bff', arch: ['#8c7bff', '#ffd23f'], flank: ['planet', 'planet', 'crystal', 'crystal'], props: [['crystal', 4], ['crater', 4], ['star', 6]], big: ['planet', 'rocket'] },
-        sea: { en: 'Underwater World', es: 'Mundo submarino', emoji: '\uD83D\uDC20', hue: 200, ground: '#76b7cb', patch: '#62a5bd', path: '#f3e6bf', edge: '#3f7189', river: '#2f6f9c', arch: ['#ef9aa3', '#2f6f9c'], flank: ['lighthouse', 'ship', 'coral', 'coral', 'dune', 'dune'], coast: '#4b9cc0', props: [['coral', 6], ['weed', 5], ['rock', 3], ['shell', 3]], big: ['ruin', 'ship'], mini: '\uD83E\uDD80', final: '\uD83E\uDD88', areas: [['Coral Gardens', 'Jardines de coral'], ['Kelp Forest', 'Bosque de algas'], ['Sunken Palace', 'Palacio hundido']] },
+        sea: { en: 'Underwater World', es: 'Mundo submarino', emoji: '\uD83D\uDC20', hue: 200, ground: '#76b7cb', patch: '#62a5bd', path: '#f3e6bf', edge: '#3f7189', river: '#2f6f9c', arch: ['#ef9aa3', '#2f6f9c'], flank: ['palm', 'lighthouse', 'boat', 'palm', 'dune', 'dune'], props: [['coral', 6], ['weed', 5], ['rock', 3], ['shell', 3]], big: ['ruin', 'ship'], mini: '\uD83E\uDD80', final: '\uD83E\uDD88', areas: [['Coral Gardens', 'Jardines de coral'], ['Kelp Forest', 'Bosque de algas'], ['Sunken Palace', 'Palacio hundido']] },
       };
-      // Drawn once, reused with <use>. Every symbol stands on (0,0).
+      // ---- What each area looks like. Three per world, from south to north: the way in, the first fork, the
+      // second fork up to the boss. Only looks: the curriculum decides what is taught where. ----
+      //   ground, patch   colours of the land and of the patches on it
+      //   bag             small scenery and how often;  big: large scenery;  full: how much of the ground is used
+      //   west, east      other country along the left or right road of a fork (same fields)
+      //   clear           colour of the clearings round the places in a wood
+      //   stream          water, lava or a railway across it: { kind, colour }
+      //   set             landmarks: [symbol, where, x, y, size]. Where: in, f1, m1, j1, m2, j2, boss = the way
+      //                   in, first fork, its middle, meeting point, ... x, y from there; a clear spot close by is used
+      //   isles           (at sea) more land than the strip along the roads: [where, x, y, width, height]
+      //   at              the building in front of which the boss stands; the road runs through its gate
+      const CH_LANDS = {
+        w1: {
+          areas: [
+            { ground: '#abd48e', patch: '#97c779', full: 0.5, bag: { tree: 4, bush: 4, flowers: 4, fence: 2, hay: 2, cottage: 2 }, big: ['field', 'greens', 'windmill', 'field'], often: 0.17,
+              set: [['well', 'in', 190, -70], ['cottage', 'in', 300, 10, 1.2], ['cottage', 'in', 330, -130, 1.1], ['stall', 'in', 210, 70], ['house', 'in', -230, -60, 1.2], ['cottage', 'in', -330, 60, 1.2], ['windmill', 'in', -420, -110, 1.25], ['field', 'in', 540, 90, 1.2], ['greens', 'in', -560, 190, 1.2], ['tower', 'in', 480, -170, 0.9], ['fence', 'in', 400, 70], ['hay', 'in', -440, 190], ['house', 'in', 170, -240]] },
+            { ground: '#79b06a', patch: '#689f5b', clear: '#a4cf89', grid: 74, full: 0.97, bag: { pine: 9, tree: 6, fern: 2, bush: 2, log: 1, mushroom: 1 }, big: ['bigtree'], often: 0.1, stream: { kind: 'water', colour: '#7cc0e0' },
+              set: [['deer', 'm1', -150, 60, 1.1], ['log', 'm1', 130, 40, 1.2], ['deer', 'm1', 150, -120], ['hut', 'm1', -140, -110, 1.1], ['castle', 'm1', 640, -40, 1], ['bigtree', 'm1', -560, 60, 1.1]],
+              east: { ground: '#8dbd74', patch: '#7bad63', full: 0.72, bag: { tree: 6, bush: 4, flowers: 4, log: 1, deer: 0.6 }, big: ['bigtree'], often: 0.08 } },
+            { ground: '#b2aa99', patch: '#a09786', full: 0.72, bag: { rock: 6, crag: 4, deadtree: 4, bone: 1, bush: 1 }, big: ['mountain', 'mountain', 'crag'], often: 0.34,
+              set: [['mountain', 'm2', -165, -40, 0.8], ['mountain', 'm2', 160, 50, 0.8], ['mountain', 'm2', -640, 80, 1.5], ['mountain', 'm2', 650, -60, 1.5], ['nest', 'boss', -230, 60, 1.2], ['fire', 'boss', -120, -30, 1.2], ['fire', 'boss', 120, -30, 1.2], ['nest', 'boss', 260, 20, 1.1], ['mountain', 'boss', -430, -90, 1.6], ['mountain', 'boss', 450, -90, 1.6], ['crag', 'boss', -270, -170, 1.4], ['crag', 'boss', 280, -180, 1.4], ['bone', 'boss', 170, 110, 1.3]], at: ['keep', 1.12] },
+          ],
+        },
+        w2: {
+          sea: '#58bcd3', shore: '#f5e7bb', deep: ['#4db1c9', '#64c5da', '#3b8ba3'],
+          areas: [
+            { ground: '#58bcd3', patch: '#66c8db', land: '#ecd9a0', green: '#b9d48b', grid: 70, full: 0.8, bag: { barrel: 5, crate: 4, palm: 3, hut: 2, bush: 1 }, big: ['tavern', 'hut'], often: 0.1, wet: { searock: 2, boat: 4 }, far: ['ship', 'boat', 'searock'],
+              isles: [['in', 290, -90, 260, 190], ['in', -270, 30, 230, 160]],
+              set: [['tavern', 'in', 230, -60, 1.1], ['tavern', 'in', 390, -110, 1], ['hut', 'in', 330, 20, 1.1], ['crate', 'in', 180, 40, 1.1], ['barrel', 'in', 210, 60, 1.1], ['lighthouse', 'in', -330, 10, 1.1], ['hut', 'in', -220, 60, 1.1], ['crate', 'in', -180, -60]],
+              wetset: [['pier', 'in', 570, -70, 1.3], ['ship', 'in', 720, -90, 1.2], ['pier', 'in', 530, 40, 1.3], ['boat', 'in', 640, 70, 1.2], ['pier', 'in', -510, 50, 1.3], ['ship', 'in', -650, 40, 1.2], ['boat', 'in', -560, 150, 1.2], ['ship', 'in', 900, 130, 0.9]] },
+            { ground: '#5fc6d8', patch: '#74d2e0', land: '#f1dfa8', green: '#a9d07f', grid: 70, full: 0.85, bag: { palm: 8, bush: 3, rock: 2, barrel: 1, shell: 2 }, big: ['palm'], often: 0.05, wet: { searock: 2, coral: 4 }, far: ['searock', 'boat', 'ship'],
+              isles: [['m1', -720, 60, 210, 130], ['m1', 760, -60, 230, 140]],
+              set: [['xmark', 'm1', -690, 70, 1.4], ['gold', 'm1', -760, 30, 1.2], ['palm', 'm1', -620, 90, 1.2], ['gold', 'm1', 740, -40, 1.3], ['palm', 'm1', 830, -20, 1.2], ['hut', 'm1', 690, -90, 1]],
+              wetset: [['wreck', 'm1', 560, 210, 1.3], ['wreck', 'm1', -560, -230, 1.1], ['searock', 'm1', -165, 70, 0.8], ['searock', 'm1', 160, -80, 0.8]] },
+            { ground: '#3f87a0', patch: '#38798f', land: '#bcb59d', green: '#8f9a7c', grid: 70, full: 0.8, bag: { rock: 5, deadtree: 4, cannon: 2, crate: 1, bone: 1 }, big: ['tower'], often: 0.05, wet: { searock: 8, tentacle: 0.7 }, far: ['searock', 'searock', 'wreck', 'tentacle'],
+              isles: [['boss', 0, -130, 330, 210]],
+              set: [['cannon', 'boss', -190, 20, 1.3], ['cannon', 'boss', 200, 20, 1.3], ['tower', 'boss', -300, -90, 0.9], ['deadtree', 'boss', 260, -40, 1.2]],
+              wetset: [['tentacle', 'boss', -400, 60, 1.7], ['tentacle', 'boss', 410, 40, 1.7], ['tentacle', 'boss', -480, -170, 1.4], ['tentacle', 'boss', 500, -190, 1.5], ['wreck', 'm2', -640, 40, 1.5], ['wreck', 'm2', 650, -120, 1.4], ['searock', 'm2', -150, 60, 1.1], ['searock', 'm2', 150, -60, 1.1], ['searock', 'boss', 330, 190, 1.4], ['searock', 'boss', -310, 210, 1.3]], at: ['fort', 1.35] },
+          ],
+        },
+        w3: {
+          areas: [
+            { ground: '#9ccc70', patch: '#87ba5d', grid: 90, full: 0.9, bag: { fern: 7, bigfern: 4, bush: 4, palm: 2, flowers: 1 }, big: ['bigtree', 'bigfern'], often: 0.13, stream: { kind: 'water', colour: '#6fc3d8' },
+              set: [['longneck', 'in', -340, 30, 1.25], ['bigfern', 'in', 210, 40, 1.2], ['bigfern', 'in', -190, -90, 1.2], ['longneck', 'in', 450, -110, 1.05], ['nest', 'in', 260, -40, 1.1], ['bigtree', 'in', 560, 60, 1.1]] },
+            { ground: '#8d7c74', patch: '#786960', full: 0.75, bag: { basalt: 6, rock: 4, vent: 3, deadtree: 2 }, big: ['volcano', 'lavapool', 'volcano'], often: 0.26, stream: { kind: 'lava', colour: '#f0662f' },
+              set: [['lavapool', 'm1', -165, 40, 1], ['lavapool', 'm1', 165, -40, 1], ['volcano', 'm1', -620, -60, 1.5], ['volcano', 'm1', 640, 60, 1.6], ['vent', 'm1', -150, -120, 1.1], ['vent', 'm1', 150, 110, 1.1]] },
+            { ground: '#d9c778', patch: '#cab765', full: 0.62, bag: { grass: 11, rock: 1, bone: 2, bush: 1 }, big: ['mammoth', 'grass', 'ribs'], often: 0.13, stream: { kind: 'water', colour: '#7cc0d4' },
+              set: [['mammoth', 'm2', -160, 30, 0.95], ['mammoth', 'm2', 165, -60, 0.85], ['mammoth', 'm2', 620, 60, 1.3], ['mammoth', 'm2', 740, 120, 0.9], ['mammoth', 'm2', -600, -90, 1.2], ['ribs', 'boss', -250, 40, 1.3], ['ribs', 'boss', 270, 70, 1.2], ['nest', 'boss', 200, -20, 1.2], ['nest', 'boss', -180, -60, 1.1], ['bone', 'boss', 130, 100, 1.4]], at: ['skull', 2.1] },
+          ],
+        },
+        w4: {
+          areas: [
+            { ground: '#d6c19c', patch: '#c4ab80', full: 0.72, bag: { townhouse: 6, house: 2, lamp: 4, gear: 2, barrel: 2, crate: 1 }, big: ['factory', 'townhouse', 'cog'], often: 0.13, stream: { kind: 'rail', colour: '#6b5236' },
+              set: [['townhouse', 'in', 180, -40, 1.1], ['townhouse', 'in', 240, -40, 1.1], ['townhouse', 'in', 300, -40, 1.1], ['townhouse', 'in', -190, 30, 1.1], ['townhouse', 'in', -250, 30, 1.1], ['clocktower', 'in', -360, -60, 0.95], ['lamp', 'in', 130, 60, 1.1], ['fountain', 'in', 270, 60, 0.9], ['factory', 'in', 470, 10, 1.2]] },
+            { ground: '#aebf9d', patch: '#9cae8a', full: 0.55, bag: { crate: 4, barrel: 3, lamp: 2, rock: 2, bush: 3, pine: 2 }, big: ['mast', 'airship', 'crane', 'airship'], often: 0.24, stream: { kind: 'water', colour: '#86a9a6' },
+              set: [['mast', 'm1', -430, 100, 1.2], ['airship', 'm1', -560, 20, 1.3], ['mast', 'm1', 560, -160, 1.2], ['airship', 'm1', 690, -210, 1.35], ['crane', 'm1', -470, -180, 1.1], ['crane', 'm1', 170, -110, 0.8], ['crate', 'm1', -130, 60, 1.2], ['airship', 'f1', 520, -60, 1.1]] },
+            { ground: '#bca78c', patch: '#a99272', full: 0.6, bag: { gear: 6, pipes: 5, lamp: 2, rock: 1, barrel: 1 }, big: ['cog', 'factory', 'cog', 'clocktower'], often: 0.24,
+              set: [['cog', 'm2', 130, 60, 1.1], ['pipes', 'm2', -200, -40, 1.2], ['cog', 'boss', -230, 60, 1.6], ['cog', 'boss', 240, 70, 1.6], ['clocktower', 'boss', -330, -60, 1], ['clocktower', 'boss', 340, -60, 1], ['pipes', 'boss', -190, -40, 1.1], ['pipes', 'boss', 190, -40, 1.1], ['factory', 'boss', 500, 0, 1.2], ['factory', 'boss', -500, 0, 1.2]], at: ['citadel', 1.12] },
+          ],
+        },
+        w5: {
+          areas: [
+            { ground: '#bdb5cc', patch: '#a9a0bd', full: 0.5, bag: { crater: 6, rock: 4, antenna: 2, rover: 1 }, big: ['crater', 'pad', 'dome'], often: 0.13,
+              set: [['pad', 'in', -290, 20, 1.2], ['rocket', 'in', -290, 14, 1.1], ['rover', 'in', 190, 30, 1.1], ['dome', 'in', 310, -30, 1.1], ['antenna', 'in', 400, 20, 1.2], ['pad', 'in', 480, 150, 1], ['rocket', 'in', -480, -120, 0.9], ['crater', 'in', -180, 140, 1.5]] },
+            { ground: '#8e7cc7', patch: '#7c6ab7', full: 0.85, bag: { crystal: 9, cluster: 3, rock: 2, crater: 1 }, big: ['cluster', 'glow', 'cluster'], often: 0.2, stream: { kind: 'water', colour: '#5fe0cb' },
+              set: [['glow', 'm1', -165, 40, 0.95], ['glow', 'm1', 165, -50, 0.95], ['cluster', 'm1', -150, -110, 1.1], ['cluster', 'm1', 150, 90, 1.1], ['cluster', 'm1', -560, 60, 1.8], ['cluster', 'm1', 570, -90, 1.8]] },
+            { ground: '#8f98ba', patch: '#7f88ab', full: 0.55, bag: { plate: 3, antenna: 3, solar: 4, rover: 1, crate: 1 }, big: ['plate', 'dome', 'dish', 'solar'], often: 0.28,
+              set: [['dish', 'm2', 160, 70, 1.1], ['solar', 'm2', -220, 0, 1.1], ['ufo', 'boss', -290, 10, 1.3], ['ufo', 'boss', 310, -70, 1.1], ['plate', 'boss', -160, 80, 1.2], ['plate', 'boss', 170, 80, 1.2], ['dish', 'boss', 240, 70, 1.2], ['dome', 'boss', -430, -90, 1.4], ['dome', 'boss', 460, 30, 1.4], ['planet', 'boss', 620, -210, 1.3]], at: ['station', 1.1] },
+          ],
+        },
+        w6: {
+          areas: [
+            { ground: '#a8d197', patch: '#92c182', full: 0.75, bag: { mushroom: 8, flowers: 4, fern: 2, tree: 2, bush: 2 }, big: ['toadhouse', 'mushroom', 'ring'], often: 0.15,
+              set: [['toadhouse', 'in', 220, -30, 1.25], ['toadhouse', 'in', -250, 40, 1.4], ['toadhouse', 'in', 350, 60, 1], ['ring', 'in', -190, -90, 1], ['mushroom', 'in', 150, 90, 1.8], ['mushroom', 'in', -370, -60, 2.2], ['lantern', 'in', 120, -120, 1.2]] },
+            { ground: '#a9d3c4', patch: '#c3dfb8', full: 0.7, bag: { flowers: 9, lantern: 3, bush: 2, mushroom: 1, star: 2 }, big: ['lily', 'toadhouse', 'lily'], often: 0.16, stream: { kind: 'water', colour: '#86d3e6' },
+              set: [['lily', 'm1', -165, 20, 0.85], ['lily', 'm1', 165, 30, 0.85], ['ring', 'm1', 150, -110, 0.9], ['lantern', 'm1', -130, -110, 1.3], ['lily', 'm1', 620, -40, 1.4], ['lily', 'm1', -600, 80, 1.5], ['toadhouse', 'm1', -560, -110, 1.1]] },
+            { ground: '#6ea47b', patch: '#5d936a', clear: '#98c79b', grid: 84, full: 0.92, bag: { pine: 6, tree: 4, fern: 3, menhir: 2, lantern: 1 }, big: ['bigtree', 'bigtree', 'menhir'], often: 0.2,
+              set: [['menhir', 'm2', 170, 40, 1.2], ['menhir', 'boss', -190, 40, 1.4], ['menhir', 'boss', 200, 30, 1.4], ['menhir', 'boss', -250, -60, 1.6], ['menhir', 'boss', 260, -70, 1.6], ['ring', 'boss', -330, 90, 1.1], ['flowers', 'boss', 130, 90, 1.3], ['flowers', 'boss', -120, 100, 1.3], ['lantern', 'boss', 300, 60, 1.4]], at: ['elder', 1.05] },
+          ],
+        },
+        w7: {
+          areas: [
+            { ground: '#ecd79e', patch: '#c3d48f', full: 0.55, bag: { palm: 7, cactus: 2, bush: 3, rock: 1, pots: 1 }, big: ['oasis', 'dune', 'palm'], often: 0.13,
+              set: [['oasis', 'in', 330, 0, 1.25], ['palm', 'in', 200, -70, 1.3], ['palm', 'in', 460, -60, 1.3], ['palm', 'in', 440, 70, 1.3], ['camel', 'in', 200, 60, 1.1], ['oasis', 'in', -400, 90, 1.1], ['palm', 'in', -300, 20, 1.3], ['palm', 'in', -490, 40, 1.2], ['tent', 'in', -210, -60, 1.1]] },
+            { ground: '#eccb8d', patch: '#dfb973', full: 0.72, bag: { adobe: 6, bazaar: 5, pots: 4, tent: 2, palm: 1 }, big: ['adobe', 'camel', 'bazaar'], often: 0.14,
+              set: [['bazaar', 'm1', -150, 60, 1.05], ['bazaar', 'm1', 150, -60, 1.05], ['pots', 'm1', -140, -90, 1.2], ['camel', 'm1', 155, 80, 0.95], ['adobe', 'm1', 520, 0, 1.4], ['adobe', 'm1', 620, 20, 1.2], ['adobe', 'm1', -530, -40, 1.4], ['camel', 'm1', -560, 110, 1.1]] },
+            { ground: '#e7bb77', patch: '#d9a861', full: 0.5, bag: { dune: 6, cactus: 2, rock: 2, bone: 1, obelisk: 1 }, big: ['pyramid', 'dune', 'ruin', 'dune'], often: 0.24,
+              set: [['obelisk', 'm2', 160, 50, 1], ['dune', 'm2', -230, 30, 1.2], ['obelisk', 'boss', -160, 10, 1.2], ['obelisk', 'boss', 160, 10, 1.2], ['serpent', 'boss', -300, 50, 1.2], ['serpent', 'boss', 310, 50, 1.2], ['pyramid', 'boss', -520, -130, 1.3], ['pyramid', 'boss', 540, -140, 1.2], ['pots', 'boss', 110, 100, 1.2]], at: ['sunpyramid', 1] },
+          ],
+        },
+        w8: {
+          under: '#6fbccd', shore: '#f5e7bb',
+          areas: [
+            { ground: '#7fc6d4', patch: '#96d4de', full: 0.85, bag: { coral: 7, fan: 5, brain: 4, shell: 2, fish: 2 }, big: ['brain', 'fan', 'coral'], often: 0.12,
+              set: [['brain', 'in', 200, 20, 1.5], ['fan', 'in', 290, -40, 1.6], ['coral', 'in', -190, 40, 1.7], ['fan', 'in', -290, -30, 1.5], ['fish', 'in', 160, -90, 1.2], ['fish', 'in', 230, -110, 1], ['anchor', 'in', -380, 90, 1.4], ['brain', 'in', -400, -70, 1.7]] },
+            { ground: '#4f9a9c', patch: '#438a89', clear: '#74b7b2', grid: 74, full: 0.95, bag: { kelp: 11, weed: 5, rock: 1, fish: 1, jelly: 1 }, big: ['kelp'], often: 0.12,
+              set: [['jelly', 'm1', -155, 40, 1.3], ['jelly', 'm1', 155, -60, 1.2], ['fish', 'm1', -140, -80, 1.2], ['fish', 'm1', 140, 70, 1.1], ['wreck', 'm1', 640, 60, 1.4]] },
+            { ground: '#4a7ca3', patch: '#3f6e95', full: 0.62, bag: { column: 5, rock: 3, weed: 3, coral: 1, anchor: 1 }, big: ['ruin', 'wreck', 'column'], often: 0.17,
+              set: [['wreck', 'm2', -185, 60, 0.85], ['column', 'm2', 160, 50, 1.2], ['column', 'm2', 170, -90, 1], ['column', 'boss', -150, 20, 1.5], ['column', 'boss', 150, 20, 1.5], ['column', 'boss', -230, 60, 1.3], ['column', 'boss', 230, 60, 1.3], ['searock', 'boss', -400, -50, 1.6], ['searock', 'boss', 420, -60, 1.6], ['gold', 'boss', 300, 100, 1.2], ['jelly', 'boss', -320, 40, 1.4], ['wreck', 'boss', 560, 80, 1.3]], at: ['palace', 1.15] },
+          ],
+        },
+      };
+      // How much room a landmark needs to each side.
+      const CH_WIDE = { field: 105, greens: 105, oasis: 128, pad: 84, longneck: 95, mammoth: 72, wreck: 92, ship: 82, castle: 90, mountain: 122, volcano: 118, pyramid: 108, lavapool: 70, lily: 80, glow: 62, airship: 88, tavern: 58, factory: 56, clocktower: 56, serpent: 84, ribs: 62, plate: 62, ufo: 64, dome: 52, crag: 52, townhouse: 30, cottage: 42, adobe: 48, toadhouse: 64, searock: 56, pier: 62, cluster: 48, ring: 56, dune: 64, fence: 48, cog: 48, camel: 50, bazaar: 42, bigfern: 60, bigtree: 80, ruin: 66, planet: 84, pipes: 54, crane: 60, mast: 38, solar: 50, dish: 46, boat: 38, ruined: 60 };
+      // Drawn once, used everywhere. Every symbol stands on (0,0).
       const CH_SYMBOLS = {
         tree: '<ellipse cx="4" cy="0" rx="26" ry="7" fill="#0002"/><rect x="-5" y="-26" width="10" height="27" rx="3" fill="#8a5a33"/><circle cx="-14" cy="-40" r="18" fill="#4f9a4a"/><circle cx="14" cy="-40" r="18" fill="#478f43"/><circle cx="0" cy="-56" r="21" fill="#5dab55"/>',
         bigtree: '<ellipse cx="6" cy="0" rx="62" ry="13" fill="#0002"/><path d="M-16 0C-12-40-14-60-10-80H12C14-60 14-40 22 0Z" fill="#7d5230"/><circle cx="-42" cy="-98" r="40" fill="#3f8a55"/><circle cx="42" cy="-98" r="40" fill="#39804e"/><circle cx="0" cy="-134" r="50" fill="#52a368"/><circle cx="-24" cy="-120" r="5" fill="#ffe48a"/><circle cx="30" cy="-110" r="5" fill="#ffe48a"/><circle cx="6" cy="-150" r="5" fill="#ffe48a"/>',
@@ -16457,6 +16561,89 @@
         weed: '<path d="M-10 0C-20-18 0-28-10-48M2 0C12-22-8-36 4-64M14 0C22-14 8-24 16-40" stroke="#2f8f6b" stroke-width="7" stroke-linecap="round" fill="none"/>',
         shell: '<path d="M0 0L-22-14A22 20 0 0 1 22-14Z" fill="#ffd3b8"/><path d="M0 0L-10-31M0 0V-34M0 0L10-31" stroke="#e8a27f" stroke-width="3"/>',
         fountain: '<ellipse cx="0" cy="-4" rx="50" ry="18" fill="#a7a49c"/><ellipse cx="0" cy="-8" rx="41" ry="13" fill="#7cc6e4"/><rect x="-6" y="-46" width="12" height="38" fill="#bdb9b0"/><ellipse cx="0" cy="-46" rx="20" ry="7" fill="#a7a49c"/><path d="M0-66C-14-60-16-48-16-46M0-66C14-60 16-48 16-46" stroke="#cdeefa" stroke-width="4" fill="none"/>',
+        // medieval
+        cottage: '<ellipse cx="4" cy="1" rx="40" ry="8" fill="#0002"/><rect x="-28" y="-26" width="56" height="27" fill="#f3e3c0"/><path d="M-28-26H28M-10-26V1M10-26V1" stroke="#8a5a33" stroke-width="4"/><path d="M-38-22L-22-52H22L38-22Z" fill="#d6b25e"/><path d="M4-52H22L38-22H14Z" fill="#c29c4a"/><rect x="-6" y="-16" width="12" height="17" fill="#6d4a26"/><rect x="14" y="-60" width="8" height="16" fill="#a7a49c"/>',
+        windmill: '<ellipse cx="4" cy="1" rx="34" ry="8" fill="#0002"/><path d="M-22 1L-14-70H14L22 1Z" fill="#f0e6d2"/><path d="M4-70H14L22 1H8Z" fill="#dccfb4"/><path d="M-18-68L0-90L18-68Z" fill="#b4553f"/><rect x="-6" y="-20" width="12" height="21" rx="6" fill="#7d5230"/><g transform="rotate(18 0 -70)"><path d="M0-70V-128M0-70V-12M0-70H-58M0-70H58" stroke="#7d5230" stroke-width="4"/><path d="M2-126H16V-80H2ZM-2-14H-16V-60H-2ZM-56-68V-54H-10V-68ZM56-72V-86H10V-72Z" fill="#fff6e0" stroke="#b9a88a" stroke-width="2"/></g><circle cx="0" cy="-70" r="5" fill="#5e3a22"/>',
+        well: '<ellipse cx="0" cy="-3" rx="24" ry="10" fill="#8f8c84"/><ellipse cx="0" cy="-14" rx="24" ry="10" fill="#b8b5ad"/><ellipse cx="0" cy="-14" rx="16" ry="6" fill="#4f86a3"/><path d="M-20-14V-48M20-14V-48" stroke="#7d5230" stroke-width="5"/><path d="M-30-44L0-64L30-44Z" fill="#b4553f"/>',
+        field: '<path d="M-92 14L-58-46H78L98 14Z" fill="#cfb45c"/><path d="M-74 14L-44-46M-50 14L-24-46M-26 14L-6-46M-2 14L14-46M22 14L34-46M46 14L54-46M72 14L72-46" stroke="#b1953f" stroke-width="7"/>',
+        greens: '<path d="M-92 14L-58-46H78L98 14Z" fill="#8a6a44"/><path d="M-74 14L-44-46M-50 14L-24-46M-26 14L-6-46M-2 14L14-46M22 14L34-46M46 14L54-46M72 14L72-46" stroke="#5fa34f" stroke-width="9" stroke-dasharray="5 6"/>',
+        fence: '<path d="M-44-18H44M-44-8H44" stroke="#a9773f" stroke-width="5"/><path d="M-40 1V-26M-14 1V-26M14 1V-26M40 1V-26" stroke="#8a5a33" stroke-width="7" stroke-linecap="round"/>',
+        hay: '<ellipse cx="3" cy="0" rx="24" ry="6" fill="#0002"/><path d="M-22 0C-24-22-10-38 0-38C10-38 24-22 22 0Z" fill="#e2bf5f"/><path d="M-12-8L-8-26M2-6V-30M12-8L10-24" stroke="#c39f42" stroke-width="3"/>',
+        stall: '<ellipse cx="3" cy="1" rx="32" ry="6" fill="#0002"/><rect x="-26" y="-16" width="52" height="17" fill="#a9773f"/><path d="M-24-16V-40M24-16V-40" stroke="#7d5230" stroke-width="4"/><path d="M-32-36L-24-54H24L32-36Z" fill="#d9634d"/><path d="M-19-54H-7L-10-36H-24ZM7-54H19L24-36H10Z" fill="#fff2d0"/><circle cx="-14" cy="-19" r="5" fill="#e88b3a"/><circle cx="-3" cy="-19" r="5" fill="#6fae53"/><circle cx="9" cy="-19" r="5" fill="#d9534f"/>',
+        deer: '<ellipse cx="2" cy="0" rx="22" ry="5" fill="#0002"/><path d="M-14-2V-18M-6-2V-18M8-2V-18M15-2V-18" stroke="#8a5a33" stroke-width="4"/><ellipse cx="0" cy="-22" rx="19" ry="9" fill="#b47c46"/><path d="M12-24L20-42L30-40L22-20Z" fill="#b47c46"/><ellipse cx="27" cy="-42" rx="8" ry="5" fill="#a56e3b"/><path d="M22-46L16-60M19-54L25-62M26-46L30-60M28-54L36-58" stroke="#7d5230" stroke-width="2.500" fill="none"/>',
+        log: '<path d="M-26-14H22V-1H-26Z" fill="#8a5a33"/><circle cx="22" cy="-7.500" r="7" fill="#d9b27c"/><circle cx="22" cy="-7.500" r="3" fill="#b98652"/><path d="M-18-14C-14-22-8-22-6-14Z" fill="#6da45f"/>',
+        deadtree: '<ellipse cx="3" cy="0" rx="18" ry="5" fill="#0002"/><path d="M-3 0L-2-60M-2-30L-20-50M-2-38L18-58M-20-50L-30-52M-20-50L-20-66M18-58L16-74M18-58L32-62M-2-60L-8-78" stroke="#5b4a3f" stroke-width="7" stroke-linecap="round" fill="none"/>',
+        crag: '<ellipse cx="4" cy="0" rx="52" ry="9" fill="#0002"/><path d="M-50 0L-36-52L-24-40L-8-104L10-66L24-86L48 0Z" fill="#8b867e"/><path d="M-8-104L10-66L4 0H-14Z" fill="#a09a90"/><path d="M24-86L48 0H18Z" fill="#6f6a63"/>',
+        keep: '<ellipse cx="4" cy="2" rx="118" ry="16" fill="#0003"/><path d="M-112 2L-96-34H98L114 2Z" fill="#6f6a63"/><rect x="-62" y="-104" width="124" height="80" fill="#59555c"/><rect x="-92" y="-138" width="38" height="112" fill="#4d4950"/><rect x="54" y="-138" width="38" height="112" fill="#454148"/><path d="M-100-136L-73-184L-46-136ZM46-136L73-184L100-136Z" fill="#8e2f35"/><rect x="-24" y="-158" width="48" height="70" fill="#666168"/><path d="M-32-156L0-212L32-156Z" fill="#a8383f"/><path d="M-62-104V-114H-48V-104H-34V-114H-24M24-114H34V-104H48V-114H62V-104" fill="none" stroke="#59555c" stroke-width="8"/><path d="M-20-24V-58A20 20 0 0 1 20-58V-24Z" fill="#2c2a30"/><path d="M-12-24V-56M0-24V-60M12-24V-56" stroke="#7a757d" stroke-width="3"/><circle cx="-73" cy="-104" r="7" fill="#ffb347"/><circle cx="73" cy="-104" r="7" fill="#ffb347"/><circle cx="0" cy="-124" r="8" fill="#ffb347"/><path d="M0-212V-234L24-226L0-218Z" fill="#ffd23f"/>',
+        fire: '<ellipse cx="0" cy="-2" rx="16" ry="5" fill="#4d4950"/><path d="M-12-6H12L8 0H-8Z" fill="#5b5660"/><path d="M-11-6C-16-22-3-24-4-42C8-32 16-20 11-6Z" fill="#f2683a"/><path d="M-5-6C-7-16 0-18 1-28C7-20 9-12 5-6Z" fill="#ffd23f"/>',
+        nest: '<ellipse cx="0" cy="-5" rx="34" ry="13" fill="#7d5a38"/><ellipse cx="0" cy="-9" rx="25" ry="8" fill="#5e4229"/><ellipse cx="-10" cy="-15" rx="8" ry="11" fill="#f3e6c8"/><ellipse cx="6" cy="-17" rx="9" ry="12" fill="#d8ecc6"/><path d="M3-22L7-16L3-11" stroke="#8aa574" stroke-width="2" fill="none"/>',
+        // pirate
+        pier: '<path d="M-56-6H56V8H-56Z" fill="#a9743f"/><path d="M-44-6V8M-32-6V8M-20-6V8M-8-6V8M4-6V8M16-6V8M28-6V8M40-6V8" stroke="#7d5230" stroke-width="3"/><path d="M-50-14V16M-18-14V16M18-14V16M50-14V16" stroke="#6d4a26" stroke-width="7" stroke-linecap="round"/>',
+        crate: '<rect x="-15" y="-28" width="30" height="29" fill="#b98652"/><path d="M-15-28H15V1H-15ZM-15-28L15 1M15-28L-15 1" fill="none" stroke="#7d5230" stroke-width="4"/>',
+        tavern: '<ellipse cx="4" cy="1" rx="52" ry="9" fill="#0002"/><rect x="-42" y="-34" width="84" height="35" fill="#d9b27c"/><rect x="-46" y="-66" width="92" height="34" fill="#f0dfb9"/><path d="M-46-32H46M-24-66V-32M0-66V-32M24-66V-32" stroke="#7d5230" stroke-width="4"/><path d="M-56-62L-34-96H34L56-62Z" fill="#8d4b38"/><rect x="-10" y="-24" width="20" height="25" fill="#5e3a22"/><rect x="18" y="-24" width="14" height="13" fill="#ffd87a"/><rect x="-32" y="-24" width="14" height="13" fill="#ffd87a"/><path d="M42-30H62V-26" stroke="#5e3a22" stroke-width="3" fill="none"/><rect x="52" y="-26" width="18" height="13" rx="2" fill="#5fae7a"/>',
+        boat: '<path d="M-34-12H34L24 2H-24Z" fill="#a9743f"/><path d="M-34-12H34L30-7H-30Z" fill="#c9925a"/><path d="M-10-10L14-26" stroke="#7d5230" stroke-width="4" stroke-linecap="round"/>',
+        wreck: '<path d="M-78 4C-60-8 40 10 84 0L70 16H-60Z" fill="#dff3f7" opacity="0.7"/><g transform="rotate(-14)"><path d="M-66-30H40L62-10L34 6H-44Z" fill="#6d4a2e"/><path d="M-66-30H40L46-24H-60Z" fill="#8a6240"/><path d="M-30-6A9 9 0 0 1-12-6ZM8-10A8 8 0 0 1 24-10Z" fill="#2e2118"/><path d="M-20-30L-28-96M20-30V-62" stroke="#5b3d24" stroke-width="7"/><path d="M-27-88L12-78L-2-58L4-48L-24-44Z" fill="#e8ddc4"/></g>',
+        xmark: '<path d="M-20-18L18 4M18-18L-20 4" stroke="#c9403a" stroke-width="9" stroke-linecap="round"/>',
+        gold: '<ellipse cx="0" cy="-3" rx="30" ry="8" fill="#e0a92b"/><path d="M-26-5C-16-24 14-26 26-5Z" fill="#ffd23f"/><circle cx="-8" cy="-14" r="3.500" fill="#fff3b0"/><circle cx="9" cy="-11" r="4" fill="#d9534f"/><circle cx="-17" cy="-6" r="3" fill="#58a9d8"/>',
+        searock: '<path d="M-52 4C-30-6 34-6 56 4L44 12H-40Z" fill="#dff3f7" opacity="0.65"/><path d="M-42 2L-30-34L-18-22L-4-66L10-34L22-48L44 2Z" fill="#5c6670"/><path d="M-4-66L10-34L6 2H-10Z" fill="#76828c"/>',
+        tentacle: '<ellipse cx="0" cy="2" rx="28" ry="8" fill="#cfe9ee" opacity="0.6"/><path d="M-12 2C-16-34-32-44-22-72C-14-94 14-94 16-74C17-62 4-60 2-68" stroke="#b5476b" stroke-width="17" stroke-linecap="round" fill="none"/><path d="M-6-4C-9-34-24-48-15-70" stroke="#f0a9bd" stroke-width="6" stroke-dasharray="1 11" stroke-linecap="round" fill="none"/>',
+        fort: '<ellipse cx="4" cy="2" rx="112" ry="15" fill="#0003"/><path d="M-106 2V-70H-92V-58H-78V-70H-64V-46L-48-52L-38-34H40V-66H54V-54H68V-66H82V-54H96V2Z" fill="#7d8583"/><path d="M40-66H54V-54H68V-66H82V-54H96V2H40Z" fill="#6b7371"/><rect x="-96" y="-122" width="40" height="54" fill="#8a9290"/><path d="M-102-120V-136H-90V-126H-82V-136H-70V-126H-62V-136H-50V-120Z" fill="#737b79"/><path d="M-22 2V-22A20 20 0 0 1 18-22V2Z" fill="#2b3234"/><path d="M-76-136V-178" stroke="#4d3a28" stroke-width="5"/><path d="M-76-178H-34L-44-164L-34-150H-76Z" fill="#26282d"/><circle cx="-58" cy="-166" r="6" fill="#fff"/><path d="M-66-156L-50-162M-50-156L-66-162" stroke="#fff" stroke-width="3"/><path d="M52-20L60-44M74-10L70-34" stroke="#4f5755" stroke-width="4"/>',
+        cannon: '<path d="M-20-18L22-26V-12L-20-6Z" fill="#33383d"/><circle cx="-12" cy="-6" r="9" fill="#7d5230"/><circle cx="-12" cy="-6" r="3" fill="#33383d"/><circle cx="14" cy="-3" r="4" fill="#33383d"/>',
+        // prehistoric
+        longneck: '<ellipse cx="4" cy="2" rx="76" ry="11" fill="#0002"/><path d="M-30 0V-34M-14 0V-34M16 0V-34M32 0V-34" stroke="#5c8f5b" stroke-width="13" stroke-linecap="round"/><path d="M-92-18C-70-34-52-54-24-58C2-64 28-60 42-48C54-70 54-110 72-128C82-136 98-132 102-124L84-118C76-104 72-66 58-40C48-24 10-24-22-28C-50-32-70-20-92-18Z" fill="#74aa6c"/><path d="M-30-48C-6-56 22-52 36-42" stroke="#5c8f5b" stroke-width="5" stroke-dasharray="1 12" stroke-linecap="round" fill="none"/><circle cx="88" cy="-126" r="2.500" fill="#26382a"/>',
+        bigfern: '<ellipse cx="0" cy="0" rx="34" ry="8" fill="#0002"/><path d="M0 0C-10-34-34-52-62-50C-42-34-22-20 0 0ZM0 0C10-34 34-52 62-50C42-34 22-20 0 0Z" fill="#3f8a45"/><path d="M0 0C-18-38-28-64-20-88C-2-64 4-34 0 0ZM0 0C18-38 28-64 20-88C2-64-4-34 0 0Z" fill="#57a552"/><path d="M0 0C-9-46-7-78 0-104C7-78 9-46 0 0Z" fill="#74bf62"/>',
+        lavapool: '<ellipse cx="0" cy="0" rx="66" ry="24" fill="#5b463d"/><ellipse cx="0" cy="0" rx="54" ry="17" fill="#e8562f"/><ellipse cx="-8" cy="-2" rx="32" ry="8" fill="#ffb03a"/><circle cx="26" cy="4" r="5" fill="#ffd97a"/>',
+        vent: '<ellipse cx="2" cy="0" rx="34" ry="7" fill="#0002"/><path d="M-32 0L-10-34H10L32 0Z" fill="#6b574d"/><path d="M-10-34H10L4-20L-2-28Z" fill="#f2683a"/><circle cx="-3" cy="-48" r="9" fill="#b9b2ad" opacity="0.8"/><circle cx="8" cy="-64" r="13" fill="#cbc5c0" opacity="0.7"/>',
+        basalt: '<path d="M-26 0V-22L-16-28L-6-22V0Z" fill="#5f534d"/><path d="M-8 0V-38L4-45L16-38V0Z" fill="#75675f"/><path d="M14 0V-18L22-23L30-18V0Z" fill="#54483f"/><path d="M-8-38L4-45L16-38L4-32Z" fill="#8d7e74"/>',
+        mammoth: '<ellipse cx="2" cy="2" rx="62" ry="10" fill="#0002"/><path d="M-34 0V-28M-16 0V-28M14 0V-28M30 0V-28" stroke="#6e4527" stroke-width="15" stroke-linecap="round"/><path d="M-54-14C-62-52-40-80-6-78C8-94 44-94 52-66C56-50 52-38 46-30C20-18-30-12-54-14Z" fill="#8a5a36"/><path d="M-50-18L-44-30L-36-16L-26-30L-18-15L-6-30L2-16L12-30L20-18" stroke="#6e4527" stroke-width="6" fill="none" stroke-linejoin="round"/><path d="M48-56C66-46 62-18 56-6C52-2 48-4 50-10C54-26 50-34 42-38Z" fill="#7c4f2e"/><path d="M44-34C54-14 74-14 82-34" stroke="#fff6e0" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="36" cy="-60" r="3.500" fill="#2e1d10"/><path d="M14-70C6-58 8-42 20-40C28-50 26-64 14-70Z" fill="#6e4527"/>',
+        grass: '<path d="M-14 0C-16-14-22-20-26-24M-6 0C-6-18-10-28-12-36M2 0C2-18 4-28 8-38M10 0C12-14 18-20 24-26" stroke="#b39a45" stroke-width="5" stroke-linecap="round" fill="none"/>',
+        ribs: '<path d="M-60 0C-64-34-50-50-34-52M-34 0C-40-44-24-62-8-62M-6 0C-14-46 4-64 18-60M22 0C16-36 30-52 44-46" stroke="#f3ead4" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M-40-52C-10-72 26-70 52-44" stroke="#e2d6b8" stroke-width="9" stroke-linecap="round" fill="none"/>',
+        skull: '<ellipse cx="4" cy="1" rx="54" ry="9" fill="#0002"/><path d="M-52-6C-58-46-28-66 6-62C34-60 58-44 60-26L56-10L38-14L34-4L22-12L16-2L4-12L-4-2L-16-12Z" fill="#f1e7cf"/><circle cx="-14" cy="-36" r="11" fill="#5b4a3f"/><circle cx="38" cy="-36" r="4" fill="#5b4a3f"/><path d="M-22 0H44L36-6H-14Z" fill="#dccfae"/>',
+        // steampunk
+        townhouse: '<ellipse cx="4" cy="1" rx="34" ry="7" fill="#0002"/><rect x="-26" y="-78" width="52" height="79" fill="#a65f47"/><path d="M-26-78V-90L0-108L26-90V-78Z" fill="#5e3a22"/><rect x="12" y="-120" width="9" height="28" fill="#7d4535"/><path d="M-18-68H-6V-52H-18ZM6-68H18V-52H6ZM-18-42H-6V-26H-18ZM6-42H18V-26H6Z" fill="#ffd87a"/><rect x="-7" y="-20" width="14" height="21" fill="#4d3324"/><path d="M-26-46H26" stroke="#c98e43" stroke-width="3"/>',
+        lamp: '<path d="M0 0V-52" stroke="#4d3a28" stroke-width="5"/><rect x="-8" y="-68" width="16" height="18" rx="3" fill="#ffe48a" stroke="#4d3a28" stroke-width="3"/><path d="M-10-68L0-78L10-68Z" fill="#4d3a28"/>',
+        clocktower: '<ellipse cx="4" cy="2" rx="62" ry="12" fill="#0003"/><path d="M-52 2V-20H54V2Z" fill="#6b4a2c"/><rect x="-36" y="-150" width="72" height="132" fill="#a9743f"/><rect x="6" y="-150" width="30" height="132" fill="#92612f"/><circle cx="0" cy="-112" r="27" fill="#fff6dc" stroke="#d9a441" stroke-width="7"/><path d="M0-112V-130M0-112L12-104" stroke="#4d3324" stroke-width="5" stroke-linecap="round"/><path d="M-46-148H46L30-168H-30Z" fill="#6b4a2c"/><path d="M-22-168L0-212L22-168Z" fill="#d9a441"/><circle cx="-18" cy="-52" r="13" fill="none" stroke="#d9a441" stroke-width="7" stroke-dasharray="6 4.200"/><circle cx="14" cy="-44" r="17" fill="none" stroke="#e3b95c" stroke-width="7" stroke-dasharray="7 4.900"/>',
+        citadel: '<ellipse cx="4" cy="3" rx="130" ry="17" fill="#0003"/><path d="M-126 3V-52H126V3Z" fill="#7a5836"/><path d="M-126-52H126V-40H-126Z" fill="#d9a441"/><rect x="-104" y="-112" width="50" height="62" fill="#a9743f"/><rect x="54" y="-112" width="50" height="62" fill="#92612f"/><path d="M-110-110L-79-144L-48-110ZM48-110L79-144L110-110Z" fill="#5e3a22"/><path d="M-44-52V-132A44 44 0 0 1 44-132V-52Z" fill="#b98346"/><circle cx="0" cy="-116" r="29" fill="none" stroke="#5e3a22" stroke-width="13" stroke-dasharray="13 9.800"/><circle cx="0" cy="-116" r="21" fill="#d9a441"/><circle cx="0" cy="-116" r="8" fill="#5e3a22"/><path d="M-20 3V-20A20 20 0 0 1 20-20V3Z" fill="#33231a"/><path d="M-90-112V-168M-68-112V-156M72-112V-162" stroke="#7d4535" stroke-width="11"/><circle cx="-92" cy="-182" r="14" fill="#e3dfd9" opacity="0.85"/><circle cx="-66" cy="-170" r="11" fill="#d8d3cc" opacity="0.85"/><circle cx="74" cy="-178" r="14" fill="#e3dfd9" opacity="0.85"/>',
+        crane: '<ellipse cx="0" cy="1" rx="26" ry="6" fill="#0002"/><path d="M-14 0L-4-112H6L16 0M-11-28H13M-9-56H10M-6-84H8" stroke="#8d6a3a" stroke-width="6" fill="none"/><path d="M-34-112H78" stroke="#8d6a3a" stroke-width="8"/><path d="M0-132L-30-112M0-132L70-112" stroke="#6d4a26" stroke-width="3"/><path d="M66-110V-70" stroke="#33383d" stroke-width="3"/><rect x="54" y="-70" width="24" height="20" fill="#b98652" stroke="#7d5230" stroke-width="3"/>',
+        mast: '<ellipse cx="4" cy="1" rx="36" ry="8" fill="#0002"/><path d="M-20 0L-9-120H9L20 0M-17-36H17M-13-76H13M-17-36L13-76M17-36L-13-76" stroke="#7a5836" stroke-width="6" fill="none"/><rect x="-34" y="-128" width="68" height="11" fill="#a9743f"/><path d="M-32-128V-142M-11-142V-128M11-142V-128M32-128V-142M-32-142H32" stroke="#7a5836" stroke-width="3"/><path d="M0-142V-168L22-160L0-152Z" fill="#c9503f"/>',
+        pipes: '<path d="M-50-4H-18V-34H14V-14H50" stroke="#8d6a3a" stroke-width="15" fill="none" stroke-linejoin="round"/><path d="M-50-7H-21V-37H17V-17H50" stroke="#d9a441" stroke-width="4" fill="none" stroke-linejoin="round"/><circle cx="-2" cy="-48" r="9" fill="none" stroke="#c9503f" stroke-width="5"/><path d="M-2-39V-34" stroke="#5e3a22" stroke-width="5"/>',
+        cog: '<circle cx="0" cy="-8" r="38" fill="none" stroke="#9a7440" stroke-width="16" stroke-dasharray="15 9.500" opacity="0.75"/><circle cx="0" cy="-8" r="33" fill="#b28a50" opacity="0.8"/><circle cx="0" cy="-8" r="12" fill="#8d6a3a" opacity="0.8"/>',
+        // sci-fi
+        pad: '<ellipse cx="0" cy="0" rx="78" ry="30" fill="#6b7288"/><ellipse cx="0" cy="-5" rx="78" ry="30" fill="#8b93aa"/><ellipse cx="0" cy="-5" rx="58" ry="21" fill="none" stroke="#ffd23f" stroke-width="5" stroke-dasharray="16 11"/><path d="M-14-13V3M14-13V3M-14-5H14" stroke="#f3f5fa" stroke-width="6"/>',
+        rover: '<ellipse cx="0" cy="1" rx="36" ry="7" fill="#0002"/><rect x="-30" y="-28" width="52" height="17" rx="5" fill="#eef1f8"/><rect x="-8" y="-42" width="26" height="16" rx="6" fill="#7fc4e8"/><path d="M-22-28V-46M-28-48L-14-44" stroke="#6d7690" stroke-width="4"/><circle cx="-20" cy="-8" r="9" fill="#4a5168"/><circle cx="2" cy="-8" r="9" fill="#4a5168"/><circle cx="22" cy="-8" r="9" fill="#4a5168"/>',
+        dish: '<ellipse cx="3" cy="1" rx="32" ry="7" fill="#0002"/><path d="M-14 0L0-34L14 0Z" fill="#7a8298"/><path d="M-44-64A48 48 0 0 0 28-14Z" fill="#eef1f8"/><path d="M-44-64A48 48 0 0 0 28-14C2-20-28-42-44-64Z" fill="#c9d0e0"/><path d="M-8-39L22-68" stroke="#7a8298" stroke-width="4"/><circle cx="24" cy="-70" r="6" fill="#ff7b7b"/>',
+        solar: '<path d="M0 0V-16" stroke="#6d7690" stroke-width="6"/><path d="M-46-10L-32-46H50L36-10Z" fill="#2f5fa8"/><path d="M-39-28H43M-18-46L-32-10M4-46L-6-10M27-46L16-10" stroke="#a9c8ee" stroke-width="3"/>',
+        ufo: '<ellipse cx="0" cy="0" rx="46" ry="9" fill="#0002"/><path d="M-28-62L-46-4H46L28-62Z" fill="#b9ffcf" opacity="0.4"/><path d="M-26-84A26 26 0 0 1 26-84Z" fill="#b9f0ff"/><ellipse cx="0" cy="-78" rx="62" ry="17" fill="#8b93aa"/><ellipse cx="0" cy="-83" rx="62" ry="14" fill="#b4bccf"/><circle cx="-36" cy="-78" r="5" fill="#ffd23f"/><circle cx="-12" cy="-73" r="5" fill="#ff7b7b"/><circle cx="12" cy="-73" r="5" fill="#ffd23f"/><circle cx="36" cy="-78" r="5" fill="#ff7b7b"/>',
+        glow: '<ellipse cx="0" cy="0" rx="58" ry="21" fill="#5b4a93"/><ellipse cx="0" cy="0" rx="48" ry="15" fill="#4fd8c4"/><ellipse cx="-8" cy="-2" rx="27" ry="7" fill="#b6fff0"/>',
+        cluster: '<ellipse cx="2" cy="0" rx="46" ry="9" fill="#0002"/><path d="M-34 0L-46-42L-34-66L-20-40L-20 0Z" fill="#c79bf2"/><path d="M-16 0L-24-66L-6-112L14-62L10 0Z" fill="#8fe9f2"/><path d="M-6-112L14-62L10 0H0Z" fill="#5bcbdc"/><path d="M12 0L16-46L32-74L46-40L36 0Z" fill="#e7a6ea"/><path d="M32-74L46-40L36 0H28Z" fill="#c67fd0"/>',
+        station: '<ellipse cx="4" cy="3" rx="136" ry="18" fill="#0003"/><path d="M-132 3L-116-22H118L134 3Z" fill="#5d6680"/><path d="M-116-22H118V-16H-116Z" fill="#63e0c8"/><path d="M-96-22A42 42 0 0 1-12-22ZM12-22A42 42 0 0 1 96-22Z" fill="#dbe9fb"/><path d="M-54-64A42 42 0 0 1-12-22H-40ZM54-64A42 42 0 0 1 96-22H68Z" fill="#b5cdec"/><rect x="-24" y="-128" width="48" height="108" fill="#eef1f8"/><rect x="4" y="-128" width="20" height="108" fill="#c9d0e0"/><path d="M-60-132A60 18 0 0 0 60-132A60 26 0 0 0-60-132Z" fill="#8b93aa"/><path d="M-34-144A34 30 0 0 1 34-144Z" fill="#7fc4e8"/><path d="M0-174V-206" stroke="#8b93aa" stroke-width="5"/><circle cx="0" cy="-208" r="6" fill="#ff7b7b"/><path d="M-14-20V-44H14V-20Z" fill="#4a5168"/><path d="M-16-104H16M-16-84H16M-16-64H16" stroke="#58a9d8" stroke-width="7"/>',
+        plate: '<path d="M-60 14L-44-24H60L46 14Z" fill="#9aa3bd"/><path d="M-60 14L-44-24H60L46 14ZM-8 14L8-24M-52-5H53" fill="none" stroke="#7a84a3" stroke-width="4"/>',
+        // enchanted forest
+        toadhouse: '<ellipse cx="4" cy="1" rx="44" ry="9" fill="#0002"/><path d="M-24 1C-28-24-22-46-16-54H18C24-46 30-24 26 1Z" fill="#fbf1dc"/><path d="M-62-44A62 54 0 0 1 64-44C40-34-38-34-62-44Z" fill="#c9478f"/><circle cx="-26" cy="-66" r="9" fill="#fff"/><circle cx="8" cy="-80" r="10" fill="#fff"/><circle cx="38" cy="-58" r="7" fill="#fff"/><path d="M-9 1V-18A10 10 0 0 1 11-18V1Z" fill="#7d5230"/><circle cx="-14" cy="-32" r="5" fill="#ffe48a"/><circle cx="17" cy="-32" r="5" fill="#ffe48a"/>',
+        ring: '<ellipse cx="0" cy="0" rx="52" ry="20" fill="none" stroke="#d6f0b5" stroke-width="5" opacity="0.8"/><g fill="#fff6e6"><circle cx="-50" cy="-5" r="7"/><circle cx="-30" cy="-19" r="6"/><circle cx="0" cy="-25" r="6"/><circle cx="30" cy="-19" r="6"/><circle cx="50" cy="-5" r="7"/><circle cx="30" cy="11" r="8"/><circle cx="-30" cy="11" r="8"/><circle cx="0" cy="17" r="8"/></g><g fill="#e0605a"><circle cx="-50" cy="-8" r="5"/><circle cx="50" cy="-8" r="5"/><circle cx="0" cy="13" r="6"/><circle cx="0" cy="-27" r="4"/></g>',
+        flowers: '<path d="M-22 0V-13M-8 0V-20M8 0V-14M22 0V-18" stroke="#4f9a4a" stroke-width="3"/><circle cx="-22" cy="-16" r="6" fill="#f48fb1"/><circle cx="-8" cy="-23" r="6" fill="#ffd23f"/><circle cx="8" cy="-17" r="6" fill="#b98cf0"/><circle cx="22" cy="-21" r="6" fill="#ff8a65"/>',
+        lily: '<ellipse cx="0" cy="0" rx="78" ry="29" fill="#d9eec4"/><ellipse cx="0" cy="0" rx="68" ry="23" fill="#79cfe0"/><ellipse cx="-26" cy="4" rx="15" ry="6" fill="#4f9f62"/><ellipse cx="18" cy="-7" rx="17" ry="6" fill="#5bae6d"/><ellipse cx="34" cy="8" rx="12" ry="5" fill="#4f9f62"/><circle cx="18" cy="-11" r="6" fill="#ffb7d2"/><circle cx="-26" cy="1" r="5" fill="#fff"/>',
+        lantern: '<path d="M0 0V-56C0-66 20-66 20-56V-50" stroke="#7d5230" stroke-width="5" fill="none"/><circle cx="20" cy="-38" r="16" fill="#fff3b0" opacity="0.5"/><rect x="13" y="-50" width="14" height="19" rx="5" fill="#ffe07a" stroke="#7d5230" stroke-width="2.500"/>',
+        menhir: '<ellipse cx="3" cy="0" rx="22" ry="6" fill="#0002"/><path d="M-17 0L-13-56C-8-68 10-66 14-52L18 0Z" fill="#a6aea6"/><path d="M4-64C10-62 14-56 14-52L18 0H8Z" fill="#8b948c"/><path d="M-8-42L0-34L-8-26M0-34H7" stroke="#8fe3d6" stroke-width="3" fill="none"/>',
+        elder: '<ellipse cx="6" cy="4" rx="140" ry="20" fill="#0003"/><path d="M-84 6C-50-8-38-50-40-110L-18-150H30L48-108C44-52 58-10 94 6C62 2 46-4 34-16C30-4 22 2 12 6C6-4-2-10-10-12C-14-2-22 4-34 6C-40-2-44-6-50-8C-58 0-70 4-84 6Z" fill="#7d5230"/><path d="M6-150H30L48-108C44-52 58-10 94 6C62 2 46-4 34-16C22-60 22-110 6-150Z" fill="#6a4427"/><circle cx="-92" cy="-150" r="66" fill="#3f8a55"/><circle cx="96" cy="-152" r="68" fill="#39804e"/><circle cx="-44" cy="-206" r="70" fill="#4c9a62"/><circle cx="52" cy="-210" r="74" fill="#459159"/><circle cx="4" cy="-170" r="70" fill="#5bab70"/><path d="M-18 2V-32A19 19 0 0 1 20-32V-4Z" fill="#33231a"/><circle cx="1" cy="-26" r="9" fill="#ffe07a"/><g fill="#fff3b0"><circle cx="-104" cy="-160" r="6"/><circle cx="-60" cy="-218" r="7"/><circle cx="0" cy="-190" r="7"/><circle cx="58" cy="-240" r="6"/><circle cx="110" cy="-164" r="7"/><circle cx="-30" cy="-140" r="5"/><circle cx="44" cy="-150" r="6"/></g>',
+        // desert
+        oasis: '<ellipse cx="0" cy="0" rx="120" ry="44" fill="#a5c878"/><ellipse cx="0" cy="0" rx="92" ry="31" fill="#f3e2ab"/><ellipse cx="0" cy="0" rx="82" ry="25" fill="#5cc0cf"/><ellipse cx="-16" cy="-6" rx="42" ry="8" fill="#a6e4ea"/>',
+        adobe: '<ellipse cx="4" cy="1" rx="46" ry="8" fill="#0002"/><rect x="-38" y="-46" width="50" height="47" fill="#e0b173"/><rect x="8" y="-70" width="34" height="71" fill="#d09c5c"/><path d="M-42-46H16V-52H-42ZM4-70H46V-77H4Z" fill="#b98346"/><path d="M-20 1V-20A9 9 0 0 1-2-20V1Z" fill="#7d5230"/><rect x="19" y="-56" width="11" height="14" rx="5" fill="#7d5230"/><rect x="19" y="-32" width="11" height="14" rx="5" fill="#7d5230"/><circle cx="-26" cy="-34" r="4" fill="#7d5230"/>',
+        bazaar: '<ellipse cx="3" cy="1" rx="38" ry="7" fill="#0002"/><path d="M-30 0V-34M30 0V-34" stroke="#7d5230" stroke-width="5"/><path d="M-40-32C-28-58 28-58 40-32C30-26 20-26 13-32C6-26-6-26-13-32C-20-26-30-26-40-32Z" fill="#7a4fa3"/><path d="M-13-32C-10-46-6-51 0-52C6-51 10-46 13-32C6-26-6-26-13-32Z" fill="#ffd23f"/><rect x="-24" y="-14" width="48" height="15" fill="#b98652"/><circle cx="-14" cy="-17" r="6" fill="#d9534f"/><circle cx="0" cy="-17" r="6" fill="#4fa3a8"/><circle cx="14" cy="-17" r="6" fill="#e88b3a"/>',
+        camel: '<ellipse cx="2" cy="1" rx="40" ry="7" fill="#0002"/><path d="M-20 0V-28M-9 0V-28M13 0V-28M23 0V-28" stroke="#b47c46" stroke-width="6" stroke-linecap="round"/><path d="M-32-24C-32-42-22-44-17-56C-11-66-5-54 1-48C7-62 15-66 19-54C22-46 28-42 32-36C38-46 34-62 44-70L58-66L50-58C48-44 44-26 32-22C10-18-20-18-32-24Z" fill="#cf9a5b"/><path d="M-12-52H8L4-34H-10Z" fill="#c9403a"/>',
+        pots: '<ellipse cx="0" cy="0" rx="28" ry="6" fill="#0002"/><path d="M-22 0C-32-14-26-26-18-28V-34H-8V-28C0-26 4-14-4 0Z" fill="#c26a45"/><path d="M4 0C-2-10 2-18 8-20V-25H16V-20C22-18 26-10 20 0Z" fill="#d98a55"/><path d="M-27-17H1" stroke="#f2d9b0" stroke-width="3"/>',
+        obelisk: '<ellipse cx="4" cy="1" rx="26" ry="7" fill="#0002"/><path d="M-20 1V-10H20V1Z" fill="#c99b48"/><path d="M-12-10L-9-104L0-122L9-104L12-10Z" fill="#e9c884"/><path d="M0-122L9-104L12-10H3Z" fill="#cfa056"/><path d="M-5-88H4M-5-72H5M-6-56H4M-6-40H6" stroke="#9c6f2e" stroke-width="3"/>',
+        serpent: '<ellipse cx="4" cy="2" rx="78" ry="13" fill="#0003"/><path d="M-68-8C-58-38-20-38-10-14C-2 8 40 6 52-14C62-34 46-60 26-74C10-86 12-116 38-122" stroke="#b98a35" stroke-width="29" stroke-linecap="round" fill="none"/><path d="M-68-12C-58-42-20-42-10-18C-2 4 40 2 50-16C58-34 44-60 24-76C10-88 12-116 38-124" stroke="#e3b862" stroke-width="13" stroke-dasharray="17 9" fill="none"/><path d="M22-142C36-152 66-142 72-124C60-112 34-108 24-116Z" fill="#d2a24a"/><circle cx="50" cy="-130" r="4.500" fill="#c9403a"/><path d="M72-124L90-118M84-120L92-126" stroke="#c9403a" stroke-width="4"/>',
+        sunpyramid: '<ellipse cx="6" cy="3" rx="178" ry="20" fill="#0003"/><path d="M-170 3L-148-34H154L178 3Z" fill="#d9a653"/><path d="M-130-34L-108-72H114L138-34Z" fill="#e3b862"/><path d="M-90-72L-68-110H74L98-72Z" fill="#d9a653"/><path d="M-50-110L-32-140H38L58-110Z" fill="#e3b862"/><path d="M60 3L46-34H154L178 3ZM52-34L40-72H114L138-34ZM44-72L32-110H74L98-72ZM28-110L20-140H38L58-110Z" fill="#c08c3c"/><path d="M-22 3L-14-140H18L26 3Z" fill="#f2d594"/><path d="M-20-14H24M-19-34H23M-18-54H22M-17-74H21M-16-94H20M-15-114H19" stroke="#c99b48" stroke-width="4"/><circle cx="2" cy="-170" r="25" fill="#ffd23f"/><path d="M2-202V-214M2-138V-128M-30-170H-42M34-170H46M-21-193L-29-201M25-193L33-201M-21-147L-29-139M25-147L33-139" stroke="#ffb03a" stroke-width="7" stroke-linecap="round"/>',
+        // underwater
+        fan: '<path d="M0 0C-4-22-34-30-30-58C-26-74-8-66 0-78C8-66 28-74 32-56C34-30 4-22 0 0Z" fill="#c06bd0"/><path d="M0 0V-62M0-22L-19-46M0-22L20-46M0-40L-9-60M0-40L10-60" stroke="#8e459f" stroke-width="4" stroke-linecap="round"/>',
+        brain: '<ellipse cx="2" cy="0" rx="38" ry="7" fill="#0002"/><path d="M-36 0A36 34 0 0 1 36 0Z" fill="#ffb45e"/><path d="M-26-4C-24-18-14-14-12-24M-8-2C-8-14 6-12 4-26M12-2C12-14 24-10 22-20" stroke="#df8a35" stroke-width="4" stroke-linecap="round" fill="none"/>',
+        fish: '<path d="M-20-40C-8-54 14-54 24-40C14-26-8-26-20-40Z" fill="#ffb03a"/><path d="M-16-40L-34-52V-28Z" fill="#f28a3a"/><path d="M0-50V-30" stroke="#fff" stroke-width="5"/><circle cx="14" cy="-42" r="2.500" fill="#33343a"/>',
+        kelp: '<path d="M0 0C-16-26 14-46 0-76C-12-100 12-116 2-142" stroke="#1f7a55" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M-4-22C-24-22-30-34-32-44C-16-44-6-36-4-22ZM6-46C24-46 32-58 34-68C18-68 8-60 6-46ZM-4-78C-22-80-28-90-30-100C-14-100-6-92-4-78ZM4-104C20-106 26-116 28-126C14-124 6-116 4-104Z" fill="#2f9a6a"/>',
+        jelly: '<path d="M-20-58A20 22 0 0 1 20-58C14-52 8-58 0-53C-8-58-14-52-20-58Z" fill="#f3b6e2" opacity="0.92"/><path d="M-13-54C-18-38-8-32-13-16M0-52C-5-36 5-28 0-10M13-54C18-38 8-32 13-16" stroke="#e08fc9" stroke-width="4" stroke-linecap="round" fill="none"/>',
+        anchor: '<path d="M0-58V-6M-14-44H14M-30-22C-26-2-12 0 0 0C12 0 26-2 30-22" stroke="#54606b" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="0" cy="-66" r="8" fill="none" stroke="#54606b" stroke-width="6"/>',
+        column: '<ellipse cx="3" cy="1" rx="24" ry="6" fill="#0002"/><rect x="-18" y="-8" width="36" height="9" fill="#b9cfd3"/><path d="M-12-8V-62L-4-70L4-60L12-66V-8Z" fill="#dbe9ea"/><path d="M3-8V-60L12-66V-8Z" fill="#bcd3d7"/><path d="M-6-8V-60" stroke="#bcd3d7" stroke-width="3"/>',
+        palace: '<ellipse cx="4" cy="3" rx="138" ry="18" fill="#0003"/><path d="M-134 3V-18H138V3Z" fill="#a9c3c9"/><path d="M-118-18V-34H122V-18Z" fill="#c4d9dd"/><path d="M-104-34V-112H-86V-34ZM-62-34V-112H-44V-34ZM44-34V-112H62V-34ZM88-34V-74L96-84L106-70V-34Z" fill="#e4f0f1"/><path d="M-114-112H72V-126H-114Z" fill="#c4d9dd"/><path d="M-110-126L-20-176L68-126Z" fill="#9fbcc4"/><path d="M-84-130L-20-164L42-130Z" fill="#c4d9dd"/><path d="M-26-34V-78A24 24 0 0 1 22-78V-34Z" fill="#2f5870"/><circle cx="-20" cy="-144" r="9" fill="#ffd23f"/><path d="M-104-34C-116-52-96-60-108-80M62-34C74-50 56-62 66-84M106-34C116-46 104-56 112-68" stroke="#2f8f6b" stroke-width="6" stroke-linecap="round" fill="none"/>',
       };
       const chHash = (s) => {
         let h = 2166136261;
@@ -16466,7 +16653,7 @@
       };
       const chRnd = (s, i) => (chHash(s + ':' + i) % 10007) / 10007;
       // A tree, a rock, a house: a symbol, where it stands, and the box it stays inside.
-      const chProp = ({ sym, x, y, k, flip }) => ({ sym, m: [flip ? -k : k, 0, 0, k, Math.round(x), Math.round(y)], x0: x - 130 * k, x1: x + 130 * k, y0: y - 200 * k, y1: y + 16 * k });
+      const chProp = ({ sym, x, y, k, flip }) => ({ sym, m: [flip ? -k : k, 0, 0, k, Math.round(x), Math.round(y)], x0: x - 185 * k, x1: x + 185 * k, y0: y - 290 * k, y1: y + 50 * k });
       // Smooth curve through points, as one piece per step so each piece can show its own state.
       function chCurve(pts) {
         const out = [];
@@ -16617,7 +16804,7 @@
             const chain = [prev];
             ids.forEach((id) => {
               let best = null;
-              const others = places.filter((s) => s !== prev), road = R.road.filter((q) => Math.hypot(q.x - prev.x, q.y - prev.y) > 120);
+              const others = places.filter((s) => s !== prev), road = R.road.filter((q) => { const d = Math.hypot(q.x - prev.x, q.y - prev.y); return d > 120 && d < 560; });
               dirs.forEach((dir) => [205, 235, 270, 310].forEach((d) => [-32, -16, 0, 14, 28, 42, 56].forEach((a) => {
                 const x = prev.x + dir * Math.cos((a * Math.PI) / 180) * d, py = prev.y - Math.sin((a * Math.PI) / 180) * d;
                 if (Math.abs(x - cx) > 1150 || py > first.y + 60 || py < end.y + 60) return;
@@ -16647,89 +16834,190 @@
             [84, 20, 150].forEach((dy, j) => [-430, -330, -230, 230, 330, 430].forEach((dx) => spots.push({ x: Math.round(p.x + dx), y: p.y + dy + (k ? 0 : 34), room: Math.min(...places.map((s) => Math.hypot((s.x - p.x - dx) * 0.62, s.y + 16 - p.y - dy)), 170) + Math.min(roomAt(p.x + dx, p.y + dy, R.road) * 0.9, 120) - j * 6 })));
             return Object.assign(spots.sort((a, b) => b.room - a.room)[0], { n: k + 1, name: { en: w.theme.areas[k][0], es: w.theme.areas[k][1] } });
           });
-          // rivers cross the main road where nothing else stands
+          // where one area ends and the next begins
+          R.areaAt = chBandsOf(R);
+          const land = CH_LANDS[R.id];
+          // a stream (water, lava, a railway) crosses an area where nothing else stands
           R.rivers = [];
-          if (w)
-            [0.3, 0.72].forEach((f) => {
-              let best = null;
-              R.edges.filter((e) => e.kind === 'road' && e.a.R === R && e.b.R === R && !e.b.gate && e.a.type === 'lesson').forEach((e) => {
-                const r = { p: chAt(e.seg, 0.5), colour: R.theme.river };
-                const room = Math.min(...places.concat(R.areas).map((s) => Math.abs(s.y - chRiverY(r, s.x))));
-                const d = Math.abs((first.y - r.p.y) / (first.y - end.y) - f) + (room < 72 ? 1 : 0);
-                if (d < 0.3 && (!best || d < best.d) && !R.rivers.some((o) => Math.abs(o.p.y - r.p.y) < 500)) best = Object.assign(r, { d });
-              });
-              if (best) R.rivers.push(best);
-            });
-          // a coast lies in front of the regions that belong to the sea
-          const next = regions[R.i + 1];
-          if (next && next.theme.coast) R.rivers.push({ wide: true, p: chAt(R.edges.find((e) => e.b === R.exit).seg, 0.5), colour: next.theme.coast });
+          (land ? land.areas : []).forEach((a, k) => {
+            if (!a.stream) return;
+            const b = R.bands[k], low = k ? b.y1 : first.y + 60;
+            let best = null;
+            for (let py = b.y0 + 60; py < low - 60; py += 10) {
+              const r = { p: { x: cx, y: py }, colour: a.stream.colour, kind: a.stream.kind };
+              const room = Math.min(...places.map((s) => Math.abs(s.y + 14 - chRiverY(r, s.x)))), sign = Math.min(...R.areas.map((s) => Math.abs(s.y + 10 - chRiverY(r, s.x))));
+              const score = Math.min(room, 105) + Math.min(sign, 60) * 0.4 - Math.abs(py - (b.y0 + low) / 2) * 0.03;
+              if (room > 58 && (!best || score > best.score)) best = Object.assign(r, { score });
+            }
+            if (best) R.rivers.push(best);
+          });
           // a bridge wherever a road meets the water
           R.rivers.forEach((r) => {
             r.bridges = [];
+            if (r.kind === 'rail') return; // a level crossing
             R.edges.forEach((e) => {
               const pts = sample(e, 40), over = (q) => q.y - chRiverY(r, q.x) > 0;
-              pts.forEach((q, i) => i && over(q) !== over(pts[i - 1]) && r.bridges.push({ p: q, a: pts[Math.max(0, i - 3)], b: pts[Math.min(40, i + 2)], wide: r.wide, small: e.kind === 'trip' || e.kind === 'back' || e.kind === 'cut' }));
+              pts.forEach((q, i) => i && over(q) !== over(pts[i - 1]) && r.bridges.push({ p: q, a: pts[Math.max(0, i - 3)], b: pts[Math.min(40, i + 2)], small: e.kind === 'trip' || e.kind === 'back' || e.kind === 'cut' }));
             });
           });
         });
-        // 3. scenery, last, because it keeps clear of everything above
-        regions.forEach((R) => (R.props = chScatter(R, regions)));
         const top = regions[regions.length - 1].y0;
         return (chAtlasCache = { regions, at, top, x0: Math.min(...regions.map((R) => R.ox)), x1: Math.max(...regions.map((R) => R.ox)) + 1000 });
+      }
+      // The areas of a region from bottom to top, and which one a height belongs to.
+      function chBandsOf(R) {
+        const f = R.w && CH_LANDS[R.id] ? R.w.forks.map((x) => chAtlasFork(R, x.from)) : [];
+        const cuts = f.map((s) => s.y - 70);
+        R.bands = [R.y1, ...cuts].map((y1, i) => ({ y1, y0: i < cuts.length ? cuts[i] : R.y0 }));
+        return (y) => Math.max(0, R.bands.findIndex((b) => y >= b.y0));
+      }
+      const chAtlasFork = (R, id) => R.stops.find((s) => s.id === id);
+      // The planned lands have no areas yet: one country, from their theme.
+      const chAreasOf = (R) => (CH_LANDS[R.id] ? CH_LANDS[R.id].areas : [R.plain || (R.plain = { ground: R.theme.ground, patch: R.theme.patch, bag: Object.fromEntries(R.theme.props), big: R.theme.big, full: 0.72, often: 0.1 })]);
+      // The country at a point: its area, or the one along the left or right road of a fork.
+      function chCountry(R, x, y) {
+        const a = chAreasOf(R)[R.areaAt(y)], dx = x - R.ox - 500;
+        return (dx < -130 && a.west) || (dx > 130 && a.east) || a;
+      }
+      const chIsSea = (R) => !!CH_LANDS[R.id] && !!CH_LANDS[R.id].sea;
+      const chIsWet = (R) => !!CH_LANDS[R.id] && !!(CH_LANDS[R.id].sea || CH_LANDS[R.id].under);
+      // At sea: roads on land, and boardwalks over the water between the islands.
+      const chOnLand = (e) => (e.kind === 'lane' && !e.a.fromTrunk && e.a.lane !== undefined && e.b.lane !== undefined) || (e.kind === 'road' && e.a.type === 'lesson' && e.b.type === 'lesson');
+      // How far a point lies from dry land (negative: on it).
+      function chOffshore(R, x, y) {
+        let d = 1e9;
+        R.isles.forEach((i) => (d = Math.min(d, (Math.hypot((x - i.x) / i.w, (y - i.y) / i.h) - 1) * Math.min(i.w, i.h))));
+        R.strips.forEach((q) => (d = Math.min(d, Math.hypot(q.x - x, q.y - y) - 148)));
+        return d;
+      }
+      // While the main menu is open and nothing else happens, the map is worked out piece by piece, so that
+      // Adventure opens without a wait.
+      function chWarmUp() {
+        const jobs = [() => chAtlas(), ...chCurriculum().order.map((id) => () => chLessonProgress(chLesson(id))), () => chAtlas().regions.slice(0, chDiscovered().shown + 1).forEach(chProps)];
+        const idle = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 4 }), 60));
+        const next = (d) => {
+          while (jobs.length) {
+            jobs.shift()();
+            if (d.timeRemaining() < 3) return void idle(next);
+          }
+        };
+        setTimeout(() => idle(next), 500);
       }
       const chRegion = (id) => chAtlas().regions.find((R) => R.id === id);
       const chRegionAt = (y) => chAtlas().regions.find((R) => y >= R.y0 && y < R.y1) || (y >= 0 ? chAtlas().regions[0] : chAtlas().regions[chAtlas().regions.length - 1]);
       // How much of the neighbouring region's scenery is mixed in at height y: 0 inside a region,
       // rising to a half at the gateway. This is what makes one land turn into the next.
-      const CH_BLEND = 620;
+      const CH_BLEND = 430;
       function chNeighbour(R, regions, y) {
         const up = regions[R.i + 1], down = regions[R.i - 1];
         if (up && y - R.y0 < CH_BLEND) return { to: up, mix: 0.5 * (1 - (y - R.y0) / CH_BLEND) };
         if (down && R.y1 - y < CH_BLEND) return { to: down, mix: 0.5 * (1 - (R.y1 - y) / CH_BLEND) };
         return { to: R, mix: 0 };
       }
-      // Scenery on a jittered grid, kept clear of roads, lessons, signs and rivers.
-      function chScatter(R, regions) {
+      // Scenery: first the landmarks of each area, then small things on a jittered grid. Everything keeps clear of
+      // roads, places, signs and streams.
+      // It is worked out when a region is first drawn, so a new player's map opens without the far worlds.
+      const chProps = (R) => R.props || (R.props = chScatter(R, chAtlas().regions, chAtlas().at));
+      function chScatter(R, regions, at) {
+        const areas = chAreasOf(R), cx = R.ox + 500, sea = chIsSea(R);
         const out0 = R.i ? regions[R.i - 1].edges.filter((e) => e.b === R.entry) : [];
         const road = R.road.concat(out0.flatMap((e) => [0.5, 0.75, 1].map((t) => chAt(e.seg, t))));
         const spots = R.stops.filter((s) => s.id).concat(R.sides);
-        const bag = (T) => T.props.flatMap(([sym, n]) => Array(n).fill(sym));
-        const rivers = R.rivers.concat(R.i ? regions[R.i - 1].rivers.filter((r) => r.wide) : []);
         const gates = [R.entry, R.exit].filter(Boolean);
         const out = [];
-        // tall landmarks on both sides of the gateway form a natural pass into the next region
-        if (R.exit) {
-          const flank = regions[R.i + 1].theme.flank;
-          flank.forEach((sym, k) => {
-            const side = k % 2 ? 1 : -1, row = Math.floor(k / 2);
-            out.push({ sym, big: true, x: R.exit.x + side * (290 + row * 215), y: R.exit.y + 40 + row * 46, k: 1.25 - row * 0.1, flip: false });
-          });
+        const last = R.stops[R.stops.length - 1];
+        const where = { in: R.stops[0], boss: last };
+        if (R.w) R.w.forks.forEach((f, k) => Object.assign(where, { ['f' + (k + 1)]: at[f.from], ['m' + (k + 1)]: { x: cx, y: at[f.cut].y }, ['j' + (k + 1)]: at[f.then[0]] }));
+        R.isles = [];
+        R.strips = [];
+        if (sea) {
+          spots.forEach((s) => R.isles.push({ x: s.x, y: s.y + 8, w: s.cut ? 92 : s.optional ? 104 : 140, h: s.cut ? 80 : s.optional ? 92 : 124 }));
+          R.edges.filter(chOnLand).forEach((e) => [0, 0.2, 0.4, 0.6, 0.8, 1].forEach((t) => R.strips.push(chAt(e.seg, t))));
+          R.areas.forEach((a) => R.isles.push({ x: a.x, y: a.y + 34, w: 128, h: 66 })); // the signs stand on their own bit of land
+          areas.forEach((a) => (a.isles || []).forEach(([k, dx, dy, w, h]) => R.isles.push({ x: where[k].x + dx, y: where[k].y + dy, w, h, more: true })));
         }
-        const G = 128;
+        // road points by height, so that only those near are looked at
+        const rows = new Map(), row = (y) => Math.floor(y / 64);
+        road.forEach((q) => rows.set(row(q.y), (rows.get(row(q.y)) || []).concat(q)));
+        const onRoad = (px, py, far) => {
+          for (let k = row(py - far - 10); k <= row(py + far); k++) if ((rows.get(k) || []).some((q) => Math.hypot(q.x - px, (q.y - py + 6) * 1.05) < far)) return true;
+          return false;
+        };
+        // clear of roads, of places with their names, of signs, gateways and streams
+        const free = (px, py, need, tall) =>
+          !onRoad(px, py, need + 22) &&
+          !spots.some((q) => Math.abs(q.x - px) < need + 62 && py > q.y - 48 && py < q.y + 92 + tall) &&
+          !R.areas.some((a) => Math.abs(a.x - px) < need + 118 && py > a.y - 40 && py < a.y + 62 + tall) &&
+          !gates.some((g) => Math.abs(g.x - px) < need + 150 && py > g.y - 170 && py < g.y + 60 + tall) &&
+          !R.rivers.some((v) => Math.abs(chRiverY(v, px) - py + 6) < 46 + Math.min(need, 60) * 0.5);
+        const size = (sym) => CH_WIDE[sym] || 30;
+        const put = (sym, px, py, k, need, more) => out.push(Object.assign({ sym, x: px, y: py, k, need, flip: false }, more));
+        const apart = (px, py, need) => !out.some((o) => Math.abs(o.x - px) < o.need + need && Math.abs(o.y - py) < (o.need + need) * 0.62);
+        // tall landmarks on both sides of the gateway form a natural pass into the next region
+        if (R.exit)
+          regions[R.i + 1].theme.flank.forEach((sym, k) => {
+            const side = k % 2 ? 1 : -1, row = Math.floor(k / 2);
+            put(sym, R.exit.x + side * (290 + row * 215), R.exit.y + 40 + row * 30, 1.25 - row * 0.1, size(sym));
+          });
+        // landmarks, as close to where they are wanted as there is room
+        areas.forEach((a) => {
+          if (a.at) {
+            const [sym, k] = a.at, e = R.edges.find((x) => x.a === last), y = last.y - 112;
+            let q = last;
+            if (e) for (let t = 0; t <= 1; t += 0.02) if (chAt(e.seg, t).y <= y) { q = chAt(e.seg, t); break; }
+            put(sym, q.x, y, k, size(sym) + 45);
+          }
+          const place = (list, wet) => (list || []).forEach(([sym, key, dx, dy, k = 1]) => {
+            const o = where[key], need = size(sym) * k * 0.92;
+            for (let ring = 0; ring < 9; ring++)
+              for (let n = 0; n < (ring ? 10 : 1); n++) {
+                const t = (n / 10) * Math.PI * 2, px = o.x + dx + Math.cos(t) * ring * 26, py = o.y + dy + Math.sin(t) * ring * 22;
+                if (!free(px, py, need * 0.8, size(sym) > 60 ? 70 * k : 34 * k) || !apart(px, py, need * 0.8)) continue;
+                if (sea && (wet ? chOffshore(R, px, py) < need * 0.7 : chOffshore(R, px, py) > -34)) continue;
+                return put(sym, px, py, k, need * 0.8);
+              }
+          });
+          place(a.set);
+          place(a.wetset, true);
+        });
+        // then the small things
         let i = 0;
         const rnd = (c) => chRnd(R.id + c, i);
-        for (let y = R.y0; y < R.y1; y += G)
+        const draw = (bag, c) => {
+          const all = Object.entries(bag), sum = all.reduce((n, x) => n + x[1], 0);
+          let v = rnd(c) * sum;
+          return (all.find((x) => (v -= x[1]) < 0) || all[0])[0];
+        };
+        const coast = (y) => chIsWet(R) && (y > R.y1 - 190 || y < R.y0 + 190);
+        for (const b of R.bands) for (let G = areas[R.bands.indexOf(b)].grid || 112, y = b.y0; y < b.y1; y += G)
           for (let x = R.ox - CH_MAP.reach; x < R.ox + 1000 + CH_MAP.reach; x += G) {
             i++;
-            if (rnd('p') > 0.72) continue;
-            const px = x + rnd('x') * G * 0.8, py = y + rnd('y') * G * 0.8;
-            const inner = px > R.ox - 160 && px < R.ox + 1160;
-            const big = rnd('b') < (inner ? 0.05 : 0.13);
-            const need = big ? 190 : 78;
-            if (road.some((p) => Math.hypot(p.x - px, p.y - py + (big ? 40 : 16)) < need)) continue;
-            if (spots.some((p) => Math.abs(p.x - px) < (big ? 190 : 100) && py > p.y - 60 && py < p.y + (big ? 190 : 118))) continue;
-            if (R.areas.some((a) => Math.abs(a.x - px) < (big ? 280 : 215) && py > a.y - 50 && py < a.y + (big ? 170 : 95))) continue;
-            if (gates.some((g) => Math.abs(g.x - px) < (big ? 330 : 215) && py > g.y - 190 && py < g.y + (big ? 190 : 100))) continue;
-            if (rivers.some((r) => Math.abs(chRiverY(r, px) - py + 10) < (r.wide ? 118 : 56) + (big ? 34 : 0))) continue;
-            if (out.some((o) => o.big && Math.hypot(o.x - px, o.y - py) < (big ? 300 : 105))) continue;
-            const near = chNeighbour(R, regions, py);
-            const T = rnd('m') < near.mix ? near.to.theme : R.theme;
-            const list = big ? T.big : bag(T);
-            const sym = list[Math.floor(rnd('s') * list.length)];
-            out.push({ sym, big, x: px, y: py, k: (big ? 1 : 0.85) + rnd('z') * 0.35, flip: !/house|castle|tower|ship|factory|lighthouse/.test(sym) && rnd('f') < 0.5 });
+            let px = x + rnd('x') * G * 0.86, py = y + rnd('y') * G * 0.86;
+            if (coast(py)) continue;
+            // near a border between areas, and near a gateway, some of the next country is mixed in
+            const near = chNeighbour(R, regions, py), other = near.to !== R && !chIsWet(near.to) && !chIsWet(R) && rnd('m') < near.mix;
+            const T = other ? chCountry(near.to, px, near.to.i > R.i ? near.to.y1 - 30 : near.to.y0 + 30) : chCountry(R, px, Math.max(R.y0, Math.min(R.y1 - 1, py + (rnd('w') - 0.5) * 190)));
+            if (sea) {
+              const off = chOffshore(R, px, py);
+              if (off > 60 && rnd('p') < 0.08) {
+                const sym = draw(T.wet, 's'), k = 0.8 + rnd('z') * 0.5;
+                if (free(px, py, size(sym) * k * 0.8, 30) && apart(px, py, size(sym) * k)) put(sym, px, py, k, size(sym) * k, { flip: rnd('f') < 0.5 && sym !== 'ship' });
+                else if (off > 330 && rnd('q') < 0.5) put(T.far[Math.floor(rnd('t') * T.far.length)], px, py, 0.9, 90);
+                continue;
+              }
+              if (off > -26) continue;
+            }
+            if (rnd('p') > T.full) continue;
+            const big = rnd('b') < T.often * (Math.abs(px - cx) > 620 ? 1.5 : 0.8);
+            const sym = big ? T.big[Math.floor(rnd('s') * T.big.length)] : draw(T.bag, 's');
+            const k = (big ? 0.95 : 0.85) + rnd('z') * 0.35, need = size(sym) * k * (big ? 0.8 : 0.62);
+            if (!free(px, py, need, big ? 60 : 24) || !apart(px, py, need)) continue;
+            put(sym, px, py, k, need, { flip: !CH_ONE_WAY.test(sym) && rnd('f') < 0.5 });
           }
         return out.sort((a, b) => a.y - b.y);
       }
+      // Lettering, clocks and light from the right: these are never turned round.
+      const CH_ONE_WAY = /house|castle|tower|ship|factory|lighthouse|cottage|tavern|windmill|keep|fort|citadel|station|palace|pyramid|elder|adobe|solar|mast|crane|pad/;
 
       // ---- The land as a picture ----
       // Everything that is only there to be looked at (ground, rivers, roads, trees, shores) is written as
@@ -16869,7 +17157,7 @@
           'ch-cutroad is-open': line('#fff', 14, 1, { 'stroke-dasharray': '15 20' }),
         };
         const shapes = (e, up, out) => {
-          const look = LOOK[e.getAttribute('class')] || {}, get = (k, d) => e.getAttribute(k) || look[k] || d;
+          const look = LOOK[e.getAttribute('class')] || {}, up1 = e.parentNode && e.parentNode.localName === 'g' ? e.parentNode : null, get = (k, d) => e.getAttribute(k) || (up1 && up1.getAttribute(k)) || look[k] || d;
           const t = e.getAttribute('transform'), m = t ? (up || new DOMMatrix()).multiply(matrix(t)) : up;
           if (e.localName === 'g') [...e.children].forEach((c) => shapes(c, m, out));
           else {
@@ -17350,7 +17638,16 @@
       function chArtLayers(S) {
         const A = chAtlas(), off = (y) => Math.min(1, Math.max(0, (1200 - y) / (1200 - A.top)));
         // one gradient through the whole journey, blending around each gateway
-        const stops = A.regions.flatMap((R) => [[off(R.y1 - (R.i ? 430 : 0)), R.theme.ground], [off(R.y0 + 430), R.theme.ground]]);
+        // (a land under water covers it with its own sheet, so there it only leads from one shore to the other)
+        const edge = (R, top) => { const a = chAreasOf(R); return a[top ? a.length - 1 : 0].ground; };
+        const stops = A.regions.flatMap((R) => {
+          const up = A.regions[R.i + 1], down = A.regions[R.i - 1];
+          if (chIsWet(R)) return [[off(R.y1 - 200), edge(down, true)], [off(R.y0 + 260), edge(up || R, false)]];
+          return chAreasOf(R).flatMap((a, k, all) => {
+            const b = R.bands[k], lo = k ? 105 : R.i && !chIsWet(down) ? 330 : 0, hi = k < all.length - 1 ? 105 : up && !chIsWet(up) ? 330 : 0;
+            return [[off(b.y1 - lo), a.ground], [off(b.y0 + hi), a.ground]];
+          });
+        });
         const ground = { y0: -9e4, y1: 9e4, ground: { from: 1200, to: A.top, stops } };
         return [ground, ...A.regions.slice(0, S.shown + 1).reverse().map((R) => ({ y0: R.y0 - 700, y1: R.y1 + 700, items: chRegionArt(R, S) })), ...chShores()];
       }
@@ -17444,7 +17741,7 @@
       }
       function chBridge(r) {
         const ang = (Math.atan2(r.b.y - r.a.y, r.b.x - r.a.x) * 180) / Math.PI;
-        const h = r.wide ? 108 : 46, tight = r.small ? ' scale(1 0.6)' : '';
+        const h = 46, tight = r.small ? ' scale(1 0.6)' : '';
         let planks = '';
         for (let x = -h; x <= h - 6; x += 14) planks += `<rect x="${x}" y="-24" width="11" height="48" fill="#b98652"/>`;
         return `<g transform="translate(${chN(r.p.x)} ${chN(r.p.y)}) rotate(${ang.toFixed(0)})${tight}"><rect x="${-h - 6}" y="-27" width="${h * 2 + 12}" height="54" rx="5" fill="#7d5230"/>${planks}<rect x="${-h - 8}" y="-31" width="${h * 2 + 16}" height="7" rx="3" fill="#6d4526"/><rect x="${-h - 8}" y="24" width="${h * 2 + 16}" height="7" rx="3" fill="#6d4526"/></g>`;
@@ -17454,19 +17751,66 @@
         const A = chAtlas(), th = R.theme;
         const o = [];
         const part = (svg, y0, y1, x0 = -9e4, x1 = 9e4) => o.push({ y0, y1, x0, x1, svg });
-        // patches of ground; near a gateway some already belong to the neighbouring land
-        for (let y = R.y0, i = 0; y < R.y1; y += 105, i++) {
-          const near = chNeighbour(R, A.regions, y);
-          const T = chRnd(R.id + 'q', i) < near.mix ? near.to.theme : th;
-          const x = R.ox - 900 + chRnd(R.id + 'g', i) * 2800, w = 130 + chRnd(R.id + 'h', i) * 190, h = 80 + chRnd(R.id + 'j', i) * 90;
-          part(`<path d="${chBlob(x, y, w, R.id + 'b' + i, h)}" fill="${T.patch}" opacity="0.75"/>`, y - h * 1.4, y + h * 1.4, x - w * 1.4, x + w * 1.4);
-        }
-        R.rivers.forEach((r) => {
+        const land = CH_LANDS[R.id], cx = R.ox + 500, wet = chIsWet(R), sea = chIsSea(R), props = chProps(R);
+        const X0 = R.ox - 3600, X1 = R.ox + 4600;
+        // a line across the whole land that rises and falls a little
+        const wave = (y, seed, tall = 26) => {
           const pts = [];
-          for (let x = R.ox - 3600; x <= R.ox + 4600; x += 125) pts.push({ x, y: chRiverY(r, x) });
-          const d = chRoad(chCurve(pts)), wd = r.wide ? 178 : 58;
-          part(`<path d="${d}" fill="none" stroke="${r.wide ? '#f6e8bd' : '#fff'}" stroke-opacity="${r.wide ? 0.95 : 0.45}" stroke-width="${wd + (r.wide ? 40 : 16)}"/><path d="${d}" fill="none" stroke="${r.colour}" stroke-width="${wd}"/>`, r.p.y - 180, r.p.y + 180);
-          if (r.wide) for (let i = 0; i < 22; i++) { const x = R.ox - 1100 + i * 150; if (Math.abs(x - r.p.x) > 90) part(`<path d="M${x} ${chN(chRiverY(r, x) + (i % 3) * 34 - 34)}q12 -9 24 0t24 0" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round"/>`, r.p.y - 180, r.p.y + 180, x - 10, x + 60); }
+          for (let x = X0; x <= X1; x += 125) pts.push({ x, y: y + Math.sin((x - cx) / 170 + seed) * tall + Math.sin((x - cx) / 71 + seed * 2) * tall * 0.35 });
+          return pts;
+        };
+        if (wet) {
+          // the sea: one sheet for each depth, with a beach at both ends
+          const y1 = R.y1 - 118, y0 = R.y0 + 118;
+          const base = wave(y1, 1), end = wave(y0, 2);
+          part(`<path d="${chRoad(chCurve(base))}" fill="none" stroke="${land.shore}" stroke-width="74"/><path d="${chRoad(chCurve(end))}" fill="none" stroke="${land.shore}" stroke-width="74"/>`, y0 - 100, y1 + 100);
+          land.areas.forEach((a, k) => {
+            const from = k ? wave(R.bands[k].y1, 3 + k, 34) : base;
+            part(`<path d="${chRoad(chCurve(from))}L${X1} ${chN(end[end.length - 1].y)}${chRoad(chCurve(end.slice().reverse())).replace(/^M[^C]*/, '')}Z" fill="${a.ground}"/>`, y0 - 60, from[0].y + 90);
+          });
+          [[base, -13], [end, 13]].forEach(([list, d]) => part(`<path d="${chRoad(chCurve(list.map((q) => ({ x: q.x, y: q.y + d }))))}" fill="none" stroke="#fff" stroke-opacity="0.65" stroke-width="7"/>`, y0 - 80, y1 + 80));
+        }
+        // other country along one road of a fork
+        if (land) land.areas.forEach((a, k) => [['west', -1], ['east', 1]].forEach(([side, d]) => {
+          if (!a[side]) return;
+          const b = R.bands[k], h = (b.y1 - b.y0) * 0.56, y = (b.y1 + b.y0) / 2 + 40, x = cx + d * 860;
+          part(`<path d="${chBlob(x, y, 760, R.id + side, h)}" fill="${a[side].ground}"/>`, y - h * 1.4, y + h * 1.4, x - 1100, x + 1100);
+        }));
+        // patches of ground; near a gateway some already belong to the neighbouring land
+        for (let y = R.y0 + (wet ? 250 : 0), i = 0; y < R.y1 - (wet ? 250 : 0); y += 92, i++) {
+          const near = chNeighbour(R, A.regions, y);
+          const x = R.ox - 900 + chRnd(R.id + 'g', i) * 2800, w = 130 + chRnd(R.id + 'h', i) * 190, h = 80 + chRnd(R.id + 'j', i) * 90;
+          const mixed = !wet && !chIsWet(near.to) && chRnd(R.id + 'q', i) < near.mix;
+          const T = mixed ? chCountry(near.to, x, near.to.i > R.i ? near.to.y1 - 30 : near.to.y0 + 30) : chCountry(R, x, y);
+          part(`<path d="${chBlob(x, y, w, R.id + 'b' + i, h)}" fill="${T.patch}" opacity="0.7"/>`, y - h * 1.4, y + h * 1.4, x - w * 1.4, x + w * 1.4);
+        }
+        if (wet)
+          for (let i = 0; i < (R.y1 - R.y0) / 26; i++) {
+            const x = R.ox - 1500 + chRnd(R.id + 'v', i) * 4000, y = R.y0 + 220 + chRnd(R.id + 'u', i) * (R.y1 - R.y0 - 440);
+            part(`<path d="M${chN(x)} ${chN(y)}q12 -9 24 0t24 0" fill="none" stroke="#fff" stroke-opacity="${sea ? 0.55 : 0.22}" stroke-width="4" stroke-linecap="round"/>`, y - 12, y + 12, x - 6, x + 54);
+          }
+        if (sea) {
+          // the islands: foam, sand, green
+          const area = (y) => land.areas[R.areaAt(y)], strips = R.edges.filter(chOnLand);
+          [[26, () => '#fff', 0.5], [0, (a) => a.land, 1], [-46, (a) => a.green, 1]].forEach(([d, colour, o]) => {
+            strips.forEach((e) => part(`<path d="${chSeg(e.seg)}" fill="none" stroke="${colour(area(e.a.y))}" stroke-width="${296 + d * 2}" stroke-linecap="round" opacity="${o}"/>`, Math.min(e.a.y, e.b.y) - 190, Math.max(e.a.y, e.b.y) + 190));
+            R.isles.forEach((q, i) => part(`<path d="${chBlob(q.x, q.y, q.w + d, R.id + 'o' + i, q.h + d)}" fill="${colour(area(q.y))}" opacity="${o}"/>`, q.y - q.h * 1.3 - 40, q.y + q.h * 1.3 + 40, q.x - q.w * 1.3 - 40, q.x + q.w * 1.3 + 40));
+          });
+        }
+        // in a wood the roads and places stand in clearings
+        if (land) land.areas.forEach((a, k) => {
+          if (!a.clear) return;
+          const b = R.bands[k], inside = (q) => q.y < b.y1 + 30 && q.y > b.y0 - 60;
+          R.edges.filter((e) => inside(e.a) && inside(e.b)).forEach((e) => part(`<path d="${chSeg(e.seg)}" fill="none" stroke="${a.clear}" stroke-width="${e.kind === 'trip' || e.kind === 'back' ? 60 : 98}" stroke-linecap="round"/>`, Math.min(e.a.y, e.b.y) - 90, Math.max(e.a.y, e.b.y) + 90));
+          R.stops.concat(R.sides).filter(inside).forEach((q, i) => part(`<path d="${chBlob(q.x, q.y + 16, 104, R.id + 'c' + k + i, 88)}" fill="${a.clear}"/>`, q.y - 120, q.y + 150, q.x - 150, q.x + 150));
+        });
+        R.rivers.forEach((v) => {
+          const pts = [];
+          for (let x = X0; x <= X1; x += 125) pts.push({ x, y: chRiverY(v, x) });
+          const d = chRoad(chCurve(pts)), y0 = v.p.y - 90, y1 = v.p.y + 90;
+          if (v.kind === 'rail') return;
+          if (v.kind === 'lava') part(`<path d="${d}" fill="none" stroke="#55443c" stroke-width="82"/><path d="${d}" fill="none" stroke="${v.colour}" stroke-width="52"/><path d="${d}" fill="none" stroke="#ffb53f" stroke-width="20" stroke-dasharray="70 46" stroke-linecap="round"/>`, y0, y1);
+          else part(`<path d="${d}" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="74"/><path d="${d}" fill="none" stroke="${v.colour}" stroke-width="58"/>`, y0, y1);
         });
         // roads: the trips first, then the shortcuts, the roads of the forks and the main road on top
         const box = (seg, m) => [Math.min(...seg.map((q) => q.y)) - m, Math.max(...seg.map((q) => q.y)) + m, Math.min(...seg.map((q) => q.x)) - m, Math.max(...seg.map((q) => q.x)) + m];
@@ -17479,7 +17823,8 @@
         });
         seen.filter((e) => e.kind === 'cut').forEach((e) => {
           const open = e.a.cut ? walked(e.a) : S.st[e.b.id].state !== 'locked';
-          part(`<path d="${chSeg(e.seg)}" fill="none" stroke="${th.edge}" stroke-width="25" stroke-linecap="round" stroke-opacity="0.75"/><path class="ch-cutroad${open ? ' is-open' : ''}" d="${chSeg(e.seg)}"/>`, ...box(e.seg, 26));
+          if (sea) part(`<path d="${chSeg(e.seg)}" fill="none" stroke="#7d8a92" stroke-width="40" stroke-linecap="round" stroke-dasharray="0.1 50"/><path d="${chSeg(e.seg)}" fill="none" stroke="${open ? '#f4f1e6' : '#b9c2c5'}" stroke-width="30" stroke-linecap="round" stroke-dasharray="0.1 50"/>`, ...box(e.seg, 30)); // stones in the water
+          else part(`<path d="${chSeg(e.seg)}" fill="none" stroke="${th.edge}" stroke-width="25" stroke-linecap="round" stroke-opacity="0.75"/><path class="ch-cutroad${open ? ' is-open' : ''}" d="${chSeg(e.seg)}"/>`, ...box(e.seg, 26));
         });
         const main = R.edges.filter((e) => e.kind === 'road' || e.kind === 'lane');
         const line = (e, stroke, w) => part(`<path d="${chSeg(e.seg)}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round"/>`, ...box(e.seg, 30));
@@ -17487,8 +17832,12 @@
           const f = R.stops[0], d = `M500 1100C500 600 ${chN(f.x)} ${chN(f.y + 160)} ${chN(f.x)} ${chN(f.y)}`;
           part(`<path d="${d}" fill="none" stroke="${th.edge}" stroke-width="42" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${th.path}" stroke-width="32" stroke-linecap="round"/>`, -40, 1200);
         }
-        main.forEach((e) => line(e, th.edge, 42));
-        main.forEach((e) => line(e, th.path, 32));
+        const walk = (e) => sea && !chOnLand(e); // a boardwalk over the water
+        main.forEach((e) => line(e, walk(e) ? '#6d4a26' : th.edge, 42));
+        main.forEach((e) => {
+          line(e, walk(e) ? '#c1935e' : th.path, 32);
+          if (walk(e)) part(`<path d="${chSeg(e.seg)}" fill="none" stroke="#94683b" stroke-width="32" stroke-dasharray="3 13"/>`, ...box(e.seg, 30));
+        });
         main.forEach((e) => {
           const done = walked(e.a);
           if (done) part(`<path d="${chSeg(e.seg)}" class="ch-walked"/>`, ...box(e.seg, 20));
@@ -17498,8 +17847,15 @@
           });
         });
         R.rivers.forEach((r) => r.bridges.forEach((b) => part(chBridge(b), b.p.y - 150, b.p.y + 150, b.p.x - 150, b.p.x + 150)));
+        // a railway runs over the roads it crosses
+        R.rivers.filter((v) => v.kind === 'rail').forEach((v) => {
+          const pts = [];
+          for (let x = X0; x <= X1; x += 125) pts.push({ x, y: chRiverY(v, x) });
+          const d = chRoad(chCurve(pts));
+          part(`<path d="${d}" fill="none" stroke="#a8916c" stroke-width="44" opacity="0.8"/><path d="${d}" fill="none" stroke="#6b4a2c" stroke-width="38" stroke-dasharray="9 15"/><path d="${d}" fill="none" stroke="#50565f" stroke-width="25"/><path d="${d}" fill="none" stroke="#b9a27c" stroke-width="15"/><path d="${d}" fill="none" stroke="#6b4a2c" stroke-width="15" stroke-dasharray="9 15"/>`, v.p.y - 70, v.p.y + 70);
+        });
         // scenery
-        R.props.forEach((p) => o.push(chProp(p)));
+        props.forEach((p) => o.push(chProp(p)));
         return chArt.ready(o);
       }
       // The parts of a region that can be touched or that carry words: signs, gates, places, bosses, gateways.
@@ -17944,6 +18300,8 @@
       });
       document.getElementById('ch-map-shop').addEventListener('click', chShowShop);
       document.getElementById('ch-map-back').addEventListener('click', () => onSetupBack());
+
+      chWarmUp();
 
       function viewDepth() {
         if (!el.challengeScreen.hidden || !el.stepChShop.hidden) return 2;

@@ -18,3 +18,4 @@ With [Playwright](https://playwright.dev) installed:
     node tests/sentences.js # the sentence library: agreement, vocabulary, accepted answers; add a file name to list them all
     node tests/directions.js  # Spanish to English and English to Spanish
     node tests/map.js       # world map: overview, zoom limits, double tap, dragging
+    node tests/lands.js     # every area has its own country and landmarks; add a folder for pictures

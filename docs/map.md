@@ -51,3 +51,33 @@ The same picture as WebP files would be about 0.5 MB for the overview and 5.6 MB
 to download and keep for offline use. They could not show progress (walked roads, open side paths) or the land
 discovered so far, and would have to be made again after each change. Painted on the device, the pictures cost no
 download, fit every screen exactly, and take about a quarter of a second to appear the first time.
+
+## Adventure overhaul: lands with their own country
+
+The graph of lessons (`CH_WORLD_DEFS`) decides what is open and what follows what. `chAtlas` only works out where that
+graph lies: a way in, two forks with two roads and a shortcut each, side trips to whichever side has room, and the boss
+where everything meets. It always climbs northward.
+
+`CH_LANDS` says what each of the three areas of a world looks like: colours of the ground, small and large scenery and how
+dense it is, a stream (water, lava or a railway), other country along one road of a fork, landmarks and where they stand,
+and the building behind the boss, through whose gate the road runs on. At sea (`sea: true`) the land is only a strip along
+the roads and round the places, so the roads between the islands are boardwalks and the shortcut a row of stones.
+
+All of it is painted onto the same image tiles as before, so it costs nothing while the map moves. Measured together on a
+test phone (3x screen, processor four times slower), everything open:
+
+| ms | Before the new lands | With them |
+|---|---|---|
+| Zooming out, a frame | 27 | 24 |
+| Zooming in, a frame | 34 | 28 |
+| Moving, normal view, a frame | 19 | 15 |
+| Moving, overview, a frame | 20 | 17 |
+| Opening the map, new player | 981 | 301 |
+| Opening it again | 39 | 24 |
+
+(The test machine was about twice as slow that day as for the tables above, so compare only within one table.)
+Opening got faster because scenery is worked out only for the worlds that can be seen, road points are looked up by height,
+and the map is prepared piece by piece while the main menu is open. Tile memory: 47 to 66 MB on phones, 95 MB on a large
+desktop window.
+
+To look at all lands: `node tests/lands.js some-folder`.
