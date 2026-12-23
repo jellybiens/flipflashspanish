@@ -70,3 +70,10 @@
 - Regions are drawn the first time they come into view.
 - Back: challenge -> map -> exit question -> menu. The shop returns to the exact same view.
 - Service worker cache flashcards-v11.
+
+## World bosses open the way, and discovery (map update stage 3)
+- A world now opens when the boss of the world before it is beaten. Regional and roaming bosses stay optional and never block anything.
+- Saved data version 4: worlds that were open under the old rule (lessons finished, boss not beaten) stay open.
+- Undiscovered land is under mist. The next region shows its gateway, first signpost and first two lessons, then fades; beyond that there are only outlines. The camera stops there too.
+- Beating a world boss opens the gateway, rolls the mist back and moves on to the first lesson beyond it.
+- Service worker cache flashcards-v12.

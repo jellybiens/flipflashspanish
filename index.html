@@ -3512,6 +3512,12 @@
       .ch-gateway { cursor: pointer; outline: none; }
       .ch-gateway-icon { font-size: 34px; }
       .ch-gateway.is-selected circle, .ch-gateway:focus-visible circle { stroke: #1f3f9c; stroke-width: 11; }
+      .ch-mist, .ch-shores { pointer-events: none; }
+      .ch-outline { filter: brightness(0) invert(0.35) sepia(0.35) hue-rotate(170deg); opacity: 0.16; }
+      .ch-drift { animation: ch-drift 26s ease-in-out infinite alternate; }
+      .ch-drift-1 { animation-duration: 34s; animation-direction: alternate-reverse; }
+      .ch-drift-2 { animation-duration: 42s; }
+      @keyframes ch-drift { from { transform: translateX(-70px); } to { transform: translateX(70px); } }
       /* zoomed out: names of lands instead of names of lessons */
       .ch-region-name { display: none; pointer-events: none; }
       .is-far .ch-region-name { display: block; }
@@ -3521,7 +3527,7 @@
       .is-far .ch-node-label, .is-far .ch-arrow, .is-far .ch-here, .is-far .ch-sign text { display: none; }
       .is-tiny .ch-small, .is-tiny .ch-node, .is-tiny .ch-lane, .is-tiny .ch-gate, .is-tiny .ch-sign { display: none; }
       @media (prefers-reduced-motion: reduce) {
-        .ch-sheet, .ch-roamer-bob { animation: none; }
+        .ch-sheet, .ch-roamer-bob, .ch-drift { animation: none; }
         .is-next .ch-node-pulse { animation: none; opacity: 0.8; }
       }
 
@@ -13045,11 +13051,10 @@
         keyEarned: ['Key earned', 'Llave ganada'],
         keyOpens: [(list) => `Opens: ${list}.`, (list) => `Abre: ${list}.`],
         keyNote: ['Keys are earned by finishing groups. They are permanent and cannot be bought.', 'Las llaves se ganan completando grupos. Son permanentes y no se pueden comprar.'],
-        miniBossWhy: ['Halfway through this world. It tests the required lessons so far.', 'A mitad de este mundo. Evalúa las lecciones obligatorias hasta aquí.'],
-        worldBossWhy: ['Mixes every required lesson of this world.', 'Mezcla todas las lecciones obligatorias de este mundo.'],
+        miniBossWhy: ['Tests the required lessons so far. Beat it before the world boss.', 'Evalúa las lecciones obligatorias hasta aquí. Véncelo antes del jefe del mundo.'],
+        worldBossWhy: ['Mixes every required lesson of this world. Beat it to open the way into the next one.', 'Mezcla todas las lecciones obligatorias de este mundo. Véncelo para abrir el camino al siguiente.'],
         miniBossNeeds: ['Finish the required lessons before it.', 'Completa las lecciones obligatorias anteriores.'],
         worldBossNeeds: ['Finish every required lesson here and beat the checkpoint boss, if there is one.', 'Completa todas las lecciones obligatorias y vence al jefe de control, si lo hay.'],
-        worldBossKeys: ['Bosses give coins and XP. They never give keys and never unlock groups.', 'Los jefes dan monedas y XP. Nunca dan llaves ni desbloquean grupos.'],
         gateLocked: ['Gate locked', 'Puerta cerrada'],
         gateOpen: ['Gate open', 'Puerta abierta'],
         startHere: ['Start here', 'Empieza aquí'],
@@ -13066,10 +13071,9 @@
         bossWhyCross: [(g, n) => `It appeared because you completed Group ${g} in ${n} extra tenses. It mixes every tense you have finished for that group.`, (g, n) => `Ha aparecido porque completaste el grupo ${g} en ${n} tiempos extra. Mezcla todos los tiempos que has terminado de ese grupo.`],
         bossVerbs: ['Verbs tested', 'Verbos evaluados'],
         bossTenses: ['Tenses included', 'Tiempos incluidos'],
-        bossNever: ['Bosses are optional. You never need to beat one to keep progressing.', 'Los jefes son opcionales. Nunca necesitas vencer a uno para seguir avanzando.'],
         noEncounters: ['No encounters yet. Finish five verb groups for a regional boss, or three tenses for a roaming boss.', 'Aún no hay encuentros. Completa cinco grupos de verbos para un jefe regional, o tres tiempos para un jefe errante.'],
         group: ['Group', 'Grupo'],
-        needWorld: [(n) => `Finish the required lessons in ${n}.`, (n) => `Completa las lecciones obligatorias de ${n}.`],
+        needWorld: [(n) => `Defeat the world boss of ${n}.`, (n) => `Vence al jefe del mundo de ${n}.`],
         worldOpened: [(n) => `New world open: ${n}!`, (n) => `¡Nuevo mundo abierto: ${n}!`],
         cls_irregular: ['Irregular verb', 'Verbo irregular'],
         cls_stem: ['Stem change', 'Cambio de raíz'],
@@ -13092,7 +13096,7 @@
         roamingWhy: ['Mixes the tenses you have finished. It moves around as you play.', 'Mezcla los tiempos que has terminado. Se mueve mientras juegas.'],
         regionalNeeds: [(a, b) => `Finish verb groups ${a} to ${b}.`, (a, b) => `Completa los grupos de verbos ${a} a ${b}.`],
         optionalBoss: ['Optional', 'Opcional'],
-        neededForWorld: ['Needed for "World complete"', 'Necesario para "Mundo completado"'],
+        neededForWorld: ['Opens the way ahead', 'Abre el camino'],
         exitTitle: ['Are you sure you want to exit Adventure Mode?', '¿Seguro que quieres salir del modo Aventura?'],
         exitStay: ['Continue Adventure', 'Seguir la aventura'],
         exitLeave: ['Exit Adventure', 'Salir de la aventura'],
@@ -14036,7 +14040,7 @@
       // ---- Saved Challenge data (own key, versioned; never touches Flashcards data) ----
       const CH_STORE = 'spanish-flashcards:challenge';
       const CH_BACKUP = 'spanish-flashcards:challenge-backup-v2';
-      const CH_VERSION = 3;
+      const CH_VERSION = 4;
       const CH_SESSION_MAX = 20;
       const CH_LEVEL_SIZE = 4;
       function chLoad() {
@@ -14088,6 +14092,9 @@
         Object.keys(data.decks).forEach((d) => {
           if (data.decks[d] && typeof data.decks[d] === 'object') delete data.decks[d].stars;
         });
+        // 3 -> 4: a world now opens when the boss before it is beaten, not when the lessons are done.
+        // Worlds that were already open stay open (worked out in chKeepOpenWorlds, once lessons exist).
+        if (!(data.version >= 4)) data.keepOpen = true;
         data.version = CH_VERSION;
         return data;
       }
@@ -14321,7 +14328,13 @@
       const chKeyEarned = (key) => CH_PROG.keys[key].earnedBy.every(chLessonDone);
       function chWorldOpen(w) {
         if (w.n === 1 || (chData.openToGroup | 0) >= w.from) return true;
-        return chWorlds()[w.n - 2].route.every(chLessonDone);
+        return chBossDone(`wb3:${chWorlds()[w.n - 2].id}`);
+      }
+      function chKeepOpenWorlds() {
+        if (!chData.keepOpen) return;
+        delete chData.keepOpen;
+        const ws = chWorlds();
+        for (let i = 1; i < ws.length && ws[i - 1].route.every(chLessonDone); i++) chData.openToGroup = Math.max(chData.openToGroup | 0, ws[i].from);
       }
       // What a lesson needs, as data.
       function chLessonNeeds(l) {
@@ -14448,7 +14461,7 @@
         l.kind === 'vocab' ? (l.tenses[0] === 'inf' ? CH_PROG.groupSize : 15) : l.kind === 'throwback' ? CH_ECON.questions.throwback : Math.min(l.kind === 'time' ? CH_ECON.questions.time : CH_ECON.questions.lesson, chLessonIds(l).length);
       const chLessonMode = (l) => (l.kind === 'time' || CH_IMMEDIATE.includes(l.id) ? 'immediate' : 'build');
 
-      // ---- Bosses. Four kinds; none of them gives keys or opens lessons. ----
+      // ---- Bosses. Four kinds; none gives keys. Only the world boss opens something: the way into the next world. ----
       const chBossDone = (id) => !!(chData.bosses[id] && chData.bosses[id].defeated);
       function chWorldInfo(w) {
         const done = (id) => chLessonDone(id);
@@ -14900,6 +14913,8 @@
         return chCurve(loop).slice(1, n + 1).map((s, i) => (i ? chSeg(s).replace(/^M[^C]*/, '') : chSeg(s))).join('') + 'Z';
       }
 
+      chKeepOpenWorlds();
+
       // ---- One continuous map. Every world is a region on the same coordinate system. ----
       // Positions are worked out from the lesson list; nothing here decides what is open or finished.
       // The journey starts at the bottom (y = 0) and climbs, so y gets smaller on the way.
@@ -15159,13 +15174,19 @@
       function chGoTo(p, opt) {
         chCentreOn(p, chHomeK(), Object.assign({ ay: 0.62, ms: chTripMs(chMiddle(), p) }, opt));
       }
-      // The last region the learner can see at all (as an index).
-      const chShownTo = () => chAtlas().regions.length - 1;
+      // Discovery: everything up to the furthest open world, plus the entrance of the one after it.
+      // Beyond that the land is under mist. Returns indexes into chAtlas().regions.
+      function chDiscovered() {
+        const all = chAtlas().regions;
+        const open = Math.max(...chWorlds().filter(chWorldOpen).map((w) => w.n - 1));
+        return { open, shown: Math.min(all.length - 1, open + 1) };
+      }
+      const CH_MIST = { from: 520, full: 1750 }; // how far past the gateway the mist begins and closes
       // Works out the state of everything once, then draws the land; regions fill in as they are seen.
       function renderChMap() {
         const A = chAtlas();
         const { order, lessons } = chCurriculum();
-        const S = { st: {}, bosses: {}, info: {}, shown: chShownTo() };
+        const S = { st: {}, bosses: {}, info: {}, ...chDiscovered() };
         order.forEach((id) => (S.st[id] = chLessonStatus(id)));
         chBosses().forEach((b) => (S.bosses[b.id] = b));
         chWorlds().forEach((w) => (S.info[w.id] = chWorldInfo(w)));
@@ -15180,7 +15201,8 @@
         chWorld.current = A.at[chWorld.currentId];
         A.regions.forEach((R) => R.exit && (chWorld.spots['to:' + A.regions[R.i + 1].id] = R.exit));
         chPlaceBosses(S);
-        const top = chTopOfView(S);
+        S.mist = S.open < A.regions.length - 1 ? A.regions[S.open].y0 : null; // the gateway the mist hangs behind
+        const top = S.mist === null ? A.top + 200 : S.mist - CH_MIST.full - 150;
         chWorld.bounds = { x0: A.x0 + 60, x1: A.x1 - 60, y0: top, y1: 40 };
         // Land colour runs through the whole journey as one gradient, blending around each gateway.
         const span = 1200 - A.top;
@@ -15194,7 +15216,7 @@
           A.regions.slice(0, S.shown + 1).reverse().map((R) => `<g data-region="${R.id}"></g>`).join('') +
           chShores() +
           chVeil(S) +
-          A.regions.slice(0, S.shown + 1).map((R) => `<g class="ch-region-name" transform="translate(${R.ox + 500} ${((R.stops[0].y + R.stops[R.stops.length - 1].y) / 2).toFixed(0)})"><g class="ch-region-scale"><text y="-4" text-anchor="middle" data-no-i18n>${R.theme.emoji} ${escapeHtml(chName(R.theme))}</text><text class="ch-region-sub" y="16" text-anchor="middle" data-no-i18n>${R.w ? `${S.info[R.id].requiredDone} / ${S.info[R.id].required}` : escapeHtml(chs('plannedLand'))}</text></g></g>`).join('');
+          A.regions.slice(0, S.shown + 1).map((R) => `<g class="ch-region-name" transform="translate(${R.ox + 500} ${(R.i > S.open ? R.stops[0].y - 330 : (R.stops[0].y + R.stops[R.stops.length - 1].y) / 2).toFixed(0)})"><g class="ch-region-scale"><text y="-4" text-anchor="middle" data-no-i18n>${R.theme.emoji} ${escapeHtml(chName(R.theme))}</text><text class="ch-region-sub" y="16" text-anchor="middle" data-no-i18n>${R.w ? `${S.info[R.id].requiredDone} / ${S.info[R.id].required}` : escapeHtml(chs('plannedLand'))}</text></g></g>`).join('');
         chBands = [];
         chWorld.drawn = {};
         chWorld.here = null;
@@ -15215,8 +15237,33 @@
         set('ch-map-back', `\u2190 ${chs('exitWord')}`, chs('exitLeave'));
         chMapEls.title.title = chs('journey');
       }
-      const chTopOfView = (S) => chAtlas().regions[S.shown].y0 + 200;
-      const chVeil = () => '';
+      // Mist over undiscovered land: it thickens past the next gateway, with clouds along its edge and
+      // the outlines of what lies further on.
+      function chVeil(S) {
+        if (S.mist === null) return '';
+        const A = chAtlas(), y0 = S.mist - CH_MIST.from, y1 = S.mist - CH_MIST.full, cx = A.regions[S.shown].ox + 500;
+        const cloud = (x, y, k, o) => `<g transform="translate(${chN(x)} ${chN(y)}) scale(${k.toFixed(2)})" opacity="${o}"><ellipse rx="150" ry="42"/><ellipse cx="-70" cy="-26" rx="78" ry="44"/><ellipse cx="30" cy="-44" rx="92" ry="56"/><ellipse cx="104" cy="-14" rx="66" ry="34"/></g>`;
+        const clouds = [0, 1, 2].map((lane) => {
+          const out = [];
+          for (let i = -8; i <= 8; i++) out.push(cloud(cx + i * 270 + chRnd('cl' + lane, i + 9) * 170, y0 + (y1 - y0) * (0.12 + lane * 0.27 + chRnd('cm' + lane, i + 9) * 0.16), 0.9 + chRnd('cn' + lane, i + 9) * 0.9, [0.55, 0.75, 0.95][lane]));
+          return `<g class="ch-drift ch-drift-${lane}">${out.join('')}</g>`;
+        });
+        const later = A.regions[Math.min(A.regions.length - 1, S.shown + 1)].theme;
+        const shapes = [-3, -2, -1, 0, 1, 2, 3].map((i) => chUse((i % 2 ? later : A.regions[S.shown].theme).big[(i + 4) % (i % 2 ? later : A.regions[S.shown].theme).big.length], cx + i * 330 + chRnd('sl', i + 4) * 120, y1 + 210 + chRnd('sm', i + 4) * 240, 1.7 + chRnd('sn', i + 4) * 0.9)).join('');
+        return `<defs><linearGradient id="chs-mist" gradientUnits="userSpaceOnUse" x1="0" y1="${chN(y0)}" x2="0" y2="${chN(y1)}"><stop offset="0" stop-color="#e4ecf1" stop-opacity="0"/><stop offset="0.45" stop-color="#e4ecf1" stop-opacity="0.6"/><stop offset="0.8" stop-color="#e4ecf1" stop-opacity="0.94"/><stop offset="1" stop-color="#e4ecf1"/></linearGradient></defs>` +
+          `<g class="ch-mist"><rect x="-40000" y="${chN(y1)}" width="81000" height="${chN(y0 - y1)}" fill="url(#chs-mist)"/><rect x="-40000" y="${A.top - 30000}" width="81000" height="${chN(y1 - A.top + 30001)}" fill="#e4ecf1"/><g class="ch-outline">${shapes}</g><g fill="#fff">${clouds.join('')}</g></g>`;
+      }
+      // When a new world opens, the mist rolls back from where it was.
+      let chMistAt = null;
+      function chLiftMist() {
+        const S = chWorld.state, was = chMistAt, m = chMapEls.world.querySelector('.ch-mist');
+        chMistAt = S.mist;
+        if (was === null || S.mist === null || S.mist >= was || !m || chReduced()) return;
+        m.style.transform = `translateY(${chN(was - S.mist)}px)`;
+        void m.getBoundingClientRect();
+        m.style.transition = 'transform 2.6s ease-in-out';
+        m.style.transform = '';
+      }
       // The land ends in mist on both sides, along an uneven edge that follows the journey.
       let chShoreCache = '';
       function chShores() {
@@ -15244,6 +15291,7 @@
         chMapEls.svg.classList.remove('is-arriving');
         void chMapEls.svg.getBoundingClientRect();
         if (!chReduced()) chMapEls.svg.classList.add('is-arriving');
+        chLiftMist();
         if (keep) return chApplyView();
         const start = from && chWorld.spots[from];
         if (!start) return chRecentre({ instant: true });
@@ -15403,15 +15451,17 @@
           o.push(chBossMark(b, chWorld.spots[b.id], b.kind === 'final' ? 66 : b.kind === 'mini' ? 46 : 40, S));
         });
         // the gateway out of this region
-        if (next) o.push(chGateway(next, R.exit, chGatewayOpen(next, S)));
+        if (next && chIsOpenLand(R, S)) o.push(chGateway(next, R.exit, chGatewayOpen(next, S)));
         const g = chMapEls.world.querySelector(`[data-region="${R.id}"]`);
         g.innerHTML = o.join('');
         chWorld.drawn[R.id] = true;
         g.querySelectorAll('.ch-band').forEach((n) => chBands.push({ el: n, y0: Number(n.dataset.y0), y1: Number(n.dataset.y1), on: true }));
       }
-      const chLessonShown = () => true;
-      const chAreaShown = () => true;
-      const chBossShown = () => true;
+      // In a world that is not open yet only the first two lessons can be made out.
+      const chIsOpenLand = (R, S) => R.i <= S.open;
+      const chLessonShown = (R, id, S) => chIsOpenLand(R, S) || R.w.route.indexOf(id) >= 0 && R.w.route.indexOf(id) < 2;
+      const chAreaShown = (R, a, S) => chIsOpenLand(R, S) || a.n === 1;
+      const chBossShown = (R, b, S) => chIsOpenLand(R, S);
       const chKeyHeld = (k) => chKeyEarned(k);
       const chGatewayOpen = (R, S) => !!R.w && S.info[R.id].unlocked;
 
