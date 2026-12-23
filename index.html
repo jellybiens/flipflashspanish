@@ -15175,7 +15175,7 @@
         const here = chRegionAt((top + bottom) / 2);
         if (chWorld.state && here && here.id !== chWorld.here) {
           chWorld.here = here.id;
-          chMapEls.title.textContent = `${here.theme.emoji} ${chName(here.theme)} \u25BE`;
+          chMapEls.title.textContent = `${here.theme.emoji} ${chName(here.theme)}\u00a0\u25BE`;
         }
       }
       // Moves a world point to a place on screen (ax, ay: 0..1), smoothly unless motion is reduced.
@@ -15205,7 +15205,7 @@
       }
       const chHomeK = () => Math.max(0.62, Math.min(1.05, chRect().width / 640));
       // Zooming out goes far enough to see all the land that has been discovered.
-      const chMinK = () => Math.max(0.018, Math.min(0.3, (chRect().height * 0.94) / (chWorld.bounds.y1 - chWorld.bounds.y0 + 700)));
+      const chMinK = () => Math.max(0.018, Math.min(0.3, (chRect().height * 0.84) / (chWorld.bounds.y1 - chWorld.bounds.y0 + 700)));
       function chZoomAt(cx, cy, factor) {
         cancelAnimationFrame(chWorld.anim);
         const nk = Math.min(2.2, Math.max(chMinK(), chMapView.k * factor));
@@ -15653,7 +15653,7 @@
         sh.style.left = sh.style.top = '';
         if (!chPanelSpot) return;
         if (!wide) return chCentreOn(chPanelSpot, Math.min(k, 1.3), { ay: Math.max(0.24, (r.height - sh.offsetHeight) / 2 / r.height + 0.04) });
-        const w = sh.offsetWidth, h = sh.offsetHeight, gap = 75 * k;
+        const w = sh.offsetWidth, h = sh.offsetHeight, gap = (chPanelSpot.type === 'pass' ? 135 : 75) * k; // gateways are wider than lessons
         const ax = Math.min(0.4, (r.width - 14 - w - gap) / r.width);
         chCentreOn(chPanelSpot, k, { ax, ay: 0.5 });
         // the camera stops at the edge of the land, so work out where the place really ends up

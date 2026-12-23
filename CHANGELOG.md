@@ -84,3 +84,9 @@
 - Results in Developer Mode say that the run was a test.
 - Tests: storage compared byte for byte before, during and after lessons, all boss kinds, word categories, shop purchases, a reload and repeated switching.
 - Service worker cache flashcards-v13.
+
+## Integration checks (map update stage 5)
+- Panel keeps clear of gateways; the whole land fits below the bar when zoomed right out.
+- Tests: unlock order of all lessons and bosses, 35,979 questions, Back order with browser history, pinch, 320x568 / 390x800 / 740x360 / 1280x800, Spanish, all themes, reduced motion, offline reload, Flashcards menus, panning with the processor slowed four times.
+- Service worker cache flashcards-v14.
+- Commits: rename `2782661`, stages 1-2 `89ecab1`, stage 3 `cebc03d`, stage 4 `4c0ac04`, all pushed to `origin/main`.
