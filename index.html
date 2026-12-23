@@ -10811,7 +10811,6 @@
 
         if (!finished.moved) {
           activeSlot().root.style.transform = '';
-          if (!state.busy) buzz('tap');
           flipCard();
           return;
         }
@@ -10856,7 +10855,7 @@
       function throwCard(direction) {
         if (state.busy) return;
         state.busy = true;
-        buzz('swipe');
+        Haptics.confirm();
         const cardEl = activeSlot().root;
 
         // Left = needs more practice, right = confident. Recorded once per
@@ -10960,7 +10959,6 @@
       // =========================================================================
 
       function showCompletion() {
-        buzz('win');
         const confidentCount = state.confident.length;
         const practiceCount = state.inconfident.length;
         const total = confidentCount + practiceCount;
@@ -11091,32 +11089,30 @@
       }
 
       // ---- Haptic feedback ----
-      // Every buzz in the app goes through here. A new buzz replaces one still running, so the light tap of a
-      // button gives way to the result it leads to. Does nothing when switched off or where it isn't supported.
-      const BUZZ = {
-        tap: 15,
-        swipe: 25,
-        good: [15, 60, 30],
-        bad: [50, 60, 50],
-        cheer: [20, 50, 20, 50, 45],
-        win: [30, 70, 30, 70, 90],
-        lose: 140,
-      };
-      const canBuzz = typeof navigator.vibrate === 'function';
-      function buzz(kind) {
-        if (!canBuzz || !settings.haptics) return;
-        try {
-          navigator.vibrate(BUZZ[kind]);
-        } catch (error) {}
-      }
-      // One light tap for every button, option and switch.
-      document.addEventListener(
-        'click',
-        (event) => {
-          if (event.isTrusted && event.target.closest('button, summary, input[type="checkbox"], [role="radio"], [role="option"]:not([aria-disabled="true"])')) buzz('tap');
-        },
-        true,
-      );
+      // The only place that drives the motor. Buttons, menus and screens stay silent: a buzz marks something
+      // that happened, once, and the rarer it is the stronger it feels. docs/haptics.md lists every use.
+      const Haptics = (() => {
+        const supported = typeof navigator.vibrate === 'function';
+        const play = (pattern) => () => {
+          if (!supported || !settings.haptics) return;
+          try {
+            navigator.vibrate(pattern);
+          } catch (error) {} // feedback must never get in the way of the game
+        };
+        return {
+          supported,
+          // light
+          select: play(12), // a word chosen, taken back or moved
+          confirm: play(20), // a card swiped, an item bought or used
+          // medium
+          success: play([15, 50, 25]), // a right answer
+          error: play(35), // refused, nothing lost
+          warning: play(70), // a heart lost, or out of time
+          // strong
+          complete: play([25, 60, 55]), // a lesson finished
+          celebrate: play([35, 60, 35, 60, 90]), // a boss beaten (and the world it opens) or a key earned
+        };
+      })();
 
       function currentScheme() {
         const dark = settings.mode === 'dark' || (settings.mode === 'system' && darkQuery && darkQuery.matches);
@@ -12512,8 +12508,8 @@
         setRadio(document.getElementById('opt-theme'), value);
       });
       const hapticSwitch = document.getElementById('haptic-switch');
-      hapticSwitch.setAttribute('aria-checked', String(canBuzz && settings.haptics));
-      if (!canBuzz) {
+      hapticSwitch.setAttribute('aria-checked', String(Haptics.supported && settings.haptics));
+      if (!Haptics.supported) {
         hapticSwitch.disabled = true;
         document.getElementById('haptic-sub').textContent = 'This device or browser cannot vibrate.';
       }
@@ -12521,8 +12517,7 @@
         settings.haptics = !settings.haptics;
         saveSettings();
         hapticSwitch.setAttribute('aria-checked', String(settings.haptics));
-        if (settings.haptics) buzz('good'); // a sample of what was switched on
-        else navigator.vibrate(0);
+        Haptics.success(); // a sample when switched on; silent when switched off
       });
       document.getElementById('clear-scores').addEventListener('click', onClearScores);
       cv.rows.addEventListener('click', (e) => {
@@ -13527,7 +13522,10 @@
         chRenderTiles();
         chFeedbackFor(res);
         chRenderHud();
-        buzz(res.milestone ? 'cheer' : res.correct ? 'good' : 'bad');
+        // one buzz for the whole result; "late" lost its heart earlier, when the wrong word was tapped
+        if (res.correct) Haptics.success();
+        else if (res.late) Haptics.select();
+        else Haptics.warning();
         if (res.milestone) chCelebrate(res.milestone);
         if (!res.correct && !res.late) chTip('tipLives');
         else if (s.done.size === 3) chTip('tipProgress');
@@ -13549,7 +13547,7 @@
         const res = CH.place(s, id);
         if (!res) return;
         if (res.miss) {
-          buzz('bad');
+          Haptics.warning();
           chRenderHud();
           chEl.feedback.textContent = chs('notThat');
           chEl.feedback.className = 'ch-feedback is-bad';
@@ -13568,12 +13566,14 @@
           return;
         }
         if (res.complete) return chAfterResult(res.result);
+        Haptics.select();
         chEl.feedback.textContent = '';
         chRenderTiles();
         chRenderHud();
       }
       // After taking back or moving a tile.
       function chEdited() {
+        Haptics.select();
         chEl.feedback.textContent = '';
         chRenderTiles();
       }
@@ -13600,7 +13600,7 @@
         }
         if (!ok) return;
         chConsume(id);
-        buzz('good');
+        Haptics.confirm();
         const it = CH_ECON.items[id];
         chEl.feedback.textContent = chs('used', settings.lang === 'es' ? it.es : it.en);
         chEl.feedback.className = 'ch-feedback is-good';
@@ -13661,13 +13661,15 @@
         const boss = chBoss();
         const won = s.status === 'won';
         const timeout = s.status === 'timeout';
-        buzz(won ? 'win' : 'lose');
         const pct = s.total ? Math.round((s.done.size / s.total) * 100) : 100;
         const elapsed = Math.round((Date.now() - chState.startedAt) / 1000);
         const timed = chTimed();
         const left = timed ? Math.max(0, Math.round((chState.deadline - Date.now()) / 1000)) : 0;
         if (meta.onFinish) meta.onFinish(s, won, { timeout, secondsLeft: left, secondsTaken: elapsed }); // saves progress before the summary reads it
         const r = meta.result || {};
+        // Out of hearts stays silent here: the last wrong answer has just buzzed.
+        if (won) (boss || (r.keys && r.keys.length) ? Haptics.celebrate : Haptics.complete)();
+        else if (timeout) Haptics.warning();
         const line = (label, value) => `<p class="ch-reward"><span>${label}</span><strong>${value}</strong></p>`;
         const rewards = [];
         if (r.xp) rewards.push(line(chs('xpEarned'), `+${r.xp}`));
@@ -13764,10 +13766,7 @@
             const r = b.getBoundingClientRect();
             return r.bottom < e.clientY || (r.top <= e.clientY && r.left + r.width / 2 < e.clientX);
           }).length;
-          if (CH.move(chState.session, id, to)) {
-            buzz('tap');
-            return chEdited();
-          }
+          if (CH.move(chState.session, id, to)) return chEdited();
         }
         chRenderTiles();
       };
@@ -15782,10 +15781,8 @@
           if (wasTap) {
             const t = document.elementFromPoint(e.clientX, e.clientY);
             const hit = t && t.closest && t.closest(CH_HITS);
-            if (hit) {
-              buzz('tap');
-              chMapSelect(hit);
-            } else if (!chMapEls.sheet.hidden) chClosePanel();
+            if (hit) chMapSelect(hit);
+            else if (!chMapEls.sheet.hidden) chClosePanel();
             else if (chMapView.k < CH_MAP.far) {
               // zoomed far out: a tap goes down to that part of the land
               const r = vp.getBoundingClientRect();
@@ -16045,7 +16042,7 @@
         if (!b || b.disabled) return;
         const it = CH_ECON.items[b.dataset.buy];
         const bought = chBuy(b.dataset.buy);
-        buzz(bought ? 'good' : 'bad');
+        (bought ? Haptics.confirm : Haptics.error)();
         chShopMsg = bought ? chs('bought', settings.lang === 'es' ? it.es : it.en) : chs('cantAfford');
         renderChShop();
       });

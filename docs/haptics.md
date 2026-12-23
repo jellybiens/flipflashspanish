@@ -1,5 +1,24 @@
 # Haptic feedback
 
+A buzz marks something that happened, once. Menus, buttons, screens, scrolling and the map stay silent.
+When in doubt, leave it out. Everything goes through `Haptics` in `index.html`, which does nothing when the
+switch in Options is off or the device cannot vibrate. Haptics never carry information that isn't also on screen.
+
+| Call | Strength | Pattern (ms) | When |
+|---|---|---|---|
+| `select` | light | 12 | A word chosen, taken back or moved |
+| `confirm` | light | 20 | A flashcard swiped, an item bought or used |
+| `success` | medium | 15, 50, 25 | A right answer, with or without a streak |
+| `error` | medium | 35 | A purchase refused |
+| `warning` | medium | 70 | A wrong answer (always a heart), or out of time |
+| `complete` | strong | 25, 60, 55 | A lesson finished |
+| `celebrate` | strong | 35, 60, 35, 60, 90 | A boss beaten (with the world it opens), or a key earned |
+
+- Check has no buzz of its own: the result gives it.
+- The last right answer gives `success`; the summary, about a second later, gives `complete` or `celebrate`.
+- Out of hearts: only the last wrong answer buzzes, not the summary.
+- `node tests/haptics.js` plays all of this through, with haptics on and off.
+
 ## Audit before the refinement (23 December 2026)
 
 Every buzz went through `buzz(kind)` and respected the switch in Options. What set them off:

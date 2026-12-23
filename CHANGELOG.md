@@ -136,3 +136,4 @@
 
 ## Haptic refinement
 - Stage 1, audit: every trigger, what causes it and what should happen to it, in `docs/haptics.md`. No change to the app.
+- Stage 2, refine: the listener that buzzed on every button is gone, so menus, options, screens, the map, the shop and turning a flashcard are silent. One `Haptics` object with seven short patterns in three strengths replaces `buzz()`. One buzz per result: Check no longer adds a tap, a streak does not add a second buzz, and running out of hearts buzzes once. Bosses and keys feel stronger than a lesson. Backspace and the arrow keys now count as moving a word. Service worker cache flashcards-v20.
