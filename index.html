@@ -11270,7 +11270,7 @@
         };
         const buffers = {};
         let ctx = null, playing = null;
-        const start = (name) => {
+        const start = (name, level) => {
           if (!buffers[name]) {
             const data = samples(name);
             buffers[name] = ctx.createBuffer(1, data.length, RATE);
@@ -11279,27 +11279,34 @@
           if (playing) playing.stop(); // a new result cuts off the last one
           playing = ctx.createBufferSource();
           playing.buffer = buffers[name];
+          playing.playbackRate.value = Math.pow(2, level / 12); // the same sound, a semitone higher per level
           playing.connect(ctx.destination);
           playing.start();
         };
-        const play = (name) => {
+        const play = (name, level = 0) => {
           if (!settings.sounds) return;
           try {
             if (!ctx) {
               if (navigator.audioSession) navigator.audioSession.type = 'ambient'; // iPhone: mix with music, obey the silent switch
               ctx = new (window.AudioContext || window.webkitAudioContext)();
             }
-            if (ctx.state === 'running') return start(name);
+            if (ctx.state === 'running') return start(name, level);
             const asked = Date.now();
             // the phone put audio to sleep: wake it, but never play a result long after it happened
-            ctx.resume().then(() => settings.sounds && Date.now() - asked < 400 && start(name)).catch(() => {});
+            ctx.resume().then(() => settings.sounds && Date.now() - asked < 400 && start(name, level)).catch(() => {});
           } catch (error) {} // sound must never get in the way of the game
         };
         return {
           samples,
+          // Pitch follows the streak: answers 1 to 5 in a row are level 0, 6 to 10 level 1, and so on. Every
+          // fifth is a fanfare at its level. A wrong answer empties the streak, so it starts again at the bottom.
+          correct(streak) {
+            const level = Math.min(4, Math.floor((Math.max(1, streak) - 1) / 5));
+            if (streak && streak % 5 === 0) play('streak' + Math.min(streak, 15), level); // 20 repeats the grandest, higher
+            else play('right', level);
+          },
           right: () => play('right'),
           wrong: () => play('wrong'),
-          streak: (n) => play('streak' + Math.min(n, 15)), // 5, 10 or 15 in a row
           lesson: () => play('lesson'), // in place of the last answer's sound
           // Works the sounds out one at a time while a lesson opens, so the first one isn't late.
           prepare() {
@@ -13829,8 +13836,7 @@
         if (res.correct) {
           Haptics.success();
           if (s.status === 'won') Sounds.lesson(); // the last answer: only the fanfare, and it plays on into the summary
-          else if (res.milestone) Sounds.streak(res.milestone);
-          else Sounds.right();
+          else Sounds.correct(s.streak);
         } else if (res.late) Haptics.select();
         else {
           Haptics.warning();

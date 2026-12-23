@@ -14,9 +14,10 @@ const shots = process.argv[2];
     p.on('pageerror', (e) => errs.push(e.message));
     await p.addInitScript((a) => {
       window.heard = [];
+      window.pitch = [];
       if (!a) return void (window.AudioContext = window.webkitAudioContext = undefined);
       const start = AudioBufferSourceNode.prototype.start;
-      AudioBufferSourceNode.prototype.start = function (at) { heard.push({ 19812: 'right', 13651: 'wrong', 23337: 'streak5', 40829: 'streak10', 58790: 'streak15', 95918: 'lesson' }[this.buffer.length] || '?'); return start.call(this, at); };
+      AudioBufferSourceNode.prototype.start = function (at) { heard.push({ 19812: 'right', 13651: 'wrong', 23337: 'streak5', 40829: 'streak10', 58790: 'streak15', 95918: 'lesson' }[this.buffer.length] || '?'); pitch.push(Math.round(12 * Math.log2(this.playbackRate.value) * 100) / 100); return start.call(this, at); };
     }, audio);
     await p.goto(URL);
     await p.evaluate(() => ['tipAnswer', 'tipImmediate', 'tipLives', 'tipProgress', 'tipStreak', 'tipGroups'].forEach((k) => (chData.tips[k] = true)));
@@ -38,6 +39,26 @@ const shots = process.argv[2];
   await p.waitForFunction(() => !chState.locked); await put(true); await p.locator('#ch-check').tap(); await is('a right answer', 'right');
   for (const n of [5, 10, 15]) { await p.waitForFunction(() => !chState.locked); await p.evaluate((k) => { chState.session.streak = k - 1; }, n); await put(true); await p.locator('#ch-check').tap(); await is(`${n} in a row, one sound`, 'streak' + n); }
   await p.waitForFunction(() => !chState.locked); await put(true); await p.locator('#ch-check').tap(); await is('the next right answer', 'right');
+  // whole lessons of twenty through the real screen, in both answer modes: perfect, and with a mistake after three
+  for (const mode of ['build', 'immediate']) for (const slip of [0, 3]) {
+    await p.evaluate((m) => { chSetDev(true); for (const k in CH.FEEDBACK_MS) CH.FEEDBACK_MS[k] = 1; chStart(chOpenLesson('pres-irr')); const s = chState.session; s.answerMode = m; s.q.answerMode = m; chRenderTiles(); heard.length = pitch.length = 0; }, mode);
+    const answer = (right) => p.evaluate(async (r) => {
+      while (chState.locked) await new Promise((f) => setTimeout(f, 5));
+      const q = chState.session.q, take = (w) => { const t = q.tiles.find((x) => x.text === w && !q.built.includes(x.id)); chPickTile(t.id); };
+      if (!r) { chPickTile(q.tiles.find((x) => !x.correct).id); if (q.answerMode !== 'immediate') return chCheck(); }
+      q.accepted[0].forEach(take); if (q.answerMode !== 'immediate') chCheck();
+    }, right);
+    for (let i = 0; i < 20; i++) { if (slip && i === slip) await answer(false); await answer(true); }
+    const h = await p.evaluate(() => heard.map((n, i) => n + pitch[i]));
+    const R = (n, l) => Array(n).fill('right' + l), climb = [...R(4, 0), 'streak50', ...R(4, 1), 'streak101', ...R(4, 2), 'streak152', ...R(4, 3)];
+    const want = [...(slip ? [...R(slip, 0), 'wrong0', ...climb.slice(0, 16)] : climb), 'lesson0'];
+    ok(`${mode}, ${slip ? 'a mistake after three starts it again' : 'twenty in a row'}: four answers, fanfare, a semitone higher each time`, h.join() === want.join(), h);
+  }
+  // the second streak reaches its first fanfare at the original pitch, and lessons don't share streaks
+  await p.evaluate(() => { heard.length = pitch.length = 0; [1, 2, 3, 4, 5, 6, 10, 11, 15, 16, 20].forEach((n) => Sounds.correct(n)); });
+  { const h = await p.evaluate(() => heard.map((n, i) => n + pitch[i]).join(' ')); ok('levels by streak', h === 'right0 right0 right0 right0 streak50 right1 streak101 right2 streak152 right3 streak153', h); }
+  await p.evaluate(() => { CH.FEEDBACK_MS.correct = 750; CH.FEEDBACK_MS.wrong = 2600; heard.length = pitch.length = 0; });
+  await lesson('build'); await put(true); await p.locator('#ch-check').tap(); await p.waitForTimeout(150); ok('a new lesson starts at the original pitch', await p.evaluate(() => heard.splice(0).join() === 'right' && pitch.splice(0).join() === '0'));
   const last = async (streak) => { await p.waitForFunction(() => !chState.locked); await p.evaluate((k) => { const s = chState.session; s.queue.splice(0, s.queue.length, s.q.id); s.streak = k; }, streak); await put(true); await p.locator('#ch-check').tap(); await p.waitForFunction(() => chEl.play.hidden); };
   await last(1); await is('the last answer: only the lesson fanfare', 'lesson', 1000);
   for (const n of [5, 15, 20]) { await lesson('build'); await last(n - 1); await is(`${n} in a row on the last answer: still only the lesson fanfare`, 'lesson', 1000); }
