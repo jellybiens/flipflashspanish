@@ -3527,11 +3527,19 @@
       .ch-map-step[hidden] { display: none; }
       body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
       #setup-screen:has(#step-ch-map:not([hidden])) { transform: none; animation: none; filter: none; }
-      .ch-map-vp { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+      .ch-map-vp { position: absolute; inset: 0; overflow: hidden; overflow: clip; /* never scrolled, not even by focus */ touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
       .ch-map-vp:active { cursor: grabbing; }
       .ch-map-scene { position: absolute; inset: 0; }
+      .ch-map-scene { background: #e4ecf1; }
+      .ch-map-art { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+      .ch-map-art canvas { position: absolute; }
+      .ch-map-art canvas[hidden] { display: none; }
       /* The world keeps its own coordinates and is moved and scaled as one piece. */
       #ch-map-svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; transform-origin: 0 0; }
+      .ch-map-veil { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
+      .ch-map-veil canvas, .ch-mist-fade, .ch-mist-full { position: absolute; }
+      .ch-mist-full { background: #e4ecf1; }
+      .ch-mist-fade { background: linear-gradient(to top, rgba(228, 236, 241, 0), rgba(228, 236, 241, 0.6) 45%, rgba(228, 236, 241, 0.94) 80%, #e4ecf1); }
       #ch-map-names { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; visibility: hidden; }
       #ch-map-names.is-far { visibility: visible; }
       .ch-map-ui { cursor: default; }
@@ -3574,11 +3582,6 @@
       .ch-map-scene.is-arriving { animation: ch-arrive 0.55s ease-out; }
       @keyframes ch-arrive { from { opacity: 0; transform: scale(1.12); } }
       /* roads and places */
-      .ch-walked { fill: none; stroke: #f0a92e; stroke-width: 14; stroke-linecap: round; }
-      .ch-arrow { fill: none; stroke: #6d5a35; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; pointer-events: none; }
-      .ch-arrow.is-done { stroke: #fff; opacity: 0.95; }
-      .ch-lane { fill: none; stroke: #6d5a35; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1 17; opacity: 0.6; }
-      .ch-lane.is-open { stroke: #fff; opacity: 1; }
       .ch-sign-n { font-size: 13px; font-weight: 700; fill: #7a5a2c; }
       .ch-sign-t { font-size: 20px; font-weight: 800; fill: #4c3614; }
       .ch-node, .ch-boss, .ch-gate, .ch-gateway { cursor: pointer; outline: none; }
@@ -3611,8 +3614,6 @@
       .ch-gateway { cursor: pointer; outline: none; }
       .ch-gateway-icon { font-size: 34px; }
       .ch-gateway.is-selected circle, .ch-gateway:focus-visible circle { stroke: #1f3f9c; stroke-width: 11; }
-      .ch-mist, .ch-shores { pointer-events: none; }
-      .ch-outline { filter: brightness(0) invert(0.35) sepia(0.35) hue-rotate(170deg); opacity: 0.16; }
       .ch-drift { animation: ch-drift 26s ease-in-out infinite alternate; }
       .ch-drift-1 { animation-duration: 34s; animation-direction: alternate-reverse; }
       .ch-drift-2 { animation-duration: 42s; }
@@ -3621,12 +3622,15 @@
       .ch-region-name { pointer-events: none; }
       .ch-region-name text { font-size: 17px; font-weight: 800; fill: #1f2a33; paint-order: stroke; stroke: rgba(255, 255, 255, 0.95); stroke-width: 5px; stroke-linejoin: round; }
       .ch-region-name .ch-region-sub { font-size: 13px; }
-      .is-far .ch-node-label, .is-far .ch-arrow, .is-far .ch-sign text { display: none; }
-      .is-far .ch-grow { transform: scale(var(--grow, 1)); }
+      .is-far .ch-node-label, .is-far .ch-sign text { display: none; }
+      [data-grow='1'] .ch-grow { transform: scale(1.25); }
+      [data-grow='2'] .ch-grow { transform: scale(1.5); }
+      [data-grow='3'] .ch-grow { transform: scale(1.75); }
+      [data-grow='4'] .ch-grow { transform: scale(2); }
       .ch-here-top .ch-here-in { transform: scale(0.62); }
       .is-far .ch-grow ~ .ch-here { display: none; }
       /* endless little movements are for close by; from the overview they can't be seen */
-      .is-far .ch-roamer-bob, .is-far .ch-node-pulse, .is-far .ch-drift { animation: none; }
+      .is-far .ch-roamer-bob, .is-far .ch-node-pulse { animation: none; }
       #ch-zoom-out.is-limit { opacity: 0.45; }
       @media (prefers-reduced-motion: reduce) {
         .ch-sheet, .ch-roamer-bob, .ch-drift { animation: none; }
@@ -3785,7 +3789,7 @@
 
         <div class="setup-step ch-map-step" id="step-ch-map" hidden>
           <div class="ch-map-vp" id="ch-map-vp">
-            <div class="ch-map-scene" id="ch-map-scene"><svg id="ch-map-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Adventure map"><g id="ch-map-world"></g></svg><svg id="ch-map-names" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div>
+            <div class="ch-map-scene" id="ch-map-scene"><div class="ch-map-art" id="ch-map-art" aria-hidden="true"></div><svg id="ch-map-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Adventure map"><g id="ch-map-world"></g></svg><div class="ch-map-veil" id="ch-map-veil" aria-hidden="true"></div><svg id="ch-map-names" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div>
             <div class="ch-map-ui ch-map-bar">
               <button type="button" id="ch-map-back" data-no-i18n></button>
               <button type="button" id="ch-map-title" data-no-i18n></button>
@@ -15597,8 +15601,8 @@
         return h >>> 0;
       };
       const chRnd = (s, i) => (chHash(s + ':' + i) % 10007) / 10007;
-      const chUse = (sym, x, y, k, flip) => `<use href="#chs-${sym}" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${flip ? '-' : ''}${k.toFixed(2)} ${k.toFixed(2)})"/>`;
-      const chDefs = (syms) => `<defs>${[...new Set(syms)].map((k) => `<g id="chs-${k}">${CH_SYMBOLS[k]}</g>`).join('')}</defs>`;
+      // A tree, a rock, a house: a symbol, where it stands, and the box it stays inside.
+      const chProp = ({ sym, x, y, k, flip }) => ({ sym, m: [flip ? -k : k, 0, 0, k, Math.round(x), Math.round(y)], x0: x - 130 * k, x1: x + 130 * k, y0: y - 200 * k, y1: y + 16 * k });
       // Smooth curve through points, as one piece per step so each piece can show its own state.
       function chCurve(pts) {
         const out = [];
@@ -15797,13 +15801,316 @@
         return out.sort((a, b) => a.y - b.y);
       }
 
+      // ---- The land as a picture ----
+      // Everything that is only there to be looked at (ground, rivers, roads, trees, shores) is written as
+      // simple SVG shapes, but drawn once onto image tiles instead of living in the page as thousands of
+      // elements. A worker paints the tiles, so the map never waits for them, and moving or zooming only
+      // moves finished pictures. Tiles exist in several sizes, each twice the last. The one just above the
+      // size on screen is used; the smallest covers the whole journey and shows until a sharper one is
+      // ready. Places, bosses, gates and signs stay real elements on top. Measurements: docs/map.md.
+
+      // The painter. It runs in the worker (and in the page where workers can't draw), so it may use
+      // nothing from outside itself.
+      function chPainter(newCanvas) {
+        let layers = [], symbols = {};
+        const paths = new WeakMap();
+        const cloud = new Path2D();
+        [[0, 0, 150, 42], [-70, -26, 78, 44], [30, -44, 92, 56], [104, -14, 66, 34]].forEach(([x, y, rx, ry]) => {
+          const o = new Path2D();
+          o.ellipse(x, y, rx, ry, 0, 0, 7);
+          cloud.addPath(o);
+        });
+        // a shape: { d, m, fill, stroke, w, cap, join, dash, a (opacity), line (of the stroke) }
+        const shape = (g, o) => {
+          let p = paths.get(o); // kept beside the shape, not in it: shapes are sent to the worker as plain data
+          if (!p) paths.set(o, (p = new Path2D(o.d)));
+          g.save();
+          if (o.m) g.transform(...o.m);
+          if (o.fill) {
+            g.globalAlpha = o.a;
+            g.fillStyle = o.fill;
+            g.fill(p);
+          }
+          if (o.stroke) {
+            g.globalAlpha = o.a * o.line;
+            g.strokeStyle = o.stroke;
+            g.lineWidth = o.w;
+            g.lineCap = o.cap;
+            g.lineJoin = o.join;
+            g.setLineDash(o.dash);
+            g.stroke(p);
+          }
+          g.restore();
+        };
+        const clouds = (g, list) => {
+          g.fillStyle = '#fff';
+          list.forEach(([x, y, k, a]) => {
+            g.save();
+            g.translate(x, y);
+            g.scale(k, k);
+            g.globalAlpha = a;
+            g.fill(cloud);
+            g.restore();
+          });
+        };
+        const item = (g, i) => {
+          if (!i.sym) return i.ops.forEach((o) => shape(g, o));
+          g.save();
+          g.transform(...i.m);
+          symbols[i.sym].forEach((o) => shape(g, o));
+          g.restore();
+        };
+        const layer = (g, l) => {
+          if (l.ground) {
+            const c = g.createLinearGradient(0, l.ground.from, 0, l.ground.to);
+            l.ground.stops.forEach(([at, colour]) => c.addColorStop(at, colour));
+            g.fillStyle = c;
+            g.fillRect(-4e4, l.ground.to - 3e4, 8e4, 6e4 + l.ground.from - l.ground.to);
+          } else if (l.bank) {
+            const { from, to } = l.bank, c = g.createLinearGradient(0, from, 0, to);
+            [[0, 0], [0.6, 0.85], [1, 1]].forEach(([at, a]) => c.addColorStop(at, `rgba(228, 236, 241, ${a})`));
+            g.fillStyle = c;
+            g.fillRect(-4e4, Math.min(from, to), 8e4, Math.abs(to - from));
+            g.fillStyle = '#e4ecf1';
+            g.fillRect(-4e4, to < from ? to - 3e4 : to - 0.5, 8e4, 3e4 + 0.5);
+            clouds(g, l.bank.clouds);
+          }
+        };
+        return {
+          set(w) {
+            layers = w.layers;
+            symbols = w.symbols;
+          },
+          items: (g, list) => list.forEach((i) => item(g, i)),
+          clouds,
+          // px: side of the tile. x, y: its corner in the world. s: px per unit
+          bake({ px, x, y, s }) {
+            const c = newCanvas(px), g = c.getContext('2d', { alpha: false }), u = px / s;
+            g.fillStyle = '#e4ecf1';
+            g.fillRect(0, 0, px, px);
+            g.setTransform(s, 0, 0, s, -x * s, -y * s);
+            for (const l of layers) {
+              if (l.y1 < y || l.y0 > y + u) continue;
+              if (l.items) for (const i of l.items) i.y1 >= y && i.y0 <= y + u && i.x1 >= x && i.x0 <= x + u && item(g, i);
+              else layer(g, l);
+            }
+            return c;
+          },
+        };
+      }
+
+      const chArt = (() => {
+        const TILE = 512; // px
+        const PAD = 1; // px of picture beyond each edge: neighbours overlap, so no seam shows at any zoom
+        const X0 = -2300, X1 = 3300; // the drawn width; beyond it is only cloud
+        const KEEP = 76; // sharp tiles kept at once, 1 MB each
+        const PER_FRAME = 2; // finished tiles taken in per frame
+        const here = chPainter((px) => Object.assign(document.createElement('canvas'), { width: px, height: px }));
+
+        // ---- From SVG text to shapes the painter knows ----
+        const num = (e, k, d = 0) => (e.hasAttribute(k) ? parseFloat(e.getAttribute(k)) : d);
+        const oval = (x, y, rx, ry) => `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0Z`;
+        const outline = {
+          path: (e) => e.getAttribute('d'),
+          circle: (e) => oval(num(e, 'cx'), num(e, 'cy'), num(e, 'r'), num(e, 'r')),
+          ellipse: (e) => oval(num(e, 'cx'), num(e, 'cy'), num(e, 'rx'), num(e, 'ry')),
+          rect(e) {
+            const x = num(e, 'x'), y = num(e, 'y'), w = num(e, 'width'), h = num(e, 'height'), q = Math.min(num(e, 'rx'), w / 2, h / 2);
+            return q ? `M${x + q} ${y}h${w - 2 * q}a${q} ${q} 0 0 1 ${q} ${q}v${h - 2 * q}a${q} ${q} 0 0 1 ${-q} ${q}h${2 * q - w}a${q} ${q} 0 0 1 ${-q} ${-q}v${2 * q - h}a${q} ${q} 0 0 1 ${q} ${-q}Z` : `M${x} ${y}h${w}v${h}h${-w}Z`;
+          },
+        };
+        const matrix = (t) => {
+          let m = new DOMMatrix();
+          t.replace(/(\w+)\(([^)]*)\)/g, (_, f, v) => {
+            const [a, b] = v.trim().split(/[\s,]+/).map(Number);
+            m = f === 'translate' ? m.translate(a, b || 0) : f === 'scale' ? m.scale(a, b === undefined ? a : b) : m.rotate(a);
+          });
+          return m;
+        };
+        // the few classes painted parts use
+        const line = (stroke, w, opacity, more) => Object.assign({ fill: 'none', stroke, 'stroke-width': w, 'stroke-linecap': 'round', opacity }, more);
+        const LOOK = {
+          'ch-walked': line('#f0a92e', 14, 1),
+          'ch-arrow': line('#6d5a35', 4, 0.55, { 'stroke-linejoin': 'round' }),
+          'ch-arrow is-done': line('#fff', 4, 0.95, { 'stroke-linejoin': 'round' }),
+          'ch-lane': line('#6d5a35', 9, 0.6, { 'stroke-dasharray': '1 17' }),
+          'ch-lane is-open': line('#fff', 9, 1, { 'stroke-dasharray': '1 17' }),
+        };
+        const shapes = (e, up, out) => {
+          const look = LOOK[e.getAttribute('class')] || {}, get = (k, d) => e.getAttribute(k) || look[k] || d;
+          const t = e.getAttribute('transform'), m = t ? (up || new DOMMatrix()).multiply(matrix(t)) : up;
+          if (e.localName === 'g') [...e.children].forEach((c) => shapes(c, m, out));
+          else {
+            const paint = (v) => (v && v !== 'none' ? v : '');
+            out.push({ d: outline[e.localName](e), m: m && [m.a, m.b, m.c, m.d, m.e, m.f], fill: paint(get('fill', '#000')), stroke: paint(get('stroke')), w: Number(get('stroke-width', 1)), cap: get('stroke-linecap', 'butt'), join: get('stroke-linejoin', 'miter'), dash: get('stroke-dasharray', '').split(/[\s,]+/).filter(Boolean).map(Number), a: Number(get('opacity', 1)), line: num(e, 'stroke-opacity', 1) });
+          }
+          return out;
+        };
+        // Many pieces are read in one go: a list of SVG texts gives a list of lists of shapes.
+        const read = (list) => [...new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${list.map((svg) => `<g>${svg}</g>`).join('')}</svg>`, 'image/svg+xml').documentElement.children].map((g) => shapes(g, null, []));
+        let symbols = null;
+        const allSymbols = () => {
+          if (!symbols) {
+            const names = Object.keys(CH_SYMBOLS), ops = read(names.map((k) => CH_SYMBOLS[k]));
+            symbols = Object.fromEntries(names.map((k, i) => [k, ops[i]]));
+          }
+          return symbols;
+        };
+
+        // ---- The worker ----
+        let worker = null, busy = 0, version = 0;
+        try {
+          if (window.Worker && window.OffscreenCanvas && window.ImageBitmapRenderingContext && new OffscreenCanvas(1, 1).getContext('2d')) {
+            const code = `const p=(${chPainter})((px)=>new OffscreenCanvas(px,px));onmessage=(e)=>{const d=e.data;if(d.world)return p.set(d.world);const b=p.bake(d.tile).transferToImageBitmap();postMessage({key:d.key,version:d.version,b},[b])};`;
+            worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
+            worker.onmessage = ({ data }) => {
+              busy--;
+              if (data.version === version) arrived.push(data);
+              else data.b.close();
+              soon();
+            };
+            // blocked or broken: paint in the page instead
+            worker.onerror = () => {
+              worker = null;
+              busy = 0;
+              asked.clear();
+              arrived.length = 0;
+              soon();
+            };
+          }
+        } catch (error) {
+          worker = null;
+        }
+
+        // ---- Tiles ----
+        let world = null, made = '', base = 0, reach = [0, 0], clock = 0, due = 0, floor = [], size = 1;
+        let sizeAt = 0; // when the view came to need this size
+        let lastK = 0, outAt = -1e9; // when it last zoomed out
+        const tiles = new Map(), asked = new Set(), arrived = [];
+        const id = (z, c, y) => `${z}:${c}:${y}`;
+        const span = (z) => TILE / (base * Math.pow(2, z)); // world units a tile covers
+        function add(key, c) {
+          const [z, col, row] = key.split(':').map(Number), u = span(z), pad = (PAD * u) / TILE;
+          c.style.cssText = `left:${X0 + col * u - pad}px;top:${row * u - pad}px;width:${u + 2 * pad}px;height:${u + 2 * pad}px;z-index:${z}`;
+          tiles.set(key, { c, z, used: clock });
+          chMapEls.art.appendChild(c);
+        }
+        const drop = (key) => {
+          tiles.get(key).c.remove();
+          tiles.delete(key);
+        };
+        function ask(key) {
+          const [z, col, row] = key.split(':').map(Number), u = span(z), pad = (PAD * u) / TILE;
+          const tile = { px: TILE + 2 * PAD, x: X0 + col * u - pad, y: row * u - pad, s: TILE / u };
+          if (!worker) return add(key, here.bake(tile));
+          asked.add(key);
+          busy++;
+          worker.postMessage({ key, version, tile });
+        }
+        // The tiles a view needs, nearest the middle first.
+        function needed(z, v, w, h) {
+          const u = span(z), last = Math.ceil((X1 - X0) / u) - 1, out = [];
+          const c0 = Math.max(0, Math.floor((-v.x / v.k - X0) / u)), c1 = Math.min(last, Math.floor(((w - v.x) / v.k - X0) / u));
+          const r0 = Math.floor(-v.y / v.k / u), r1 = Math.floor((h - v.y) / v.k / u), mc = (c0 + c1) / 2, mr = (r0 + r1) / 2;
+          for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) out.push([id(z, c, r), Math.hypot(c - mc, r - mr)]);
+          return out.sort((a, b) => a[1] - b[1]).map((t) => t[0]);
+        }
+        // Sizes follow the screen: size 1 is exactly the overview. All start again when its width changes.
+        function measure(d) {
+          const now = (chMinK() * d) / 2;
+          if (Math.abs(now - base) < 1e-6) return;
+          base = now;
+          version++;
+          asked.clear();
+          arrived.splice(0).forEach((a) => a.b.close());
+          [...tiles.keys()].forEach(drop);
+          floor = [];
+          const u = span(0);
+          for (let r = Math.floor(reach[0] / u); r <= Math.floor(reach[1] / u); r++) for (let c = 0; c * u < X1 - X0; c++) floor.push(id(0, c, r));
+        }
+        const soon = () => {
+          if (!due)
+            due = requestAnimationFrame(() => {
+              due = 0;
+              show(chMapView);
+            });
+        };
+        function show(v) {
+          const rect = chRect(), w = rect.width || innerWidth, h = rect.height || innerHeight, d = Math.min(3, window.devicePixelRatio || 1);
+          if (!world) return;
+          measure(d);
+          clock++;
+          arrived.splice(0, PER_FRAME).forEach(({ key, b }) => {
+            const c = document.createElement('canvas');
+            c.width = c.height = TILE + 2 * PAD;
+            c.getContext('bitmaprenderer').transferFromImageBitmap(b);
+            asked.delete(key);
+            add(key, c);
+          });
+          const z = Math.max(1, Math.ceil(Math.log2((v.k * d) / base) - 0.08)), t0 = performance.now();
+          if (z !== size) (size = z), (sizeAt = t0);
+          if (v.k < lastK * 0.9999) outAt = t0;
+          lastK = v.k;
+          const now = needed(size, v, w, h), open = now.filter((k) => !tiles.has(k));
+          now.forEach((k) => tiles.has(k) && (tiles.get(k).used = clock));
+          // Until the sharp ones are all there, whatever else covers the view stays; then only they and the
+          // floor are left for the browser to move.
+          tiles.forEach((t) => {
+            const on = t.z === 0 || t.z === size || (open.length > 0 && (t.z === 1 || !t.c.hidden));
+            if (t.c.hidden === on) t.c.hidden = !on;
+          });
+          // In order: the coarse floor under this view, its sharp tiles, the rest of the floor, and the overview
+          // round here, so that zooming out finds it ready. Because it is, no sizes in between are painted
+          // while zooming out, nor any that is only passed through.
+          const racing = tiles.size > 0 && (t0 - sizeAt < 80 || t0 - outAt < 90);
+          const over = { k: chMinK(), x: 0, y: h / 2 - ((h / 2 - v.y) / v.k) * chMinK() };
+          over.x = w / 2 - 500 * over.k;
+          const list = [needed(0, v, w, h).filter((k) => floor.includes(k)), racing ? [] : open, floor, racing || open.length ? [] : needed(1, over, w * 0.99, h)];
+          const todo = [...new Set(list.flat())].filter((k) => !tiles.has(k) && !asked.has(k));
+          if (worker) while (busy < 3 && todo.length) ask(todo.shift());
+          else if (todo.length) {
+            do ask(todo.shift());
+            while (todo.length && performance.now() - t0 < 6);
+          }
+          if (racing || arrived.length || (!worker && todo.length)) soon();
+          if (tiles.size > KEEP + floor.length) [...tiles].filter(([, t]) => t.z && t.used < clock).sort((a, b) => (a[1].z === 1) - (b[1].z === 1) || a[1].used - b[1].used).slice(0, tiles.size - KEEP - floor.length).forEach(([k]) => drop(k));
+        }
+        return {
+          // what: gives the layers to paint. key: changes when the picture does (progress, land discovered).
+          set(key, what, y0, y1) {
+            if (key === made) return;
+            made = key;
+            world = { layers: what(), symbols: allSymbols() };
+            here.set(world);
+            if (worker) worker.postMessage({ world });
+            reach = [y0, y1];
+            base = 0; // the next frame starts afresh
+          },
+          show,
+          // Parts written as { svg, x0, x1, y0, y1 } get their shapes.
+          ready(parts) {
+            const written = parts.filter((p) => p.svg), ops = read(written.map((p) => p.svg));
+            written.forEach((p, i) => {
+              p.ops = ops[i];
+              delete p.svg;
+            });
+            return parts;
+          },
+          items: (g, list) => (allSymbols(), here.set(world), here.items(g, list)),
+          clouds: here.clouds,
+          stats: () => ({ worker: !!worker, tiles: tiles.size, floor: floor.length, mb: Math.round((tiles.size * Math.pow(TILE + 2 * PAD, 2) * 4) / 1048576), size, shown: [...tiles.values()].filter((t) => !t.c.hidden).length, open: needed(size, chMapView, chRect().width, chRect().height).filter((k) => !tiles.has(k)).length }),
+        };
+      })();
+
       // ---- Camera ----
       const chWorld = { bounds: { x0: 0, y0: 0, x1: 1000, y1: 1000 }, anim: 0, current: null, currentId: null, spots: {}, before: null, state: null, drawn: {}, here: null };
       const chMapEls = {
         step: document.getElementById('step-ch-map'),
         vp: document.getElementById('ch-map-vp'),
         scene: document.getElementById('ch-map-scene'),
+        art: document.getElementById('ch-map-art'),
         svg: document.getElementById('ch-map-svg'),
+        veil: document.getElementById('ch-map-veil'),
         names: document.getElementById('ch-map-names'),
         world: document.getElementById('ch-map-world'),
         sheet: document.getElementById('ch-sheet'),
@@ -15811,9 +16118,13 @@
       };
       const chMapView = { k: 1, x: 0, y: 0 };
       const chReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const chRect = () => chMapEls.vp.getBoundingClientRect();
+      // The size of the map window. Asking the browser makes it lay out the page again, so it is asked once
+      // and again only when the window changes or the map was hidden.
+      let chRectKnown = null;
+      const chRect = () => (chRectKnown && chRectKnown.width ? chRectKnown : (chRectKnown = chMapEls.vp.getBoundingClientRect()));
+      window.addEventListener('resize', () => (chRectKnown = null));
+      if (window.ResizeObserver) new ResizeObserver(() => (chRectKnown = null)).observe(chMapEls.vp);
       const chWide = () => chRect().width >= 720;
-      let chBands = [];
       // The overview is the furthest the map zooms out: the whole width of the land with its clouds. Everything
       // is still drawn at that size. Up and down, the journey is longer than the screen, so it is dragged.
       const chMinK = () => Math.min(0.26, chRect().width / CH_MAP.land);
@@ -15843,7 +16154,8 @@
         v.y = chHoldY(v.y, r.height, v.k);
         document.getElementById('ch-zoom-out').classList.toggle('is-limit', v.k <= chMinK() * 1.001);
         const g = chMapEls.world;
-        chMapEls.svg.style.transform = `translate(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px) scale(${v.k.toFixed(5)})`;
+        chMapEls.art.style.transform = chMapEls.svg.style.transform = chMapEls.veil.style.transform = `translate(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px) scale(${v.k.toFixed(5)})`;
+        chArt.show(v);
         const far = v.k < CH_MAP.far;
         if (far !== chWorld.far) [g, chMapEls.names].forEach((e) => e.classList.toggle('is-far', (chWorld.far = far)));
         if (far) {
@@ -15851,17 +16163,18 @@
           chWorld.names.forEach((n) => n.el.setAttribute('transform', `translate(${(n.x * v.k + v.x).toFixed(1)} ${(n.y * v.k + v.y).toFixed(1)})`));
         }
         // Places grow a little when far away, in a few steps, so most frames change nothing inside the drawing.
-        const grow = Math.min(2, Math.max(1, Math.round((0.17 / v.k) * 4) / 4));
-        if (grow !== chWorld.grow) g.style.setProperty('--grow', (chWorld.grow = grow));
+        const grow = Math.round(Math.min(2, Math.max(1, 0.17 / v.k)) * 4) - 4; // 0 to 4 quarters bigger
+        if (grow !== chWorld.grow) g.dataset.grow = chWorld.grow = grow;
         const top = -v.y / v.k, bottom = (r.height - v.y) / v.k;
         if (chWorld.state)
           chAtlas().regions.forEach((R) => {
-            if (!chWorld.drawn[R.id] && R.i <= chWorld.state.shown && R.y1 > top - 300 && R.y0 < bottom + 300) chPaintRegion(R);
+            if (R.i > chWorld.state.shown) return;
+            // a region is put in place the first time it comes near, and left out of the drawing while it is far
+            const near = R.y1 > top - 300 && R.y0 < bottom + 300;
+            if (near && !chWorld.drawn[R.id]) chPaintRegion(R);
+            const g = chWorld.drawn[R.id];
+            if (g && g.near !== near) g.el.style.display = (g.near = near) ? '' : 'none';
           });
-        chBands.forEach((n) => {
-          const on = n.y1 > top - 220 && n.y0 < bottom + 220;
-          if (on !== n.on) n.el.style.display = (n.on = on) ? '' : 'none';
-        });
         const here = chRegionAt((top + bottom) / 2);
         if (chWorld.state && here && here.id !== chWorld.here) {
           chWorld.here = here.id;
@@ -15970,18 +16283,14 @@
         S.mist = S.open < A.regions.length - 1 ? A.regions[S.open].y0 : null; // the gateway the mist hangs behind
         const top = S.mist === null ? A.top + 200 : S.mist - CH_MIST.full - 150;
         chWorld.bounds = { x0: A.x0 + 60, x1: A.x1 - 60, y0: top, y1: 40 };
-        // Land colour runs through the whole journey as one gradient, blending around each gateway.
-        const span = 1200 - A.top;
-        const off = (y) => Math.min(1, Math.max(0, (1200 - y) / span)).toFixed(5);
-        const stops = A.regions.map((R) => `<stop offset="${off(R.y1 - (R.i ? 430 : 0))}" stop-color="${R.theme.ground}"/><stop offset="${off(R.y0 + 430)}" stop-color="${R.theme.ground}"/>`).join('');
-        const syms = Object.keys(CH_SYMBOLS);
+        // The picture depends on how far the learner is: walked roads, open side paths, land discovered.
+        const at = (x) => (x.state || '-')[0];
+        const key = JSON.stringify([S.shown, S.open, order.map((id) => at(S.st[id])).join(''), Object.values(S.bosses).map((b) => (b.defeated ? 'd' : b.appears ? 'a' : '-')).join(''), A.regions.map((R) => (R.w && S.info[R.id].unlocked ? 1 : 0)).join('')]);
+        chArt.set(key, () => chArtLayers(S), top - 900, 1900);
         chMapEls.world.innerHTML =
-          `<defs><linearGradient id="chs-land" gradientUnits="userSpaceOnUse" x1="0" y1="1200" x2="0" y2="${A.top}">${stops}</linearGradient></defs>${chDefs(syms)}` +
-          `<rect x="-40000" y="${A.top - 30000}" width="81000" height="${31200 - A.top + 30000}" fill="url(#chs-land)"/>` +
-          // painted from the top of the map down, so nearer things stand in front
-          A.regions.slice(0, S.shown + 1).reverse().map((R) => `<g data-region="${R.id}"></g>`).join('') +
-          chShores() +
-          chVeil(S);
+          // from the top of the map down, so nearer things stand in front
+          A.regions.slice(0, S.shown + 1).reverse().map((R) => `<g data-region="${R.id}"></g>`).join('');
+        chVeil(S);
         const names = A.regions.slice(0, S.shown + 1).map((R) => ({
           x: R.ox + 500,
           y: R.i > S.open ? R.stops[0].y - 330 : (R.stops[0].y + R.stops[R.stops.length - 1].y) / 2,
@@ -15991,7 +16300,6 @@
         chMapEls.names.innerHTML = names.map((n) => n.svg).join('');
         chWorld.names = names.map((n, i) => ({ x: n.x, y: n.y, el: chMapEls.names.children[i] }));
         chWorld.grow = undefined;
-        chBands = [];
         chWorld.drawn = {};
         chWorld.here = null;
         chWorld.far = chWorld.tiny = undefined;
@@ -16013,24 +16321,55 @@
       }
       // Mist over undiscovered land: it thickens past the next gateway, with clouds along its edge and
       // the outlines of what lies further on.
-      const chCloud = (x, y, k, o) => `<g transform="translate(${chN(x)} ${chN(y)}) scale(${k.toFixed(2)})" opacity="${o}"><ellipse rx="150" ry="42"/><ellipse cx="-70" cy="-26" rx="78" ry="44"/><ellipse cx="30" cy="-44" rx="92" ry="56"/><ellipse cx="104" cy="-14" rx="66" ry="34"/></g>`;
+      // The mist hangs in front of the places, so it has its own few pieces: a fade, a solid part, the
+      // outlines and three rows of drifting clouds. The browser moves them without redrawing.
       function chVeil(S) {
-        if (S.mist === null) return '';
+        if (chMapEls.veil.dataset.at === String(S.mist)) return; // unchanged since the last visit
+        chMapEls.veil.dataset.at = S.mist;
+        chMapEls.veil.innerHTML = '';
+        if (S.mist === null) return;
         const A = chAtlas(), y0 = S.mist - CH_MIST.from, y1 = S.mist - CH_MIST.full, cx = A.regions[S.shown].ox + 500;
-        const clouds = [0, 1, 2].map((lane) => {
-          const out = [];
-          for (let i = -8; i <= 8; i++) out.push(chCloud(cx + i * 270 + chRnd('cl' + lane, i + 9) * 170, y0 + (y1 - y0) * (0.12 + lane * 0.27 + chRnd('cm' + lane, i + 9) * 0.16), 0.9 + chRnd('cn' + lane, i + 9) * 0.9, [0.55, 0.75, 0.95][lane]));
-          return `<g class="ch-drift ch-drift-${lane}">${out.join('')}</g>`;
-        });
+        const mist = document.createElement('div');
+        mist.className = 'ch-mist';
+        const box = (tag, cls, x, y, w, h) => {
+          const e = document.createElement(tag);
+          e.className = cls;
+          e.style.cssText = `left:${x}px;top:${chN(y)}px;width:${w}px;height:${chN(h)}px`;
+          mist.appendChild(e);
+          return e;
+        };
+        const sheet = (cls, x, y, w, h, q) => {
+          const c = box('canvas', cls, x, y, w, h), g = c.getContext('2d');
+          c.width = Math.round(w * q);
+          c.height = Math.round(h * q);
+          g.setTransform(q, 0, 0, q, -x * q, -y * q);
+          return g;
+        };
+        box('div', 'ch-mist-fade', -5500, y1, 12000, y0 - y1);
+        box('div', 'ch-mist-full', -5500, y1 - 6000, 12000, 6001);
         const later = A.regions[Math.min(A.regions.length - 1, S.shown + 1)].theme;
-        const shapes = [-3, -2, -1, 0, 1, 2, 3].map((i) => chUse((i % 2 ? later : A.regions[S.shown].theme).big[(i + 4) % (i % 2 ? later : A.regions[S.shown].theme).big.length], cx + i * 330 + chRnd('sl', i + 4) * 120, y1 + 210 + chRnd('sm', i + 4) * 240, 1.7 + chRnd('sn', i + 4) * 0.9)).join('');
-        return `<defs><linearGradient id="chs-mist" gradientUnits="userSpaceOnUse" x1="0" y1="${chN(y0)}" x2="0" y2="${chN(y1)}"><stop offset="0" stop-color="#e4ecf1" stop-opacity="0"/><stop offset="0.45" stop-color="#e4ecf1" stop-opacity="0.6"/><stop offset="0.8" stop-color="#e4ecf1" stop-opacity="0.94"/><stop offset="1" stop-color="#e4ecf1"/></linearGradient></defs>` +
-          `<g class="ch-mist"><rect x="-40000" y="${chN(y1)}" width="81000" height="${chN(y0 - y1)}" fill="url(#chs-mist)"/><rect x="-40000" y="${A.top - 30000}" width="81000" height="${chN(y1 - A.top + 30001)}" fill="#e4ecf1"/><g class="ch-outline">${shapes}</g><g fill="#fff">${clouds.join('')}</g></g>`;
+        const shapes = [-3, -2, -1, 0, 1, 2, 3].map((i) => {
+          const big = (i % 2 ? later : A.regions[S.shown].theme).big;
+          return chProp({ sym: big[(i + 4) % big.length], x: cx + i * 330 + chRnd('sl', i + 4) * 120, y: y1 + 210 + chRnd('sm', i + 4) * 240, k: 1.7 + chRnd('sn', i + 4) * 0.9 });
+        });
+        const o = sheet('ch-outline', cx - 1500, y1 - 360, 3000, 900, 0.8);
+        chArt.items(o, shapes);
+        o.setTransform(1, 0, 0, 1, 0, 0);
+        o.globalCompositeOperation = 'source-in';
+        o.fillStyle = 'rgba(87, 97, 103, 0.16)';
+        o.fillRect(0, 0, 4000, 2000);
+        [0, 1, 2].forEach((lane) => {
+          const g = sheet(`ch-drift ch-drift-${lane}`, cx - 2600, y1 - 250, 5400, y0 - y1 + 400, 0.45);
+          const list = [];
+          for (let i = -8; i <= 8; i++) list.push([cx + i * 270 + chRnd('cl' + lane, i + 9) * 170, y0 + (y1 - y0) * (0.12 + lane * 0.27 + chRnd('cm' + lane, i + 9) * 0.16), 0.9 + chRnd('cn' + lane, i + 9) * 0.9, [0.55, 0.75, 0.95][lane]]);
+          chArt.clouds(g, list);
+        });
+        chMapEls.veil.appendChild(mist);
       }
       // When a new world opens, the mist rolls back from where it was.
       let chMistAt = null;
       function chLiftMist() {
-        const S = chWorld.state, was = chMistAt, m = chMapEls.world.querySelector('.ch-mist');
+        const S = chWorld.state, was = chMistAt, m = chMapEls.veil.querySelector('.ch-mist');
         chMistAt = S.mist;
         if (was === null || S.mist === null || S.mist >= was || !m || chReduced()) return;
         m.style.transform = `translateY(${chN(was - S.mist)}px)`;
@@ -16039,9 +16378,7 @@
         m.style.transform = '';
       }
       // The land ends in mist on both sides, along an uneven edge that follows the journey.
-      let chShoreCache = '';
       function chShores() {
-        if (chShoreCache) return chShoreCache;
         const A = chAtlas(), out = [];
         const mid = (y) => {
           const R = chRegionAt(y), n = chNeighbour(R, A.regions, y);
@@ -16049,21 +16386,33 @@
         };
         [[-1, 0], [1, 0], [-1, 1], [1, 1], [-1, 2], [1, 2]].forEach(([side, layer]) => {
           const pts = [];
-          for (let y = 3000; y > A.top - 3000; y -= 260) {
+          for (let y = 3120; y > A.top - 3000; y -= 260) {
             const wob = Math.sin(y / 610 + side) * 170 + Math.sin(y / 233 + layer + side * 2) * 90 + (chRnd('sh' + side, Math.round(y / 260)) - 0.5) * 220;
             pts.push({ x: mid(y) + side * (1560 + layer * 190 + wob), y });
           }
-          out.push(`<path d="${chRoad(chCurve(pts))}L${side * 40000} ${A.top - 3000}V30000H${chN(pts[0].x)}Z" fill="#e4ecf1" opacity="${[0.45, 0.6, 1][layer]}"/>`);
+          // the same curve in stretches, so a tile only draws the part it shows
+          const curve = chCurve(pts), size = 6;
+          for (let n = 0; n < curve.length; n += size) {
+            const part = curve.slice(n, n + size), from = part[0][0], to = part[part.length - 1][3];
+            out.push({ x0: -9e4, x1: 9e4, y0: to.y - 60, y1: from.y + 60, svg: `<path d="${chRoad(part)}V${chN(to.y - 0.5)}H${side * 40000}V${chN(from.y + 0.5)}H${chN(from.x)}Z" fill="#e4ecf1" opacity="${[0.45, 0.6, 1][layer]}"/>` });
+          }
         });
         // Below the start and above the last land the ground fades out under a bank of clouds, like the sides.
         const bank = (id, from, to) => {
-          const up = to < from, puffs = [];
+          const up = to < from, clouds = [];
           for (let row = 0; row < 3; row++)
-            for (let i = -9; i <= 9; i++) puffs.push(chCloud(500 + i * 250 + chRnd(id + row, i + 10) * 170, from + (to - from) * (0.3 + row * 0.3 + chRnd(id + 'y' + row, i + 10) * 0.14), 1 + chRnd(id + 'k' + row, i + 10) * 0.8, [0.6, 0.8, 0.95][row]));
-          return `<defs><linearGradient id="chs-${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${chN(from)}" x2="0" y2="${chN(to)}"><stop offset="0" stop-color="#e4ecf1" stop-opacity="0"/><stop offset="0.6" stop-color="#e4ecf1" stop-opacity="0.85"/><stop offset="1" stop-color="#e4ecf1"/></linearGradient></defs>` +
-            `<rect x="-40000" y="${chN(Math.min(from, to))}" width="81000" height="${chN(Math.abs(to - from) + 1)}" fill="url(#chs-${id})"/><rect x="-40000" y="${chN(up ? to - 30000 : to)}" width="81000" height="30000" fill="#e4ecf1"/><g fill="#fff">${puffs.join('')}</g>`;
+            for (let i = -9; i <= 9; i++) clouds.push([500 + i * 250 + chRnd(id + row, i + 10) * 170, from + (to - from) * (0.3 + row * 0.3 + chRnd(id + 'y' + row, i + 10) * 0.14), 1 + chRnd(id + 'k' + row, i + 10) * 0.8, [0.6, 0.8, 0.95][row]]);
+          return { y0: Math.min(from, to) - (up ? 9e4 : 200), y1: Math.max(from, to) + (up ? 200 : 9e4), bank: { from, to, clouds } };
         };
-        return (chShoreCache = `<g class="ch-shores">${out.join('')}${bank('foot', 1050, 1650)}${bank('head', A.top + 500, A.top - 100)}</g>`);
+        return [{ y0: -9e4, y1: 9e4, items: chArt.ready(out) }, bank('foot', 1050, 1650), bank('head', A.top + 500, A.top - 100)];
+      }
+      // The whole picture, back to front: the ground, the regions from the top of the map down, the shores.
+      function chArtLayers(S) {
+        const A = chAtlas(), off = (y) => Math.min(1, Math.max(0, (1200 - y) / (1200 - A.top)));
+        // one gradient through the whole journey, blending around each gateway
+        const stops = A.regions.flatMap((R) => [[off(R.y1 - (R.i ? 430 : 0)), R.theme.ground], [off(R.y0 + 430), R.theme.ground]]);
+        const ground = { y0: -9e4, y1: 9e4, ground: { from: 1200, to: A.top, stops } };
+        return [ground, ...A.regions.slice(0, S.shown + 1).reverse().map((R) => ({ y0: R.y0 - 700, y1: R.y1 + 700, items: chRegionArt(R, S) })), ...chShores()];
       }
       // from: the lesson or boss the learner comes back from; the camera glides on to what is next.
       // keep: stay exactly where the camera was (coming back from the shop).
@@ -16074,6 +16423,7 @@
         void chMapEls.scene.getBoundingClientRect();
         if (!chReduced()) chMapEls.scene.classList.add('is-arriving');
         chLiftMist();
+        chPaintRest();
         if (keep) return chApplyView();
         const start = from && chWorld.spots[from];
         if (!start) return chRecentre({ instant: true });
@@ -16082,14 +16432,6 @@
       }
 
       // ---- Drawing ----
-      const chBandWrap = (items, y0, y1, size) => {
-        const out = [];
-        for (let y = y0; y < y1; y += size) {
-          const list = items.filter((i) => i.y >= y && i.y < y + size);
-          if (list.length) out.push(`<g class="ch-band" data-y0="${y - 180}" data-y1="${y + size + 20}">${list.map((i) => i.svg).join('')}</g>`);
-        }
-        return out.join('');
-      };
       // Labels wrap onto two lines so neighbours never collide.
       function chLabel(name, y, cls) {
         const words = name.split(' ');
@@ -16163,24 +16505,24 @@
         for (let x = -h; x <= h - 6; x += 14) planks += `<rect x="${x}" y="-24" width="11" height="48" fill="#b98652"/>`;
         return `<g transform="translate(${chN(r.p.x)} ${chN(r.p.y)}) rotate(${ang.toFixed(0)})"><rect x="${-h - 6}" y="-27" width="${h * 2 + 12}" height="54" rx="5" fill="#7d5230"/>${planks}<rect x="${-h - 8}" y="-31" width="${h * 2 + 16}" height="7" rx="3" fill="#6d4526"/><rect x="${-h - 8}" y="24" width="${h * 2 + 16}" height="7" rx="3" fill="#6d4526"/></g>`;
       }
-      function chPaintRegion(R) {
-        const S = chWorld.state, A = chAtlas(), th = R.theme;
-        const next = A.regions[R.i + 1];
+      // What a region looks like, as parts for the picture. Each says where it lies, so a tile draws only its own.
+      function chRegionArt(R, S) {
+        const A = chAtlas(), th = R.theme;
         const o = [];
+        const part = (svg, y0, y1, x0 = -9e4, x1 = 9e4) => o.push({ y0, y1, x0, x1, svg });
         // patches of ground; near a gateway some already belong to the neighbouring land
-        const patches = [];
         for (let y = R.y0, i = 0; y < R.y1; y += 105, i++) {
           const near = chNeighbour(R, A.regions, y);
           const T = chRnd(R.id + 'q', i) < near.mix ? near.to.theme : th;
-          patches.push({ y, svg: `<path d="${chBlob(R.ox - 900 + chRnd(R.id + 'g', i) * 2800, y, 130 + chRnd(R.id + 'h', i) * 190, R.id + 'b' + i, 80 + chRnd(R.id + 'j', i) * 90)}" fill="${T.patch}" opacity="0.75"/>` });
+          const x = R.ox - 900 + chRnd(R.id + 'g', i) * 2800, w = 130 + chRnd(R.id + 'h', i) * 190, h = 80 + chRnd(R.id + 'j', i) * 90;
+          part(`<path d="${chBlob(x, y, w, R.id + 'b' + i, h)}" fill="${T.patch}" opacity="0.75"/>`, y - h * 1.4, y + h * 1.4, x - w * 1.4, x + w * 1.4);
         }
-        o.push(chBandWrap(patches, R.y0, R.y1, 700));
         R.rivers.forEach((r) => {
           const pts = [];
           for (let x = R.ox - 3600; x <= R.ox + 4600; x += 125) pts.push({ x, y: chRiverY(r, x) });
           const d = chRoad(chCurve(pts)), wd = r.wide ? 178 : 58;
-          o.push(`<path d="${d}" fill="none" stroke="${r.wide ? '#f6e8bd' : '#fff'}" stroke-opacity="${r.wide ? 0.95 : 0.45}" stroke-width="${wd + (r.wide ? 40 : 16)}"/><path d="${d}" fill="none" stroke="${r.colour}" stroke-width="${wd}"/>`);
-          if (r.wide) for (let i = 0; i < 22; i++) { const x = R.ox - 1100 + i * 150; if (Math.abs(x - r.p.x) > 90) o.push(`<path d="M${x} ${chN(chRiverY(r, x) + (i % 3) * 34 - 34)}q12 -9 24 0t24 0" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round"/>`); }
+          part(`<path d="${d}" fill="none" stroke="${r.wide ? '#f6e8bd' : '#fff'}" stroke-opacity="${r.wide ? 0.95 : 0.45}" stroke-width="${wd + (r.wide ? 40 : 16)}"/><path d="${d}" fill="none" stroke="${r.colour}" stroke-width="${wd}"/>`, r.p.y - 180, r.p.y + 180);
+          if (r.wide) for (let i = 0; i < 22; i++) { const x = R.ox - 1100 + i * 150; if (Math.abs(x - r.p.x) > 90) part(`<path d="M${x} ${chN(chRiverY(r, x) + (i % 3) * 34 - 34)}q12 -9 24 0t24 0" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round"/>`, r.p.y - 180, r.p.y + 180, x - 10, x + 60); }
         });
         // side roads first, then the main road
         const known = (id) => S.st[id] && chLessonShown(R, id, S);
@@ -16188,7 +16530,8 @@
           const open = S.st[s.id].state !== 'locked', done = S.st[s.id].state === 'complete';
           const mid = (a, b, k) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + k });
           const q1 = mid(s.from, s, 34), q2 = mid(s, s.to, -34);
-          o.push(`<path class="ch-lane${open ? ' is-open' : ''}" d="M${chN(s.from.x)} ${chN(s.from.y)}Q${chN(q1.x)} ${chN(q1.y)} ${chN(s.x)} ${chN(s.y)}"/><path class="ch-lane${done ? ' is-open' : ''}" d="M${chN(s.x)} ${chN(s.y)}Q${chN(q2.x)} ${chN(q2.y)} ${chN(s.to.x)} ${chN(s.to.y)}"/>`);
+          const ys = [s.from.y, s.y, s.to.y];
+          part(`<path class="ch-lane${open ? ' is-open' : ''}" d="M${chN(s.from.x)} ${chN(s.from.y)}Q${chN(q1.x)} ${chN(q1.y)} ${chN(s.x)} ${chN(s.y)}"/><path class="ch-lane${done ? ' is-open' : ''}" d="M${chN(s.x)} ${chN(s.y)}Q${chN(q2.x)} ${chN(q2.y)} ${chN(s.to.x)} ${chN(s.to.y)}"/>`, Math.min(...ys) - 60, Math.max(...ys) + 60);
         });
         const all = (R.inSeg ? [R.inSeg] : []).concat(R.segs, R.outSeg ? [R.outSeg] : []);
         let d = chRoad(all);
@@ -16196,21 +16539,29 @@
           const f = R.stops[0];
           d = `M500 1100C500 600 ${chN(f.x)} ${chN(f.y + 160)} ${chN(f.x)} ${chN(f.y)}` + d.replace(/^M[^C]*/, '');
         }
-        o.push(`<path d="${d}" fill="none" stroke="${th.edge}" stroke-width="42" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${th.path}" stroke-width="32" stroke-linecap="round"/>`);
+        part(`<path d="${d}" fill="none" stroke="${th.edge}" stroke-width="42" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${th.path}" stroke-width="32" stroke-linecap="round"/>`, R.y0 - 700, R.y1 + 700);
         const walkedTo = (s) => (s.type === 'lesson' ? S.st[s.id].state === 'complete' : s.type === 'boss' ? S.bosses[s.id].defeated || (S.bosses[s.id].kind === 'mini' && S.bosses[s.id].appears) : false);
         all.forEach((s, i) => {
           const from = R.inSeg ? (i ? R.stops[i - 1] : null) : R.stops[i];
           const done = !R.w ? false : from ? walkedTo(from) : S.info[R.id].unlocked && S.bosses[`wb3:${A.regions[R.i - 1].id}`].defeated;
-          if (done) o.push(`<path d="${chSeg(s)}" class="ch-walked"/>`);
+          const low = Math.min(...s.map((q) => q.y)) - 20, high = Math.max(...s.map((q) => q.y)) + 20;
+          if (done) part(`<path d="${chSeg(s)}" class="ch-walked"/>`, low, high);
           [0.36, 0.64].forEach((t) => {
             const a = chAt(s, t), b = chAt(s, t + 0.04);
-            o.push(`<path class="ch-arrow${done ? ' is-done' : ''}" d="M-6 -8L6 0L-6 8" transform="translate(${chN(a.x)} ${chN(a.y)}) rotate(${((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI).toFixed(0)})"/>`);
+            part(`<path class="ch-arrow${done ? ' is-done' : ''}" d="M-6 -8L6 0L-6 8" transform="translate(${chN(a.x)} ${chN(a.y)}) rotate(${((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI).toFixed(0)})"/>`, a.y - 14, a.y + 14, a.x - 14, a.x + 14);
           });
         });
-        R.rivers.forEach((r) => o.push(chBridge(r)));
+        R.rivers.forEach((r) => part(chBridge(r), r.p.y - 150, r.p.y + 150));
         // scenery
-        const prop = (p) => ({ y: p.y, svg: p.big ? chUse(p.sym, p.x, p.y, p.k, p.flip) : chUse(p.sym, p.x, p.y, p.k, p.flip).replace('<use', '<use class="ch-small"') });
-        o.push(chBandWrap(R.props.map(prop), R.y0 - 200, R.y1 + 400, 400));
+        R.props.forEach((p) => o.push(chProp(p)));
+        return chArt.ready(o);
+      }
+      // The parts of a region that can be touched or that carry words: signs, gates, places, bosses, gateways.
+      function chPaintRegion(R) {
+        const S = chWorld.state, A = chAtlas();
+        const next = A.regions[R.i + 1];
+        const known = (id) => S.st[id] && chLessonShown(R, id, S);
+        const o = [];
         // signposts
         R.areas.filter((a) => chAreaShown(R, a, S)).forEach((a) => {
           const name = chName(a.name);
@@ -16236,8 +16587,18 @@
         if (next && chIsOpenLand(R, S)) o.push(chGateway(next, R.exit, chGatewayOpen(next, S)));
         const g = chMapEls.world.querySelector(`[data-region="${R.id}"]`);
         g.innerHTML = o.join('');
-        chWorld.drawn[R.id] = true;
-        g.querySelectorAll('.ch-band').forEach((n) => chBands.push({ el: n, y0: Number(n.dataset.y0), y1: Number(n.dataset.y1), on: true }));
+        chWorld.drawn[R.id] = { el: g, near: true };
+      }
+      // The regions further off are put in place while nothing else is happening, so zooming out meets them ready.
+      function chPaintRest() {
+        const state = chWorld.state;
+        const next = () => {
+          const R = chWorld.state === state && !chMapEls.step.hidden && chAtlas().regions.find((x) => x.i <= state.shown && !chWorld.drawn[x.id]);
+          if (!R) return;
+          chPaintRegion(R);
+          setTimeout(next, 60);
+        };
+        setTimeout(next, 700);
       }
       // In a world that is not open yet only the first two lessons can be made out.
       const chIsOpenLand = (R, S) => R.i <= S.open;

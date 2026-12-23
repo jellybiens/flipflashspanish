@@ -52,10 +52,29 @@ const shots = process.argv[2];
     ok(T('sliding on stops at the overview'), Math.abs(over.k - over.min) < 1e-6 && hs.ks.every((k) => k >= over.min - 1e-9) && !over.sheet, [over, hs.ks]);
     ok(T('the whole land and its clouds fit across'), over.left <= -1560 && over.right >= 2560 && over.right - over.left < 5000, over);
     ok(T('still at the same part of the land'), over.top <= before && over.bottom >= before, [before, over]);
-    const seen = await p.evaluate(() => { const vis = (sel) => [...chMapEls.world.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).display !== 'none' && r.width > 0 && r.bottom > 0 && r.top < innerHeight; }); const nodes = vis('.ch-node'), dots = nodes.map((n) => n.querySelector('.ch-node-dot').getBoundingClientRect().width); const flag = document.querySelector('.ch-here-top'); return { nodes: nodes.length, dot: Math.min(...dots), props: vis('.ch-small').length, names: [...document.querySelectorAll('.ch-region-name')].filter((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).visibility === 'visible' && r.bottom > 0 && r.top < innerHeight; }).length, hidden: [...chMapEls.world.querySelectorAll('.ch-small,.ch-node,.ch-lane,.ch-gate')].filter((e) => getComputedStyle(e).display === 'none').length, flag: !!flag }; });
-    ok(T('places, paths, scenery and names are all still drawn'), seen.nodes >= 5 && seen.dot >= 9 && seen.props > 40 && seen.names >= 1 && seen.hidden === 0, seen);
+    const ready = await p.evaluate(async () => { const t0 = performance.now(); while (chArt.stats().open && performance.now() - t0 < 6000) await new Promise(requestAnimationFrame); return Math.round(performance.now() - t0); });
+    const seen = await p.evaluate(() => { const vis = (sel) => [...chMapEls.world.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).display !== 'none' && r.width > 0 && r.bottom > 0 && r.top < innerHeight; }); const dots = vis('.ch-node').map((n) => n.querySelector('.ch-node-dot').getBoundingClientRect().width); const names = [...document.querySelectorAll('.ch-region-name')].filter((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).visibility === 'visible' && r.bottom > 0 && r.top < innerHeight; }).length; return { nodes: dots.length, dot: Math.min(...dots), names, ...chArt.stats() }; });
+    ok(T(`places, names and the whole picture are there (${ready} ms after the zoom)`), seen.nodes >= 5 && seen.dot >= 9 && seen.names >= 1 && seen.open === 0 && seen.worker, seen);
+    ok(T(`the picture uses ${seen.mb} MB in ${seen.tiles} tiles`), seen.mb <= 110, seen);
     ok(T('the current place is marked'), await p.evaluate(() => { const c = chWorld.current, y = c.y * chMapView.k + chMapView.y; if (y < 40 || y > innerHeight - 10) return true; const r = document.querySelector('.ch-here-top path').getBoundingClientRect(); return r.width > 40 && Math.abs(r.bottom - y) < 30; }), seen);
     if (shots) await p.screenshot({ path: `${shots}/map_${w}_${progress}.png` });
+
+    // the painted road runs under the places, at every size; and no gaps between tiles
+    for (const k of [0, 0.4, 1, 2.2]) {
+      const r = await p.evaluate(async (k) => {
+        const S = chWorld.state, R = chAtlas().regions[0]; chCentreOn(R.stops[2], k || chMinK(), { instant: true });
+        const t0 = performance.now(); do await new Promise(requestAnimationFrame); while (chArt.stats().open && performance.now() - t0 < 5000);
+        const c = document.createElement('canvas'), v = chMapView, q = 2; c.width = innerWidth * q; c.height = innerHeight * q; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#f0f'; g.fillRect(0, 0, c.width, c.height);
+        [...chMapEls.art.children].filter((e) => !e.hidden).sort((a, b) => a.style.zIndex - b.style.zIndex).forEach((e) => { const b = e.getBoundingClientRect(); g.drawImage(e, b.left * q, b.top * q, b.width * q, b.height * q); });
+        const at = (p) => [...g.getImageData(Math.round((p.x * v.k + v.x) * q), Math.round((p.y * v.k + v.y) * q), 1, 1).data].slice(0, 3), hex = R.theme.path, want = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), walked = [240, 169, 46], close = (a, b) => Math.max(...a.map((x, i) => Math.abs(x - b[i]))) < 40;
+        let on = 0, all = 0; R.segs.slice(0, 5).forEach((s) => [0.25, 0.5, 0.75].forEach((t) => { const p = chAt(s, t), x = p.x * v.k + v.x, y = p.y * v.k + v.y; if (x < 2 || y < 2 || x > innerWidth - 2 || y > innerHeight - 2) return; all++; const c = at(p); if (close(c, want) || close(c, walked)) on++; }));
+        const d = g.getImageData(0, 0, c.width, c.height).data; let holes = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 235 && d[i + 1] < 30 && d[i + 2] > 235) holes++;
+        const node = chMapEls.world.querySelector(`[data-node="${R.stops[2].id}"] .ch-node-dot`).getBoundingClientRect(), off = Math.hypot(node.left + node.width / 2 - (R.stops[2].x * v.k + v.x), node.top + node.height / 2 - (R.stops[2].y * v.k + v.y));
+        return { on, all, holes, off: Math.round(off * 10) / 10, size: chArt.stats().size };
+      }, k);
+      ok(T(`zoom ${k || 'overview'}: road under the places, no gaps`), r.all >= 1 && r.on >= r.all * 0.7 && r.holes === 0 && r.off < 1, r);
+    }
+    await p.evaluate(() => chCentreOn({ x: 500, y: chWorld.current.y }, chMinK(), { instant: true })); await p.waitForTimeout(150);
 
     // no way past the limit
     for (let i = 0; i < 6; i++) await p.locator('#ch-zoom-out').click();
@@ -86,6 +105,7 @@ const shots = process.argv[2];
       await click(...n); await settle(); s = await st();
       ok(T('a tap on the overview flies down there'), Math.abs(s.k - s.home) < 0.01 && !s.sheet && Math.abs(s.y - (await p.evaluate(() => chWorld.current.y))) < 700, s);
     } else { await p.evaluate(() => chRecentre({ instant: true })); await p.waitForTimeout(100); }
+    ok(T('the map window itself never scrolls'), await p.evaluate(() => { const vp = chMapEls.vp; chMapEls.world.querySelector('[data-node="inf:1"]').scrollIntoView(); vp.scrollTop = 50; vp.scrollLeft = 50; const y = vp.scrollTop + vp.scrollLeft + chMapEls.step.scrollTop; return y === 0; }));
     // choosing a place
     const node = await p.evaluate(() => { chRecentre({ instant: true }); const c = chWorld.current; return [c.x * chMapView.k + chMapView.x, c.y * chMapView.k + chMapView.y]; });
     await click(...node); await p.waitForTimeout(900); s = await st(); ok(T('one tap on a place opens it'), s.sheet && !s.open, s);
@@ -101,9 +121,28 @@ const shots = process.argv[2];
     // smooth
     if (w === 360 || w === 1280) {
       await p.setViewportSize({ width: w, height: h }); const c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-      const ms = await p.evaluate(async () => { chCentreOn({ x: 500, y: chWorld.bounds.y0 / 2 }, chMinK(), { instant: true }); const t = []; for (let i = 0; i < 50; i++) { const a = performance.now(); chMapView.y += i < 25 ? 12 : -12; chApplyView(); void chMapEls.world.getBoundingClientRect(); t.push(performance.now() - a); await new Promise(requestAnimationFrame); } return t.sort((a, z) => a - z)[t.length >> 1]; });
-      ok(T(`moving the overview takes ${ms.toFixed(1)} ms a step on a phone four times slower`), ms < 16, ms);
+      const run = (what) => p.evaluate(async (what) => { const r = chRect(), t = []; let last = 0; for (let i = 0; i <= 48; i++) { const u = i / 48, k = what === 'zoom' ? 0.62 * Math.pow(chMinK() / 0.62, u) : chMinK(), y = what === 'zoom' ? -1500 : -1500 - u * 1500; chMapView.k = k; chMapView.x = r.width / 2 - 500 * k; chMapView.y = r.height / 2 - y * k; const now = await new Promise(requestAnimationFrame); if (last) t.push(now - last); last = now; chApplyView(); } return t.sort((a, z) => a - z)[t.length >> 1]; }, what);
+      await p.evaluate(() => chCentreOn({ x: 500, y: -1500 }, 0.62, { instant: true })); await p.waitForTimeout(1500);
+      const zoom = await run('zoom'), pan = await run('pan');
+      ok(T(`on a phone four times slower: ${zoom.toFixed(0)} ms a frame zooming out, ${pan.toFixed(0)} ms moving`), zoom < 40 && pan < 40, [zoom, pan]);
     }
+    await p.close();
+  }
+  // progress changes the picture; and a browser whose workers can't draw still gets one
+  for (const kind of ['worker', 'none', 'blocked']) {
+    const p = await b.newPage({ viewport: { width: 360, height: 650 } });
+    p.on('pageerror', (e) => errs.push(kind + ': ' + e.message));
+    await p.addInitScript((k) => { if (k === 'none') window.OffscreenCanvas = undefined; if (k === 'blocked') window.Worker = function () { setTimeout(() => this.onerror && this.onerror(new Event('error')), 200); this.postMessage = () => {}; }; }, kind);
+    await p.goto(URL);
+    const r = await p.evaluate(async () => {
+      const settle = async () => { const t0 = performance.now(); do await new Promise(requestAnimationFrame); while (chArt.stats().open && performance.now() - t0 < 6000); return chArt.stats(); };
+      chOpenMap(); const a = await settle(); const seg = chAtlas().regions[0].segs[0], s = chAt(seg, 0.5);
+      const colour = () => { const v = chMapView, x = s.x * v.k + v.x, y = s.y * v.k + v.y, e = [...chMapEls.art.children].filter((c) => !c.hidden).sort((m, n) => n.style.zIndex - m.style.zIndex).find((c) => { const b = c.getBoundingClientRect(); return x >= b.left && x < b.right && y >= b.top && y < b.bottom; }), b = e.getBoundingClientRect(), c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(e, ((x - b.left) / b.width) * e.width, ((y - b.top) / b.height) * e.height, 1, 1, 0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3).join(); };
+      const before = colour(), l = chLesson('inf:1');
+      chLessonIds(l).forEach((i) => { chDoneSet('verbs', 'inf:1').push(i); chKnown().add(i); }); chOpenMap(); const b2 = await settle(); chCentreOn(s, chHomeK(), { instant: true }); await settle(); const after = colour();
+      return { worker: a.worker, open: [a.open, b2.open], tiles: a.tiles, before, after };
+    });
+    ok(`${kind === 'worker' ? 'with a worker' : 'without one (' + kind + ')'}: the map is painted, and a finished lesson lights up its road`, r.open.join() === '0,0' && r.tiles > 3 && r.before !== r.after && r.worker === (kind === 'worker'), r);
     await p.close();
   }
   console.log('errors', errs, 'FAILS', fails);

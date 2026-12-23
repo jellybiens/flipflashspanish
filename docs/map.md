@@ -21,3 +21,33 @@ So the number of shapes was not the main problem; touching all of them in every 
 
 The world keeps its own coordinates and is moved by one CSS transform. Names and the flag live in a layer that does not
 scale. Places grow in four steps instead of continuously. Animations stop when zoomed out.
+
+## Stage 4: scenery as pictures, places as elements
+
+Three ways of drawing the scenery were built and measured in the same set-up:
+
+| ms a frame | Before | Stage 3: one SVG, moved as a piece | One canvas, redrawn each frame | **Image tiles, moved by the browser** |
+|---|---|---|---|---|
+| Zooming out | 232 | 29 | 196 | **9** |
+| Zooming in | 113 | 28 | 127 | **9** |
+| Moving, normal view | 25 | 24 | 73 | **10** |
+| Moving, overview | 72 | 25 | 46 | **9** |
+
+- **Tiles** (`chArt`): ground, rivers, roads, trees, shores and clouds are painted once onto 512px pictures by a worker,
+  so the page never waits for them. Moving and zooming then only moves finished pictures.
+- **Sizes**: each size has twice the detail of the last. Size 0 covers the whole known land and shows until something
+  sharper is ready; size 1 is exactly the overview and is prepared in advance; closer sizes are painted for what is in
+  view. Sizes that are only passed through while zooming are skipped.
+- **Memory**: about 45 to 65 MB on phones, just under 100 MB on a large desktop window; old tiles are dropped.
+- **Elements**: places, bosses, gates, signs and gateways stay real, focusable elements on top, about 150 for a new
+  player instead of 1,770. Regions out of view are left out of the drawing. The mist is a few pictures that drift by
+  themselves.
+- **One source**: the scenery is still described by the same shapes in `index.html`, in the same coordinates.
+- **Without workers** the page paints the tiles itself, a few milliseconds a frame.
+
+### Why not image files?
+
+The same picture as WebP files would be about 0.5 MB for the overview and 5.6 MB for the normal view, in some 700 files,
+to download and keep for offline use. They could not show progress (walked roads, open side paths) or the land
+discovered so far, and would have to be made again after each change. Painted on the device, the pictures cost no
+download, fit every screen exactly, and take about a quarter of a second to appear the first time.
