@@ -128,3 +128,8 @@
 - The top row keeps its height with a clock, and the Immediate Feedback instruction is one line, so neither moves the answer.
 - Tests in `tests/layout.js`: every mix of notes and 2,600 real questions at 320x568, 390x800, 740x360, 820x1180 and 1280x800, in English and Spanish.
 - Clear space between the progress bar and the question (36px, less on very short phones so the words still fit).
+
+## Haptic feedback
+- Short buzzes across the app on phones that support it (Android; iPhones ignore it): a light tap for buttons, options, words, places on the map and flipping a card; a firmer one for swiping a card; different patterns for right, wrong, streaks, items, winning and losing. All of them are in `BUZZ`, and all go through `buzz()`.
+- Settings has a "Haptic feedback" switch, on by default and remembered. Where the device cannot vibrate it is disabled and says so.
+- Tests in `tests/haptics.js`.

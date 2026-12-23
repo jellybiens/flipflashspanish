@@ -3599,6 +3599,9 @@
       .dev-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
       .dev-switch[aria-checked='true'] .dev-track { background: #b4530a; }
       .dev-switch[aria-checked='true'] .dev-track::after { transform: translateX(20px); }
+      .haptic-switch { margin-top: 0; border-style: solid; }
+      .haptic-switch[aria-checked='true'] .dev-track { background: var(--accent-blue); }
+      .haptic-switch:disabled { opacity: 0.65; }
       .dev-badge { position: fixed; z-index: 80; top: 0; left: 50%; transform: translateX(-50%); padding: calc(2px + env(safe-area-inset-top)) 12px 3px; border-radius: 0 0 10px 10px; background: #b4530a; color: #fff; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; line-height: 1.2; pointer-events: none; }
       .dev-badge[hidden] { display: none; }
       .is-dev .ch-map-bar { top: calc(24px + env(safe-area-inset-top)); }
@@ -3786,6 +3789,16 @@
               <button type="button" class="option-card" role="radio" aria-checked="false" tabindex="-1" data-value="dark">Dark</button>
               <button type="button" class="option-card is-selected" role="radio" aria-checked="true" tabindex="0" data-value="system">System</button>
             </div>
+          </section>
+          <section>
+            <h2>Haptic feedback</h2>
+            <button type="button" class="dev-switch haptic-switch" id="haptic-switch" role="switch" aria-checked="true">
+              <span class="dev-switch-text">
+                <span class="dev-switch-title">Vibrate on taps and answers</span>
+                <span class="dev-switch-sub" id="haptic-sub">Short buzzes for taps, swipes and results.</span>
+              </span>
+              <span class="dev-track" aria-hidden="true"></span>
+            </button>
           </section>
           <section class="theme-section">
             <h2 id="opt-theme-heading">Theme</h2>
@@ -10798,6 +10811,7 @@
 
         if (!finished.moved) {
           activeSlot().root.style.transform = '';
+          if (!state.busy) buzz('tap');
           flipCard();
           return;
         }
@@ -10842,6 +10856,7 @@
       function throwCard(direction) {
         if (state.busy) return;
         state.busy = true;
+        buzz('swipe');
         const cardEl = activeSlot().root;
 
         // Left = needs more practice, right = confident. Recorded once per
@@ -10945,6 +10960,7 @@
       // =========================================================================
 
       function showCompletion() {
+        buzz('win');
         const confidentCount = state.confident.length;
         const practiceCount = state.inconfident.length;
         const total = confidentCount + practiceCount;
@@ -11064,6 +11080,7 @@
           mode: ['light', 'dark', 'system'].includes(saved.mode) ? saved.mode : 'system',
           theme: THEMES.some((th) => th.key === saved.theme) ? saved.theme : 'classic',
           lang: saved.lang === 'es' ? 'es' : 'en',
+          haptics: saved.haptics !== false,
         };
       })();
 
@@ -11072,6 +11089,34 @@
           localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
         } catch (error) {}
       }
+
+      // ---- Haptic feedback ----
+      // Every buzz in the app goes through here. A new buzz replaces one still running, so the light tap of a
+      // button gives way to the result it leads to. Does nothing when switched off or where it isn't supported.
+      const BUZZ = {
+        tap: 15,
+        swipe: 25,
+        good: [15, 60, 30],
+        bad: [50, 60, 50],
+        cheer: [20, 50, 20, 50, 45],
+        win: [30, 70, 30, 70, 90],
+        lose: 140,
+      };
+      const canBuzz = typeof navigator.vibrate === 'function';
+      function buzz(kind) {
+        if (!canBuzz || !settings.haptics) return;
+        try {
+          navigator.vibrate(BUZZ[kind]);
+        } catch (error) {}
+      }
+      // One light tap for every button, option and switch.
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (event.isTrusted && event.target.closest('button, summary, input[type="checkbox"], [role="radio"], [role="option"]:not([aria-disabled="true"])')) buzz('tap');
+        },
+        true,
+      );
 
       function currentScheme() {
         const dark = settings.mode === 'dark' || (settings.mode === 'system' && darkQuery && darkQuery.matches);
@@ -12466,6 +12511,19 @@
         applyAppearance();
         setRadio(document.getElementById('opt-theme'), value);
       });
+      const hapticSwitch = document.getElementById('haptic-switch');
+      hapticSwitch.setAttribute('aria-checked', String(canBuzz && settings.haptics));
+      if (!canBuzz) {
+        hapticSwitch.disabled = true;
+        document.getElementById('haptic-sub').textContent = 'This device or browser cannot vibrate.';
+      }
+      hapticSwitch.addEventListener('click', () => {
+        settings.haptics = !settings.haptics;
+        saveSettings();
+        hapticSwitch.setAttribute('aria-checked', String(settings.haptics));
+        if (settings.haptics) buzz('good'); // a sample of what was switched on
+        else navigator.vibrate(0);
+      });
       document.getElementById('clear-scores').addEventListener('click', onClearScores);
       cv.rows.addEventListener('click', (e) => {
         const btn = e.target.closest('.rm-btn');
@@ -13469,6 +13527,7 @@
         chRenderTiles();
         chFeedbackFor(res);
         chRenderHud();
+        buzz(res.milestone ? 'cheer' : res.correct ? 'good' : 'bad');
         if (res.milestone) chCelebrate(res.milestone);
         if (!res.correct && !res.late) chTip('tipLives');
         else if (s.done.size === 3) chTip('tipProgress');
@@ -13490,6 +13549,7 @@
         const res = CH.place(s, id);
         if (!res) return;
         if (res.miss) {
+          buzz('bad');
           chRenderHud();
           chEl.feedback.textContent = chs('notThat');
           chEl.feedback.className = 'ch-feedback is-bad';
@@ -13540,6 +13600,7 @@
         }
         if (!ok) return;
         chConsume(id);
+        buzz('good');
         const it = CH_ECON.items[id];
         chEl.feedback.textContent = chs('used', settings.lang === 'es' ? it.es : it.en);
         chEl.feedback.className = 'ch-feedback is-good';
@@ -13600,6 +13661,7 @@
         const boss = chBoss();
         const won = s.status === 'won';
         const timeout = s.status === 'timeout';
+        buzz(won ? 'win' : 'lose');
         const pct = s.total ? Math.round((s.done.size / s.total) * 100) : 100;
         const elapsed = Math.round((Date.now() - chState.startedAt) / 1000);
         const timed = chTimed();
@@ -13702,7 +13764,10 @@
             const r = b.getBoundingClientRect();
             return r.bottom < e.clientY || (r.top <= e.clientY && r.left + r.width / 2 < e.clientX);
           }).length;
-          if (CH.move(chState.session, id, to)) return chEdited();
+          if (CH.move(chState.session, id, to)) {
+            buzz('tap');
+            return chEdited();
+          }
         }
         chRenderTiles();
       };
@@ -15717,8 +15782,10 @@
           if (wasTap) {
             const t = document.elementFromPoint(e.clientX, e.clientY);
             const hit = t && t.closest && t.closest(CH_HITS);
-            if (hit) chMapSelect(hit);
-            else if (!chMapEls.sheet.hidden) chClosePanel();
+            if (hit) {
+              buzz('tap');
+              chMapSelect(hit);
+            } else if (!chMapEls.sheet.hidden) chClosePanel();
             else if (chMapView.k < CH_MAP.far) {
               // zoomed far out: a tap goes down to that part of the land
               const r = vp.getBoundingClientRect();
@@ -15977,7 +16044,9 @@
         const b = e.target.closest('[data-buy]');
         if (!b || b.disabled) return;
         const it = CH_ECON.items[b.dataset.buy];
-        chShopMsg = chBuy(b.dataset.buy) ? chs('bought', settings.lang === 'es' ? it.es : it.en) : chs('cantAfford');
+        const bought = chBuy(b.dataset.buy);
+        buzz(bought ? 'good' : 'bad');
+        chShopMsg = bought ? chs('bought', settings.lang === 'es' ? it.es : it.en) : chs('cantAfford');
         renderChShop();
       });
       document.getElementById('ch-map-shop').addEventListener('click', chShowShop);
@@ -16097,6 +16166,10 @@
         'Adjectives': 'Adjetivos',
         'App language': 'Idioma de la app',
         'Appearance': 'Apariencia',
+        'Haptic feedback': 'Respuesta h\u00e1ptica',
+        'Vibrate on taps and answers': 'Vibrar al tocar y al responder',
+        'Short buzzes for taps, swipes and results.': 'Vibraciones cortas al tocar, al deslizar y con los resultados.',
+        'This device or browser cannot vibrate.': 'Este dispositivo o navegador no puede vibrar.',
         'Both': 'Ambos',
         'Cancel': 'Cancelar',
         'Check the conjugations': 'Revisa las conjugaciones',
