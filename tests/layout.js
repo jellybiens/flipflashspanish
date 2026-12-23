@@ -52,10 +52,20 @@ for(const lang of ['en','es'])for(const [w,h] of [[320,568],[390,800],[740,360],
   // real questions from every lesson
   const ys={},r0=mix[0].y;const ids=chCurriculum().order.filter(i=>chLesson(i).kind!=='throwback');for(let k=0;k<260;k++){chStart(chOpenLesson(ids[(k*7)%ids.length]));const y=top();
     // a two-line question whose notes also need two rows is the one case allowed to push the answer down
-    const two=!chEl.sub.hidden&&!chEl.badge.hidden&&chEl.badge.offsetTop>=chEl.sub.offsetTop+chEl.sub.offsetHeight,long=chEl.prompt.offsetHeight>1.5*parseFloat(getComputedStyle(chEl.prompt).lineHeight);
+    const wraps=!chEl.sub.hidden&&chEl.sub.offsetHeight>1.5*parseFloat(getComputedStyle(chEl.sub).lineHeight),two=wraps||(!chEl.sub.hidden&&!chEl.badge.hidden&&chEl.badge.offsetTop>=chEl.sub.offsetTop+chEl.sub.offsetHeight),long=chEl.prompt.offsetHeight>1.5*parseFloat(getComputedStyle(chEl.prompt).lineHeight);
     const key=two&&long&&y>=r0?'long':y;ys[key]=(ys[key]||0)+1;chExit()}
   return{mix,huge,ys}},lang);
  const base=r.mix[0].y;ok(`${lang} ${w}x${h}: same start for every mix of notes`,r.mix.every(m=>m.y===base&&m.inside),r.mix);
  ok(`${lang} ${w}x${h}: an unusually long note is shown in full`,r.huge.inside&&r.huge.y>=base,r.huge);
  const same=(r.ys[base]||0)+(r.ys.long||0);ok(`${lang} ${w}x${h}: same start for real questions`,same===260&&(r.ys.long||0)<=8,r.ys);await p.close()}
+// The summary: title and button in view, nothing cramped or cut off, one way on.
+for(const lang of ['en','es'])for(const [w,h] of [[320,568],[360,650],[390,800],[740,360],[1280,800]]){const p=await b.newPage({viewport:{width:w,height:h},hasTouch:true});p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);
+ const end=(kind,extra)=>p.evaluate(([lang,kind,extra])=>{settings.lang=lang;Object.keys(CH_S).filter(k=>/^tip/.test(k)).forEach(k=>chData.tips[k]=true);chSetDev(false);scrollTo(0,0);
+  const m=kind==='boss'?chOpenBoss(chBossById('wb3:w1')):chOpenLesson('inf:1');if(extra){const f=m.onFinish;m.onFinish=(...a)=>{f(...a);Object.assign(m.result,{keys:['Conditional Key','Command Key'],unlocked:Array(6).fill('Present: stem changes'),bosses:[1,2]});for(let i=0;i<8;i++)m.result.notes.push('Another thing worth knowing about this lesson, number '+i)}}
+  chStart(m);const s=chState.session;if(kind==='lost'){s.lives=0;s.status='lost';s.wrong=3}else{s.queue.forEach(i=>s.done.add(i));s.queue=[];s.best=s.total;s.status='won'}chFinish();
+  const R=e=>e.getBoundingClientRect(),body=chEl.end.querySelector('.ch-end-body'),btn=chEl.end.querySelectorAll('button'),t=R(chEl.end.querySelector('h2')),z=R(btn[0]);
+  return{one:btn.length===1&&/^\u00a1.+!$/.test(btn[0].querySelector('span').textContent),title:t.top>=0&&t.bottom<=innerHeight,btn:z.top>=R(body).bottom-1&&z.bottom<=innerHeight,page:scrollY===0&&document.documentElement.scrollHeight<=innerHeight+1&&document.documentElement.scrollWidth<=innerWidth,fits:body.scrollHeight<=body.clientHeight+1,cut:[...chEl.end.querySelectorAll('.ch-stat-value,.ch-stat-label,.ch-reward,small')].filter(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline').map(e=>e.textContent)}},[lang,kind,extra]);
+ for(const k of ['won','lost','boss']){const r=await end(k);ok(`${lang} ${w}x${h}: summary (${k}) fits, one button`,r.one&&r.title&&r.btn&&r.page&&r.fits&&!r.cut.length,r)}
+ const r=await end('won',true);await p.evaluate(()=>{const b=chEl.end.querySelector('.ch-end-body');b.scrollTop=1e5});const seen=await p.evaluate(()=>{const b=chEl.end.querySelector('.ch-end-body').getBoundingClientRect(),n=[...chEl.end.querySelectorAll('.ch-note')].pop().getBoundingClientRect();return n.bottom<=b.bottom+1&&n.top>=b.top});ok(`${lang} ${w}x${h}: a very full summary scrolls, the button stays put`,r.title&&r.btn&&r.page&&!r.fits&&seen,{...r,seen});
+ await p.locator('#ch-end button').tap();ok(`${lang} ${w}x${h}: the button goes back to the map`,await p.evaluate(()=>!el.stepChMap.hidden&&chEl.screen.hidden));await p.close()}
 console.log('errors',errs,'FAILS',fails);await b.close();process.exitCode=fails||errs.length?1:0})();

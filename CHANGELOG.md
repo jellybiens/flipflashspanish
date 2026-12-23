@@ -139,3 +139,12 @@
 - Stage 2, refine: the listener that buzzed on every button is gone, so menus, options, screens, the map, the shop and turning a flashcard are silent. One `Haptics` object with seven short patterns in three strengths replaces `buzz()`. One buzz per result: Check no longer adds a tap, a streak does not add a second buzz, and running out of hearts buzzes once. Bosses and keys feel stronger than a lesson. Backspace and the arrow keys now count as moving a word. Service worker cache flashcards-v20.
 - Stage 3, settings: the switch in Options is kept (same saved setting, on by default) and its text now says what vibrates. Checked that off silences everything, and that the game plays on without a motor or with one that fails. Service worker cache flashcards-v21.
 - Stage 4, test: `tests/haptics.js` plays the spec's list with real taps and drags, with haptics on and then off, plus quick double taps. The answer, play and layout tests pass unchanged. Still to do by hand: how it feels on a phone.
+
+## Answer sounds
+- One family of arcade sounds: a right answer plays three quick rising notes, and 5, 10 and 15 in a row play a fanfare instead, a little grander each time (20 repeats the grandest). A lesson or boss won plays a longer fanfare in place of the last answer's sound, streak or not. A wrong answer plays a soft double buzz. One sound per result, made in code: no files, and they work offline.
+- Options has a "Sound" switch, on by default and remembered.
+- Service worker cache flashcards-v22. Tests in `tests/sounds.js`.
+
+## Lesson summary
+- The summary fits one screen: title first, four figures in a row, then rewards and notes. If there is more, only the middle scrolls. It used to open halfway down a long page.
+- One button, back to the map (or the word path), in place of Continue, Replay and Back. It is a Spanish send-off with its meaning, a different one each time, with its own set after a loss.

@@ -9,3 +9,4 @@ With [Playwright](https://playwright.dev) installed:
     node tests/play.js      # building, editing and checking answers, lives, shop items
     node tests/layout.js    # the question fits every screen size
     node tests/haptics.js   # what buzzes, and the switch in Settings
+    node tests/sounds.js    # the right and wrong sounds, and their switch
