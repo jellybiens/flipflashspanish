@@ -15,5 +15,6 @@ With [Playwright](https://playwright.dev) installed:
     node tests/meanings.js  # plain answers: no brackets or slashes, every meaning right on its own
     node tests/journey.js   # the curriculum, playing every lesson, and older saves carrying over
     node tests/roads.js     # forks, shortcuts and their price, bypassed lessons, side trips, treasure, Developer Mode
+    node tests/sentences.js # the sentence library: agreement, vocabulary, accepted answers; add a file name to list them all
     node tests/directions.js  # Spanish to English and English to Spanish
     node tests/map.js       # world map: overview, zoom limits, double tap, dragging

@@ -14,7 +14,7 @@ for(const [w,h] of [[320,568],[390,800],[740,360],[1280,800],[360,640],[568,320]
   // what is inside the header must fit too
   const bits=[...document.querySelectorAll('.ch-top > *, .ch-item, .ch-coins, .ch-count, .ch-bar')].filter(vis).map(e=>{const g=document.createRange();g.selectNodeContents(e);const r=R(e),x=e.children.length?r:{...R(g),t:r.t,b:r.b};return{e,l:Math.min(r.l,x.w?x.l:r.l),r:Math.max(r.r,x.w?x.r:r.r),t:r.t,b:r.b}});
   bits.forEach((a,i)=>{if(a.r>innerWidth+.5||a.l<-.5)bad.push('header off screen '+(a.e.id||a.e.className));bits.slice(i+1).forEach(c=>{if(Math.min(a.r,c.r)-Math.max(a.l,c.l)>1&&Math.min(a.b,c.b)-Math.max(a.t,c.t)>1)bad.push('header overlap '+(a.e.id||a.e.className)+' / '+(c.e.id||c.e.className))})});
-  if(R($("ch-tiles")).h<88)bad.push('tile bank only '+R($('ch-tiles')).h);
+  if(R($("ch-tiles")).h<88&&!document.querySelector('.ch-built.is-correct,.ch-built.is-wrong'))bad.push('tile bank only '+R($('ch-tiles')).h);
   if(document.scrollingElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth)bad.push('page scrolls');
   if(document.querySelector('.ch-tile .ch-key')||[...document.querySelectorAll('.ch-tile')].some(e=>/\d/.test(e.textContent)))bad.push('number on a tile');
   return bad}});

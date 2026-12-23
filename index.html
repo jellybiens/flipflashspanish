@@ -3459,11 +3459,15 @@
       .ch-play .ch-ask { display: flex; flex-direction: column; min-height: max(calc(var(--ask-text) * 1.2 + var(--note-row) * 2 + 4px), calc(var(--ask-long) * 2.4 + var(--note-row) + 4px)); }
       .ch-play .ch-prompt { flex: none; font-size: var(--ask-text); }
       .ch-play .ch-prompt.is-long { font-size: var(--ask-long); }
+      .ch-play .ch-prompt.is-longer { font-size: calc(var(--ask-long) * 0.81); }
       .ch-play .ch-notes { flex: 1 0 auto; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: var(--badge-gap); padding-top: 4px; }
       .ch-play .ch-instruction { margin: 0; }
       .ch-play .ch-built { flex: 0 1 auto; min-height: 70px; max-height: 176px; overflow-y: auto; box-sizing: border-box; padding: 9px; gap: 6px; }
       .ch-play .ch-tiles { flex: 1 1 0; min-height: 100px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 4px 10px; }
       .ch-play .ch-tiles.has-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), #0003); mask-image: linear-gradient(#000 calc(100% - 30px), #0003); }
+      /* once judged, the answer keeps its room and the leftover tiles give way to the note */
+      .ch-play .ch-built.is-correct, .ch-play .ch-built.is-wrong { flex-shrink: 0; }
+      .ch-play:has(.ch-built.is-correct, .ch-built.is-wrong) .ch-tiles { min-height: 0; }
       .ch-play .ch-feedback { margin: 0; min-height: 1.4em; line-height: 1.4; }
       .ch-play .ch-tile-actions { flex-wrap: nowrap; margin: 0; }
       .ch-play .ch-tile-actions button { flex: 0 1 320px; width: auto; margin: 0; padding: 8px 20px; white-space: nowrap; }
@@ -12876,7 +12880,7 @@
         FEEDBACK_MS: { correct: 750, wrong: 2600 },
       };
 
-      CH.cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+      CH.cap = (s) => (s ? s.replace(/^([\u00bf\u00a1]*)(.)/, (_, mark, c) => mark + c.toUpperCase()) : s);
       // Comparison form: lower case, no accents, punctuation or leading article, so
       // "La puerta" / "puerta" or "to eat" / "eat" count as the same answer.
       CH.norm = (s) =>
@@ -13181,7 +13185,7 @@
           tiles: tileSet.tiles,
           accepted: tileSet.accepted,
           correctText: (built && built.show) || correctText,
-          note: built ? built.note || null : chLearnNote(item, dir, correctText, variants, s),
+          note: chOnceNote(s, built ? built.note || null : chLearnNote(item, dir, correctText, variants, s)),
           cls: item.cls || '',
           built: [],
           missed: false,
@@ -13272,6 +13276,11 @@
       // ---- What to remember, said after the answer ----
       // Returns { key, args } (see CH_S) or null: another meaning that is right as well, or the form that goes
       // with the other gender. For adjectives only once per session; the rule is the same for all of them.
+      function chOnceNote(s, note) {
+        if (!note || !note.once) return note;
+        s.noted = s.noted || new Set();
+        return s.noted.has(note.key) ? null : (s.noted.add(note.key), note);
+      }
       function chLearnNote(item, dir, given, variants, s) {
         if (item.kind === 'grammar') {
           const kin = chKin(item), set = CH_KIN.find((k) => k.includes(item.es));
@@ -13491,6 +13500,23 @@
         severalThings: ['several things', 'varias cosas'],
         noName: ['something without a name', 'algo sin nombre'],
         orElse: [(l) => `or: ${l.join(', ')}`, (l) => `o: ${l.join(', ')}`],
+        // rules that a sentence shows, said once per lesson
+        say_personalA: ['Spanish puts “a” before a person you see, call or help: “veo a la niña”.', 'Delante de una persona se pone «a»: «veo a la niña».'],
+        say_adjAfter: ['Most adjectives stand after the noun and agree with it: “una casa pequeña”.', 'Casi todos los adjetivos van detrás del sustantivo y concuerdan: «una casa pequeña».'],
+        say_gustar: ['“Me gusta” means that something pleases me, so the verb goes with the thing: “me gustan los trenes”.', '«Me gusta» concuerda con la cosa: «me gustan los trenes».'],
+        say_gustaria: ['“Me gustaría” is the polite “I would like”.', '«Me gustaría» es una forma amable de pedir o desear.'],
+        say_onDay: ['“On Monday” is “el lunes”: with “el”, and without “en”.', 'Se dice «el lunes», con «el» y sin «en».'],
+        say_job: ['No article before a job: “mi padre es doctor”.', 'Delante de una profesión no hay artículo: «mi padre es doctor».'],
+        say_estarNow: ['How someone feels, or what state a thing is in, takes “estar”: “está cansada”, “está abierta”.', 'Para un estado se usa «estar»: «está cansada», «está abierta».'],
+        say_feel: ['“Me siento” is “I feel”: “me” says that it is about myself.', '«Me siento» viene de «sentirse»: «me» indica que hablo de mí.'],
+        say_bodyThe: ['For parts of the body Spanish says “the”: “abrió los ojos”.', 'Con las partes del cuerpo se usa el artículo: «abrió los ojos».'],
+        say_comoEs: ['“¿Cómo es?” asks what someone is like; “¿cómo está?” asks how they are.', '«¿Cómo es?» pregunta por la persona; «¿cómo está?», por su estado.'],
+        say_itThem: ['“It” and “them” stand before the verb and agree with the thing: “la camisa, no la veo”.', '«Lo», «la», «los» y «las» van delante del verbo: «la camisa, no la veo».'],
+        say_doubleNeg: ['“Nunca” and “nada” go before the verb alone, or after it together with “no”: “no quiero nada”.', '«Nunca» y «nada» van solos delante del verbo, o detrás con «no»: «no quiero nada».'],
+        say_quieroQue: ['After “quiero que” the verb goes into the subjunctive: “quiero que abras”.', 'Después de «quiero que» va el subjuntivo: «quiero que abras».'],
+        say_miedo: ['Spanish “has” fear: “tengo miedo”.', 'Se dice «tener miedo»: «tengo miedo».'],
+        say_smallLetter: ['Nationalities take a small letter in Spanish: “español”.', 'Las nacionalidades se escriben con minúscula: «español».'],
+        say_most: ['“The biggest” is “la más grande”, and “in the world” is “del mundo”.', '«La más grande del mundo»: con «de», no con «en».'],
         // what to remember, after an answer
         noteFem: [(w) => `Remember: it can also be “${w}”, for something feminine.`, (w) => `Recuerda: también puede ser «${w}», para algo femenino.`],
         noteMasc: [(w) => `Remember: it can also be “${w}”, for something masculine.`, (w) => `Recuerda: también puede ser «${w}», para algo masculino.`],
@@ -13843,6 +13869,7 @@
         chEl.badge.textContent = cls ? '\u26A0\uFE0E ' + chs('cls_' + cls) : '';
         chEl.prompt.lang = q.dir === 'en2es' ? 'en' : 'es';
         chEl.prompt.classList.toggle('is-long', q.prompt.length > 22);
+        chEl.prompt.classList.toggle('is-longer', q.prompt.length > 42); // a sentence: three smaller lines take the room of two
         chFitNotes();
         chEl.instruction.textContent = chs(q.answerMode === 'immediate' ? 'instrImmediate' : 'instrBuild');
         chEl.built.classList.remove('is-correct', 'is-wrong');
@@ -14871,6 +14898,335 @@
         'cut:7a': chCut('The canyon', 'El cañón'), 'cut:7b': chCut('Over the dunes', 'Por las dunas'),
         'cut:8a': chCut('The current', 'La corriente'), 'cut:8b': chCut('Shipwreck passage', 'Paso del naufragio'),
       };
+      // =========================================================================
+      // Sentences. Every pattern here is written and checked by hand; nothing is put together freely.
+      // =========================================================================
+      // [level, English, Spanish, slots, options]
+      //   level   1 and 2 are asked in the integrated lesson, 2 and 3 in the shortcut beside it
+      //   slots   'N=la casa|el baño; A=grande' every N with every A;  'N,M=el pan,el queso|la fruta,la leche'
+      //           only these pairs. A value is a word from the word lists, or "Spanish:English".
+      //   {N}     the word alone;  {Ns} its plural;  {un N} {el N} {mi N} {este N}... with the right form before it
+      //   {A~N}   an adjective in the form that goes with N ({A~Ns} plural, {A~f} feminine, {A~mp} masculine plural)
+      //   {el:N}  only the word that goes with N ("el", "la"), as in "la misma casa" or "lo veo"
+      //   (a|b)   either is right, the first is the one that is taught;  [yo] may be left out;  <ella> may be left
+      //           out too, but is shown, because the verb alone could be someone else
+      //   options t: tense, you: 'i' or 'f' (who "you" is), note: what to remember afterwards, late: uses the
+      //           lesson that stands after the two roads meet, so it is not for the shortcut
+      // A list instead of a text gives whole other ways to say it.
+      const CH_SENTENCES = {
+        'mix:1a': [
+          [1, 'I have a {N}', '[yo] tengo {un N}', 'N=el padre|la madre|el hermano|la hermana|el hijo|la hija'],
+          [1, 'She has a {N}', '<ella> tiene {un N}', 'N=el hijo|la hija|el hermano|la hermana|el marido'],
+          [1, 'He has a {N}', '<él> tiene {un N}', 'N=el hijo|la hija|el hermano|la hermana|la esposa'],
+          [1, 'We have a {N}', '[(nosotros|nosotras)] tenemos {un N}', 'N=el hijo|la hija|la familia'],
+          [1, 'They have a {N}', '<(ellos|ellas)> tienen {un N}', 'N=el hijo|la hija'],
+          [1, 'You have a {N}', '[tú] tienes {un N}', 'N=el hermano|la hermana|la familia', { you: 'i' }],
+          [1, 'I am the {N}', '[yo] soy {el N}', 'N=el padre|la madre|el hermano|la hermana|el hijo|la hija'],
+          [1, 'She is the {N}', '<ella> es {el N}', 'N=la madre|la hermana|la hija|la esposa'],
+          [1, 'The {N} is {A}', '{el N} es {A~N}', 'N=el padre|la madre|el niño|la niña; A=bueno|rápido|importante'],
+          [2, 'The {N} are {A}', '{el N} son {A~N}', 'N=los padres|los hermanos|los hijos; A=bueno|rápido|importante'],
+          [2, 'I have a {N} and a {M}', '[yo] tengo {un N} y {un M}', 'N,M=el hermano,la hermana|el hijo,la hija|la hija,el hijo|la hermana,el hermano'],
+          [2, 'The {N} sees the {M}', '{el N} ve a {el M}', 'N,M=la madre,el niño|el padre,la hija|la niña,el padre|el niño,la madre', { note: 'personalA' }],
+          [2, 'I can see the {N}', '[yo] puedo ver a {el N}', 'N=la niña|el niño|los padres|la familia', { note: 'personalA' }],
+          [2, 'Are you the {N} or the {M}?', '¿[tú] eres {el N} o {el M}?', 'N,M=la madre,la hermana|el padre,el hermano|la hija,la esposa', { you: 'i' }],
+          [2, 'It is {A} but it is {B}', 'es {A} pero es {B}', 'A,B=difícil,importante|fácil,importante|difícil,posible'],
+          [2, 'They say <that> it is {A}', '<(ellos|ellas)> dicen que es {A}', 'A=falso|fácil|importante|posible'],
+          [3, 'I have a {N} but I do not have a {M}', '[yo] tengo {un N} pero no tengo ({un M}|{M})', 'N,M=el hermano,la hermana|la hija,el hijo|la hermana,el hermano'],
+          [3, 'The {N} and the {M} have a {K}', '{el N} y {el M} tienen {un K}', 'N,M,K=el marido,la esposa,la hija|la madre,el padre,el hijo|la esposa,el marido,el hijo'],
+          [3, 'We can go because it is {A}', '[(nosotros|nosotras)] podemos ir porque es {A}', 'A=fácil|importante|posible'],
+          [3, 'The {N} is {A} but the {M} is {B}', '{el N} es {A~N} pero {el M} es {B~M}', 'N,A,M,B=el niño,rápido,la niña,lento|la madre,bueno,el hijo,malo|el hermano,lento,la hermana,rápido'],
+          [3, 'The {N} says <that> the {M} is {A}', '{el N} dice que {el M} es {A~M}', 'N,M,A=la madre,el hijo,bueno|el padre,la hija,importante|la hermana,el marido,malo'],
+          [3, 'They have a {N} and we have a {M}', '<(ellos|ellas)> tienen {un N} y <(nosotros|nosotras)> tenemos {un M}', 'N,M=el hijo,la hija|la hija,el hijo'],
+        ],
+        'mix:1b': [
+          [1, 'I want a {N}', '[yo] quiero {un N}', 'N=la manzana|la naranja|la pera|el tomate|el huevo|el pastel|el helado'],
+          [1, 'I want {N}', '[yo] quiero {N}', 'N=el queso|el pan|la carne|la leche|la fruta'],
+          [1, 'Do you want {N}?', '¿[tú] quieres {N}?', 'N=el queso|el pan|la leche|la fruta|el pastel', { you: 'i' }],
+          [1, 'I want {Q} {Ns}', '[yo] quiero {Q} {Ns}', 'Q=dos|tres|cuatro|seis; N=la manzana|el huevo|el tomate'],
+          [2, 'I want {N} and {M}', '[yo] quiero {N} y {M}', 'N,M=el pan,el queso|la fruta,la leche|la carne,el pan|el queso,la fruta'],
+          [2, 'She wants a {N} and a {M}', '<ella> quiere {un N} y {un M}', 'N,M=la manzana,la naranja|el tomate,el huevo|la pera,el helado'],
+          [2, 'Good afternoon, I want a {N}, please', 'buenas tardes, [yo] quiero {un N}, por favor', 'N=la pizza|el helado|la manzana'],
+          [2, 'Hello, I am the {N}', 'hola, [yo] soy {el N}', 'N=la hermana|el padre|la madre|el hermano'],
+          [2, 'I believe <that> it is {A}', '[yo] creo que es {A}', 'A=importante|falso|difícil|posible'],
+          [2, 'The {N} (speaks|talks|is speaking|is talking) with the {M}', '{el N} habla con {el M}', 'N,M=la madre,el niño|el padre,la hija|la hermana,la familia'],
+          [2, 'He (does not|doesn’t) want {N}', '<él> no quiere {N}', 'N=la carne|la leche|el queso|la fruta'],
+          [2, 'Thank you, but I (do not|don’t) want {N}', 'gracias, pero [yo] no quiero {N}', 'N=el pastel|el pan|la carne'],
+          [1, 'I am (speaking|talking) with the {N}', '[yo] estoy hablando con {el N}', 'N=la madre|el padre|la familia', { late: true, t: 'progresivo' }],
+          [2, 'They are arriving', '<(ellos|ellas)> están llegando', '', { late: true, t: 'progresivo' }],
+          [3, 'I (do not|don’t) want {N} but I want {M}', '[yo] no quiero {N} pero quiero {M}', 'N,M=el pastel,la fruta|la leche,el jugo|la carne,el queso'],
+          [3, 'The girl wants {N} but the (boy|child) wants {M}', 'la niña quiere {N} pero el niño quiere {M}', 'N,M=la leche,el jugo|la fruta,el pastel|el pan,el queso'],
+          [3, 'I know <that> you want a {N}', '[yo] sé que [tú] quieres {un N}', 'N=la manzana|el helado|la pizza', { you: 'i' }],
+          [3, 'We want to (speak|talk) with the {N}', '[(nosotros|nosotras)] queremos hablar con {el N}', 'N=la madre|los padres|la familia|el hermano'],
+          [3, 'She believes <that> the {N} has {Q} {Ms}', '<ella> cree que {el N} tiene {Q} {Ms}', 'N,Q,M=la familia,tres,la pizza|el niño,cinco,el caramelo|la madre,dos,el pastel'],
+          [3, 'We want {Q} {Ns} and {P} {Ms}, please', '[(nosotros|nosotras)] queremos {Q} {Ns} y {P} {Ms}, por favor', 'Q,N,P,M=dos,la manzana,tres,la pera|cuatro,el huevo,dos,el tomate|tres,la naranja,dos,el helado'],
+        ],
+        'mix:2a': [
+          [1, 'Our {N} is {A}', '{nuestro N} es {A~N}', 'N=la casa|el baño|el dormitorio|la sala; A=grande|pequeño|enorme'],
+          [1, 'My {N} is {A}', '{mi N} es {A~N}', 'N=la cama|la silla|la mesa|el escritorio; A=grande|pequeño'],
+          [1, 'I live in a {A} {N}', '[yo] vivo en {un N} {A~N}', 'N=la casa; A=grande|pequeño|enorme', { note: 'adjAfter' }],
+          [1, '(Her|His|Their|Your) {N} is {A}', '{su N} es {A~N}', 'N=la casa|el comedor|el baño; A=pequeño|grande'],
+          [2, 'I found the {N} in the {M}', '[yo] encontré {el N} en {el M}', 'N,M=la llave,la sala|la silla,el dormitorio|la escoba,el baño|la lámpara,el comedor', { t: 'preterito' }],
+          [2, 'We went to your house', '[(nosotros|nosotras)] fuimos a tu casa', '', { t: 'preterito', you: 'i' }],
+          [2, 'He went to the {N}', '<él> fue a {el N}', 'N=el baño|el dormitorio|la sala|el comedor', { t: 'preterito' }],
+          [2, 'She saw my {N}', '<ella> vio {mi N}', 'N=la casa|la alfombra|el escritorio|la lámpara', { t: 'preterito' }],
+          [2, 'They live in our house', '<(ellos|ellas)> viven en nuestra casa'],
+          [2, 'Is your {N} {A}?', ['¿{tu N} es {A~N}?', '¿es {A~N} {tu N}?'], 'N=la casa|el dormitorio|la cama; A=grande|pequeño', { you: 'i' }],
+          [2, 'My parents live in a {A} {N}', 'mis padres viven en {un N} {A~N}', 'N=la casa; A=grande|pequeño|enorme', { note: 'adjAfter' }],
+          [2, 'I met your {N}', '[yo] conocí a {tu N}', 'N=la hermana|el hermano|los padres|la familia', { t: 'preterito', you: 'i', note: 'personalA' }],
+          [3, 'I saw the {N} but I did not see the {M}', '[yo] vi {el N} pero no vi {el M}', 'N,M=la cama,la mesa|la llave,la puerta|la lámpara,la silla', { t: 'preterito' }],
+          [3, 'My {N} is {A} but your {N} is {B}', '{mi N} es {A~N} pero {tu N} es {B~N}', 'N,A,B=la casa,pequeño,grande|la cama,corto,largo|la mesa,bajo:low,alto:high', { you: 'i' }],
+          [3, 'Our house has a {A} {M}', 'nuestra casa tiene {un M} {A~M}', 'M,A=la sala,grande|la puerta,ancho|la escalera:staircase,estrecho|el baño,enorme', { note: 'adjAfter' }],
+          [3, 'I (think|believe) <that> (his|her|their) family lives in a {A} {N}', '[yo] (creo|pienso) que su familia vive en {un N} {A~N}', 'N=la casa; A=grande|pequeño|enorme'],
+          [3, 'I (went out|left) but my {N} (came back|returned) to the house', '[yo] salí pero {mi N} volvió a (la casa|casa)', 'N=la hermana|el hermano|la madre|el marido', { t: 'preterito' }],
+          [3, 'They went to our house and saw my {N}', '<(ellos|ellas)> fueron a nuestra casa y vieron {mi N}', 'N=el escritorio|la cama|la alfombra', { t: 'preterito' }],
+        ],
+        'mix:2b': [
+          [1, 'This {N} is {A}', '{este N} es {A~N}', 'N=el perro|el gato|el caballo|la vaca|la oveja; A=grande|pequeño|rápido'],
+          [1, 'That {N} is {A}', '{ese N} es {A~N}', 'N,A=el oso,enorme|la jirafa,alto|el elefante,grande|el conejo,rápido|el pato,pequeño'],
+          [1, 'These {Ns} are {A}', '{este Ns} son {A~Ns}', 'N=el perro|el gato|la vaca|la oveja; A=pequeño|rápido|grande'],
+          [1, 'That {N} (went out|left)', '{ese N} salió', 'N=el perro|el gato|el caballo|la cabra', { t: 'preterito' }],
+          [2, 'The {N} (entered|came into|went into) the {M}', '{el N} entró (en|a) {el M}', 'N,M=el perro,la casa|el gato,el dormitorio|el pájaro,la sala', { t: 'preterito' }],
+          [2, 'We had two {Ns}', '[(nosotros|nosotras)] tuvimos dos {Ns}', 'N=el perro|el gato|el caballo|la vaca', { t: 'preterito' }],
+          [2, 'My sister lost (her|his|their) {N}', 'mi hermana perdió <a> {su N}', 'N=el perro|el gato|el pájaro', { t: 'preterito' }],
+          [2, 'He saw those {Ns}', '<él> vio [a] {ese Ns}', 'N=el caballo|la vaca|el pájaro|la cabra', { t: 'preterito' }],
+          [2, 'I did not see that {N}', '[yo] no vi [a] {ese N}', 'N=el perro|el gato|el oso|la vaca', { t: 'preterito' }],
+          [2, 'That {N} over there is {A}', '{aquel N} es {A~N}', 'N,A=el caballo,enorme|la oveja,pequeño|el león,grande|la jirafa,alto'],
+          [2, 'They waited for the {N}', '<(ellos|ellas)> esperaron a {el N}', 'N=la hermana|el hermano|los padres', { t: 'preterito', note: 'personalA' }],
+          [3, 'This {N} is {A} but that {M} is {B}', '{este N} es {A~N} pero {ese M} es {B~M}', 'N,A,M,B=el perro,pequeño,el caballo,grande|la vaca,lento,la cabra,rápido|el gato,rápido,la oveja,lento'],
+          [3, 'The {N} (came into|entered) the house and we (went out|left)', '{el N} entró (en|a) la casa y <(nosotros|nosotras)> salimos', 'N=el perro|el gato|la cabra|el oso', { t: 'preterito' }],
+          [3, 'I wanted to see the {Ns} but I (could not|was not able to)', '[yo] quise ver [a] {el Ns} pero no pude', 'N=el león|el tigre|el elefante|la jirafa', { t: 'preterito' }],
+          [3, 'The (boy|child) had a {N} and the girl had a {M}', 'el niño tuvo {un N} y la niña tuvo {un M}', 'N,M=el perro,el gato|el conejo,el pato|la cabra,la oveja', { t: 'preterito' }],
+          [3, 'We wrote to our parents because we saw a {N}', '[(nosotros|nosotras)] escribimos a nuestros padres porque vimos [a] {un N}', 'N=el oso|el tigre|el león', { t: 'preterito' }],
+          [3, 'Those {Ns} did not (enter|come in) because the {M} came', '{ese Ns} no entraron porque ({el M} vino|vino {el M})', 'N,M=el gato,el perro|la oveja,el oso|el pájaro,el gato', { t: 'preterito' }],
+        ],
+        'mix:3a': [
+          [1, 'We will be in the {N}', '[(nosotros|nosotras)] estaremos en {el N}', 'N=el bosque|la montaña:mountains|el valle|la casa', { t: 'futuro' }],
+          [1, 'I will go to the {N}', '[yo] iré a {el N}', 'N=el río|el bosque|la montaña:mountains|el valle', { t: 'futuro' }],
+          [1, 'The {N} is between the {M} and the {K}', '{el N} está entre {el M} y {el K}', 'N,M,K=la casa,el río,el bosque|el perro,el árbol,la casa|el valle,el río,la montaña'],
+          [1, 'The {N} is (under|below|underneath) the {M}', '{el N} está debajo de {el M}', 'N,M=el perro,el árbol|el gato,la mesa|la llave,la cama|la oveja,el arbusto'],
+          [1, 'You will see the {N}', '[tú] verás {el N}', 'N=la Luna|el río|el sol|la nieve', { t: 'futuro', you: 'i' }],
+          [2, 'They will come with the {N}', '<(ellos|ellas)> vendrán con {el N}', 'N=el perro|la madre|los hijos|la familia', { t: 'futuro' }],
+          [2, 'I will not (go out|leave) without my {N}', '[yo] no saldré sin {mi N}', 'N=el perro|la hermana|la familia|el marido', { t: 'futuro' }],
+          [2, 'The {N} is {A} and {B}', '{el N} es {A~N} y {B~N}', 'N,A,B=el bosque,hermoso,enorme|la montaña,alto:high,hermoso|el río,largo,ancho|la flor,pequeño,hermoso'],
+          [2, 'The {N} is on the {M}', '{el N} está (en|sobre) {el M}', 'N,M=el gato,la silla|el pájaro,la mesa|la nieve,el suelo|la hoja,el suelo'],
+          [2, ['After the rain we will go to the {N}', 'We will go to the {N} after the rain'], ['después de la lluvia [(nosotros|nosotras)] iremos a {el N}', '[(nosotros|nosotras)] iremos a {el N} después de la lluvia'], 'N=el río|el bosque|el valle', { t: 'futuro' }],
+          [2, 'The {N} is for my {M}', '{el N} es para {mi M}', 'N,M=la flor,la madre|la planta,la hermana|el agua,el perro|la manzana,el hijo'],
+          [3, 'We will be able to see the {N} from the {M}', '[(nosotros|nosotras)] podremos ver {el N} desde {el M}', 'N,M=el valle,la montaña|la Luna,el bosque|el río,la casa', { t: 'futuro' }],
+          [3, 'If it is possible, we will go to the {N} with the children', 'si es posible, [(nosotros|nosotras)] iremos a {el N} con los (niños|hijos)', 'N=el río|el bosque|la montaña:mountains', { t: 'futuro' }],
+          [3, 'The {A} {T} is between the {N} and the {M}', '{el T} {A~T} está entre {el N} y {el M}', 'T,A,N,M=el árbol,alto,la casa,el río|la casa,hermoso,el bosque,el valle|la planta,enorme,la puerta,la ventana', { note: 'adjAfter' }],
+          [3, 'She will not come because she will be in the {N} with (her|his|their) {M}', '<ella> no vendrá porque estará en {el N} con {su M}', 'N,M=la montaña:mountains,la familia|el bosque,el perro|la casa,el hijo', { t: 'futuro' }],
+          [3, 'I will put the {N} under the {M} before (leaving|going out)', '[yo] pondré {el N} debajo de {el M} antes de salir', 'N,M=la planta,la ventana|la escoba,la escalera|la llave,la alfombra', { t: 'futuro' }],
+          [3, 'He will not be able to go to the {N} without his {M}', '<él> no podrá ir a {el N} sin {su M}', 'N,M=el bosque,el perro|la montaña:mountains,el padre|el río,la hermana', { t: 'futuro' }],
+        ],
+        'mix:3b': [
+          [1, 'Who is she?', '¿quién es ella?'],
+          [1, 'Who is he?', '¿quién es él?'],
+          [1, '(What is she like?|What does she look like?)', '¿cómo es ella?', '', { note: 'comoEs' }],
+          [1, 'Where is your {N}?', '¿dónde está {tu N}?', 'N=la hermana|el perro|la casa|la familia', { you: 'i' }],
+          [1, 'What do you want?', '¿qué quieres [tú]?', '', { you: 'i' }],
+          [1, 'When will you (come back|return)?', '¿cuándo volverás [tú]?', '', { you: 'i', t: 'futuro' }],
+          [1, 'How many {Ns} do you have?', '¿{cuánto Ns} tienes [tú]?', 'N=la hermana|la hija|el perro|el gato', { you: 'i' }],
+          [1, 'How many {N} do you have?', '¿{cuánto N} tienes [tú]?', 'N=los hermanos|los hijos', { you: 'i' }],
+          [1, 'Who won?', '¿quién ganó?', '', { t: 'preterito' }],
+          [2, 'What do you have in your hand?', '¿qué tienes en (la|tu) mano?', '', { you: 'i', note: 'bodyThe' }],
+          [2, 'She has {A} {Ns}', '<ella> tiene [{el:Ns}] {Ns} {A~Ns}', 'N=el ojo|la mano|la oreja; A=grande|pequeño', { note: 'adjAfter' }],
+          [2, 'Why did you (go out|leave)?', '¿por qué saliste [tú]?', '', { you: 'i', t: 'preterito' }],
+          [2, 'Which is your {N}?', '¿cuál es {tu N}?', 'N=la casa|el perro|la llave|el dormitorio', { you: 'i' }],
+          [2, 'He opened (his|the) eyes', '<él> abrió los ojos', '', { t: 'preterito', note: 'bodyThe' }],
+          [2, 'What did you read?', '¿qué leíste [tú]?', '', { you: 'i', t: 'preterito' }],
+          [2, 'The {N} fell from the {M}', '{el N} (cayó|se cayó) de {el M}', 'N,M=el niño,la cama|el gato,el árbol|la hoja,el árbol', { t: 'preterito' }],
+          [2, '(Her|His|Their|Your) {Ns} are {A}', '{su Ns} son {A~Ns}', 'N=la mano|el ojo|la oreja; A=pequeño|grande'],
+          [3, 'Who is the {A} {N} with the {B} {Ms}?', '¿quién es {el N} {A~N} con {el Ms} {B~Ms}?', 'N,A,M,B=el niño,alto,la mano,grande|la niña,rubio,el ojo,grande|la niña,delgado,la mano,pequeño', { note: 'adjAfter' }],
+          [3, '(Why don’t you|Why do you not) want to read with your {N}?', '¿por qué no quieres [tú] leer con {tu N}?', 'N=la madre|el hijo|la hermana|el padre', { you: 'i' }],
+          [3, 'I (do not|don’t) know where my {N} is', '[yo] no sé dónde está {mi N}', 'N=la llave|el perro|la hermana|el gato'],
+          [3, 'She (does not|doesn’t) remember who opened the {N}', '<ella> no recuerda quién abrió {el N}', 'N=la puerta|la ventana|el armario', { t: 'preterito' }],
+          [3, 'What will you do if the {N} (does not|doesn’t) come?', '¿qué harás [tú] si {el N} no viene?', 'N=la familia|el hermano|la madre', { you: 'i', t: 'futuro' }],
+          [3, 'I know <that> you won but I (do not|don’t) know how', '[yo] sé que [tú] ganaste pero no sé cómo', '', { you: 'i', t: 'preterito' }],
+          [3, 'How many children do you have and where do they live?', '¿cuántos hijos tienes [tú] y dónde viven [(ellos|ellas)]?', '', { you: 'i' }],
+        ],
+        'mix:4a': [
+          [1, 'I have been (in|at|to) the {N}', '[yo] he estado en {el N}', 'N=el parque|la ciudad|el hospital|la biblioteca|el cine', { t: 'perfecto' }],
+          [1, 'She has (gone out|left)', '<ella> ha salido', '', { t: 'perfecto' }],
+          [1, 'We have paid', '[(nosotros|nosotras)] hemos pagado', '', { t: 'perfecto' }],
+          [1, 'Where is the {N}?', '¿dónde está {el N}?', 'N=la farmacia|la biblioteca|el supermercado|el hospital|el restaurante'],
+          [1, 'I always go to the {N}', ['[yo] siempre voy a {el N}', '[yo] voy siempre a {el N}'], 'N=el parque|la biblioteca|el cine'],
+          [2, ['Today I have been (at|in|to) the {N}', 'I have been (at|in|to) the {N} today'], ['hoy [yo] he estado en {el N}', '[yo] he estado hoy en {el N}', '[yo] he estado en {el N} hoy'], 'N=el parque|la escuela|el hospital|la tienda', { t: 'perfecto' }],
+          [2, 'They have seen the {N} and the {M}', '<(ellos|ellas)> han visto {el N} y {el M}', 'N,M=el castillo,la iglesia|el puente,el parque|la universidad,la biblioteca', { t: 'perfecto' }],
+          [2, 'I have never run in the {N}', ['[yo] nunca he corrido en {el N}', '[yo] no he corrido nunca en {el N}'], 'N=el parque|la ciudad', { t: 'perfecto', note: 'doubleNeg' }],
+          [2, ['Yesterday we went to the {N}', 'We went to the {N} yesterday'], ['ayer [(nosotros|nosotras)] fuimos a {el N}', '[(nosotros|nosotras)] fuimos ayer a {el N}', '[(nosotros|nosotras)] fuimos a {el N} ayer'], 'N=la ciudad|el cine|el castillo', { t: 'preterito' }],
+          [2, 'We have not opened the {N}', '[(nosotros|nosotras)] no hemos abierto {el N}', 'N=la tienda|la puerta|el restaurante|la ventana', { t: 'perfecto' }],
+          [2, 'Have you seen my {N}?', '¿[tú] has visto [a] {mi N}?', 'N=la llave|el perro|la escoba', { t: 'perfecto', you: 'i' }],
+          [2, ['Now I am (at|in) the {N}', 'I am (at|in) the {N} now'], ['ahora [yo] estoy en {el N}', '[yo] estoy ahora en {el N}', '[yo] estoy en {el N} ahora'], 'N=la tienda|la escuela|la iglesia'],
+          [3, 'He has already paid but he has not (gone out|left) yet', '<él> ya ha pagado pero [él] (todavía no ha salido|no ha salido todavía)', '', { t: 'perfecto' }],
+          [3, 'I have helped my {N} in the {M}', '[yo] he ayudado a {mi N} en {el M}', 'N,M=el padre,la tienda|la madre,el restaurante|la hermana,la biblioteca', { t: 'perfecto', note: 'personalA' }],
+          [3, 'Sometimes we go to the {N} and sometimes to the {M}', 'a veces [(nosotros|nosotras)] vamos a {el N} y a veces a {el M}', 'N,M=el cine,el parque|la biblioteca,la universidad|la iglesia,el castillo'],
+          [3, 'We have said <that> the {N} is between the {M} and the {K}', '[(nosotros|nosotras)] hemos dicho que {el N} está entre {el M} y {el K}', 'N,M,K=la farmacia,el hospital,el parque|la escuela,la iglesia,el cine|la tienda,el puente,la fábrica', { t: 'perfecto' }],
+          [3, ['Today she has not studied because she has been (at|in) the {N}', 'She has not studied today because she has been (at|in) the {N}'], ['hoy <ella> no ha estudiado porque ha estado en {el N}', '<ella> no ha estudiado hoy porque ha estado en {el N}'], 'N=el hospital|el cine|el supermercado', { t: 'perfecto' }],
+          [3, ['What have you done today (at|in) the {N}?', 'What have you done (at|in) the {N} today?'], ['¿qué has hecho [tú] hoy en {el N}?', '¿qué has hecho [tú] en {el N} hoy?'], 'N=la escuela|el parque|la biblioteca', { t: 'perfecto', you: 'i' }],
+        ],
+        'mix:4b': [
+          [1, 'The {N} arrived on {D}', ['{el N} llegó {el D}', '{el D} llegó {el N}', '{el D} {el N} llegó'], 'N=el doctor|el camarero|el granjero|el carpintero; D=el lunes|el martes|el viernes', { t: 'preterito', note: 'onDay' }],
+          [1, 'I go by {N}', '[yo] voy en {N}', 'N=el tren|el autobús|el coche|el barco|la bicicleta'],
+          [1, 'I like the {N}', 'me gusta {el N}', 'N=el tren|el coche|la ciudad|el parque', { note: 'gustar' }],
+          [1, 'I like {Ns}', 'me gustan {el Ns}', 'N=el barco|el caballo|el avión|el tren', { note: 'gustar' }],
+          [2, 'The {N} has worked since {D}', '{el N} ha trabajado desde {el D}', 'N=el panadero|el enfermero|el pescador; D=el lunes|el miércoles|el jueves', { t: 'perfecto' }],
+          [2, 'My {N} is a {M}', '{mi N} es {M}', 'N,M=el hermano,el carpintero|el padre,el doctor|el marido,el panadero|el hijo,el camarero', { note: 'job' }],
+          [2, ['On {D} I will go to the city by {N}', 'I will go to the city by {N} on {D}'], ['{el D} [yo] iré a la ciudad en {N}', '[yo] iré a la ciudad en {N} {el D}', '[yo] iré {el D} a la ciudad en {N}'], 'D=el sábado|el domingo; N=el tren|el autobús|la bicicleta', { t: 'futuro', note: 'onDay' }],
+          [2, 'They have decided to work on {D}', '<(ellos|ellas)> han decidido trabajar {el D}', 'D=el sábado|el domingo|el lunes', { t: 'perfecto', note: 'onDay' }],
+          [2, 'I forgot the {N} (on|in) the {M}', '[yo] olvidé {el N} en {el M}', 'N,M=la llave,el autobús|la comida,el tren|la lámpara,el barco', { t: 'preterito' }],
+          [2, 'Do you like this {N}?', '¿te gusta {este N}?', 'N=el coche|la ciudad|el barco|la bicicleta', { you: 'i', note: 'gustar' }],
+          [3, 'On {D} the {N} worked but on {E} he did not work', '{el D} {el N} trabajó pero {el E} [él] no trabajó', 'D,N,E=el lunes,el camarero,el martes|el viernes,el panadero,el domingo|el jueves,el granjero,el sábado', { t: 'preterito', note: 'onDay' }],
+          [3, 'I have tried to use that {N} but I (could not|was not able to)', '[yo] he intentado usar {ese N} pero no pude', 'N=la bicicleta|el coche|el barco', { t: 'perfecto' }],
+          [3, 'My brother has gone to the city by {N} with (his|her|their) {M}', 'mi hermano ha ido a la ciudad en {N} con {su M}', 'N,M=el coche,la familia|el tren,el hijo|el autobús,la esposa', { t: 'perfecto' }],
+          [3, 'I always forget where the {N} is', '[yo] siempre olvido dónde está {el N}', 'N=el coche|la bicicleta|la gasolinera|el estacionamiento:car park'],
+          [3, 'The {N} says <that> the {M} (does not|doesn’t) open on {D}', '{el N} dice que {el M} no abre {el D}', 'N,M,D=el camarero,el restaurante,el lunes|el panadero,la panadería,el domingo|el doctor,la farmacia,el sábado', { note: 'onDay' }],
+        ],
+        'mix:5a': [
+          [1, 'She (used to wear|was wearing|wore) a {A} {N}', '<ella> llevaba {un N} {A~N}', 'N,A=el vestido,largo|la falda,corto|el sombrero,enorme|la camisa,hermoso', { t: 'imperfecto', note: 'adjAfter' }],
+          [1, 'I (am wearing|wear) a {N}', '[yo] llevo {un N}', 'N=el sombrero|la chaqueta|el uniforme|la corbata'],
+          [1, 'He was {A}', '<él> estaba {A}', 'A=cansado|contento|triste|solo', { t: 'imperfecto', note: 'estarNow' }],
+          [1, 'She was {A}', '<ella> estaba {A~f}', 'A=cansado|contento|triste|orgulloso', { t: 'imperfecto', note: 'estarNow' }],
+          [2, 'Where is the {N}? I (do not see it|cannot see it)', '¿dónde está {el N}? [Yo] (No|no) {lo:N} veo', 'N=el sombrero|la camisa|la bufanda|el vestido', { note: 'itThem' }],
+          [2, 'Where are the {N}? I (do not see them|cannot see them)', '¿dónde están {el N}? [Yo] (No|no) {lo:N} veo', 'N=los guantes|los zapatos|los anteojos', { note: 'itThem' }],
+          [2, 'The children were {A}', 'los (niños|hijos) estaban {A~mp}', 'A=cansado|contento|triste', { t: 'imperfecto', note: 'estarNow' }],
+          [2, 'The {Ns} were in the wardrobe', '{el Ns} estaban en el (armario|ropero)', 'N=el zapato|la bota|la camisa|el calcetín', { t: 'imperfecto' }],
+          [2, 'She showed me (her|his|their) {N}', '<ella> me (mostró|enseñó) {su N}', 'N=el vestido|la chaqueta|los zapatos', { t: 'preterito' }],
+          [2, 'I prefer these {N}', '[yo] prefiero {este N}', 'N=los zapatos|los guantes|los anteojos'],
+          [2, 'He gave me a {N}', '<él> me dio {un N}', 'N=la chaqueta|el sombrero|la camiseta|la bufanda', { t: 'preterito' }],
+          [3, 'When I was a child, I (used to live|lived) in {W}', 'cuando [yo] era (niño|niña), [yo] vivía en {W}', 'W=la ciudad:the city|la montaña:the mountains|una casa enorme:a huge house', { t: 'imperfecto' }],
+          [3, 'When we lived in the city, we (used to wear|wore) a uniform', 'cuando [(nosotros|nosotras)] vivíamos en la ciudad, [(nosotros|nosotras)] llevábamos (un uniforme|uniforme)', '', { t: 'imperfecto' }],
+          [3, 'She was {A} because she had a {B} {N}', '<ella> estaba {A~f} porque [ella] tenía {un N} {B~N}', 'A,N,B=contento,el vestido,hermoso|triste,la falda,feo|orgulloso,el sombrero,enorme', { t: 'imperfecto', note: 'adjAfter' }],
+          [3, 'My father (used to teach|taught) in that school and I (used to help|helped) him', 'mi padre enseñaba en esa escuela y [yo] (lo|le) ayudaba', '', { t: 'imperfecto' }],
+          [3, 'My mother (used to work|worked) in that {N} and I (used to help|helped) her', 'mi madre trabajaba en {ese N} y [yo] (la|le) ayudaba', 'N=la tienda|el restaurante|el hospital', { t: 'imperfecto' }],
+          [3, 'They were eating when I opened the {N}', '<(ellos|ellas)> (comían|estaban comiendo) cuando [yo] abrí {el N}', 'N=la puerta|la ventana|el armario', { t: 'imperfecto' }],
+        ],
+        'mix:5b': [
+          [1, 'This {N} is {A}', '{este N} (está|es) {A~N}', 'N,A=el pastel,dulce|la fruta,maduro|el queso,salado|la manzana,ácido|la comida,picante'],
+          [1, 'We (used to buy|were buying|bought) {N} in that {M}', '[(nosotros|nosotras)] comprábamos {N} en {ese M}', 'N,M=el pan,la panadería|la carne,el supermercado|la fruta,la tienda', { t: 'imperfecto' }],
+          [1, 'The {N} is on the table', '{el N} está (en|sobre) la mesa', 'N=el plato|la taza|el cuchillo|el vaso|el tenedor'],
+          [1, 'I was preparing the food', '[yo] (preparaba|estaba preparando) la comida', '', { t: 'imperfecto' }],
+          [1, 'My {N} (used to sing|was singing|sang) in the kitchen', '{mi N} cantaba en la cocina', 'N=la madre|el padre|la hermana|el hermano', { t: 'imperfecto' }],
+          [2, 'I was preparing the food and he arrived', '<yo> (preparaba|estaba preparando) la comida y él llegó', '', { t: 'imperfecto' }],
+          [2, 'She cleaned the {N} and I cleaned the {M}', '<ella> limpió {el N} y yo limpié {el M}', 'N,M=el plato,el vaso|la mesa,el suelo:floor|el tenedor,el cuchillo', { t: 'preterito' }],
+          [2, 'Do you prefer {A} or {B} food?', '¿[tú] prefieres (la comida|comida) {A~f} o {B~f}?', 'A,B=dulce,salado|picante,dulce', { you: 'i', note: 'adjAfter' }],
+          [2, 'I visited my {N} and we danced', '[yo] visité a {mi N} y [(nosotros|nosotras)] bailamos', 'N=la hermana|los padres|la familia', { t: 'preterito', note: 'personalA' }],
+          [2, 'They bought {Q} {Ns} and a {M}', '<(ellos|ellas)> compraron {Q} {Ns} y {un M}', 'Q,N,M=dos,la taza,el plato|seis,el huevo,el pastel|tres,el vaso,la bandeja', { t: 'preterito' }],
+          [3, 'While my father was preparing the {N}, we were cleaning the {M}', 'mientras mi padre (preparaba|estaba preparando) {el N}, [(nosotros|nosotras)] (limpiábamos|estábamos limpiando) {el M}', 'N,M=la comida,la cocina|la carne,la mesa|el pastel,el comedor', { t: 'imperfecto' }],
+          [3, 'The {N} was {A} but I ate it', '{el N} estaba {A~N} pero [yo] ({lo:N}|me {lo:N}) comí', 'N,A=la carne,salado|la fruta,ácido|la comida,picante', { t: 'imperfecto', note: 'itThem' }],
+          [3, 'When I was small, my mother (used to buy|bought) me {N}', 'cuando [yo] era (pequeño|pequeña), mi madre me compraba {N}', 'N=el helado|la fruta|el pastel', { t: 'imperfecto' }],
+          [3, 'They travelled by {N} and visited {Q} {Ms}', '<(ellos|ellas)> viajaron en {N} y visitaron {Q} {Ms}', 'N,Q,M=el tren,tres,la ciudad|el coche,dos,el castillo|el autobús,cuatro,el parque', { t: 'preterito' }],
+          [3, 'I did not answer because I was eating', '[yo] no respondí porque (estaba comiendo|comía)', '', { t: 'imperfecto' }],
+        ],
+        'mix:6a': [
+          [1, 'I would {W}', '[yo] {W}', 'W=descansaría:rest|dormiría:sleep|cocinaría:cook|nadaría:swim', { t: 'condicional' }],
+          [1, 'I would like to {W}', '(me gustaría|quisiera) {W}', 'W=descansar:rest|dormir:sleep|nadar:swim|cocinar:cook|viajar:travel', { t: 'condicional', note: 'gustaria' }],
+          [1, 'She is {A}', '<ella> está {A~f}', 'A=enfermo|débil|cansado|despierto', { note: 'estarNow' }],
+          [1, 'My {N} is {A}', '{mi N} es {A~N}', 'N=la hermana|el hermano|la madre; A=fuerte|elegante|amigable'],
+          [2, 'I would help you but I am {A}', '[yo] te ayudaría pero estoy ({A}|{A~f})', 'A=enfermo|cansado', { t: 'condicional', you: 'i' }],
+          [2, 'He would not drive because he is {A}', '<él> no conduciría porque está {A}', 'A=cansado|enfermo|borracho', { t: 'condicional', note: 'estarNow' }],
+          [2, 'We would call the {N}', '[(nosotros|nosotras)] llamaríamos a {el N}', 'N=el doctor|el hospital|la ambulancia', { t: 'condicional' }],
+          [2, 'How do you feel?', '¿cómo te sientes [tú]?', '', { you: 'i', note: 'feel' }],
+          [2, 'I feel {A}', '[yo] me siento ({A}|{A~f})', 'A=débil|fuerte|enfermo|cansado', { note: 'feel' }],
+          [2, 'The {N} would come to the house', '{el N} vendría a (la casa|casa)', 'N=el doctor|el enfermero|la familia', { t: 'condicional' }],
+          [3, 'I would sleep but my {N} is awake', '[yo] dormiría pero {mi N} está {A~N}', 'N,A=el hijo,despierto|la hija,despierto|el perro,despierto', { t: 'condicional' }],
+          [3, 'She said <that> she would not drive because she was {A}', '<ella> dijo que [ella] no conduciría porque estaba {A~f}', 'A=cansado|enfermo|débil', { t: 'condicional' }],
+          [3, 'The {N} says <that> the {M} (would be able to|could) swim', '{el N} dice que {el M} podría nadar', 'N,M=el doctor,la niña|el enfermero,el niño|la madre,el hermano', { t: 'condicional' }],
+          [3, 'I feel {A} but I would not go to the hospital', '[yo] me siento ({A}|{A~f}) pero no iría a el hospital', 'A=débil|enfermo|cansado', { t: 'condicional', note: 'feel' }],
+          [3, 'They would share the food with that {A} family', '<(ellos|ellas)> compartirían la comida con esa familia {A~f}', 'A=amigable|elegante|feliz', { t: 'condicional', note: 'adjAfter' }],
+          [3, 'Would you swim in that {A} river?', '¿[tú] nadarías en ese río {A}?', 'A=peligroso|enorme|ancho', { t: 'condicional', you: 'i', note: 'adjAfter' }],
+        ],
+        'mix:6b': [
+          [1, 'Bring the {N}!', '¡trae {el N}!', 'N=la maleta|el pasaporte|el mapa|la bolsa', { you: 'i', t: 'imperativo_aff' }],
+          [1, 'Come here!', '¡ven aquí!', '', { you: 'i', t: 'imperativo_aff' }],
+          [1, '(Look at|Watch) the {N}!', '¡mira {el N}!', 'N=el mapa|el río|la montaña|el hotel', { you: 'i', t: 'imperativo_aff' }],
+          [1, 'The {N} is {W}', '{el N} está {W}', 'N=el hotel|el campamento|el río; W=cerca:near|lejos:far'],
+          [1, 'Open the {N}!', '¡abre {el N}!', 'N=la maleta|la puerta|la ventana|la bolsa', { you: 'i', t: 'imperativo_aff' }],
+          [1, 'He speaks very {W}', '<él> habla muy {W}', 'W=bien:well|mal:badly|despacio:slowly|rápido:quickly'],
+          [2, 'Put the {N} in the {M}!', '¡pon {el N} en {el M}!', 'N,M=el mapa,la bolsa|el pasaporte,la maleta|la ropa:clothes,el armario|la maleta,el coche', { you: 'i', t: 'imperativo_aff' }],
+          [2, 'Wait here, please!', '¡espera [tú] aquí, por favor!', '', { you: 'i', t: 'imperativo_aff' }],
+          [2, 'Wait here, please!', '¡espere [usted] aquí, por favor!', '', { you: 'f', t: 'imperativo_aff' }],
+          [2, 'The {N} is very {A}', '{el N} es muy {A~N}', 'N,A=la maleta,grande|el hotel,elegante|el campamento,pequeño|el mapa,grande'],
+          [2, ['I also want to go there', 'I want to go there too'], ['[yo] también quiero ir allí', '[yo] quiero ir allí también'], ''],
+          [2, 'Go to the {N} and wait outside!', '¡ve a {el N} y espera afuera!', 'N=el hotel|la tienda|el coche', { you: 'i', t: 'imperativo_aff' }],
+          [2, 'Come with us to the {N}!', '¡ven con (nosotros|nosotras) a {el N}!', 'N=el hotel|el castillo|la ciudad', { you: 'i', t: 'imperativo_aff' }],
+          [3, 'Take out your {N} and put the {M} here!', '¡saca {tu N} y pon {el M} aquí!', 'N,M=el pasaporte,la maleta|el mapa,la bolsa', { you: 'i', t: 'imperativo_aff' }],
+          [3, '(Go out|Leave) quickly because the {N} is already here!', '¡sal rápido porque {el N} ya está aquí!', 'N=el tren|el autobús|el barco', { you: 'i', t: 'imperativo_aff' }],
+          [3, 'They had breakfast (at|in) the {N} and had dinner very far from here', '<(ellos|ellas)> desayunaron en {el N} y cenaron muy lejos de aquí', 'N=el hotel|el campamento', { t: 'preterito' }],
+          [3, 'Speak slowly, please, because I (do not|don’t) understand well!', '¡habla despacio, por favor, porque [yo] no entiendo bien!', '', { you: 'i', t: 'imperativo_aff' }],
+        ],
+        'mix:7a': [
+          [1, '(Don’t|Do not) move the {N}!', '¡no muevas {el N}!', 'N=la mesa|la silla|el coche|la cama', { you: 'i', t: 'imperativo_neg' }],
+          [1, '(Don’t|Do not) speak!', '¡no hables [tú]!', '', { you: 'i', t: 'imperativo_neg' }],
+          [1, '(Don’t|Do not) open the {N}!', '¡no abras {el N}!', 'N=la puerta|la ventana|la maleta', { you: 'i', t: 'imperativo_neg' }],
+          [1, 'I have {W} money', '[yo] tengo {W} dinero', 'W=poco:little|mucho:a lot of|bastante:enough|más:more|menos:less'],
+          [1, 'The {N} is {A}', '{el N} está {A~N}', 'N,A=la comida,frío|el agua,caliente|la carne,congelado|el pan,caliente', { note: 'estarNow' }],
+          [1, 'This {N} is {A}', '{este N} es {A~N}', 'N=el coche|la tienda|el restaurante|la camisa; A=caro|barato'],
+          [2, '(Don’t|Do not) pay more!', '¡no pagues [tú] más!', '', { you: 'i', t: 'imperativo_neg' }],
+          [2, '(Don’t|Do not) buy that {N}, it is very {A}!', '¡no compres {ese N}, es muy {A~N}!', 'N,A=el coche,caro|la camisa,feo|la chaqueta,caro|el sombrero,feo', { you: 'i', t: 'imperativo_neg' }],
+          [2, 'We (do not|don’t) have enough money', '[(nosotros|nosotras)] no tenemos bastante dinero'],
+          [2, 'Someone has found my {N}', 'alguien ha encontrado {mi N}', 'N=el monedero|el dinero|el recibo|la moneda', { t: 'perfecto' }],
+          [2, '(Nobody|No one) knows the price', 'nadie sabe el precio'],
+          [2, 'I (do not|don’t) want anything', '[yo] no quiero nada', '', { note: 'doubleNeg' }],
+          [2, 'Everything is {A} in this {N}', 'todo (es|está) {A} en {este N}', 'A,N=caro,la ciudad|barato,la tienda|caro,el restaurante'],
+          [2, 'This {N} is more expensive', '{este N} es más {A~N}', 'N,A=el coche,caro|la chaqueta,caro|el hotel,caro'],
+          [3, '(Don’t|Do not) go to that {N} because everything is {A}!', '¡no vayas a {ese N} porque todo es {A}!', 'N,A=la tienda,caro|el restaurante,malo|el supermercado,caro', { you: 'i', t: 'imperativo_neg' }],
+          [3, '(Don’t|Do not) give (him|her) more money!', '¡no le des más dinero!', '', { you: 'i', t: 'imperativo_neg' }],
+          [3, 'The price has gone up and I have less money', 'el precio ha subido y [yo] tengo menos dinero', '', { t: 'perfecto' }],
+          [3, 'I paid a lot of money for some {N}', '[yo] pagué mucho dinero por {un N}', 'N=los zapatos|los guantes|los anteojos', { t: 'preterito' }],
+          [3, 'Someone has paid but (nobody|no one) has the receipt', 'alguien ha pagado pero nadie tiene el recibo', '', { t: 'perfecto' }],
+        ],
+        'mix:7b': [
+          [1, 'I want you to open the {N}', '[yo] quiero que [tú] abras {el N}', 'N=la caja|la botella|el paquete|la bolsa', { you: 'i', t: 'subjuntivo', note: 'quieroQue' }],
+          [1, 'I want you to come', '[yo] quiero que [tú] vengas', '', { you: 'i', t: 'subjuntivo', note: 'quieroQue' }],
+          [1, 'She wants me to {W}', '<ella> quiere que [yo] {W}', 'W=lea:read|estudie:study|descanse:rest|cocine:cook|conduzca:drive', { t: 'subjuntivo', note: 'quieroQue' }],
+          [1, 'It is the same {N}', 'es {el:N} {A~N} {N}', 'N,A=la caja,mismo|el globo,mismo|la llave,mismo|la botella,mismo'],
+          [2, 'My {N} wants us to eat with them', '{mi N} quiere que [(nosotros|nosotras)] comamos con (ellos|ellas)', 'N=la madre|la hermana|el padre', { t: 'subjuntivo', note: 'quieroQue' }],
+          [2, 'I hope <that> you are well', '[yo] espero que [tú] estés bien', '', { you: 'i', t: 'subjuntivo' }],
+          [2, 'We want the {N} to bring the {M}', '[(nosotros|nosotras)] queremos que {el N} traiga {el M}', 'N,M=el camarero,la botella|el niño,la vela|la niña,el papel', { t: 'subjuntivo', note: 'quieroQue' }],
+          [2, 'I (do not|don’t) want you to break the {N}', '[yo] no quiero que [tú] rompas {el N}', 'N=el vaso|la botella|la vela|el globo', { you: 'i', t: 'subjuntivo', note: 'quieroQue' }],
+          [2, 'These two {Ns} are {A}', '{este:Ns} dos {Ns} son {A~Ns}', 'N=la caja|la toalla|la botella|la llave; A=igual:the same|distinto|parecido'],
+          [2, '(It is important that you|It is important for you to) {W}', 'es importante que [tú] {W}', 'W=estudies:study|descanses:rest|escuches:listen|comas:eat', { you: 'i', t: 'subjuntivo' }],
+          [3, 'I want you to put the {N} in the {M}', '[yo] quiero que [tú] pongas {el N} en {el M}', 'N,M=la toalla,el baño|el papel,la caja|la botella,la bolsa', { you: 'i', t: 'subjuntivo', note: 'quieroQue' }],
+          [3, 'My parents want us to go to the same {N}', 'mis padres quieren que [(nosotros|nosotras)] vayamos a {el:N} {A~N} {N}', 'N,A=la escuela,mismo|la universidad,mismo|el restaurante,mismo', { t: 'subjuntivo', note: 'quieroQue' }],
+          [3, 'He (does not|doesn’t) want me to know the price', '<él> no quiere que [yo] sepa el precio', '', { t: 'subjuntivo', note: 'quieroQue' }],
+          [3, 'It is possible that the {N} is in the other {M}', 'es posible que {el N} esté en {el:M} {otro:M} {M}', 'N,M=la llave,la caja|el paraguas,la bolsa|la aguja,la cesta', { t: 'subjuntivo' }],
+          [3, 'She wants (her|his|their) children to (grow up|grow) in a {A} {N}', '<ella> quiere que sus hijos crezcan en {un N} {A~N}', 'N,A=la casa,grande|la ciudad,pequeño|la casa,hermoso', { t: 'subjuntivo', note: 'quieroQue' }],
+        ],
+        'mix:8a': [
+          [1, 'The {N} had (told|said) the truth', '{el N} había dicho la verdad', 'N=el rey|la reina|el príncipe|el gobierno', { t: 'pluscuamperfecto' }],
+          [1, 'I had closed the {N}', '[yo] había cerrado {el N}', 'N=la puerta|la ventana|la tienda', { t: 'pluscuamperfecto' }],
+          [1, 'The {N} was {A}', '{el N} estaba {A~N}', 'N,A=la puerta,abierto|la ventana,roto|la caja,vacío|la tienda,cerrado|el vaso,lleno', { t: 'imperfecto', note: 'estarNow' }],
+          [1, 'It was a mistake', 'fue un error', '', { t: 'preterito' }],
+          [2, 'We will have finished on {D}', '[(nosotros|nosotras)] habremos terminado {el D}', 'D=el viernes|el lunes', { t: 'futuro_perfecto', note: 'onDay' }],
+          [2, 'They had spent the money', '<(ellos|ellas)> habían gastado el dinero', '', { t: 'pluscuamperfecto' }],
+          [2, 'The king had sent the {N}', 'el rey había enviado {el N}', 'N=la caja|el paquete|el dinero', { t: 'pluscuamperfecto' }],
+          [2, 'I was afraid of the {N}', '[yo] tenía miedo (de|a) {el N}', 'N=el oso|el tigre|el fuego', { t: 'imperfecto', note: 'miedo' }],
+          [2, 'The queen had never loved the king', ['la reina nunca había amado a el rey', 'la reina no había amado nunca a el rey'], '', { t: 'pluscuamperfecto', note: 'personalA' }],
+          [2, 'The prince will have learned the language', 'el príncipe habrá aprendido el idioma', '', { t: 'futuro_perfecto' }],
+          [3, 'When I arrived, the {N} was {A} and they had (gone out|left)', 'cuando [yo] llegué, {el N} estaba {A~N} y <(ellos|ellas)> habían salido', 'N,A=la puerta,abierto|la casa,vacío|la ventana,roto', { t: 'pluscuamperfecto' }],
+          [3, 'The government had said <that> it was a mistake', 'el gobierno había dicho que era un error', '', { t: 'pluscuamperfecto' }],
+          [3, 'The prince will have learned the language of our kingdom', 'el príncipe habrá aprendido el idioma de nuestro reino', '', { t: 'futuro_perfecto' }],
+          [3, 'The police found the {N} because someone had (told|said) the truth', 'la policía encontró {el N} porque alguien había dicho la verdad', 'N=el dinero|la caja|el coche', { t: 'pluscuamperfecto' }],
+          [3, 'We will have spent more money than the {N}', '[(nosotros|nosotras)] habremos gastado más dinero que {el N}', 'N=el rey|la reina|el gobierno', { t: 'futuro_perfecto' }],
+        ],
+        'mix:8b': [
+          [1, 'I would have {W}', '[yo] habría {W}', 'W=viajado:travelled|venido:come|dormido:slept|pagado:paid', { t: 'condicional_compuesto' }],
+          [1, 'My {N} is {A}', '{mi N} es {A~N}', 'N=la esposa|el marido|la madre|el padre; A=español|inglés|italiano|alemán|francés', { note: 'smallLetter' }],
+          [1, 'The island is {A}', 'la isla es {A~f}', 'A=pequeño|hermoso|enorme'],
+          [2, 'We would have travelled more', '[(nosotros|nosotras)] habríamos viajado más', '', { t: 'condicional_compuesto' }],
+          [2, 'They would have sold the {N}', '<(ellos|ellas)> habrían vendido {el N}', 'N=la casa|el coche|el barco|la isla', { t: 'condicional_compuesto' }],
+          [2, 'I have visited {Q} {Ns}', '[yo] he visitado {Q} {Ns}', 'Q=dos|cinco|diez|veinte; N=el país|la isla', { t: 'perfecto' }],
+          [2, 'The {N} of this {M} is {A}', '{el N} de {este M} es {A~N}', 'N,M,A=el rey,el país,español|la comida,la ciudad,italiano|la reina,la isla,inglés', { note: 'smallLetter' }],
+          [2, 'It is the {W} in the world', 'es {W} de el mundo', 'W=la ciudad más grande:biggest city|el río más largo:longest river|la montaña más alta:highest mountain', { note: 'most' }],
+          [2, 'We would have had lunch in the {A} restaurant', '[(nosotros|nosotras)] habríamos almorzado en el restaurante {A}', 'A=italiano|chino|japonés|francés', { t: 'condicional_compuesto', note: 'adjAfter' }],
+          [3, 'She would have liked to live on an island', '[a ella] le habría gustado vivir en una isla', '', { t: 'condicional_compuesto', note: 'gustar', dir: 'en2es' }],
+          [3, 'The {N} would have stayed but they had sold the {M}', '{el N} (habría permanecido|se habría quedado) pero <(ellos|ellas)> habían vendido {el M}', 'N,M=el rey,el barco|la reina,la casa|el príncipe,la isla', { t: 'condicional_compuesto' }],
+          [3, 'We would have gone to the {N} but it was very {A}', '[(nosotros|nosotras)] habríamos ido a {el N} pero era muy {A~N}', 'N,A=la isla,caro|la montaña:mountains,peligroso|el hotel,caro', { t: 'condicional_compuesto' }],
+          [3, 'What would have happened without the {N}?', '¿qué habría (sucedido|pasado) sin {el N}?', 'N=el rey|la policía|el mapa|el dinero', { t: 'condicional_compuesto' }],
+          [3, 'I want you to learn the language of this {N}', '[yo] quiero que [tú] aprendas el idioma de {este N}', 'N=el país|la isla|la ciudad', { you: 'i', t: 'subjuntivo', note: 'quieroQue' }],
+          [3, 'He had travelled by {N} but he would have preferred a {M}', '<él> había viajado en {N} pero [él] habría preferido {un M}', 'N,M=el tren,el coche|el barco,el avión|el autobús,la bicicleta', { t: 'condicional_compuesto' }],
+        ],
+      };
       // Worlds, in order. This is the graph of the adventure; the map draws it.
       //   intro  the first lessons, one after another
       //   forks  where the road divides: `lanes` are separate roads through different country and both lead on,
@@ -15104,7 +15460,7 @@
         return chKnownCache;
       }
 
-      const chItemKnown = (i) => (i.cat ? (i.cats || [i.cat]).every((c) => chDoneSet(c[0], c[1]).includes(i.id)) : chKnown().has(i.id));
+      const chItemKnown = (i) => (i.cat ? (i.cats || [i.cat]).every((c) => chDoneSet(c[0], c[1]).includes(i.id)) : i.kind === 'sentence' ? chDoneSet('sentences', i.mix).includes(i.id) : chKnown().has(i.id));
 
       // ---- Wallet, bag, XP, ranks, titles ----
       const chCoins = () => chData.coins | 0;
@@ -15502,6 +15858,161 @@
         const track = CH_PROG.tenses[tense].track;
         return chConjItems(track, rows, chPeers(track), new Set(allowedRows.map((r) => r[0])), rivals, tense);
       }
+      // Words a sentence may need that are not in the lists, or that say more than the list does.
+      const CH_WORD_EXTRA = { 'el hermano': 'brother', 'el niño': 'boy / child', 'los niños': 'children', 'los hermanos': 'siblings / brothers', 'los hijos': 'children / sons' };
+      const CH_FEM_EL = ['agua', 'ave', 'aula', 'hambre', 'habla']; // feminine, but "el agua"
+      const CH_PLURAL_ES = { país: 'países', autobús: 'autobuses', paraguas: 'paraguas', examen: 'exámenes', joven: 'jóvenes' };
+      const CH_PLURAL_EN = { child: 'children', person: 'people', foot: 'feet', wife: 'wives', knife: 'knives', sheep: 'sheep', tomato: 'tomatoes', potato: 'potatoes' };
+      const chPluralEn = (w) => CH_PLURAL_EN[w] || (/(s|x|ch|sh)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /f$/.test(w) ? w.slice(0, -1) + 'ves' : w + 's');
+      const CH_DETS = [['cuánto', 'cuánta', 'cuántos', 'cuántas']].concat(CH_KIN, [['mi', 'mi', 'mis', 'mis'], ['tu', 'tu', 'tus', 'tus'], ['su', 'su', 'sus', 'sus'], ['lo', 'la', 'los', 'las']]);
+      const CH_YOU_TAGS = { i: ['informal', 'singular'], f: ['formal', 'singular'] };
+      // A word for a slot: { es, en: [meanings], f: feminine, many: plural by itself, adj }
+      let chLexCache = null;
+      function chLex(word) {
+        if (!chLexCache) {
+          chLexCache = new Map();
+          const add = (es, en, adj) => {
+            if (chLexCache.has(es)) return;
+            const m = /^(el|la|los|las) (.+)$/.exec(es), w = m ? m[2] : es;
+            chLexCache.set(es, { es: w, en: CH.plain(en).alts, f: !!m && (m[1] === 'la' || m[1] === 'las' || CH_FEM_EL.includes(w)), many: !!m && m[1].length === 3, adj, noun: !!m });
+          };
+          Object.keys(CH_WORD_EXTRA).forEach((es) => add(es, CH_WORD_EXTRA[es]));
+          // the lists as they came with the app, so a sentence never depends on what someone has edited
+          DEFAULT_NOUN_CATEGORIES.forEach((c) => c.nouns.forEach((e) => add(e[1], e[0])));
+          DEFAULT_ADJECTIVE_CATEGORIES.forEach((c) => c.adjectives.forEach((e) => add(e[1], e[0], true)));
+        }
+        const at = word.indexOf(':');
+        if (at < 0) return chLexCache.get(word) || null;
+        const known = chLexCache.get(word.slice(0, at)); // "la cocina:kitchen", "frío:cold"
+        return Object.assign({ f: false, many: false, noun: false, plain: !known }, known, { es: known ? known.es : word.slice(0, at), en: [word.slice(at + 1)] });
+      }
+      const chPluralEs = (w) => CH_PLURAL_ES[w] || chAdjForms(w)[2];
+      const chDetFor = (det, x, many) => (CH_DETS.find((k) => k.includes(det)) || [])[(x.f ? 1 : 0) + (many || x.many ? 2 : 0)];
+      // "N,M=a,b|c,d; Q=x|y" -> every combination, as { N, M, Q }
+      function chSlotRows(text) {
+        return (text || '').split(';').map((t) => t.trim()).filter(Boolean).reduce((rows, group) => {
+          const [names, values] = group.split('='), keys = names.split(',');
+          const list = values.split('|').map((v) => Object.fromEntries(v.split(',').map((x, i) => [keys[i], x])));
+          return rows.flatMap((r) => list.map((v) => Object.assign({}, r, v)));
+        }, [{}]);
+      }
+      // Fills the slots of a Spanish or an English text.
+      function chFill(text, row, es) {
+        return text.replace(/\{([^}]+)\}/g, (_, tok) => {
+          let m;
+          if ((m = /^(\p{L}+):(\p{Lu})(s?)$/u.exec(tok))) return chDetFor(m[1], chLex(row[m[2]]), !!m[3]);
+          if ((m = /^(\p{Lu})~(\p{Lu}|f|mp|fp)(s?)$/u.exec(tok))) {
+            const forms = chAdjForms(chLex(row[m[1]]).es);
+            if (m[2].length > 1 || m[2] === 'f') return forms[{ f: 1, mp: 2, fp: 3 }[m[2]]];
+            const x = chLex(row[m[2]]);
+            return forms[(x.f ? 1 : 0) + (m[3] || x.many ? 2 : 0)];
+          }
+          m = /^(?:(\p{L}+) )?(\p{Lu})(s?)$/u.exec(tok);
+          // W stands for words as they are: "la ciudad:the city"
+          const x = m[2] === 'W' ? { es: row.W.split(':')[0], en: [row.W.split(':')[1]] } : chLex(row[m[2]]), many = !!m[3];
+          if (!es) {
+            const all = x.en.map((w) => (many && !x.many ? chPluralEn(w) : w));
+            return all.length > 1 ? `(${all.join('|')})` : all[0]; // each meaning is right
+          }
+          const w = many && !x.many ? chPluralEs(x.es) : x.es;
+          if (!m[1]) return w;
+          let det = chDetFor(m[1], x, many);
+          if (CH_FEM_EL.includes(x.es) && !many && (det === 'la' || det === 'una')) det = det === 'la' ? 'el' : 'un';
+          return `${det} ${w}`;
+        });
+      }
+      // Every way to read a text with (a|b), [left out] and <shown, may be left out>. The first is the one to teach.
+      function chReadings(text) {
+        const m = /\(([^()]*)\)/.exec(text);
+        if (m) return m[1].split('|').flatMap((o) => chReadings(text.slice(0, m.index) + o + text.slice(m.index + m[0].length)));
+        const o = /\[([^[\]]*)\]|<([^<>]*)>/.exec(text);
+        if (!o) return [text];
+        const put = (w) => chReadings(text.slice(0, o.index) + w + text.slice(o.index + o[0].length));
+        return o[1] !== undefined ? put('').concat(put(o[1])) : put(o[2]).concat(put(''));
+      }
+      const chTidyEs = (t) => t.replace(/\s+/g, ' ').replace(/\s+([?!.,])/g, '$1').replace(/([¿¡])\s+/g, '$1').trim()
+        .replace(/(^|\s)a el(?=\s)/g, '$1al').replace(/(^|\s)de el(?=\s)/g, '$1del')
+        .replace(/(^|\s)y(?= h?i(?!e))/gi, '$1e').replace(/(^|\s)o(?= h?o)/gi, '$1u');
+      const chTidyEn = (t) => t.replace(/\s+/g, ' ').replace(/\s+([?!.,])/g, '$1').trim().replace(/\ba(?= (?:[aeio]|u(?!ni))(?!ne\b))/gi, (x) => (x === 'A' ? 'An' : 'an'));
+      // The tiles of a sentence: its words, without punctuation, small letters except names.
+      const CH_NAMES = /^(I|Luna|Moon|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Spanish|English|Italian|German|French|Chinese|Japanese)$/;
+      const chTilesOf = (t) => t.split(/(?<=[?!.]) /).flatMap((part) => part.replace(/[¿?¡!.,]/g, '').split(' ').filter(Boolean).map((w, i) => (i || CH_NAMES.test(w) ? w : w.charAt(0).toLowerCase() + w.slice(1))));
+      // Which verb a word belongs to, to offer its other forms: "tengo" -> [{ inf, track, i }]
+      let chFormIndex = null;
+      const CH_SENT_TRACKS = ['presente', 'preterito', 'imperfecto', 'futuro', 'condicional', 'subjuntivo', 'imperativo_aff'];
+      function chVerbOf(word) {
+        if (!chFormIndex) {
+          chFormIndex = new Map();
+          CH_SENT_TRACKS.forEach((track) => chPeers(track).forEach((p) => p.forms.forEach((f, i) => {
+            if (f[0].includes(' ')) return;
+            if (!chFormIndex.has(f[0])) chFormIndex.set(f[0], []);
+            chFormIndex.get(f[0]).push({ p, track, i });
+          })));
+        }
+        return chFormIndex.get(word) || [];
+      }
+      const CH_EN_SWAP = { have: ['has'], has: ['have'], is: ['are'], are: ['is'], am: ['is'], was: ['is'], were: ['was'], will: ['would'], would: ['will'], had: ['have'], my: ['your'], your: ['my'], our: ['your'], his: ['my'], her: ['my'], their: ['my'], this: ['those'], that: ['these'], these: ['that'], those: ['this'], in: ['with'], on: ['with'], with: ['without'], without: ['with'], and: ['or'], or: ['and'], but: ['or'], because: ['but'], a: ['the'], an: ['the'], i: ['she'], he: ['we'], she: ['they'], we: ['I'], they: ['he'], me: ['them'], him: ['us'], us: ['me'], it: ['me'], them: ['me'], who: ['where'], where: ['who'], when: ['why'], what: ['who'], to: ['for'], from: ['to'], not: ['never'], very: ['more'], want: ['wants'], wants: ['want'], go: ['goes'], went: ['goes'], see: ['sees'], sees: ['see'], do: ['does'], does: ['do'], says: ['say'], saw: ['sees'], there: ['here'], here: ['there'] };
+      // Wrong words for a sentence: the other gender or number, another person of the verb, another word of the
+      // same kind. Words that would also be right are taken out by CH.makeTiles.
+      function chSentenceWrong(tiles, row, es, you) {
+        const out = [], lex = Object.keys(row).filter((k) => k !== 'W').map((k) => chLex(row[k])).filter(Boolean);
+        const others = (x) => [...chLexCache.values()].filter((o) => o.adj === x.adj && o.noun === x.noun && !lex.some((l) => l.es === o.es || l.en.some((e) => o.en.includes(e))) && !/ /.test(o.es + o.en[0]));
+        const near = lex.filter((x) => !x.plain).map((x) => {
+          // from the same word list, so it fits the picture
+          const cat = DEFAULT_NOUN_CATEGORIES.map((c) => c.nouns).concat(DEFAULT_ADJECTIVE_CATEGORIES.map((c) => c.adjectives)).find((l) => l.some((e) => e[1].replace(/^(el|la|los|las) /, '') === x.es));
+          const pool = others(x).filter((o) => cat && cat.some((e) => e[1].replace(/^(el|la|los|las) /, '') === o.es));
+          return pool.length ? chPick(pool) : null;
+        }).filter(Boolean);
+        if (!es) {
+          tiles.forEach((w) => (CH_EN_SWAP[w.toLowerCase()] || []).forEach((x) => out.push(x)));
+          const words = near.map((o) => o.en[0]), best = CH.shuffle(out).slice(0, 3).concat(CH.shuffle(words).slice(0, 2));
+          return best.concat(CH.shuffle(['I', 'we', 'they', 'he']).slice(0, 4 - best.length > 0 ? 3 : 0));
+        }
+        const forms = [];
+        tiles.forEach((w) => {
+          const low = w.toLowerCase(), kin = CH_DETS.find((k) => k.includes(low));
+          if (kin && !['lo', 'su', 'sus'].includes(low)) {
+            const at = kin.indexOf(low), flip = kin[at % 2 ? at - 1 : at + 1], many = kin[(at + 2) % 4];
+            if (flip && flip !== low) out.push(flip);
+            else if (many && many !== low) out.push(many);
+          }
+          const adj = lex.find((x) => x.adj && chAdjForms(x.es).includes(low));
+          if (adj) {
+            const f = chAdjForms(adj.es), at = f.indexOf(low);
+            out.push(f[at % 2 ? at - 1 : at + 1] !== low ? f[at % 2 ? at - 1 : at + 1] : f[(at + 2) % 4]);
+          }
+          const v = chVerbOf(low)[0];
+          if (v && !kin) {
+            // another person; beside a "you" never the form of another "you"
+            const people = [0, 1, 2, 3, 4, 5].filter((i) => i !== v.i && v.p.forms[i] && v.p.forms[i][0] !== low && !v.p.forms[i][0].includes(' ') && (!you || ![1, 2, 4, 5].includes(i)) && i !== 4);
+            if (people.length) forms.push(v.p.forms[chPick(people)][0]);
+          }
+        });
+        const has = tiles.map((w) => w.toLowerCase()), best = chOnce(CH.shuffle(forms).slice(0, 2).concat(CH.shuffle(out).slice(0, 2), near.map((o) => o.es).slice(0, 2))).filter((w) => !has.includes(w));
+        // a short sentence: its verb in the infinitive, and little words it doesn't need
+        return best.length > 3 ? best : best.concat(...tiles.map((w) => chVerbOf(w.toLowerCase())[0]).filter(Boolean).slice(0, 1).map((v) => v.p.row), CH.shuffle(['un', 'de', 'y']).slice(0, 2));
+      }
+      // All sentences of an integrated lesson, once each.
+      const chSentCache = {};
+      function chSentences(mix) {
+        if (chSentCache[mix]) return chSentCache[mix];
+        const out = [];
+        (CH_SENTENCES[mix] || []).forEach(([level, en, es, slots, opt], n) => {
+          const o = opt || {}, list = (t) => (Array.isArray(t) ? t : [t]);
+          chSlotRows(slots).forEach((row) => {
+            const read = (t, lang) => chOnce(list(t).flatMap((x) => chReadings(chFill(x, row, lang))).map((x) => (lang ? chTidyEs(x) : chTidyEn(x))));
+            const E = read(en, false), S = read(es, true), tags = o.you ? CH_YOU_TAGS[o.you] : [];
+            const item = { id: `s:${mix.slice(4)}:${S[0].toLowerCase().replace(/[¿?¡!.,]/g, '').replace(/ /g, '_')}${o.you === 'f' ? ':f' : ''}`, inf: `${mix}/${n}`, kind: 'sentence', mix, level, late: !!o.late, tense: o.t || 'presente', en: E[0], es: S[0], all: { en: E, es: S }, row, you: o.you, dir: o.dir, groups: [] };
+            item.build = (dir) => {
+              const toEs = dir === 'en2es', text = toEs ? S : E, first = chTilesOf(text[0]);
+              // "you" in English: the Spanish shows who is meant; "su" is his, her, their or your
+              return { prompt: toEs ? E[0] : S[0], tags: toEs ? tags : [], correct: first, show: text[0], variants: text.slice(1).map(chTilesOf), wrong: CH.shuffle(chSentenceWrong(first, row, toEs, o.you)).map((w) => [w]), note: o.note ? { key: 'say_' + o.note, args: [], once: true } : null };
+            };
+            out.push(item);
+          });
+        });
+        return (chSentCache[mix] = out);
+      }
       // One list of questions per part of the lesson, so mixed lessons can balance their parts.
       function chLessonLists(l) {
         if (chItemCache[l.id]) return chItemCache[l.id];
@@ -15509,6 +16020,7 @@
         let lists;
         if (l.kind === 'verbs') lists = [chInfItems(chGroupRows(l.group), upto), chSelItems('presente', chGroupRows(l.group), upto).filter((i) => chPersonsOf(i.inf).includes(+i.id.split(':')[2]))];
         else if (l.kind === 'cut') lists = chReviewLists(l.covers, () => true);
+        else if (l.kind === 'mix') lists = [chSentences(l.id)];
         else if (l.kind === 'words') {
           // a word that stands in both categories of a lesson is asked once and counts for both
           const by = new Map();
@@ -15564,10 +16076,10 @@
       // for infinitives and one for words, so every part has its share. `also`: a lesson that counts as finished.
       function chReviewLists(ids, also) {
         const by = {};
-        ids.map(chLesson).filter((l) => l && !['throwback', 'time', 'mix', 'cut'].includes(l.kind) && (chDev() || chLessonDone(l.id) || (also && also(l)))).forEach((l) => {
+        ids.map(chLesson).filter((l) => l && !['throwback', 'time', 'cut'].includes(l.kind) && (chDev() || chLessonDone(l.id) || (also && also(l)))).forEach((l) => {
           const put = (k, list) => (by[k] = by[k] || []).push(...list);
           if (l.kind === 'verbs') chLessonLists(l).forEach((list, i) => put(l.tenses[i], list));
-          else put(l.kind === 'words' ? 'words' : l.tenses.join('+'), chLessonLists(l).flat());
+          else put(l.kind === 'words' ? 'words' : l.kind === 'mix' ? 'sentences' : l.tenses.join('+'), chLessonLists(l).flat());
         });
         return Object.values(by);
       }
@@ -15577,6 +16089,10 @@
         l.after.forEach(walk);
         return [...out];
       }
+      // The integrated lesson whose sentences a shortcut asks: the one that follows where the roads meet.
+      const chCutMix = (l) => chWorldById(l.world).forks.find((f) => f.cut === l.id).then.find((id) => chLesson(id).kind === 'mix');
+      // Sentences of the integrated lessons that come before a lesson.
+      const chOldSentences = (l) => chCurriculum().order.filter((id) => chLesson(id).kind === 'mix' && id !== l.id && (chLesson(id).worldN < l.worldN || chBefore(l).includes(id))).flatMap(chSentences).filter((i) => i.level > 1);
       // The words that wrong answers may come from.
       const chWordPool = () => ['nouns', 'adjectives', 'grammar'].flatMap((d) => CH.itemsFrom(CH_DECKS[d].kind, CH_DECKS[d].cats(), CH_DECKS[d].field));
       function chLessonSession(l) {
@@ -15594,8 +16110,17 @@
           const chunk = chunks.find((c) => c.some((i) => !chItemKnown(i)));
           return chunk ? chunk.filter((i) => !chItemKnown(i)) : chSample([items], size);
         }
-        if (l.kind === 'mix') return chSample(chReviewLists(chBefore(l), (x) => x.world === l.world), CH_ECON.questions.lesson);
-        if (l.kind === 'cut') return chSample(chLessonLists(l), CH_ECON.shortcut.questions);
+        if (l.kind === 'mix') {
+          // mostly its own sentences, and a few from earlier on the way so that nothing is forgotten
+          const n = CH_ECON.questions.lesson, old = chOldSentences(l), few = old.length ? 5 : 0;
+          return chSample([chSentences(l.id).filter((i) => i.level < 3)], n - few).concat(chSample([old], few));
+        }
+        if (l.kind === 'cut') {
+          // half long sentences, half the words and forms of the roads it replaces
+          const n = CH_ECON.shortcut.questions, mix = chCutMix(l), hard = chSample([chSentences(mix).filter((i) => i.level === 3 && !i.late)], 9);
+          const more = chSample([chSentences(mix).filter((i) => i.level === 2 && !i.late)], 13 - hard.length);
+          return hard.concat(more, chSample(chLessonLists(l), n - hard.length - more.length));
+        }
         if (l.kind === 'throwback') {
           const { order, lessons } = chCurriculum();
           return chSample(chReviewLists(order.filter((id) => lessons[id].worldN <= l.upToWorld)), CH_ECON.questions.throwback);
@@ -15738,13 +16263,16 @@
             run.fresh++;
             return chSave();
           }
-          const t = item.kind === 'infinitive' ? 'inf' : chTenseOfItem(item.id);
-          const isNew = !chKnown().has(item.id);
+          const t = item.kind === 'sentence' ? item.tense : item.kind === 'infinitive' ? 'inf' : chTenseOfItem(item.id);
+          const isNew = !chItemKnown(item);
           run.xp[t] = (run.xp[t] || 0) + (isNew ? CH_ECON.xp.firstCorrect : CH_ECON.xp.repeat);
           if (isNew) {
             run.fresh++;
-            chDoneSet('verbs', saveTo).push(item.id);
-            chKnown().add(item.id);
+            if (item.kind === 'sentence') chDoneSet('sentences', item.mix).push(item.id);
+            else {
+              chDoneSet('verbs', saveTo).push(item.id);
+              chKnown().add(item.id);
+            }
             chSave();
           }
         };
