@@ -1,0 +1,87 @@
+// The world map: overview, zoom limits, double tap, dragging, and choosing places.  node tests/map.js [screenshot folder]
+const { chromium } = require('playwright');
+const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
+const shots = process.argv[2];
+(async () => {
+  const b = await chromium.launch();
+  let fails = 0;
+  const errs = [];
+  const ok = (n, c, x) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', n, c ? '' : JSON.stringify(x)); };
+  for (const [w, h, touch, progress] of [[360, 650, true, 0], [360, 650, true, 3], [390, 800, true, 9], [320, 568, true, 9], [740, 360, true, 9], [1280, 800, false, 9], [1280, 800, false, 2]]) {
+    const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: touch });
+    p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(URL);
+    await p.evaluate((n) => { if (n === 9) chSetDev(true); else chWorlds().slice(0, n).forEach((x) => { chData.bosses['wb3:' + x.id] = { defeated: true, count: 1 }; }); chOpenMap(); }, progress);
+    await p.waitForTimeout(900);
+    const T = (n) => `${w}x${h}${touch ? ' touch' : ' mouse'} (${progress === 9 ? 'all open' : progress + ' beaten'}): ${n}`;
+    const st = () => p.evaluate(() => { const r = chRect(), v = chMapView; return { k: v.k, min: chMinK(), home: chHomeK(), y: (r.height / 2 - v.y) / v.k, x: (r.width / 2 - v.x) / v.k, left: -v.x / v.k, right: (r.width - v.x) / v.k, top: -v.y / v.k, bottom: (r.height - v.y) / v.k, sheet: !chMapEls.sheet.hidden, open: !chEl.screen.hidden, b: chWorld.bounds }; });
+    const click = async (x, y) => (touch ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
+    const settle = () => p.waitForTimeout(1300);
+    // an empty spot on the land
+    const empty = () => p.evaluate(() => { for (let y = innerHeight * 0.35; y < innerHeight * 0.85; y += 17) for (let x = 40; x < innerWidth - 90; x += 23) { const near = [[0, 0], [-30, 0], [30, 0], [0, -30], [0, 30]].every(([a, c]) => { const t = document.elementFromPoint(x + a, y + c); return t && chMapEls.vp.contains(t) && !t.closest('.ch-map-ui') && !t.closest(CH_HITS); }); if (near) return [x, y]; } return null; });
+    const drag = async (dx, dy) => { const x = w * 0.45, y = h / 2 - dy / 2; await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(x + (dx * i) / 8, y + (dy * i) / 8); await p.mouse.up(); };
+
+    const home = await st(), at = await empty();
+    const before = await p.evaluate(([x, y]) => (y - chMapView.y) / chMapView.k, at);
+    await click(...at); await p.waitForTimeout(60); await click(...at); await settle();
+    const over = await st();
+    ok(T('double tap goes to the overview'), Math.abs(over.k - over.min) < 1e-6 && over.k < home.k * 0.6 && !over.sheet, over);
+    ok(T('the whole land and its clouds fit across'), over.left <= -1560 && over.right >= 2560 && over.right - over.left < 5000, over);
+    ok(T('level with the place that was tapped'), (over.top <= before && over.bottom >= before), [before, over]);
+    const seen = await p.evaluate(() => { const vis = (sel) => [...chMapEls.world.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).display !== 'none' && r.width > 0 && r.bottom > 0 && r.top < innerHeight; }); const nodes = vis('.ch-node'), dots = nodes.map((n) => n.querySelector('.ch-node-dot').getBoundingClientRect().width); const flag = vis('.ch-here-top')[0]; return { nodes: nodes.length, dot: Math.min(...dots), props: vis('.ch-small').length, names: vis('.ch-region-name').length, hidden: [...chMapEls.world.querySelectorAll('.ch-small,.ch-node,.ch-lane,.ch-gate')].filter((e) => getComputedStyle(e).display === 'none').length, flag: !!flag }; });
+    ok(T('places, paths, scenery and names are all still drawn'), seen.nodes >= 5 && seen.dot >= 9 && seen.props > 40 && seen.names >= 1 && seen.hidden === 0, seen);
+    ok(T('the current place is marked'), await p.evaluate(() => { const c = chWorld.current, y = c.y * chMapView.k + chMapView.y; if (y < 40 || y > innerHeight - 10) return true; const r = document.querySelector('.ch-here-top path').getBoundingClientRect(); return r.width > 40 && Math.abs(r.bottom - y) < 30; }), seen);
+    if (shots) await p.screenshot({ path: `${shots}/map_${w}_${progress}.png` });
+
+    // no way past the limit
+    for (let i = 0; i < 6; i++) await p.locator('#ch-zoom-out').click();
+    await p.mouse.move(w / 2, h / 2); for (let i = 0; i < 12; i++) await p.mouse.wheel(0, 400);
+    await p.evaluate(() => { const vp = chMapEls.vp, ev = (t, id, x, y) => vp.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: x, clientY: y, bubbles: true, isPrimary: id === 71 })); vp.setPointerCapture = () => {}; ev('pointerdown', 71, 100, 200); ev('pointerdown', 72, 260, 200); for (let i = 0; i < 20; i++) { ev('pointermove', 71, 100 + i * 4, 200); ev('pointermove', 72, 260 - i * 4, 200); } ev('pointerup', 71, 176, 200); ev('pointerup', 72, 184, 200); });
+    await p.evaluate(() => chCentreOn({ x: 500, y: 0 }, 0.001, { instant: true }));
+    await p.waitForTimeout(350);
+    let s = await st();
+    ok(T('buttons, wheel, pinch and code all stop at the overview'), Math.abs(s.k - s.min) < 1e-6, s);
+    ok(T('the minus button shows the limit'), await p.evaluate(() => document.getElementById('ch-zoom-out').classList.contains('is-limit')));
+
+    // up and down the journey
+    s = await st(); await drag(0, h * 0.5); const up = await st();
+    const long = s.b.y1 - s.b.y0 > h / s.k;
+    ok(T('dragging down shows the land further up'), long ? up.y < s.y - (h * 0.35) / s.k && !up.sheet && !up.open : Math.abs(up.y - s.y) < 1, [s.y, up.y]);
+    await drag(w * 0.4, 0); const side = await st();
+    ok(T('sideways, the land stays in the middle'), Math.abs(side.x - 500) < 700 && side.left < -1000 && side.right > 2000, side);
+    for (let i = 0; i < 14; i++) await drag(0, h * 0.6);
+    const top = await st(); for (let i = 0; i < 14; i++) await drag(0, -h * 0.6);
+    const foot = await st();
+    ok(T('it cannot be dragged out of view'), top.top >= top.b.y0 - 1200 - (long ? 0 : h / s.k) && foot.bottom <= 1751 + (long ? 0 : h / s.k) && top.y <= foot.y, [top, foot]);
+    await p.waitForTimeout(350); s = await st(); ok(T('dragging opened nothing'), !s.sheet && !s.open && Math.abs(s.k - s.min) < 1e-6, s);
+
+    // back down
+    await p.evaluate(() => chCentreOn(chWorld.current, chMinK(), { instant: true })); await p.waitForTimeout(100);
+    if (over.k < 0.2) {
+      const n = await p.evaluate(() => { const c = chWorld.current; return [c.x * chMapView.k + chMapView.x, c.y * chMapView.k + chMapView.y]; });
+      await click(...n); await settle(); s = await st();
+      ok(T('a tap on the overview flies down there'), Math.abs(s.k - s.home) < 0.01 && !s.sheet && Math.abs(s.y - (await p.evaluate(() => chWorld.current.y))) < 700, s);
+    } else { await p.evaluate(() => chRecentre({ instant: true })); await p.waitForTimeout(100); }
+    // choosing a place
+    const node = await p.evaluate(() => { chRecentre({ instant: true }); const c = chWorld.current; return [c.x * chMapView.k + chMapView.x, c.y * chMapView.k + chMapView.y]; });
+    await click(...node); await p.waitForTimeout(900); s = await st(); ok(T('one tap on a place opens it'), s.sheet && !s.open, s);
+    await p.evaluate(() => { chClosePanel(true); chRecentre({ instant: true }); }); await p.waitForTimeout(400);
+    await click(...node); await p.waitForTimeout(60); await click(...node); await settle(); s = await st(); ok(T('two quick taps on it give the overview, not the place'), !s.sheet && Math.abs(s.k - s.min) < 1e-6, s);
+    const e2 = await empty(); if (e2) { await click(...e2); await p.waitForTimeout(60); await click(...e2); await settle(); s = await st(); ok(T('a double tap on the overview goes back in'), Math.abs(s.k - s.home) < 0.01 && !s.sheet, s); }
+    // a tap that turns into a drag chooses nothing
+    await p.evaluate(() => { chClosePanel(true); chRecentre({ instant: true }); }); await p.waitForTimeout(400);
+    await click(...node); await p.mouse.move(node[0], node[1]); await p.mouse.down(); await p.mouse.move(node[0] + 10, node[1] + 40, { steps: 4 }); await p.waitForTimeout(350); await p.mouse.up(); s = await st(); ok(T('a tap followed by a drag chooses nothing'), !s.sheet, s);
+    // turning the phone at the overview
+    if (touch) { await p.evaluate(() => chCentreOn(chWorld.current, chMinK(), { instant: true })); await p.setViewportSize({ width: h, height: w }); await p.waitForTimeout(200); s = await st(); ok(T('turning the phone keeps the limit'), s.k >= s.min - 1e-9, s); }
+    // smooth
+    if (w === 360 || w === 1280) {
+      await p.setViewportSize({ width: w, height: h }); const c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+      const ms = await p.evaluate(async () => { chCentreOn({ x: 500, y: chWorld.bounds.y0 / 2 }, chMinK(), { instant: true }); const t = []; for (let i = 0; i < 50; i++) { const a = performance.now(); chMapView.y += i < 25 ? 12 : -12; chApplyView(); void chMapEls.world.getBoundingClientRect(); t.push(performance.now() - a); await new Promise(requestAnimationFrame); } return t.sort((a, z) => a - z)[t.length >> 1]; });
+      ok(T(`moving the overview takes ${ms.toFixed(1)} ms a step on a phone four times slower`), ms < 16, ms);
+    }
+    await p.close();
+  }
+  console.log('errors', errs, 'FAILS', fails);
+  await b.close();
+  process.exitCode = fails || errs.length ? 1 : 0;
+})();

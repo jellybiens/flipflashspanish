@@ -3620,8 +3620,13 @@
       .ch-region-scale { transform: scale(var(--inv, 1)); }
       .ch-region-name text { font-size: 17px; font-weight: 800; fill: #1f2a33; paint-order: stroke; stroke: rgba(255, 255, 255, 0.95); stroke-width: 5px; stroke-linejoin: round; }
       .ch-region-name .ch-region-sub { font-size: 13px; }
-      .is-far .ch-node-label, .is-far .ch-arrow, .is-far .ch-here, .is-far .ch-sign text { display: none; }
-      .is-tiny .ch-small, .is-tiny .ch-node, .is-tiny .ch-lane, .is-tiny .ch-gate, .is-tiny .ch-sign { display: none; }
+      .is-far .ch-node-label, .is-far .ch-arrow, .is-far .ch-sign text { display: none; }
+      .is-far .ch-grow { transform: scale(var(--grow, 1)); }
+      .is-far .ch-here-in { transform: scale(calc(var(--inv, 1) * 0.62)); }
+      .ch-here-top { display: none; pointer-events: none; }
+      .is-far .ch-here-top { display: block; }
+      .is-far .ch-grow ~ .ch-here { display: none; }
+      #ch-zoom-out.is-limit { opacity: 0.45; }
       @media (prefers-reduced-motion: reduce) {
         .ch-sheet, .ch-roamer-bob, .ch-drift { animation: none; }
         .is-next .ch-node-pulse { animation: none; opacity: 0.8; }
@@ -15496,7 +15501,10 @@
       // ---- One continuous map. Every world is a region on the same coordinate system. ----
       // Positions are worked out from the lesson list; nothing here decides what is open or finished.
       // The journey starts at the bottom (y = 0) and climbs, so y gets smaller on the way.
-      const CH_MAP = { step: 200, swing: 235, reach: 1100, pass: 450, planned: 1500, far: 0.34, tiny: 0.13 };
+      // far: names of lands replace names of lessons. pick: closer than this, a tap chooses a place; further
+      // out it flies down there. land: the width of the land with the clouds on both sides. foot: where the
+      // clouds close the land at the bottom.
+      const CH_MAP = { step: 200, swing: 235, reach: 1100, pass: 450, planned: 1500, far: 0.34, pick: 0.2, land: 4300, foot: 1750 };
       // Land that is planned but has no lessons yet. It stands beyond the last world.
       const CH_PLANNED = ['ancient', 'cosmic'];
       const chRiverY = (r, x) => r.p.y + Math.sin((x - r.p.x) / 170) * 34;
@@ -15673,23 +15681,43 @@
       const chRect = () => chMapEls.vp.getBoundingClientRect();
       const chWide = () => chRect().width >= 720;
       let chBands = [];
+      // The overview is the furthest the map zooms out: the whole width of the land with its clouds. Everything
+      // is still drawn at that size. Up and down, the journey is longer than the screen, so it is dragged.
+      const chMinK = () => Math.min(0.26, chRect().width / CH_MAP.land);
+      const chClampK = (k) => Math.min(2.2, Math.max(chMinK(), k));
+      // Keeps the middle of the screen between lo and hi, and the screen itself inside the edges of the
+      // land while it fits there; if it doesn't, the land is centred.
+      function chHold(pos, size, k, lo, hi, edgeLo, edgeHi) {
+        const half = size / 2 / k, min = Math.max(lo, edgeLo + half), max = Math.min(hi, edgeHi - half);
+        const mid = min > max ? (edgeLo + edgeHi) / 2 : Math.min(max, Math.max(min, (size / 2 - pos) / k));
+        return size / 2 - mid * k;
+      }
+      const chHoldX = (pos, size, k) => chHold(pos, size, k, chWorld.bounds.x0, chWorld.bounds.x1, 500 - CH_MAP.land / 2, 500 + CH_MAP.land / 2);
+      const chHoldY = (pos, size, k) => chHold(pos, size, k, chWorld.bounds.y0, chWorld.bounds.y1, chWorld.bounds.y0 - 500, CH_MAP.foot);
       // Keeps the land under the screen, then moves the drawing. Regions are drawn the first time they
       // come into view, and scenery far off screen is not painted.
       function chApplyView() {
-        const r = chRect(), b = chWorld.bounds, v = chMapView;
-        const hold = (pos, size, lo, hi) => {
-          const min = size * 0.5 - hi * v.k, max = size * 0.5 - lo * v.k;
-          return Math.min(max, Math.max(min, pos));
-        };
-        v.x = hold(v.x, r.width, b.x0, b.x1);
-        v.y = hold(v.y, r.height, b.y0, b.y1);
+        const r = chRect(), v = chMapView;
+        // The one place every zoom passes through: never further out than the overview (turning the phone
+        // changes what that is), never closer than 2.2.
+        const k = chClampK(v.k);
+        if (k !== v.k) {
+          v.x = r.width / 2 - ((r.width / 2 - v.x) / v.k) * k;
+          v.y = r.height / 2 - ((r.height / 2 - v.y) / v.k) * k;
+          v.k = k;
+        }
+        v.x = chHoldX(v.x, r.width, v.k);
+        v.y = chHoldY(v.y, r.height, v.k);
+        document.getElementById('ch-zoom-out').classList.toggle('is-limit', v.k <= chMinK() * 1.001);
         const g = chMapEls.world;
         g.setAttribute('transform', `translate(${v.x.toFixed(1)} ${v.y.toFixed(1)}) scale(${v.k.toFixed(4)})`);
         const far = v.k < CH_MAP.far;
         if (far !== chWorld.far) g.classList.toggle('is-far', (chWorld.far = far));
-        const tiny = v.k < CH_MAP.tiny;
-        if (tiny !== chWorld.tiny) g.classList.toggle('is-tiny', (chWorld.tiny = tiny));
-        if (far) g.style.setProperty('--inv', (1 / v.k).toFixed(3));
+        if (far && chWorld.sizedFor !== v.k) {
+          chWorld.sizedFor = v.k; // only when the zoom changes, so dragging stays cheap
+          g.style.setProperty('--inv', (1 / v.k).toFixed(3)); // keeps names readable
+          g.style.setProperty('--grow', Math.min(2, Math.max(1, 0.17 / v.k)).toFixed(3)); // and places visible
+        }
         const top = -v.y / v.k, bottom = (r.height - v.y) / v.k;
         if (chWorld.state)
           chAtlas().regions.forEach((R) => {
@@ -15709,7 +15737,7 @@
       function chCentreOn(p, k, opt) {
         const o = Object.assign({ ax: 0.5, ay: 0.5, instant: false, ms: 520 }, opt || {});
         const r = chRect();
-        const nk = k || chMapView.k;
+        const nk = chClampK(k || chMapView.k);
         const to = { k: nk, x: r.width * o.ax - p.x * nk, y: r.height * o.ay - p.y * nk };
         cancelAnimationFrame(chWorld.anim);
         if (o.instant || chReduced()) {
@@ -15731,11 +15759,9 @@
         chWorld.anim = requestAnimationFrame(step);
       }
       const chHomeK = () => Math.max(0.62, Math.min(1.05, chRect().width / 640));
-      // Zooming out goes far enough to see all the land that has been discovered.
-      const chMinK = () => Math.max(0.018, Math.min(0.3, (chRect().height * 0.84) / (chWorld.bounds.y1 - chWorld.bounds.y0 + 700)));
       function chZoomAt(cx, cy, factor) {
         cancelAnimationFrame(chWorld.anim);
-        const nk = Math.min(2.2, Math.max(chMinK(), chMapView.k * factor));
+        const nk = chClampK(chMapView.k * factor);
         const f = nk / chMapView.k;
         chMapView.x = cx - (cx - chMapView.x) * f;
         chMapView.y = cy - (cy - chMapView.y) * f;
@@ -15795,7 +15821,9 @@
           A.regions.slice(0, S.shown + 1).reverse().map((R) => `<g data-region="${R.id}"></g>`).join('') +
           chShores() +
           chVeil(S) +
-          A.regions.slice(0, S.shown + 1).map((R) => `<g class="ch-region-name" transform="translate(${R.ox + 500} ${(R.i > S.open ? R.stops[0].y - 330 : (R.stops[0].y + R.stops[R.stops.length - 1].y) / 2).toFixed(0)})"><g class="ch-region-scale"><text y="-4" text-anchor="middle" data-no-i18n>${R.theme.emoji} ${escapeHtml(chName(R.theme))}</text><text class="ch-region-sub" y="16" text-anchor="middle" data-no-i18n>${R.w ? `${S.info[R.id].requiredDone} / ${S.info[R.id].required}` : escapeHtml(chs('plannedLand'))}</text></g></g>`).join('');
+          A.regions.slice(0, S.shown + 1).map((R) => `<g class="ch-region-name" transform="translate(${R.ox + 500} ${(R.i > S.open ? R.stops[0].y - 330 : (R.stops[0].y + R.stops[R.stops.length - 1].y) / 2).toFixed(0)})"><g class="ch-region-scale"><text y="-4" text-anchor="middle" data-no-i18n>${R.theme.emoji} ${escapeHtml(chName(R.theme))}</text><text class="ch-region-sub" y="16" text-anchor="middle" data-no-i18n>${R.w ? `${S.info[R.id].requiredDone} / ${S.info[R.id].required}` : escapeHtml(chs('plannedLand'))}</text></g></g>`).join('') +
+          // zoomed out, the flag on the current place stands in front of everything
+          `<g class="ch-here-top" transform="translate(${chN(chWorld.current.x)} ${chN(chWorld.current.y)})">${chHereFlag(-30)}</g>`;
         chBands = [];
         chWorld.drawn = {};
         chWorld.here = null;
@@ -15818,13 +15846,13 @@
       }
       // Mist over undiscovered land: it thickens past the next gateway, with clouds along its edge and
       // the outlines of what lies further on.
+      const chCloud = (x, y, k, o) => `<g transform="translate(${chN(x)} ${chN(y)}) scale(${k.toFixed(2)})" opacity="${o}"><ellipse rx="150" ry="42"/><ellipse cx="-70" cy="-26" rx="78" ry="44"/><ellipse cx="30" cy="-44" rx="92" ry="56"/><ellipse cx="104" cy="-14" rx="66" ry="34"/></g>`;
       function chVeil(S) {
         if (S.mist === null) return '';
         const A = chAtlas(), y0 = S.mist - CH_MIST.from, y1 = S.mist - CH_MIST.full, cx = A.regions[S.shown].ox + 500;
-        const cloud = (x, y, k, o) => `<g transform="translate(${chN(x)} ${chN(y)}) scale(${k.toFixed(2)})" opacity="${o}"><ellipse rx="150" ry="42"/><ellipse cx="-70" cy="-26" rx="78" ry="44"/><ellipse cx="30" cy="-44" rx="92" ry="56"/><ellipse cx="104" cy="-14" rx="66" ry="34"/></g>`;
         const clouds = [0, 1, 2].map((lane) => {
           const out = [];
-          for (let i = -8; i <= 8; i++) out.push(cloud(cx + i * 270 + chRnd('cl' + lane, i + 9) * 170, y0 + (y1 - y0) * (0.12 + lane * 0.27 + chRnd('cm' + lane, i + 9) * 0.16), 0.9 + chRnd('cn' + lane, i + 9) * 0.9, [0.55, 0.75, 0.95][lane]));
+          for (let i = -8; i <= 8; i++) out.push(chCloud(cx + i * 270 + chRnd('cl' + lane, i + 9) * 170, y0 + (y1 - y0) * (0.12 + lane * 0.27 + chRnd('cm' + lane, i + 9) * 0.16), 0.9 + chRnd('cn' + lane, i + 9) * 0.9, [0.55, 0.75, 0.95][lane]));
           return `<g class="ch-drift ch-drift-${lane}">${out.join('')}</g>`;
         });
         const later = A.regions[Math.min(A.regions.length - 1, S.shown + 1)].theme;
@@ -15860,7 +15888,15 @@
           }
           out.push(`<path d="${chRoad(chCurve(pts))}L${side * 40000} ${A.top - 3000}V30000H${chN(pts[0].x)}Z" fill="#e4ecf1" opacity="${[0.45, 0.6, 1][layer]}"/>`);
         });
-        return (chShoreCache = `<g class="ch-shores">${out.join('')}<rect x="-40000" y="${A.top - 30000}" width="81000" height="30200" fill="#e4ecf1"/><rect x="-40000" y="2200" width="81000" height="30000" fill="#e4ecf1"/></g>`);
+        // Below the start and above the last land the ground fades out under a bank of clouds, like the sides.
+        const bank = (id, from, to) => {
+          const up = to < from, puffs = [];
+          for (let row = 0; row < 3; row++)
+            for (let i = -9; i <= 9; i++) puffs.push(chCloud(500 + i * 250 + chRnd(id + row, i + 10) * 170, from + (to - from) * (0.3 + row * 0.3 + chRnd(id + 'y' + row, i + 10) * 0.14), 1 + chRnd(id + 'k' + row, i + 10) * 0.8, [0.6, 0.8, 0.95][row]));
+          return `<defs><linearGradient id="chs-${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${chN(from)}" x2="0" y2="${chN(to)}"><stop offset="0" stop-color="#e4ecf1" stop-opacity="0"/><stop offset="0.6" stop-color="#e4ecf1" stop-opacity="0.85"/><stop offset="1" stop-color="#e4ecf1"/></linearGradient></defs>` +
+            `<rect x="-40000" y="${chN(Math.min(from, to))}" width="81000" height="${chN(Math.abs(to - from) + 1)}" fill="url(#chs-${id})"/><rect x="-40000" y="${chN(up ? to - 30000 : to)}" width="81000" height="30000" fill="#e4ecf1"/><g fill="#fff">${puffs.join('')}</g>`;
+        };
+        return (chShoreCache = `<g class="ch-shores">${out.join('')}${bank('foot', 1050, 1650)}${bank('head', A.top + 500, A.top - 100)}</g>`);
       }
       // from: the lesson or boss the learner comes back from; the camera glides on to what is next.
       // keep: stay exactly where the camera was (coming back from the shop).
@@ -15900,7 +15936,7 @@
         }
         return lines.map((t, i) => `<text class="${cls || 'ch-node-label'}" y="${y + i * 23}" text-anchor="middle" data-no-i18n>${escapeHtml(t)}</text>`).join('');
       }
-      const chHereFlag = (y) => `<g class="ch-here" transform="translate(0 ${y})"><path d="M-46 -48H46A10 10 0 0 1 56 -38V-22A10 10 0 0 1 46 -12H10L0 0L-10 -12H-46A10 10 0 0 1 -56 -22V-38A10 10 0 0 1 -46 -48Z"/><text y="-23" text-anchor="middle">${escapeHtml(chs('start'))}</text></g>`;
+      const chHereFlag = (y) => `<g class="ch-here" transform="translate(0 ${y})"><g class="ch-here-in"><path d="M-46 -48H46A10 10 0 0 1 56 -38V-22A10 10 0 0 1 46 -12H10L0 0L-10 -12H-46A10 10 0 0 1 -56 -22V-38A10 10 0 0 1 -46 -48Z"/><text y="-23" text-anchor="middle">${escapeHtml(chs('start'))}</text></g></g>`;
       // Regional and roaming bosses take free ground: regional near the lesson that called them,
       // roaming wherever they have wandered to.
       function chPlaceBosses(S) {
@@ -15939,12 +15975,12 @@
         const ahead = w.route.findIndex((id) => S.st[id].state !== 'complete');
         const at = w.route.indexOf(s.optional ? l.after : s.id);
         const near = chDev() || x.state !== 'locked' || at <= ahead + (s.optional ? 3 : 4);
-        return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml((near ? chName(l) + ', ' : '') + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><ellipse cx="0" cy="${r - 2}" rx="${r}" ry="11" fill="#0003"/><circle class="ch-node-pulse" r="${r + 5}"/><circle class="ch-node-hit" r="56"/><circle class="ch-node-dot" r="${r}"/>${part ? `<circle class="ch-ring" r="${r + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}${near ? chLabel(chName(l), r + 28) : ''}${isNext ? chHereFlag(-50) : ''}</g>`;
+        return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml((near ? chName(l) + ', ' : '') + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><g class="ch-grow"><ellipse cx="0" cy="${r - 2}" rx="${r}" ry="11" fill="#0003"/><circle class="ch-node-pulse" r="${r + 5}"/><circle class="ch-node-hit" r="56"/><circle class="ch-node-dot" r="${r}"/>${part ? `<circle class="ch-ring" r="${r + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}</g>${near ? chLabel(chName(l), r + 28) : ''}${isNext ? chHereFlag(-50) : ''}</g>`;
       }
       function chBossMark(b, p, R, S) {
         const state = b.defeated ? 'is-defeated' : b.appears ? 'is-ready' : 'is-locked';
         const next = b.id === S.nextBoss;
-        return `<g class="ch-boss ${state}${b.kind === 'final' ? ' is-final' : ''}${next ? ' is-next' : ''}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chBossTitle(b) + ', ' + chs(b.defeated ? 'bossDefeated' : b.appears ? 'bossWaiting' : 'stLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><ellipse cy="${R - 4}" rx="${R}" ry="13" fill="#0003"/><g class="${b.kind === 'roaming' ? 'ch-roamer-bob' : ''}"><circle class="ch-node-pulse" r="${R + 6}"/><circle class="ch-boss-dot" r="${R}"/><text class="ch-boss-icon" y="${R * 0.36}" text-anchor="middle" style="font-size:${R}px">${chBossIcon(b)}</text>${b.defeated ? `<text x="${R * 0.66}" y="${-R * 0.55}" text-anchor="middle" class="ch-flag">\uD83D\uDEA9</text>` : b.appears ? '' : `<text x="${R * 0.7}" y="${R * 0.8}" text-anchor="middle" class="ch-flag">\uD83D\uDD12</text>`}</g>${chLabel(chs(b.kind === 'mini' ? 'miniBoss' : b.kind === 'final' ? 'worldBoss' : b.kind === 'regional' ? 'regionalBoss' : 'crossBoss'), R + 28)}${next ? chHereFlag(-R - 12) : ''}</g>`;
+        return `<g class="ch-boss ${state}${b.kind === 'final' ? ' is-final' : ''}${next ? ' is-next' : ''}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chBossTitle(b) + ', ' + chs(b.defeated ? 'bossDefeated' : b.appears ? 'bossWaiting' : 'stLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><g class="ch-grow"><ellipse cy="${R - 4}" rx="${R}" ry="13" fill="#0003"/><g class="${b.kind === 'roaming' ? 'ch-roamer-bob' : ''}"><circle class="ch-node-pulse" r="${R + 6}"/><circle class="ch-boss-dot" r="${R}"/><text class="ch-boss-icon" y="${R * 0.36}" text-anchor="middle" style="font-size:${R}px">${chBossIcon(b)}</text>${b.defeated ? `<text x="${R * 0.66}" y="${-R * 0.55}" text-anchor="middle" class="ch-flag">\uD83D\uDEA9</text>` : b.appears ? '' : `<text x="${R * 0.7}" y="${R * 0.8}" text-anchor="middle" class="ch-flag">\uD83D\uDD12</text>`}</g></g>${chLabel(chs(b.kind === 'mini' ? 'miniBoss' : b.kind === 'final' ? 'worldBoss' : b.kind === 'regional' ? 'regionalBoss' : 'crossBoss'), R + 28)}${next ? chHereFlag(-R - 12) : ''}</g>`;
       }
       // The landmark at the entrance to a region: pillars in its own style and its name across the top.
       function chGateway(R, p, open) {
@@ -16045,12 +16081,41 @@
       const chGatewayOpen = (R, S) => !!R.w && S.info[R.id].unlocked;
 
       const CH_HITS = '[data-node],[data-boss],[data-key],[data-portal]';
-      // Drag to pan, wheel / pinch / buttons to zoom. A short press without movement is a tap.
+      // Drag to pan, wheel / pinch / buttons to zoom, double tap for the overview and back. A short press
+      // without movement is a tap.
       (function chMapInput() {
         const vp = chMapEls.vp;
         const pts = new Map();
         let moved = 0;
         let pinch = 0;
+        // A tap waits a moment before it acts, as in any map app: a second one close by makes it a double
+        // tap, and a drag cancels it, so moving around never opens a place by accident.
+        const DOUBLE_MS = 260;
+        let last = null;
+        let waiting = 0;
+        const spotAt = (x, y) => {
+          const r = vp.getBoundingClientRect();
+          return { x: (x - r.left - chMapView.x) / chMapView.k, y: (y - r.top - chMapView.y) / chMapView.k };
+        };
+        // Down to the part of the land that was tapped.
+        const flyTo = (p) => {
+          const R = chRegionAt(p.y);
+          chCentreOn({ x: Math.max(R.ox + 250, Math.min(R.ox + 750, p.x)), y: p.y }, chHomeK(), { ms: 900 });
+        };
+        const tap = (x, y) => {
+          const t = document.elementFromPoint(x, y);
+          const hit = t && t.closest && t.closest(CH_HITS);
+          if (hit && chMapView.k >= CH_MAP.pick) chMapSelect(hit);
+          else if (!chMapEls.sheet.hidden) chClosePanel();
+          else if (chMapView.k < CH_MAP.far) flyTo(spotAt(x, y));
+        };
+        // Out to the overview, level with the place that was tapped; from the overview, back down to it.
+        const doubleTap = (x, y) => {
+          const p = spotAt(x, y);
+          chClosePanel(true);
+          if (chMapView.k > chMinK() * 1.15) chCentreOn({ x: 500, y: p.y }, chMinK(), { ms: 700 });
+          else flyTo(p);
+        };
         vp.addEventListener('pointerdown', (e) => {
           if (e.target.closest('.ch-map-ui')) return;
           cancelAnimationFrame(chWorld.anim);
@@ -16067,6 +16132,7 @@
           p.x = e.clientX;
           p.y = e.clientY;
           moved += Math.abs(dx) + Math.abs(dy);
+          if (moved >= 8) clearTimeout(waiting);
           if (pts.size === 1) {
             chMapView.x += dx;
             chMapView.y += dy;
@@ -16087,17 +16153,14 @@
           pts.delete(e.pointerId);
           pinch = 0;
           if (wasTap) {
-            const t = document.elementFromPoint(e.clientX, e.clientY);
-            const hit = t && t.closest && t.closest(CH_HITS);
-            if (hit) chMapSelect(hit);
-            else if (!chMapEls.sheet.hidden) chClosePanel();
-            else if (chMapView.k < CH_MAP.far) {
-              // zoomed far out: a tap goes down to that part of the land
-              const r = vp.getBoundingClientRect();
-              const p = { x: (e.clientX - r.left - chMapView.x) / chMapView.k, y: (e.clientY - r.top - chMapView.y) / chMapView.k };
-              const R = chRegionAt(p.y);
-              chCentreOn({ x: Math.max(R.ox + 250, Math.min(R.ox + 750, p.x)), y: p.y }, chHomeK(), { ms: 900 });
+            const { clientX: x, clientY: y } = e, now = performance.now();
+            clearTimeout(waiting);
+            if (last && now - last.t < DOUBLE_MS && Math.hypot(x - last.x, y - last.y) < 40) {
+              last = null;
+              return doubleTap(x, y);
             }
+            last = { t: now, x, y };
+            waiting = setTimeout(() => tap(x, y), DOUBLE_MS);
           }
         };
         vp.addEventListener('pointerup', end);
@@ -16184,9 +16247,8 @@
         const ax = Math.min(0.4, (r.width - 14 - w - gap) / r.width);
         chCentreOn(chPanelSpot, k, { ax, ay: 0.5 });
         // the camera stops at the edge of the land, so work out where the place really ends up
-        const b = chWorld.bounds, hold = (pos, size, lo, hi) => Math.min(size * 0.5 - lo * k, Math.max(size * 0.5 - hi * k, pos));
-        const x = hold(r.width * ax - chPanelSpot.x * k, r.width, b.x0, b.x1) + chPanelSpot.x * k;
-        const y = hold(r.height * 0.5 - chPanelSpot.y * k, r.height, b.y0, b.y1) + chPanelSpot.y * k;
+        const x = chHoldX(r.width * ax - chPanelSpot.x * k, r.width, k) + chPanelSpot.x * k;
+        const y = chHoldY(r.height * 0.5 - chPanelSpot.y * k, r.height, k) + chPanelSpot.y * k;
         sh.style.left = `${x + gap + w <= r.width - 10 ? x + gap : Math.max(12, x - gap - w)}px`;
         sh.style.top = `${Math.max(72, Math.min(r.height - h - 16, y - h / 2))}px`;
       }

@@ -11,3 +11,4 @@ With [Playwright](https://playwright.dev) installed:
     node tests/haptics.js   # what buzzes, and the switch in Settings
     node tests/sounds.js    # the right and wrong sounds, and their switch
     node tests/prompts.js   # natural English prompts and the grammar badges
+    node tests/map.js       # world map: overview, zoom limits, double tap, dragging
