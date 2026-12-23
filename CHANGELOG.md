@@ -105,3 +105,10 @@
 - Tutorial tips open as a small dialog, one at a time. A running clock waits while a tip is open.
 - Tests: `node tests/layout.js` checks 320x568, 390x800, 740x360, 1280x800, 360x640 and 568x320 with short, medium and the longest questions: nothing off screen, overlapping or cut, touch targets of at least 44 px.
 - Service worker cache flashcards-v17.
+
+## Word building, stage 4: right answers are accepted at once
+- Build and Check: the moment the whole answer matches an accepted construction it is scored, whether by adding, taking back, undoing, moving or dragging a word. An unfinished or wrong answer stays as it is and costs nothing until Check answer is pressed.
+- A question can never be scored twice. Immediate Feedback keeps its own rules.
+- Sideways phones: the top row has room for the clock, combo and tools on the smallest screens.
+- Tests: `node tests/play.js` (acceptance, editing, Check, double taps, shop items, Immediate Feedback, Time Attack and bosses).
+- Service worker cache flashcards-v18.

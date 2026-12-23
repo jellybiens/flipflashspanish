@@ -5,16 +5,20 @@ let fails=0;const ok=(n,c,x)=>{if(!c)fails++;console.log((c?'PASS ':'FAIL ')+n+(
 (async()=>{const b=await chromium.launch();const errs=[];
 for(const [w,h] of [[320,568],[390,800],[740,360],[1280,800],[360,640],[568,320]]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);
  await p.evaluate(()=>{Object.assign(chData.tips,{tipAnswer:true,tipImmediate:true,tipLives:true,tipProgress:true,tipStreak:true});chSetDev(true);Object.assign(chData.inv,{potion:2,elimination:2,skip:2,time:2})});
- const measure=()=>p.evaluate(()=>{const $=i=>document.getElementById(i);const R=e=>{const r=e.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height}};const vis=e=>!e.hidden&&getComputedStyle(e).display!=='none';
+ await p.evaluate(()=>{window.measure=()=>{const $=i=>document.getElementById(i);const R=e=>{const r=e.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height}};const vis=e=>!e.hidden&&getComputedStyle(e).display!=='none';
   const parts=[document.querySelector('.ch-top'),document.querySelector('.ch-subbar'),document.querySelector('.ch-progress'),document.querySelector('.ch-question'),$('ch-instruction'),$('ch-built'),$('ch-tiles'),$('ch-feedback'),document.querySelector('.ch-tile-actions')].filter(vis);const bad=[];
   parts.forEach((e,i)=>{const a=R(e);if(a.l<-.5||a.t<-.5||a.r>innerWidth+.5||a.b>innerHeight+.5)bad.push('off screen '+(e.id||e.className)+JSON.stringify(a));parts.slice(i+1).forEach(f=>{const c=R(f);if(Math.min(a.r,c.r)-Math.max(a.l,c.l)>1&&Math.min(a.b,c.b)-Math.max(a.t,c.t)>1)bad.push('overlap '+(e.id||e.className)+' / '+(f.id||f.className))})});
   const q=document.querySelector('.ch-question');if(q.scrollHeight>q.clientHeight+2)bad.push('question cut '+(q.scrollHeight-q.clientHeight));
   [...document.querySelectorAll('.ch-tile-actions button')].filter(vis).forEach(e=>{const r=R(e);if(r.h<44||r.r>innerWidth||r.l<0||e.scrollWidth>e.clientWidth+1)bad.push('button '+e.id+JSON.stringify(r))});
   [...document.querySelectorAll('button.ch-tile')].forEach(e=>{const r=R(e);if(r.h<44||r.w<44||e.scrollWidth>e.clientWidth+1)bad.push('tile '+e.textContent)});
+  // what is inside the header must fit too
+  const bits=[...document.querySelectorAll('.ch-top > *, .ch-item, .ch-coins, .ch-count, .ch-bar')].filter(vis).map(e=>{const g=document.createRange();g.selectNodeContents(e);const r=R(e),x=e.children.length?r:{...R(g),t:r.t,b:r.b};return{e,l:Math.min(r.l,x.w?x.l:r.l),r:Math.max(r.r,x.w?x.r:r.r),t:r.t,b:r.b}});
+  bits.forEach((a,i)=>{if(a.r>innerWidth+.5||a.l<-.5)bad.push('header off screen '+(a.e.id||a.e.className));bits.slice(i+1).forEach(c=>{if(Math.min(a.r,c.r)-Math.max(a.l,c.l)>1&&Math.min(a.b,c.b)-Math.max(a.t,c.t)>1)bad.push('header overlap '+(a.e.id||a.e.className)+' / '+(c.e.id||c.e.className))})});
   if(R($("ch-tiles")).h<88)bad.push('tile bank only '+R($('ch-tiles')).h);
   if(document.scrollingElement.scrollHeight>innerHeight+1||document.documentElement.scrollWidth>innerWidth)bad.push('page scrolls');
   if(document.querySelector('.ch-tile .ch-key')||[...document.querySelectorAll('.ch-tile')].some(e=>/\d/.test(e.textContent)))bad.push('number on a tile');
-  return bad});
+  return bad}});
+ const measure=()=>p.evaluate(()=>window.measure());
  for(const [id,label] of [['presente:1','short'],['plus','three words'],['subj-irr','long']]){
   // the longest question of the lesson, with every spare tile it can have
   await p.evaluate(id=>{chStart(chOpenLesson(id));const s=chState.session;let best=null;for(const it of chLessonLists(chLesson(id)).flat()){const t=CH.createSession([it],[],{});const q=CH.nextQuestion(t);const n=q.tiles.reduce((a,x)=>a+x.text.length+3,0)+q.prompt.length;if(!best||n>best.n)best={n,it}}s.items.set(best.it.id,best.it);s.queue=[best.it.id,...s.queue];s.lastId=null;chAsk()},id);
@@ -27,6 +31,13 @@ for(const [w,h] of [[320,568],[390,800],[740,360],[1280,800],[360,640],[568,320]
   await p.evaluate(()=>{const s=chState.session,q=s.q;q.built=[q.tiles.find(t=>!t.correct).id];chRenderTiles()});const y0=await p.evaluate(()=>document.querySelector('.ch-tile-actions').getBoundingClientRect().top);await p.click('#ch-check');m=await measure();const y1=await p.evaluate(()=>document.querySelector('.ch-tile-actions').getBoundingClientRect().top);ok(name+': feedback shown, buttons did not move',!m.length&&Math.abs(y0-y1)<1.5,[m,y0,y1]);
   if(shots)await p.screenshot({path:`${shots}/lay_${w}_${label.replace(' ','')}.png`});
  }
+ // many random questions from every kind of lesson: empty, nearly full, and with the solution shown
+ const stress=await p.evaluate(()=>{const bad=[];let n=0;const ids=chCurriculum().order.filter(i=>chLesson(i).kind!=='throwback');
+  for(let k=0;k<220;k++){const l=chLesson(ids[(k*7)%ids.length]);chStart(chOpenLesson(l.id));const s=chState.session,q=s.q,note=(w,m)=>m.length&&bad.push([l.id,q.prompt,q.tiles.map(t=>t.text).join(' '),w,...m]);n++;
+   note('empty',measure());q.built=q.tiles.slice(1).map(t=>t.id);chRenderTiles();note('full',measure());
+   q.built=[];chRenderTiles();chAfterResult(CH._resolve(s,q,false));note('solution',measure());clearTimeout(chState.timer);chExit()}
+  return{n,nbad:bad.length,bad:bad.slice(0,6)}});
+ ok(`${w}x${h} ${stress.n} random questions`,!stress.nbad,stress);
  // Time Attack: clock, two rows of tools, no Check button
  await p.evaluate(()=>chStart(chOpenLesson('ta-all')));const m=await measure();ok(`${w}x${h} time attack`,!m.length,m);
  await p.close()}

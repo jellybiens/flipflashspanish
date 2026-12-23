@@ -3457,7 +3457,7 @@
       @media (min-width: 720px) and (min-height: 640px) { .ch-play { max-height: 620px; } }
       /* phones held sideways: question on the left, tiles on the right */
       @media (max-height: 480px) and (min-width: 560px) {
-        .ch-play { display: grid; width: min(100%, 940px); max-height: none; height: 100%; gap: 6px 16px; grid-template: 'top sub' auto 'bar bar' auto 'ask tiles' minmax(0, 1fr) 'built tiles' auto 'built say' auto 'built act' auto / minmax(0, 0.92fr) minmax(0, 1.08fr); }
+        .ch-play { display: grid; width: min(100%, 940px); max-height: none; height: 100%; gap: 6px 10px; grid-template: 'top top sub' auto 'bar bar bar' auto 'ask tiles tiles' minmax(0, 1fr) 'built tiles tiles' auto 'built say say' auto 'built act act' auto / minmax(0, 1fr) minmax(0, 0.35fr) minmax(182px, auto); }
         .challenge-screen:has(> .ch-play:not([hidden])) { padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
         .is-dev .challenge-screen:has(> .ch-play:not([hidden])) { padding-top: calc(16px + env(safe-area-inset-top)); }
         .ch-play .ch-item { width: 40px; height: 40px; }
@@ -3467,7 +3467,7 @@
         .ch-play .ch-sub, .ch-play .ch-irr:not([hidden]) { display: inline-block; margin: 2px 4px 0; min-height: 0; }
         .ch-play .ch-tile-actions { gap: 6px; }
         .ch-play .ch-tile-actions button { padding: 8px 12px; }
-        .ch-play .ch-top { grid-area: top; }
+        .ch-play .ch-top { grid-area: top; gap: 8px; white-space: nowrap; }
         .ch-play .ch-subbar { grid-area: sub; }
         .ch-play .ch-progress { grid-area: bar; }
         .ch-play .ch-question { grid-area: ask; align-self: center; min-height: 0; max-height: 100%; overflow-y: auto; }
@@ -3476,6 +3476,7 @@
         .ch-play .ch-feedback { grid-area: say; }
         .ch-play .ch-tile-actions { grid-area: act; }
       }
+      @media (max-height: 480px) and (min-width: 560px) and (max-width: 640px) { .ch-play .ch-coins { display: none; } .ch-play .back-button { padding-left: 2px; padding-right: 2px; } .ch-play .ch-top { gap: 5px; } .ch-play .ch-streak, .ch-play .ch-timer { font-size: 0.85rem; padding-left: 6px; padding-right: 6px; } .ch-play .ch-streak { padding: 0; } .ch-play .ch-heart { width: 20px; } .ch-play .ch-heart svg { width: 20px; height: 20px; } }
       @media (prefers-reduced-motion: reduce) { .ch-tile.is-wrong { animation: none; } .ch-tile { transition: none; } }
     
       /* ---- Adventure map: fills the screen ---- */
@@ -12897,6 +12898,7 @@
       CH.isComplete = (q, words) => q.accepted.some((a) => chSameWords(chLower(words), chLower(a)));
       // Marks a question finished and updates lives, streak and the queue. correct = no mistakes.
       CH._resolve = (s, q, correct, late) => {
+        if (q.answered) return null; // never score a question twice
         q.answered = true;
         s.lastId = q.id;
         const at = s.queue.indexOf(q.id);
@@ -12936,7 +12938,16 @@
         const r = CH._resolve(s, q, index === q.correctIndex);
         return r;
       };
-      // Pick a tile. Build and Check: it just moves into the answer. Immediate Feedback: it is judged now.
+      // Build and Check: as soon as the whole answer is one of the accepted ones, it is accepted.
+      // Anything else (unfinished or wrong) is left alone; only CH.check can judge it wrong.
+      // Returns the result, or null. A question that has been answered is never judged again.
+      CH.settle = (s) => {
+        const q = s.q;
+        if (!q || q.answered || s.status !== 'playing' || s.answerMode === 'immediate' || !q.built.length) return null;
+        return CH.isComplete(q, CH.builtWords(q)) ? CH._resolve(s, q, true) : null;
+      };
+      // Pick a tile. Build and Check: it moves into the answer, which is accepted if that makes it
+      // right. Immediate Feedback: the tile is judged now.
       CH.place = (s, tid) => {
         const q = s.q;
         if (!q || q.answered || s.status !== 'playing') return null;
@@ -12944,7 +12955,8 @@
         if (!tile || tile.removed || q.built.includes(tid)) return null;
         if (s.answerMode !== 'immediate') {
           q.built.push(tid);
-          return { placed: true };
+          const result = CH.settle(s);
+          return result ? { placed: true, complete: true, result } : { placed: true };
         }
         const next = CH.builtWords(q).concat(tile.text);
         if (CH.onTrack(q, next)) {
@@ -13048,7 +13060,7 @@
       // ---- Bilingual text for the Challenge UI: chs('key', ...args) ----
       const CH_S = {
         gotIt: ['Got it', 'Entendido'],
-        instrBuild: ['Tap the words in order to build the answer, then press Check answer.', 'Toca las palabras en orden para formar la respuesta y pulsa Comprobar.'],
+        instrBuild: ['Tap the words in order. A right answer is accepted straight away.', 'Toca las palabras en orden. Una respuesta correcta se acepta al instante.'],
         instrImmediate: ['Tap the next word. Each tile is checked straight away and a wrong one costs a heart.', 'Toca la siguiente palabra. Cada ficha se comprueba al instante y una incorrecta cuesta un corazón.'],
         answerHere: ['Your answer appears here', 'Tu respuesta aparece aquí'],
         undo: ['Undo', 'Deshacer'],
@@ -13059,7 +13071,7 @@
         notThat: ['Not that word', 'Esa palabra no'],
         lateDone: ['Finished, but you missed a word. This question will come back.', 'Terminada, pero fallaste una palabra. Esta pregunta volverá.'],
         tipImmediate: ['New: Immediate Feedback. Every tile is judged as soon as you tap it. A wrong tile costs a heart, but right tiles stay in place. Undo never gives a heart back.', 'Nuevo: respuesta inmediata. Cada ficha se juzga al tocarla. Una ficha incorrecta cuesta un corazón, pero las correctas se quedan. Deshacer nunca devuelve un corazón.'],
-        tipAnswer: ['Build the answer word by word. Tap tiles to add them, tap a placed tile to take it back, or drag it to change the order. Then press Check answer. Some tiles are wrong on purpose. You can also press 1 to 9, Backspace to undo and Enter to check.', 'Forma la respuesta palabra por palabra. Toca fichas para añadirlas, toca una ficha colocada para quitarla o arrástrala para cambiar el orden. Luego pulsa Comprobar. Algunas fichas son incorrectas a propósito. También puedes usar las teclas 1 a 9, Retroceso para deshacer e Intro para comprobar.'],
+        tipAnswer: ['Build the answer word by word. Tap a tile to add it, tap it again to take it back, or drag it to change the order. A right answer is accepted straight away. If it is not accepted, change it, or press Check answer to see the solution: that costs a heart. Little words like yo or ella are optional in Spanish. On a keyboard, 1 to 9 pick the words in order.', 'Forma la respuesta palabra por palabra. Toca una ficha para añadirla, tócala otra vez para quitarla o arrástrala para cambiar el orden. Una respuesta correcta se acepta al instante. Si no se acepta, cámbiala o pulsa Comprobar para ver la solución: eso cuesta un corazón. Palabras como yo o ella son opcionales en español. Con teclado, 1 a 9 eligen las palabras en orden.'],
         tipLives: ['A wrong answer costs a heart. Lose all three and the session ends, but progress you already earned is kept. Missed questions come back later.', 'Una respuesta incorrecta cuesta un corazón. Si pierdes los tres, la sesión termina, pero el progreso ganado se conserva. Las preguntas falladas vuelven más tarde.'],
         tipProgress: ['The bar shows how many different questions you have answered correctly. It never goes backwards.', 'La barra muestra cuántas preguntas distintas has acertado. Nunca retrocede.'],
         tipStreak: ['Answer correctly in a row to build a streak. Long streaks bring a celebration!', 'Acierta seguidas para formar una racha. ¡Las rachas largas traen una celebración!'],
@@ -13463,9 +13475,16 @@
         chRenderTiles();
         chRenderHud();
       }
+      // After taking back or moving a tile: the answer may have become right.
+      function chEdited() {
+        const res = CH.settle(chState.session);
+        if (res) return chAfterResult(res);
+        chEl.feedback.textContent = '';
+        chRenderTiles();
+      }
       function chUnpick(id) {
         if (chState.locked) return;
-        if (CH.unplace(chState.session, id)) chRenderTiles();
+        if (CH.unplace(chState.session, id)) chEdited();
       }
       function chCheck() {
         if (chState.locked) return;
@@ -13649,7 +13668,7 @@
             const r = b.getBoundingClientRect();
             return r.bottom < e.clientY || (r.top <= e.clientY && r.left + r.width / 2 < e.clientX);
           }).length;
-          CH.move(chState.session, id, to);
+          if (CH.move(chState.session, id, to)) return chEdited();
         }
         chRenderTiles();
       };
@@ -13666,12 +13685,13 @@
         e.preventDefault();
         const id = b.dataset.id;
         if (CH.move(chState.session, id, chState.session.q.built.indexOf(id) + (e.key === 'ArrowLeft' ? -1 : 1))) {
-          chRenderTiles();
-          chEl.built.querySelector(`[data-id="${id}"]`).focus();
+          chEdited();
+          const moved = chEl.built.querySelector(`button[data-id="${id}"]:not(:disabled)`);
+          if (moved) moved.focus();
         }
       });
-      chEl.undo.addEventListener('click', () => !chState.locked && CH.undo(chState.session) && chRenderTiles());
-      chEl.clear.addEventListener('click', () => !chState.locked && CH.clear(chState.session) && chRenderTiles());
+      chEl.undo.addEventListener('click', () => !chState.locked && CH.undo(chState.session) && chEdited());
+      chEl.clear.addEventListener('click', () => !chState.locked && CH.clear(chState.session) && chEdited());
       chEl.check.addEventListener('click', chCheck);
       chEl.tiles.addEventListener('scroll', chMoreBelow, { passive: true });
       window.addEventListener('resize', () => !chEl.play.hidden && !chEl.screen.hidden && chMoreBelow());
@@ -13703,7 +13723,7 @@
           }
         } else if (e.key === 'Backspace' && !chState.locked) {
           e.preventDefault();
-          if (CH.undo(chState.session)) chRenderTiles();
+          if (CH.undo(chState.session)) chEdited();
         } else if (e.key === 'Enter' && !chEl.check.hidden && !chEl.check.disabled && document.activeElement === document.body) {
           e.preventDefault();
           chCheck();
