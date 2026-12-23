@@ -45,17 +45,17 @@ for(const [w,h] of [[320,568],[390,800],[740,360],[1280,800],[360,640],[568,320]
 for(const lang of ['en','es'])for(const [w,h] of [[320,568],[390,800],[740,360],[1280,800],[820,1180]]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);
  const r=await p.evaluate(lang=>{settings.lang=lang;Object.assign(chData.tips,{tipAnswer:true,tipImmediate:true});chSetDev(true);const top=()=>Math.round(chEl.built.getBoundingClientRect().top*2)/2;
   // every mix of notes on one- and two-line questions
-  chStart(chOpenLesson('presente:1'));const show=(prompt,sub,badge)=>{chEl.prompt.textContent=prompt;chEl.prompt.classList.toggle('is-long',prompt.length>22);chEl.sub.textContent=sub;chEl.sub.hidden=!sub;chEl.badge.textContent=badge;chEl.badge.hidden=!badge;const n=document.getElementById('ch-notes').getBoundingClientRect(),q=chEl.prompt.getBoundingClientRect(),a=chEl.built.getBoundingClientRect();
-    const inside=[chEl.sub,chEl.badge].filter(e=>!e.hidden).every(e=>{const r=e.getBoundingClientRect();return r.top>=q.bottom-1&&r.bottom<=n.bottom+1&&r.right<=innerWidth&&r.left>=0&&e.scrollWidth<=e.clientWidth+1});return{y:top(),inside:inside&&n.bottom<=a.top+1}};
-  const warn='\u26A0\uFE0E '+chs('cls_irregular'),mix=[['',''],['plural \u00b7 informal',''],['',warn],['plural \u00b7 informal',warn]].map(n=>show('She goes',...n)).concat([['',''],['plural \u00b7 informal','']].map(n=>show('Ana wants you all to return / come back',...n)));
-  const huge=show('Ana wants you all to return / come back','plural \u00b7 informal \u00b7 finished action \u00b7 a much longer note than any the game has today, long enough to wrap',warn);chExit();
+  chStart(chOpenLesson('presente:1'));const show=(prompt,tags,badge)=>{chEl.prompt.textContent=prompt;chEl.prompt.classList.toggle('is-long',prompt.length>22);chShowMarks(tags);chEl.badge.textContent=badge;chEl.badge.hidden=!badge;chFitNotes();const n=document.getElementById('ch-notes').getBoundingClientRect(),q=chEl.prompt.getBoundingClientRect(),a=chEl.built.getBoundingClientRect();
+    const inside=[...chEl.marks.children,chEl.sub,chEl.badge].filter(e=>!e.hidden).every(e=>{const r=e.getBoundingClientRect();return r.top>=q.bottom-1&&r.bottom<=n.bottom+1&&r.right<=innerWidth&&r.left>=0&&e.scrollWidth<=e.clientWidth+4});return{y:top(),inside:inside&&n.bottom<=a.top+1,marks:chEl.marks.children.length}};
+  const warn='\u26A0\uFE0E '+chs('cls_irregular'),P=['informal','plural'],F=['formal','singular'],mix=[];for(const q of ['She goes','Ana wants you to return / come back'])for(const tags of [[],P,F,['temporary'],[...P,'temporary']])for(const w of ['',warn]){const r=show(q,tags,w);r.over=q.length>22&&tags.length===3&&!!w;mix.push(r)}
+  const huge=show('Ana wants you to return / come back',[...P,'finished action','a much longer note than any the game has today, long enough to wrap over lines'],warn);chExit();
   // real questions from every lesson
   const ys={},r0=mix[0].y;const ids=chCurriculum().order.filter(i=>chLesson(i).kind!=='throwback');for(let k=0;k<260;k++){chStart(chOpenLesson(ids[(k*7)%ids.length]));const y=top();
     // a two-line question whose notes also need two rows is the one case allowed to push the answer down
     const wraps=!chEl.sub.hidden&&chEl.sub.offsetHeight>1.5*parseFloat(getComputedStyle(chEl.sub).lineHeight),two=wraps||(!chEl.sub.hidden&&!chEl.badge.hidden&&chEl.badge.offsetTop>=chEl.sub.offsetTop+chEl.sub.offsetHeight),long=chEl.prompt.offsetHeight>1.5*parseFloat(getComputedStyle(chEl.prompt).lineHeight);
     const key=two&&long&&y>=r0?'long':y;ys[key]=(ys[key]||0)+1;chExit()}
   return{mix,huge,ys}},lang);
- const base=r.mix[0].y;ok(`${lang} ${w}x${h}: same start for every mix of notes`,r.mix.every(m=>m.y===base&&m.inside),r.mix);
+ const base=r.mix[0].y;ok(`${lang} ${w}x${h}: same start for every mix of notes`,r.mix.every(m=>m.inside&&(m.y===base||m.over&&m.y>base)),r.mix);
  ok(`${lang} ${w}x${h}: an unusually long note is shown in full`,r.huge.inside&&r.huge.y>=base,r.huge);
  const same=(r.ys[base]||0)+(r.ys.long||0);ok(`${lang} ${w}x${h}: same start for real questions`,same===260&&(r.ys.long||0)<=8,r.ys);await p.close()}
 // The summary: title and button in view, nothing cramped or cut off, one way on.

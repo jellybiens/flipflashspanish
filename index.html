@@ -3355,6 +3355,22 @@
       .ch-cat-sub { font-size: 0.72rem; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
       .ch-sub { margin: 0; font-size: 0.85rem; line-height: 1.3; color: var(--muted); }
       .ch-sub[hidden] { display: none; }
+      /* Formality is a solid badge, number a light one. Fixed colours, the same in every theme. */
+      .ch-marks { display: flex; gap: 6px; }
+      .ch-marks[hidden] { display: none; }
+      .ch-mark { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 24px; margin: 0; padding: 0 9px 0 6px; border: 1.5px solid; border-radius: 999px; font: inherit; font-size: 0.8rem; font-weight: 700; line-height: 1; cursor: pointer; }
+      .ch-mark::after { content: ''; position: absolute; inset: -13px -3px -3px; } /* a finger-sized target, reaching up so it stays inside the question */
+      .ch-mark svg { flex: none; height: 16px; width: auto; }
+      .ch-mark.is-informal { background: #0b766c; border-color: #0b766c; color: #fff; }
+      .ch-mark.is-formal { background: #5b37a8; border-color: #5b37a8; color: #fff; }
+      .ch-mark.is-singular { background: #d3e8ff; border-color: #4f97dc; color: #0d3f73; }
+      .ch-mark.is-plural { background: #ffd9e8; border-color: #dd6c98; color: #86134e; }
+      .ch-mark:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
+      .is-tight .ch-mark { padding: 0 7px; }
+      .is-tight .ch-mark span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .ch-ask { position: relative; }
+      .ch-mark-tip { position: absolute; z-index: 5; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(100%, 320px); margin: 0; padding: 9px 13px; border-radius: 12px; background: #1f2a33; color: #fff; font-size: 0.9rem; line-height: 1.35; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
+      .ch-mark-tip[hidden] { display: none; }
       .ch-prompt.is-long { font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
     
       /* ---- Challenge: items, timer, tips, celebration ---- */
@@ -4392,9 +4408,11 @@
             <div class="ch-ask">
               <h2 class="ch-prompt" id="ch-prompt" data-no-i18n></h2>
               <div class="ch-notes" id="ch-notes">
+                <div class="ch-marks" id="ch-marks" hidden data-no-i18n></div>
                 <p class="ch-sub" id="ch-sub" data-no-i18n></p>
                 <p class="ch-irr" id="ch-badge" hidden data-no-i18n></p>
               </div>
+              <p class="ch-mark-tip" id="ch-mark-tip" role="status" hidden data-no-i18n></p>
             </div>
           </div>
           <p class="ch-instruction" id="ch-instruction"></p>
@@ -12916,12 +12934,39 @@
 
       // ---- Items: one entry per thing that can be asked about ----
       // { id, en, es, groups: [category keys], kind }  (en / es are what the learner sees)
+      // The word lists label "you" in brackets. In the adventure the English stays natural and the label
+      // becomes tags, which the question shows as badges. Flashcards keep the lists as they are.
+      const CH_PLAIN = {
+        'you (informal)': ['you', 'informal', 'singular'],
+        'you (formal)': ['you', 'formal', 'singular'],
+        'you all (Spain)': ['you', 'informal', 'plural'],
+        'you all (formal / Latin America)': ['you', 'formal', 'plural'],
+        'yourself (informal)': ['yourself', 'informal', 'singular'],
+        'yourselves (Spain)': ['yourselves', 'informal', 'plural'],
+        'himself / herself / yourself (formal)': ['himself / herself / yourself'],
+        'to them / to you all': ['to them / to you'],
+        'my (plural)': ['my', 'several things'],
+        'your (informal)': ['your', 'informal', 'singular'],
+        'your (informal, plural)': ['your', 'informal', 'singular', 'several things'],
+        'your (Spain, plural)': ['your', 'informal', 'plural'],
+        'his / her / their / your (formal)': ['his / her / their / your'],
+        'his / her / their (plural)': ['his / her / their', 'several things'],
+        'yours (informal)': ['yours', 'informal', 'singular'],
+        'how are you? (formal)': ['how are you?', 'formal', 'singular'],
+        'how are you?': ['how are you?', 'informal', 'singular'],
+      };
+      CH.plain = (en) => {
+        const [text, ...tags] = Object.prototype.hasOwnProperty.call(CH_PLAIN, en) ? CH_PLAIN[en] : [en];
+        return { en: text, tags };
+      };
+      // What the learner is asked: the same English with different badges is a different question.
+      CH.asked = (p, side) => CH.norm(p[side]) + (side === 'en' && p.tags && p.tags.length ? '|' + p.tags.join() : '');
       CH.itemsFrom = (kind, categories, listField) => {
         const byId = new Map();
         categories.forEach((c) =>
           c[listField].forEach((entry) => {
             const id = `${kind}:${entry[0]}|${entry[1]}`;
-            if (!byId.has(id)) byId.set(id, { id, en: entry[0], es: entry[1], groups: [c.key], kind });
+            if (!byId.has(id)) byId.set(id, Object.assign({ id, es: entry[1], groups: [c.key], kind }, CH.plain(entry[0])));
             else byId.get(id).groups.push(c.key);
           }),
         );
@@ -12943,11 +12988,11 @@
       // and don't repeat each other. `side` is the language of the answers.
       CH.distractors = (item, side, pool, fallback) => {
         const prompt = side === 'es' ? 'en' : 'es';
-        const promptNorm = CH.norm(item[prompt]);
+        const promptNorm = CH.asked(item, prompt);
         // Every answer that would be right for this prompt (several words can share a translation).
         const valid = new Set([CH.norm(item[side])]);
         pool.concat(fallback || []).forEach((p) => {
-          if (CH.norm(p[prompt]) === promptNorm) valid.add(CH.norm(p[side]));
+          if (CH.asked(p, prompt) === promptNorm) valid.add(CH.norm(p[side]));
         });
         const mine = CH.article(item[side]);
         const rank = (p) => {
@@ -12969,7 +13014,7 @@
             .forEach(([, p]) => {
               if (chosen.length >= 3) return;
               const n = CH.norm(p[side]);
-              if (strict && (valid.has(n) || CH.norm(p[prompt]) === promptNorm)) return;
+              if (strict && (valid.has(n) || CH.asked(p, prompt) === promptNorm)) return;
               if (used.has(n) || !n) return;
               used.add(n);
               chosen.push(p);
@@ -13059,9 +13104,9 @@
         // Other translations that are also right for this prompt (several words can share one meaning).
         const variants = [];
         if (!built && !item.wrongTiers) {
-          const pn = CH.norm(item[prompt]);
+          const pn = CH.asked(item, prompt);
           s.pool.concat(s.fallback || []).forEach((p) => {
-            if (p.id !== item.id && p[side] && p[prompt] && CH.norm(p[prompt]) === pn) variants.push(p[side]);
+            if (p.id !== item.id && p[side] && p[prompt] && CH.asked(p, prompt) === pn) variants.push(p[side]);
           });
         }
         if (built && built.variants) variants.push(...built.variants);
@@ -13072,7 +13117,7 @@
           dir,
           label: item.label || '',
           prompt: built ? built.prompt : item.enVariants && dir === 'en2es' ? item.enVariants[0].main : item[prompt],
-          tags: built ? built.tags : item.enVariants ? item.enVariants[0].tags : [],
+          tags: (built ? built.tags : item.enVariants ? item.enVariants[0].tags : dir === 'en2es' && item.tags) || [],
           options,
           correctIndex: options.findIndex((o) => o.correct),
           tiles: tileSet.tiles,
@@ -13328,6 +13373,15 @@
         streak20: ['20 in a row! Legendary!', '¡20 seguidas! ¡Legendario!'],
         xpEarned: ['XP', 'XP'],
         coinsEarned: ['Coins', 'Monedas'],
+        mark_informal: ['Informal', 'Informal'],
+        mark_formal: ['Formal', 'Formal'],
+        mark_singular: ['Singular', 'Singular'],
+        mark_plural: ['Plural', 'Plural'],
+        why_informal: ['Informal: you know them well, like a friend or family.', 'Informal: alguien de confianza, como un amigo o la familia.'],
+        why_formal: ['Formal: you are being polite, as with a stranger or an older person.', 'Formal: hablas con respeto, como a un desconocido o a una persona mayor.'],
+        why_singular: ['Singular: you are talking to one person.', 'Singular: hablas con una sola persona.'],
+        why_plural: ['Plural: you are talking to more than one person.', 'Plural: hablas con varias personas.'],
+        severalThings: ['several things', 'varias cosas'],
         statRight: ['Right', 'Aciertos'],
         statWrong: ['Mistakes', 'Fallos'],
         statHearts: ['Hearts left', 'Vidas'],
@@ -13477,6 +13531,8 @@
         count: document.getElementById('ch-count'),
         dir: document.getElementById('ch-dir'),
         prompt: document.getElementById('ch-prompt'),
+        marks: document.getElementById('ch-marks'),
+        markTip: document.getElementById('ch-mark-tip'),
         sub: document.getElementById('ch-sub'),
         badge: document.getElementById('ch-badge'),
         instruction: document.getElementById('ch-instruction'),
@@ -13592,6 +13648,45 @@
         if (chTimed()) chState.deadline += Date.now() - chState.tipSince; // reading a tip costs no time
         if (chTipQueue.length) chShowTip(chTipQueue.shift());
       }
+      // ---- Who is being spoken to: four badges, with the same colour and picture everywhere ----
+      const CH_FACE = '<circle cx="10" cy="10" r="7.6"/><path d="M6.4 11.6c.8 1.9 2.1 2.8 3.6 2.8s2.8-.9 3.6-2.8"/><path d="M7.4 7.6v.9M12.6 7.6v.9"/>';
+      const CH_TIE = '<circle cx="10" cy="5.4" r="3.1"/><path d="M3.4 18v-1.6c0-3 2.6-4.9 6.6-4.9s6.6 1.9 6.6 4.9V18"/><path d="M10 13.4l-2.5-1.5v3zM10 13.4l2.5-1.5v3z" fill="currentColor"/>';
+      const CH_ONE = '<circle cx="10" cy="6.2" r="3.4"/><path d="M3.6 17.600c0-3.4 2.7-5.6 6.4-5.600s6.4 2.2 6.4 5.6"/>';
+      const CH_MANY = '<circle cx="12" cy="6.4" r="2.9"/><path d="M6.2 17c0-3 2.4-5 5.8-5s5.8 2 5.8 5"/><circle cx="4.6" cy="6.2" r="2.1"/><circle cx="19.4" cy="6.2" r="2.1"/><path d="M.9 14.600c.1-2 1.3-3.4 3.2-3.800M23.1 14.600c-.1-2-1.3-3.4-3.2-3.8"/>';
+      const CH_MARKS = {
+        informal: { icon: CH_FACE, box: '0 0 20 20' },
+        formal: { icon: CH_TIE, box: '0 0 20 20' },
+        singular: { icon: CH_ONE, box: '0 0 20 20' },
+        plural: { icon: CH_MANY, box: '0 0 24 20' },
+      };
+      const chMark = (k) => `<button type="button" class="ch-mark is-${k}" data-mark="${k}" aria-describedby="ch-mark-tip"><svg viewBox="${CH_MARKS[k].box}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CH_MARKS[k].icon}</svg><span>${escapeHtml(chs('mark_' + k))}</span></button>`;
+      function chShowMarks(tags) {
+        const marks = tags.filter((t) => CH_MARKS[t]), rest = tags.filter((t) => !CH_MARKS[t]);
+        chEl.marks.innerHTML = marks.map(chMark).join('');
+        chEl.marks.hidden = !marks.length;
+        chEl.sub.textContent = rest.map((t) => (t === 'several things' ? chs('severalThings') : t)).join(' \u00b7 ');
+        chEl.sub.hidden = !rest.length;
+        chHideMarkTip();
+      }
+      // A long question with many notes on a narrow phone: the badges drop their words and keep their
+      // colour and picture, so the answer doesn't move down.
+      function chFitNotes() {
+        const ask = chEl.marks.parentNode.parentNode;
+        ask.classList.remove('is-tight');
+        if (!chEl.marks.hidden && ask.offsetHeight > parseFloat(getComputedStyle(ask).minHeight) + 1) ask.classList.add('is-tight');
+      }
+      function chHideMarkTip() {
+        chEl.markTip.hidden = true;
+      }
+      // Tap a badge to read what it means; any other tap closes it.
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest && e.target.closest('.ch-mark');
+        const same = b && !chEl.markTip.hidden && chEl.markTip.dataset.mark === b.dataset.mark;
+        if (!b || same) return chHideMarkTip();
+        chEl.markTip.dataset.mark = b.dataset.mark;
+        chEl.markTip.textContent = chs('why_' + b.dataset.mark);
+        chEl.markTip.hidden = false;
+      });
       function chAsk() {
         const s = chState.session;
         const q = CH.nextQuestion(s);
@@ -13601,13 +13696,13 @@
         chEl.feedback.className = 'ch-feedback';
         chEl.dir.textContent = q.label || (q.dir === 'en2es' ? 'Translate to Spanish' : 'Translate to English');
         chEl.prompt.textContent = CH.cap(q.prompt);
-        chEl.sub.textContent = (q.tags || []).join(' \u00b7 ');
-        chEl.sub.hidden = !(q.tags && q.tags.length);
+        chShowMarks(q.tags || []);
         const cls = q.cls && q.cls !== 'regular' ? q.cls : '';
         chEl.badge.hidden = !cls;
         chEl.badge.textContent = cls ? '\u26A0\uFE0E ' + chs('cls_' + cls) : '';
         chEl.prompt.lang = q.dir === 'en2es' ? 'en' : 'es';
         chEl.prompt.classList.toggle('is-long', q.prompt.length > 22);
+        chFitNotes();
         chEl.instruction.textContent = chs(q.answerMode === 'immediate' ? 'instrImmediate' : 'instrBuild');
         chEl.built.classList.remove('is-correct', 'is-wrong');
         chEl.check.hidden = q.answerMode === 'immediate';
@@ -14010,7 +14105,11 @@
       });
       chEl.check.addEventListener('click', chCheck);
       chEl.tiles.addEventListener('scroll', chMoreBelow, { passive: true });
-      window.addEventListener('resize', () => !chEl.play.hidden && !chEl.screen.hidden && chMoreBelow());
+      window.addEventListener('resize', () => {
+        if (chEl.play.hidden || chEl.screen.hidden) return;
+        chFitNotes();
+        chMoreBelow();
+      });
       chEl.items.addEventListener('click', (e) => {
         const b = e.target.closest('.ch-item');
         if (b && !b.disabled) chUseItem(b.dataset.item);
@@ -14125,17 +14224,18 @@
         if (/[^aeiou]y$/.test(head)) return head.slice(0, -1) + 'ies';
         return head + 's';
       }
-      // [English subject, agreement, small tag, Spanish pronouns that fit]
+      // [English subject, agreement, tags, Spanish pronouns that fit]. English says "you" for all four;
+      // the tags, shown as badges, say which one is meant.
       const CH_EN_SUBJECTS = [
-        [['I', 'I', '', ['yo']]],
-        [['You', 'pl', 'singular \u00b7 informal', ['t\u00fa']]],
-        [['He', '3', '', ['\u00e9l']], ['She', '3', '', ['ella']], ['You', 'pl', 'singular \u00b7 formal', ['usted']]],
-        [['We', 'pl', '', ['nosotros', 'nosotras']]],
-        [['You all', 'pl', 'plural \u00b7 informal', ['vosotros', 'vosotras']]],
-        [['They', 'pl', '', ['ellos', 'ellas']], ['You all', 'pl', 'plural \u00b7 formal', ['ustedes']]],
+        [['I', 'I', [], ['yo']]],
+        [['You', 'pl', ['informal', 'singular'], ['t\u00fa']]],
+        [['He', '3', [], ['\u00e9l']], ['She', '3', [], ['ella']], ['You', 'pl', ['formal', 'singular'], ['usted']]],
+        [['We', 'pl', [], ['nosotros', 'nosotras']]],
+        [['You', 'pl', ['informal', 'plural'], ['vosotros', 'vosotras']]],
+        [['They', 'pl', [], ['ellos', 'ellas']], ['You', 'pl', ['formal', 'plural'], ['ustedes']]],
       ];
-      const CH_EN_OBJECT = { I: 'me', You: 'you', He: 'him', She: 'her', We: 'us', 'You all': 'you all', They: 'them' };
-      const CH_EN_IMP_TAG = ['singular \u00b7 informal', 'singular \u00b7 formal', '', 'plural \u00b7 informal', 'plural \u00b7 formal'];
+      const CH_EN_OBJECT = { I: 'me', You: 'you', He: 'him', She: 'her', We: 'us', They: 'them' };
+      const CH_EN_IMP_TAG = [['informal', 'singular'], ['formal', 'singular'], [], ['informal', 'plural'], ['formal', 'plural']];
       // One prompt per way of saying the form in English: { main, tags[], pron[] }. Several when the
       // same Spanish form serves several pronouns ("He has" / "She has" / "You have").
       function chEnglish(track, row, index) {
@@ -14149,7 +14249,7 @@
         if (track === 'imperativo_aff' || track === 'imperativo_neg') {
           const neg = track === 'imperativo_neg';
           const who = index;
-          const tags = [CH_EN_IMP_TAG[who], q].filter(Boolean);
+          const tags = [...CH_EN_IMP_TAG[who], q].filter(Boolean);
           if (who === 2) return [{ main: (neg ? `Let\u2019s not ${base}` : `Let\u2019s ${base}`) + '!', tags: [q].filter(Boolean), pron: [] }];
           return [{ main: (neg ? `Don\u2019t ${base}` : cap(base)) + '!', tags, pron: [] }];
         }
@@ -14164,11 +14264,11 @@
           else if (track === 'pluscuamperfecto') v = `had ${all((h) => chEnForm(h, 'pp'))}`;
           else if (track === 'futuro_perfecto') v = `will have ${all((h) => chEnForm(h, 'pp'))}`;
           else if (track === 'condicional_compuesto') v = `would have ${all((h) => chEnForm(h, 'pp'))}`;
-          else if (track === 'subjuntivo') return { main: `Ana wants ${CH_EN_OBJECT[subj]} to ${base}`, tags: [tag, q].filter(Boolean), pron };
+          else if (track === 'subjuntivo') return { main: `Ana wants ${CH_EN_OBJECT[subj]} to ${base}`, tags: [...tag, q].filter(Boolean), pron };
           else if (track === 'gerundio') v = `${agree === 'I' ? 'am' : agree === '3' ? 'is' : 'are'} ${all((h) => chEnForm(h, 'ger'))}`;
           else if (track === 'proximo') v = `${agree === 'I' ? 'am' : agree === '3' ? 'is' : 'are'} going to ${base}`;
           else v = `used to ${base}`; // imperfecto
-          return { main: `${subj} ${v}`, tags: [tag, q].filter(Boolean), pron };
+          return { main: `${subj} ${v}`, tags: [...tag, q].filter(Boolean), pron };
         });
       }
       function chVerbRows() {
@@ -15042,7 +15142,7 @@
             const id = `${cfg.kind}:${e[0]}|${e[1]}`;
             if (seen.has(id)) return;
             seen.add(id);
-            items.push({ id, en: e[0], es: e[1], groups: [c.key], kind: cfg.kind });
+            items.push(Object.assign({ id, es: e[1], groups: [c.key], kind: cfg.kind }, CH.plain(e[0])));
           });
           return { key: c.key, title: c.title, emoji: c.emoji, items };
         });
