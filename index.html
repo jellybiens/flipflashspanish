@@ -13065,7 +13065,7 @@
           });
         }
         if (built && built.variants) variants.push(...built.variants);
-        const tileSet = CH.makeTiles(correctText, wrongTexts, variants, built && built.must);
+        const tileSet = CH.makeTiles(correctText, wrongTexts, variants, built && built.must, built || {});
         s.q = {
           id,
           item,
@@ -13091,12 +13091,19 @@
       // The answer is built from single words. Tiles = the words of the right answer plus a few
       // words taken from the plausible wrong answers (wrong pronoun, wrong ending, wrong article...).
       CH.words = (t) => String(t).split(/\s+/).filter(Boolean);
-      CH.makeTiles = (correct, wrongs, variants, must) => {
-        const words = CH.words(correct);
+      const CH_PRONOUN_TILES = new Set(['yo', 't\u00fa', '\u00e9l', 'ella', 'usted', 'nosotros', 'nosotras', 'vosotros', 'vosotras', 'ellos', 'ellas', 'ustedes', 'me', 'te', 'se', 'nos', 'os']);
+      CH.isPronoun = (w) => CH_PRONOUN_TILES.has(w.toLowerCase());
+      CH.MAX_PRONOUNS = 3;
+      // opt.whole  an answer is one tile, however many words it has ("to look for")
+      // opt.verbs  a verb question: few pronouns, so that the choice is mostly between verb forms
+      // opt.more   further wrong answers, used only for tiles
+      CH.makeTiles = (correct, wrongs, variants, must, opt = {}) => {
+        const split = opt.whole ? (t) => [String(t).trim()].filter(Boolean) : CH.words;
+        const words = split(correct);
         const accepted = [words];
         const seenAns = new Set([words.join(' ').toLowerCase()]);
         (variants || []).forEach((v) => {
-          const w = CH.words(v);
+          const w = split(v);
           const k = w.join(' ').toLowerCase();
           if (w.length && !seenAns.has(k)) {
             seenAns.add(k);
@@ -13108,7 +13115,7 @@
         // One new word from each wrong answer first, so the tiles mix mistakes instead of repeating one.
         const cand = [];
         const seen = new Set();
-        const perWrong = [...(must || []), ...CH.shuffle(wrongs || [])].map((w) => CH.shuffle(CH.words(w)));
+        const perWrong = [...(must || []), ...CH.shuffle(wrongs || []), ...(opt.more || [])].map((w) => CH.shuffle(split(w)));
         for (let round = 0; round < 4; round++)
           perWrong.forEach((ws) => {
             while (ws.length) {
@@ -13121,8 +13128,18 @@
             }
           });
         const n = words.length;
-        const extra = Math.min(cand.length, n === 1 ? 3 : n === 2 ? 2 + (Math.random() < 0.5 ? 1 : 0) : n === 3 ? 3 : 4);
-        const base = words.map((w) => ({ text: w, correct: true })).concat(cand.slice(0, extra).map((w) => ({ text: w, correct: false })));
+        let wrong;
+        if (opt.whole) wrong = cand;
+        else if (opt.verbs) {
+          // The answer keeps every pronoun it needs. One wrong pronoun joins it, sometimes two, never
+          // taking the total past the limit; everything else is a verb form.
+          const forms = cand.filter((w) => !CH.isPronoun(w));
+          const extra = n === 2 ? 3 + Math.floor(Math.random() * 3) : 4;
+          const room = CH.MAX_PRONOUNS - words.filter(CH.isPronoun).length;
+          const prons = cand.filter(CH.isPronoun).slice(0, Math.max(0, Math.min(room, extra === 5 ? 2 : 1)));
+          wrong = forms.slice(0, extra - prons.length).concat(prons);
+        } else wrong = cand.slice(0, n === 1 ? 3 : n === 2 ? 2 + (Math.random() < 0.5 ? 1 : 0) : n === 3 ? 3 : 4);
+        const base = words.map((w) => ({ text: w, correct: true })).concat(wrong.map((w) => ({ text: w, correct: false })));
         let tiles = CH.shuffle(base);
         for (let tries = 0; tries < 6 && n > 1 && tiles.slice(0, n).every((t, i) => t.text === words[i]); tries++) tiles = CH.shuffle(base);
         tiles.forEach((t, i) => (t.id = 't' + i));
@@ -14182,7 +14199,11 @@
               const others = CH.shuffle(upto.filter((o) => o[0] !== r[0] && !chSameMeaning(o, r))).slice(0, 3);
               if (dir === 'en2es') return { prompt: item.en, tags: [tag].filter(Boolean), correct: r[0], wrong: others.map((o) => o[0]) };
               const pick = chPick(alts);
-              return { prompt: r[0], tags: [], correct: pick, show: item.en, variants: alts.filter((x) => x !== pick), wrong: others.map((o) => chPick(chGloss(o).alts)) };
+              // Each infinitive is one tile. Beside the other infinitives stand another form of this verb
+              // ("sees", "seeing") and a pronoun.
+              const [head, ...rest] = pick.replace(/^to /, '').split(' ');
+              const form = [chEnForm(head, chPick(['3', 'ger', 'past'])), ...rest].join(' ');
+              return { whole: true, prompt: r[0], tags: [], correct: pick, show: item.en, variants: alts.filter((x) => x !== pick), wrong: others.map((o) => chPick(chGloss(o).alts)), more: [form, chPick(['I', 'you', 'he', 'she', 'we', 'they'])] };
             };
           return item;
         });
@@ -14229,8 +14250,8 @@
       const CH_ESTAR = ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'];
       const CH_IR = ['voy', 'vas', 'va', 'vamos', 'vais', 'van'];
       const chPick = (list) => list[Math.floor(Math.random() * list.length)];
-      // Three wrong answers, one from each list in turn, so the options are mixed.
-      function chMix(correct, a, b, c) {
+      // Wrong answers, one from each list in turn, so the options are mixed: three, or as many as asked.
+      function chMix(correct, a, b, c, count = 3) {
         const seen = new Set([correct.toLowerCase()]);
         const clean = (list) => {
           const res = [];
@@ -14244,7 +14265,7 @@
         };
         const tiers = [clean(a), clean(b), clean(c)];
         const wrong = [];
-        for (let k = 0; wrong.length < 3 && k < 40; k++) tiers.forEach((tier) => wrong.length < 3 && tier[k] && wrong.push(tier[k]));
+        for (let k = 0; wrong.length < count && k < 40; k++) tiers.forEach((tier) => wrong.length < count && tier[k] && wrong.push(tier[k]));
         return wrong;
       }
       // ---- Spanish answers by their parts ----
@@ -14295,7 +14316,8 @@
                 const b = o.filter((e) => e.forms[i]).map((e) => `${pron} ${e.forms[i][0]}`);
                 const c = o.map((e) => { const j = (i + 1 + Math.floor(Math.random() * 5)) % 6; return e.forms[j] ? `${chPick(CH_PRONOUNS[j])} ${e.forms[j][0]}` : null; }).filter(Boolean);
                 const r = (rivals || []).map((tr) => chVerbForms(tr, row)[i]).filter((f) => f && f[0] !== text).map((f) => `${pron} ${f[0]}`);
-                return { prompt: v.main, tags: v.tags, correct, variants: also, must: r, wrong: r.length ? chMix(correct, r, a, b.concat(c)) : chMix(correct, a, b, c) };
+                const wrong = r.length ? chMix(correct, r, a, b.concat(c), 7) : chMix(correct, a, b, c, 7);
+                return { verbs: true, prompt: v.main, tags: v.tags, correct, variants: also, must: r, wrong: wrong.slice(0, 3), more: wrong.slice(3) };
               };
             } else if (track === 'imperativo_aff' || track === 'imperativo_neg') {
               const neg = track === 'imperativo_neg';
@@ -14312,7 +14334,8 @@
                 const a = sameMood(forms).filter((_, j) => j !== (i % 5)).map((f, j) => fmt(f[0], neg ? chPick(CH_IMP_PRONOUNS[sameMood(forms).findIndex((x) => x === f)]) : ''));
                 const b = o.map((e) => (e.forms[i] ? fmt(e.forms[i][0], pron) : null)).filter(Boolean);
                 const c = o.map((e) => { const jj = (i % 5 + 1 + Math.floor(Math.random() * 4)) % 5 + mood[0]; return e.forms[jj] ? fmt(e.forms[jj][0], neg ? chPick(CH_IMP_PRONOUNS[jj - mood[0]]) : '') : null; }).filter(Boolean);
-                return { prompt: v.main, tags: v.tags, correct, variants: also, wrong: chMix(correct, a, b, c) };
+                const wrong = chMix(correct, a, b, c, 7);
+                return { verbs: true, prompt: v.main, tags: v.tags, correct, variants: also, wrong: wrong.slice(0, 3), more: wrong.slice(3) };
               };
             } else {
               // Bare past participle ("Spoken" -> hablado): wrong answers are participles of the

@@ -148,3 +148,6 @@
 ## Lesson summary
 - The summary fits one screen: title first, four figures in a row, then rewards and notes. If there is more, only the middle scrolls. It used to open halfway down a long page.
 - One button, back to the map (or the word path), in place of Continue, Replay and Back. It is a Spanish send-off with its meaning, a different one each time, with its own set after a loss.
+
+## Gameplay and learning improvements
+- Stage 1, word selection: an English infinitive is one tile ("to see", "to look for"), offered beside other infinitives, another form of the same verb and a pronoun. Verb questions have at most three pronoun tiles and always more verb forms than pronouns; words the answer needs are never dropped. Service worker cache flashcards-v23.
