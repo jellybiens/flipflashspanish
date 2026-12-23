@@ -3444,7 +3444,6 @@
       .ch-built { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 74px; padding: 10px; border-radius: var(--radius-md, 14px); border: 2px dashed var(--card-border); background: color-mix(in srgb, var(--card-bg) 70%, transparent); }
       .ch-built.is-correct { border-style: solid; border-color: var(--accent-green); background: color-mix(in srgb, var(--accent-green) 18%, var(--card-bg)); }
       .ch-built.is-wrong { border-style: solid; border-color: var(--accent-red, #e0525a); background: color-mix(in srgb, var(--accent-red, #e0525a) 14%, var(--card-bg)); }
-      .ch-built-hint { color: var(--muted); font-style: italic; padding: 0 4px; }
       .ch-tiles { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 8px; margin: 14px 0 6px; }
       .ch-tile { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; min-height: 46px; max-width: 100%; padding: 5px 11px; font: inherit; font-size: 1.2rem; line-height: 1.2; overflow-wrap: anywhere; color: inherit; background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 12px; box-shadow: var(--shadow-card); cursor: pointer; transition: transform 0.12s, border-color 0.15s; }
       .ch-tile:hover:not(:disabled) { border-color: var(--accent-purple); transform: translateY(-1px); }
@@ -4421,7 +4420,7 @@
             </div>
           </div>
           <p class="ch-instruction" id="ch-instruction"></p>
-          <div class="ch-built" id="ch-built" aria-live="polite"></div>
+          <div class="ch-built" id="ch-built" role="group" aria-live="polite"></div>
           <div class="ch-tiles" id="ch-tiles" role="group"></div>
           <p class="ch-feedback" id="ch-feedback" aria-live="polite"></p>
           <div class="ch-tile-actions">
@@ -13393,7 +13392,7 @@
         gotIt: ['Got it', 'Entendido'],
         instrBuild: ['Tap the words in order, then press Check.', 'Toca las palabras en orden y pulsa Comprobar.'],
         instrImmediate: ['Tap the next word. A wrong one costs a heart.', 'Palabra a palabra: cada error cuesta un corazón.'],
-        answerHere: ['Your answer appears here', 'Tu respuesta aparece aquí'],
+        answerHere: ['Your answer', 'Tu respuesta'], // for screen readers only
         checkAnswer: ['Check', 'Comprobar'],
         wrongAnswer: ['Not quite.', 'Casi.'],
         correctAnswer: ['Answer', 'Respuesta'],
@@ -13744,6 +13743,7 @@
         chEl.instruction.textContent = chs(q.answerMode === 'immediate' ? 'instrImmediate' : 'instrBuild');
         chEl.built.classList.remove('is-correct', 'is-wrong');
         chEl.check.hidden = q.answerMode === 'immediate';
+        chEl.built.setAttribute('aria-label', chs('answerHere'));
         chEl.built.lang = q.dir === 'en2es' ? 'es' : 'en';
         chEl.tiles.lang = chEl.built.lang;
         chEl.tiles.scrollTop = 0;
@@ -13761,7 +13761,7 @@
         const tile = (t, cls, extra) => `<button type="button" class="ch-tile ${cls}" data-id="${t.id}"${extra || ''} data-no-i18n>${escapeHtml(t.text)}</button>`;
         chEl.built.innerHTML = q.built.length
           ? q.built.map((id) => tile(q.tiles.find((t) => t.id === id), 'is-placed', chState.locked ? ' disabled' : '')).join('')
-          : `<span class="ch-built-hint">${escapeHtml(chs('answerHere'))}</span>`;
+          : '';
         let n = 0;
         chEl.tiles.innerHTML = q.tiles
           .map((t) => {

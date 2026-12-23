@@ -25,6 +25,7 @@ await start();await p.evaluate(()=>{chState.session.q.built=['t1','t3'];chRender
 await start();await tap('nosotros');await tap('tienes');await take('nosotros');await take('tienes');r=await st();ok('words can all be tapped back without judging',r.built===''&&open_(r),r);
 await start();await tap('ella');await tap('tienes');const q0=(await st()).queue;await check();r=await st();ok('a wrong answer: one heart, streak reset, asked again later',r.ans&&r.lives===2&&r.streak===0&&r.wrong===1&&r.evw===1&&r.queue===q0,r);ok('the solution is shown',/Ella va/.test(await p.innerText('#ch-feedback')));
 await start();await tap('va');await p.evaluate(()=>document.activeElement.blur());await p.keyboard.press('Enter');r=await st();ok('Enter checks',r.ans&&r.done===1,r);
+await start();ok('the empty answer area is empty, and as tall as with words',await p.evaluate(()=>{const b=chEl.built,h=b.offsetHeight,y=b.getBoundingClientRect().top,empty=b.textContent===''&&!b.children.length&&!/appears here|aparece aqu/.test(document.body.innerHTML);chPickTile('t0');return empty&&h>=56&&b.offsetHeight===h&&b.getBoundingClientRect().top===y}));
 // words slide between the two areas
 await start();ok('no Undo or Clear button',await p.evaluate(()=>document.querySelectorAll('.ch-tile-actions button').length===1));
 const fly=()=>p.evaluate(()=>[...document.querySelectorAll('.ch-flyer')].map(e=>({w:e.textContent,y:e.getBoundingClientRect().top})));
