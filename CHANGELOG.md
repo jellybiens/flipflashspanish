@@ -133,3 +133,6 @@
 - Short buzzes across the app on phones that support it (Android; iPhones ignore it): a light tap for buttons, options, words, places on the map and flipping a card; a firmer one for swiping a card; different patterns for right, wrong, streaks, items, winning and losing. All of them are in `BUZZ`, and all go through `buzz()`.
 - Settings has a "Haptic feedback" switch, on by default and remembered. Where the device cannot vibrate it is disabled and says so.
 - Tests in `tests/haptics.js`.
+
+## Haptic refinement
+- Stage 1, audit: every trigger, what causes it and what should happen to it, in `docs/haptics.md`. No change to the app.
