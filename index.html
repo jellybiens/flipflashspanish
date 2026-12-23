@@ -13160,7 +13160,7 @@
         const right = side === 'en' ? (item.wrongTiers ? [item.en] : chAltsOf(item)) : item.esAlts || [item.es];
         const correctText = built ? flat(built.correct) : chPick(right);
         const options = CH.shuffle([{ text: correctText, correct: true }, ...wrongTexts.map((t) => ({ text: flat(t), correct: false }))]);
-        if (!item.dir) s.dirs[dir]++;
+        s.dirs[dir]++;
         // Other translations that are also right for this prompt (several words can share one meaning).
         const variants = [];
         if (!built && !item.wrongTiers) {
@@ -13620,6 +13620,9 @@
         cutOneLeft: ['One more try is free.', 'Te queda un intento gratis.'],
         cutShut: [(n) => `Two failures in a row: another try costs ${n} coins. The roads around it are free.`, (n) => `Dos fallos seguidos: otro intento cuesta ${n} monedas. Los otros caminos son gratis.`],
         orCut: [(n) => `Or pass the shortcut "${n}".`, (n) => `O supera el atajo "${n}".`],
+        greetTitle: ['The adventure has grown!', '¡La aventura ha crecido!'],
+        greetKept: [(n, c, w) => `Everything you earned is still here: ${n} finished lessons, ${c} coins, and your XP, keys and items. You go on in ${w}.`, (n, c, w) => `Todo lo que ganaste sigue aquí: ${n} lecciones completadas, ${c} monedas, y tus XP, llaves y objetos. Sigues en ${w}.`],
+        greetNew: ['New: nouns, adjectives and grammar stand along the same road. Where it divides, both roads lead on, and the shortcut between them is a hard test that lets you pass sooner.', 'Nuevo: sustantivos, adjetivos y gramática están en el mismo camino. Donde se divide, los dos caminos siguen adelante, y el atajo entre ellos es una prueba difícil para pasar antes.'],
         chest: ['Treasure', 'Tesoro'],
         chestWhy: ['A reward for exploring. It can be opened once.', 'Un premio por explorar. Solo se abre una vez.'],
         chestOpen: ['Open it', 'Ábrelo'],
@@ -15786,6 +15789,7 @@
         // The title counted finished lessons and word categories; it never goes down.
         ['nouns', 'adjectives', 'grammar'].forEach((d) => chCategories(d).forEach((c) => chCatProgress(d, c).complete && count++));
         chData.titleFloor = Math.max(chData.titleFloor | 0, CH_ECON.titles.filter((x) => count >= x.min).length - 1);
+        if (count || chData.coins || known.size) chData.greet = true; // the map explains itself once (chGreet)
         chSave();
       }
       // What a lesson needs, as data.
@@ -17662,10 +17666,20 @@
         chLiftMist();
         chPaintRest();
         if (keep) return chApplyView();
+        if (chData.greet && !from) setTimeout(chGreet, chReduced() ? 0 : 700);
         const start = from && chWorld.spots[from];
         if (!start) return chRecentre({ instant: true });
         chCentreOn(start, chHomeK(), { ay: 0.62, instant: true });
         if (chWorld.current !== start) chGoTo(chWorld.current, { ms: Math.max(900, chTripMs(start, chWorld.current)) });
+      }
+
+      // Once, for players who knew the map before its roads divided: what is new, and that nothing is lost.
+      function chGreet() {
+        if (!chData.greet || el.stepChMap.hidden || !chMapEls.sheet.hidden) return;
+        delete chData.greet;
+        chSave();
+        const n = chCurriculum().order.filter(chLessonDone).length, here = chWorldById((chLesson(chWorld.currentId) || chBossById(chWorld.currentId)).world);
+        chOpenPanel(`<h3>${escapeHtml(chs('greetTitle'))}</h3><p class="ch-panel-obj">${escapeHtml(chs('greetKept', n, chCoins(), chName(here.name)))}</p><p class="ch-note">${escapeHtml(chs('greetNew'))}</p><button type="button" class="primary-button ch-go" data-sheet-close>${escapeHtml(chs('gotIt'))}</button>`, null);
       }
 
       // ---- Drawing ----
@@ -18169,7 +18183,7 @@
       function chChestPanel(id, got) {
         const c = chChest(id);
         const h = `<h3>\uD83D\uDC8E ${escapeHtml(chs('chest'))}</h3><p class="ch-panel-tags">${c.opened ? chBadge('complete', 'chestEmpty') : c.open ? chBadge('available', 'stAvailable') : chBadge('locked', 'stLocked')}${chBadge('optional', 'optionalBoss')}</p>`;
-        if (got) return h + `<p class="ch-panel-obj" role="status" data-no-i18n>${escapeHtml(chs('chestGot', chChestLoot(c)))}</p><button type="button" class="primary-button" data-sheet-close>${escapeHtml(chs('gotIt'))}</button>`;
+        if (got) return h + `<p class="ch-panel-obj" role="status" data-no-i18n>${escapeHtml(chs('chestGot', chChestLoot(c)))}</p><button type="button" class="primary-button ch-go" data-sheet-close>${escapeHtml(chs('gotIt'))}</button>`;
         if (c.opened) return h;
         const why = `<p class="ch-panel-obj">${escapeHtml(chs('chestWhy'))}</p>`;
         return h + why + (c.open ? `<button type="button" class="primary-button ch-go" data-open-chest="${id}">${escapeHtml(chs('chestOpen'))}</button>` : chNeedList([chs('needGroup', chName(chLesson(c.after)))]));
