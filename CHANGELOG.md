@@ -116,3 +116,9 @@
 ## Word building, stage 5: integration
 - Full run on the finished version: answers (99 checks and all 11,320 conjugation questions), layout (6 screen sizes, 1,320 random questions), play (29 checks), curriculum and unlock order, old and damaged saves, lessons, bosses, Time Attack, throwbacks, map, Back order, offline reload, Developer Mode, 14 themes in light and dark, reduced motion, every noun, adjective and grammar category, Flashcards menus. No failures.
 - Commits: stage 1 `5ad69fb`, stage 2 `d1d9753`, stage 3 `4426c41`, stage 4 `e5b9653`, all pushed to `origin/main`.
+
+## Word building: sliding words, no Undo or Clear
+- Undo and Clear are gone. Tapping a word moves it to the answer, tapping it there moves it back (Backspace still takes back the last word).
+- Words slide between the two areas and the others close the gap; a word tapped again on the way turns round. No sliding with reduced motion.
+- Service worker cache flashcards-v19.
+- Answers are no longer accepted automatically (this replaces stage 4 above). In Build and Check nothing is judged until the button is pressed, and the button now says "Check". Immediate Feedback is unchanged.

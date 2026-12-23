@@ -3414,12 +3414,13 @@
       .ch-tile.is-placed { border-color: var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 16%, var(--card-bg)); }
       .ch-built .ch-tile { touch-action: none; }
       .ch-tile.is-dragging { position: relative; z-index: 5; opacity: 0.9; transition: none; cursor: grabbing; }
+      .ch-flyer { position: fixed; z-index: 45; box-sizing: border-box; margin: 0; pointer-events: none; transition: none; }
       .ch-tile.is-ghost { opacity: 0.25; box-shadow: none; border-style: dashed; cursor: default; }
       .ch-tile.is-removed { visibility: hidden; padding: 0; min-width: 0; width: 0; border: 0; margin: 0 -5px; }
       .ch-tile.is-wrong { border-color: var(--accent-red, #e0525a); background: color-mix(in srgb, var(--accent-red, #e0525a) 26%, var(--card-bg)); animation: ch-shake 0.35s; }
       .ch-tile-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
       .ch-tile-actions button { min-height: 48px; }
-      .ch-tile-actions [hidden] { display: none; }
+      .ch-tile-actions [hidden], .ch-tile-actions:has(#ch-check[hidden]) { display: none; }
       /* ---- The question fits the screen: only the tile bank gives way, the buttons stay put ---- */
       .challenge-screen:has(> .ch-play:not([hidden])) { position: fixed; inset: 0; box-sizing: border-box; overflow: hidden; justify-content: flex-start; padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
       body:has(.challenge-screen:not([hidden]) > .ch-play:not([hidden])) { overflow: hidden; }
@@ -3436,7 +3437,7 @@
       .ch-play .ch-tiles.has-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), #0003); mask-image: linear-gradient(#000 calc(100% - 30px), #0003); }
       .ch-play .ch-feedback { margin: 0; min-height: 1.4em; line-height: 1.4; }
       .ch-play .ch-tile-actions { flex-wrap: nowrap; margin: 0; }
-      .ch-play .ch-tile-actions button { flex: 0 1 auto; width: auto; margin: 0; padding: 8px 20px; white-space: nowrap; }
+      .ch-play .ch-tile-actions button { flex: 0 1 320px; width: auto; margin: 0; padding: 8px 20px; white-space: nowrap; }
       .ch-tip { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(20, 26, 34, 0.45); }
       .ch-tip-card { box-sizing: border-box; width: min(100%, 420px); max-height: 100%; overflow-y: auto; padding: 18px; border-radius: 20px; border: 2px solid var(--accent-blue); background: var(--card-bg); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); }
       .ch-tip-card p { margin: 0 0 14px; line-height: 1.45; }
@@ -3453,7 +3454,6 @@
         .ch-play .ch-item { width: 42px; height: 42px; }
         .ch-play .ch-built { min-height: 62px; padding: 6px; }
       }
-      @media (max-width: 359px) { .ch-play .ch-tile-actions { gap: 6px; } .ch-play .ch-tile-actions button { padding: 8px 11px; } }
       @media (min-width: 720px) and (min-height: 640px) { .ch-play { max-height: 620px; } }
       /* phones held sideways: question on the left, tiles on the right */
       @media (max-height: 480px) and (min-width: 560px) {
@@ -4347,8 +4347,6 @@
           <div class="ch-tiles" id="ch-tiles" role="group"></div>
           <p class="ch-feedback" id="ch-feedback" aria-live="polite"></p>
           <div class="ch-tile-actions">
-            <button type="button" class="secondary-button" id="ch-undo"></button>
-            <button type="button" class="secondary-button" id="ch-clear"></button>
             <button type="button" class="primary-button" id="ch-check"></button>
           </div>
         </div>
@@ -12938,16 +12936,8 @@
         const r = CH._resolve(s, q, index === q.correctIndex);
         return r;
       };
-      // Build and Check: as soon as the whole answer is one of the accepted ones, it is accepted.
-      // Anything else (unfinished or wrong) is left alone; only CH.check can judge it wrong.
-      // Returns the result, or null. A question that has been answered is never judged again.
-      CH.settle = (s) => {
-        const q = s.q;
-        if (!q || q.answered || s.status !== 'playing' || s.answerMode === 'immediate' || !q.built.length) return null;
-        return CH.isComplete(q, CH.builtWords(q)) ? CH._resolve(s, q, true) : null;
-      };
-      // Pick a tile. Build and Check: it moves into the answer, which is accepted if that makes it
-      // right. Immediate Feedback: the tile is judged now.
+      // Pick a tile. Build and Check: it moves into the answer, and only CH.check judges the answer.
+      // Immediate Feedback: the tile is judged now.
       CH.place = (s, tid) => {
         const q = s.q;
         if (!q || q.answered || s.status !== 'playing') return null;
@@ -12955,8 +12945,7 @@
         if (!tile || tile.removed || q.built.includes(tid)) return null;
         if (s.answerMode !== 'immediate') {
           q.built.push(tid);
-          const result = CH.settle(s);
-          return result ? { placed: true, complete: true, result } : { placed: true };
+          return { placed: true };
         }
         const next = CH.builtWords(q).concat(tile.text);
         if (CH.onTrack(q, next)) {
@@ -13013,12 +13002,6 @@
         const q = s.q;
         return q && q.built.length ? CH.unplace(s, q.built[q.built.length - 1]) : false;
       };
-      CH.clear = (s) => {
-        const q = s.q;
-        if (!q || q.answered || s.status !== 'playing' || !q.built.length) return false;
-        q.built = [];
-        return true;
-      };
       // Build and Check: judge the whole answer.
       CH.check = (s) => {
         const q = s.q;
@@ -13060,18 +13043,16 @@
       // ---- Bilingual text for the Challenge UI: chs('key', ...args) ----
       const CH_S = {
         gotIt: ['Got it', 'Entendido'],
-        instrBuild: ['Tap the words in order. A right answer is accepted straight away.', 'Toca las palabras en orden. Una respuesta correcta se acepta al instante.'],
+        instrBuild: ['Tap the words in order, then press Check.', 'Toca las palabras en orden y pulsa Comprobar.'],
         instrImmediate: ['Tap the next word. Each tile is checked straight away and a wrong one costs a heart.', 'Toca la siguiente palabra. Cada ficha se comprueba al instante y una incorrecta cuesta un corazón.'],
         answerHere: ['Your answer appears here', 'Tu respuesta aparece aquí'],
-        undo: ['Undo', 'Deshacer'],
-        clear: ['Clear', 'Borrar'],
-        checkAnswer: ['Check answer', 'Comprobar'],
+        checkAnswer: ['Check', 'Comprobar'],
         wrongAnswer: ['Not quite.', 'Casi.'],
         correctAnswer: ['Answer', 'Respuesta'],
         notThat: ['Not that word', 'Esa palabra no'],
         lateDone: ['Finished, but you missed a word. This question will come back.', 'Terminada, pero fallaste una palabra. Esta pregunta volverá.'],
         tipImmediate: ['New: Immediate Feedback. Every tile is judged as soon as you tap it. A wrong tile costs a heart, but right tiles stay in place. Undo never gives a heart back.', 'Nuevo: respuesta inmediata. Cada ficha se juzga al tocarla. Una ficha incorrecta cuesta un corazón, pero las correctas se quedan. Deshacer nunca devuelve un corazón.'],
-        tipAnswer: ['Build the answer word by word. Tap a tile to add it, tap it again to take it back, or drag it to change the order. A right answer is accepted straight away. If it is not accepted, change it, or press Check answer to see the solution: that costs a heart. Little words like yo or ella are optional in Spanish. On a keyboard, 1 to 9 pick the words in order.', 'Forma la respuesta palabra por palabra. Toca una ficha para añadirla, tócala otra vez para quitarla o arrástrala para cambiar el orden. Una respuesta correcta se acepta al instante. Si no se acepta, cámbiala o pulsa Comprobar para ver la solución: eso cuesta un corazón. Palabras como yo o ella son opcionales en español. Con teclado, 1 a 9 eligen las palabras en orden.'],
+        tipAnswer: ['Build the answer word by word. Tap a word to add it, tap it again to take it back, or drag it to change the order. Then press Check. A wrong answer costs a heart. Little words like yo or ella are optional in Spanish. On a keyboard, 1 to 9 pick the words in order and Enter checks.', 'Forma la respuesta palabra por palabra. Toca una palabra para añadirla, tócala otra vez para quitarla o arrástrala para cambiar el orden. Luego pulsa Comprobar. Una respuesta incorrecta cuesta un corazón. Palabras como yo o ella son opcionales en español. Con teclado, 1 a 9 eligen las palabras en orden e Intro comprueba.'],
         tipLives: ['A wrong answer costs a heart. Lose all three and the session ends, but progress you already earned is kept. Missed questions come back later.', 'Una respuesta incorrecta cuesta un corazón. Si pierdes los tres, la sesión termina, pero el progreso ganado se conserva. Las preguntas falladas vuelven más tarde.'],
         tipProgress: ['The bar shows how many different questions you have answered correctly. It never goes backwards.', 'La barra muestra cuántas preguntas distintas has acertado. Nunca retrocede.'],
         tipStreak: ['Answer correctly in a row to build a streak. Long streaks bring a celebration!', 'Acierta seguidas para formar una racha. ¡Las rachas largas traen una celebración!'],
@@ -13237,8 +13218,6 @@
         instruction: document.getElementById('ch-instruction'),
         built: document.getElementById('ch-built'),
         tiles: document.getElementById('ch-tiles'),
-        undo: document.getElementById('ch-undo'),
-        clear: document.getElementById('ch-clear'),
         check: document.getElementById('ch-check'),
         feedback: document.getElementById('ch-feedback'),
         play: document.getElementById('ch-play'),
@@ -13380,6 +13359,7 @@
         const s = chState.session;
         const q = s && s.q;
         if (!q) return;
+        const before = chSlide.q === q && !chReduced() ? chTileSpots() : null;
         const tile = (t, cls, extra) => `<button type="button" class="ch-tile ${cls}" data-id="${t.id}"${extra || ''} data-no-i18n>${escapeHtml(t.text)}</button>`;
         chEl.built.innerHTML = q.built.length
           ? q.built.map((id) => tile(q.tiles.find((t) => t.id === id), 'is-placed', chState.locked ? ' disabled' : '')).join('')
@@ -13394,16 +13374,64 @@
           })
           .join('');
         const empty = !q.built.length;
-        chEl.undo.textContent = chs('undo');
-        chEl.clear.textContent = chs('clear');
         chEl.check.textContent = chs('checkAnswer');
-        chEl.undo.disabled = chState.locked || empty;
-        chEl.clear.disabled = chState.locked || empty;
         chEl.check.disabled = chState.locked || empty;
         chRenderItems();
         // a long answer scrolls inside its own box: keep the newest word in view
         chEl.built.scrollTop = chEl.built.scrollHeight;
         chMoreBelow();
+        chSlideTiles(before);
+        chSlide.q = q;
+      }
+      // Words slide between the tiles and the answer. A word that changes area travels as a copy above
+      // both (each area scrolls, so it would be cut off inside them); its neighbours close the gap.
+      const chSlide = { q: null, flying: new Map(), ms: 240, ease: 'cubic-bezier(0.25, 0.8, 0.35, 1)' };
+      function chTileSpots() {
+        const spots = new Map();
+        [chEl.built, chEl.tiles].forEach((area) =>
+          area.querySelectorAll('button.ch-tile').forEach((b) => {
+            const copy = chSlide.flying.get(b.dataset.id); // still on its way: carry on from there
+            spots.set(b.dataset.id, { area, flying: !!copy, r: (copy || b).getBoundingClientRect() });
+          }),
+        );
+        return spots;
+      }
+      function chSlideTiles(before) {
+        chSlide.flying.forEach((copy) => copy.remove());
+        chSlide.flying.clear();
+        if (!before) return;
+        const moves = [];
+        [chEl.built, chEl.tiles].forEach((area) =>
+          area.querySelectorAll('button.ch-tile').forEach((b) => {
+            const from = before.get(b.dataset.id);
+            if (from) moves.push({ b, area, from, to: b.getBoundingClientRect(), box: area.getBoundingClientRect() });
+          }),
+        );
+        moves.forEach(({ b, area, from, to, box }) => {
+          const timing = { duration: chSlide.ms, easing: chSlide.ease };
+          if (from.area === area && !from.flying) {
+            const dx = from.r.left - to.left, dy = from.r.top - to.top;
+            if (Math.hypot(dx, dy) > 1) b.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], timing);
+            return;
+          }
+          // a place that is scrolled out of sight is entered at the edge of its area
+          const top = Math.max(box.top, Math.min(box.bottom - to.height, to.top));
+          const copy = document.createElement('span');
+          copy.className = `${b.className} ch-flyer`;
+          copy.setAttribute('aria-hidden', 'true');
+          copy.textContent = b.textContent;
+          copy.style.cssText = `left:${to.left}px;top:${top}px;width:${to.width}px;height:${to.height}px`;
+          chEl.screen.appendChild(copy);
+          chSlide.flying.set(b.dataset.id, copy);
+          b.style.opacity = '0'; // invisible but still there to tap
+          const land = () => {
+            if (chSlide.flying.get(b.dataset.id) !== copy) return;
+            copy.remove();
+            chSlide.flying.delete(b.dataset.id);
+            b.style.opacity = '';
+          };
+          copy.animate([{ transform: `translate(${from.r.left - to.left}px, ${from.r.top - top}px)` }, { transform: 'none' }], timing).onfinish = land;
+        });
       }
       // Shows a soft edge while there are more tiles below.
       function chMoreBelow() {
@@ -13475,10 +13503,8 @@
         chRenderTiles();
         chRenderHud();
       }
-      // After taking back or moving a tile: the answer may have become right.
+      // After taking back or moving a tile.
       function chEdited() {
-        const res = CH.settle(chState.session);
-        if (res) return chAfterResult(res);
         chEl.feedback.textContent = '';
         chRenderTiles();
       }
@@ -13660,7 +13686,6 @@
         if (!on) return;
         d.justDragged = true;
         d.el.classList.remove('is-dragging');
-        d.el.style.transform = '';
         if (e.type === 'pointerup' && !chState.locked) {
           // how many other tiles come before the drop point, reading row by row
           const to = [...chEl.built.querySelectorAll('button.ch-tile')].filter((b) => {
@@ -13690,8 +13715,6 @@
           if (moved) moved.focus();
         }
       });
-      chEl.undo.addEventListener('click', () => !chState.locked && CH.undo(chState.session) && chEdited());
-      chEl.clear.addEventListener('click', () => !chState.locked && CH.clear(chState.session) && chEdited());
       chEl.check.addEventListener('click', chCheck);
       chEl.tiles.addEventListener('scroll', chMoreBelow, { passive: true });
       window.addEventListener('resize', () => !chEl.play.hidden && !chEl.screen.hidden && chMoreBelow());
