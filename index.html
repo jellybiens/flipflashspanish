@@ -3363,9 +3363,7 @@
       .ch-timer:not([hidden]) ~ .ch-streak { margin-left: 0; }
       .ch-timer:not([hidden]) { margin-left: 8px; }
       .ch-answer.is-removed { opacity: 0.25; text-decoration: line-through; box-shadow: none; }
-      .ch-tip { margin: 12px 0 0; padding: 12px 14px; border-radius: var(--radius-md, 14px); border: 2px solid var(--accent-blue); background: color-mix(in srgb, var(--accent-blue) 14%, var(--card-bg)); }
       .ch-tip[hidden] { display: none; }
-      .ch-tip p { margin: 0 0 8px; }
       .ch-rewards { display: grid; gap: 6px; margin: 12px 0; }
       .ch-reward { display: flex; justify-content: space-between; gap: 10px; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--card-border); text-align: left; }
       .ch-celebrate { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
@@ -3422,6 +3420,62 @@
       .ch-tile-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
       .ch-tile-actions button { min-height: 48px; }
       .ch-tile-actions [hidden] { display: none; }
+      /* ---- The question fits the screen: only the tile bank gives way, the buttons stay put ---- */
+      .challenge-screen:has(> .ch-play:not([hidden])) { position: fixed; inset: 0; box-sizing: border-box; overflow: hidden; justify-content: flex-start; padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+      body:has(.challenge-screen:not([hidden]) > .ch-play:not([hidden])) { overflow: hidden; }
+      .is-dev .challenge-screen:has(> .ch-play:not([hidden])) { padding-top: calc(22px + env(safe-area-inset-top)); }
+      .ch-play { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; max-height: 740px; gap: 8px; }
+      .ch-play > * { flex: none; margin: 0; }
+      .ch-play .back-button { position: static; }
+      .ch-play .ch-top { min-height: 44px; }
+      .ch-play .ch-progress { margin: 0; }
+      .ch-play .ch-question { padding: 10px 4px 4px; }
+      .ch-play .ch-instruction { margin: 0; }
+      .ch-play .ch-built { flex: 0 1 auto; min-height: 70px; max-height: 176px; overflow-y: auto; box-sizing: border-box; padding: 9px; gap: 6px; }
+      .ch-play .ch-tiles { flex: 1 1 0; min-height: 100px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 4px 10px; }
+      .ch-play .ch-tiles.has-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), #0003); mask-image: linear-gradient(#000 calc(100% - 30px), #0003); }
+      .ch-play .ch-feedback { margin: 0; min-height: 1.4em; line-height: 1.4; }
+      .ch-play .ch-tile-actions { flex-wrap: nowrap; margin: 0; }
+      .ch-play .ch-tile-actions button { flex: 0 1 auto; width: auto; margin: 0; padding: 8px 20px; white-space: nowrap; }
+      .ch-tip { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(20, 26, 34, 0.45); }
+      .ch-tip-card { box-sizing: border-box; width: min(100%, 420px); max-height: 100%; overflow-y: auto; padding: 18px; border-radius: 20px; border: 2px solid var(--accent-blue); background: var(--card-bg); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); }
+      .ch-tip-card p { margin: 0 0 14px; line-height: 1.45; }
+      /* small phones: less air, no repeated instructions, same readable words */
+      @media (max-height: 700px) {
+        .ch-play { gap: 6px; }
+        .ch-play .ch-dir, .ch-play .ch-instruction { display: none; }
+        .ch-play .ch-question { padding: 2px 4px; }
+        .ch-play .ch-prompt { font-size: clamp(1.35rem, 6vw, 1.7rem); }
+        .ch-play .ch-sub { margin-top: 2px; }
+        .ch-play .ch-sub[hidden] { display: none; }
+        .ch-play .ch-irr { margin-top: 3px; }
+        .ch-play .ch-subbar { margin: 0; }
+        .ch-play .ch-item { width: 42px; height: 42px; }
+        .ch-play .ch-built { min-height: 62px; padding: 6px; }
+      }
+      @media (max-width: 359px) { .ch-play .ch-tile-actions { gap: 6px; } .ch-play .ch-tile-actions button { padding: 8px 11px; } }
+      @media (min-width: 720px) and (min-height: 640px) { .ch-play { max-height: 620px; } }
+      /* phones held sideways: question on the left, tiles on the right */
+      @media (max-height: 480px) and (min-width: 560px) {
+        .ch-play { display: grid; width: min(100%, 940px); max-height: none; height: 100%; gap: 6px 16px; grid-template: 'top sub' auto 'bar bar' auto 'ask tiles' minmax(0, 1fr) 'built tiles' auto 'built say' auto 'built act' auto / minmax(0, 0.92fr) minmax(0, 1.08fr); }
+        .challenge-screen:has(> .ch-play:not([hidden])) { padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+        .is-dev .challenge-screen:has(> .ch-play:not([hidden])) { padding-top: calc(16px + env(safe-area-inset-top)); }
+        .ch-play .ch-item { width: 40px; height: 40px; }
+        .ch-play .ch-items { gap: 6px; flex-wrap: nowrap; }
+        .ch-play .ch-progress { line-height: 1; font-size: 0.85rem; }
+        .ch-play .ch-prompt { font-size: 1.3rem; }
+        .ch-play .ch-sub, .ch-play .ch-irr:not([hidden]) { display: inline-block; margin: 2px 4px 0; min-height: 0; }
+        .ch-play .ch-tile-actions { gap: 6px; }
+        .ch-play .ch-tile-actions button { padding: 8px 12px; }
+        .ch-play .ch-top { grid-area: top; }
+        .ch-play .ch-subbar { grid-area: sub; }
+        .ch-play .ch-progress { grid-area: bar; }
+        .ch-play .ch-question { grid-area: ask; align-self: center; min-height: 0; max-height: 100%; overflow-y: auto; }
+        .ch-play .ch-built { grid-area: built; max-height: 112px; align-self: end; }
+        .ch-play .ch-tiles { grid-area: tiles; min-height: 0; }
+        .ch-play .ch-feedback { grid-area: say; }
+        .ch-play .ch-tile-actions { grid-area: act; }
+      }
       @media (prefers-reduced-motion: reduce) { .ch-tile.is-wrong { animation: none; } .ch-tile { transition: none; } }
     
       /* ---- Adventure map: fills the screen ---- */
@@ -4277,7 +4331,6 @@
             <div class="ch-items" id="ch-items"></div>
             <div class="ch-coins" id="ch-coins" data-no-i18n></div>
           </div>
-          <div class="ch-tip" id="ch-tip" hidden></div>
           <div class="ch-progress">
             <div class="ch-bar" id="ch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Session progress"><div class="ch-bar-fill" id="ch-bar-fill"></div></div>
             <span class="ch-count" id="ch-count" data-no-i18n></span>
@@ -4291,13 +4344,14 @@
           <p class="ch-instruction" id="ch-instruction"></p>
           <div class="ch-built" id="ch-built" aria-live="polite"></div>
           <div class="ch-tiles" id="ch-tiles" role="group"></div>
+          <p class="ch-feedback" id="ch-feedback" aria-live="polite"></p>
           <div class="ch-tile-actions">
             <button type="button" class="secondary-button" id="ch-undo"></button>
             <button type="button" class="secondary-button" id="ch-clear"></button>
             <button type="button" class="primary-button" id="ch-check"></button>
           </div>
-          <p class="ch-feedback" id="ch-feedback" aria-live="polite"></p>
         </div>
+        <div class="ch-tip" id="ch-tip" role="dialog" aria-modal="true" aria-labelledby="ch-tip-text" hidden></div>
         <div class="ch-end" id="ch-end" hidden></div>
       </section>
 
@@ -13215,7 +13269,7 @@
       };
       function chTick() {
         const s = chState.session;
-        if (!s || s.status !== 'playing') return;
+        if (!s || s.status !== 'playing' || !chEl.tip.hidden) return;
         const left = chState.deadline - Date.now();
         chEl.timer.textContent = `\u23F1 ${chClock(left)}`;
         chEl.timer.classList.toggle('is-low', left <= 15000);
@@ -13266,8 +13320,21 @@
         if (!m || (!m.tutorial && !force) || chData.tips[id]) return;
         chData.tips[id] = true;
         chSave();
-        chEl.tip.innerHTML = `<p>${escapeHtml(chs(id))}</p><button type="button" class="secondary-button" data-tip-close>${escapeHtml(chs('gotIt'))}</button>`;
+        if (!chEl.tip.hidden) return void chTipQueue.push(id); // one at a time
+        chShowTip(id);
+      }
+      const chTipQueue = [];
+      function chShowTip(id) {
+        chEl.tip.innerHTML = `<div class="ch-tip-card"><p id="ch-tip-text">${escapeHtml(chs(id))}</p><button type="button" class="primary-button" data-tip-close>${escapeHtml(chs('gotIt'))}</button></div>`;
         chEl.tip.hidden = false;
+        chState.tipSince = Date.now();
+        chEl.tip.querySelector('button').focus({ preventScroll: true });
+      }
+      function chCloseTip() {
+        if (chEl.tip.hidden) return;
+        chEl.tip.hidden = true;
+        if (chTimed()) chState.deadline += Date.now() - chState.tipSince; // reading a tip costs no time
+        if (chTipQueue.length) chShowTip(chTipQueue.shift());
       }
       function chAsk() {
         const s = chState.session;
@@ -13290,6 +13357,7 @@
         chEl.check.hidden = q.answerMode === 'immediate';
         chEl.built.lang = q.dir === 'en2es' ? 'es' : 'en';
         chEl.tiles.lang = chEl.built.lang;
+        chEl.tiles.scrollTop = 0;
         chRenderTiles();
         chRenderItems();
         // Drop focus on a new question so a stray key press can't re-trigger the last button.
@@ -13321,6 +13389,14 @@
         chEl.clear.disabled = chState.locked || empty;
         chEl.check.disabled = chState.locked || empty;
         chRenderItems();
+        // a long answer scrolls inside its own box: keep the newest word in view
+        chEl.built.scrollTop = chEl.built.scrollHeight;
+        chMoreBelow();
+      }
+      // Shows a soft edge while there are more tiles below.
+      function chMoreBelow() {
+        const t = chEl.tiles;
+        t.classList.toggle('has-more', t.scrollTop + t.clientHeight < t.scrollHeight - 4);
       }
       function chFeedbackFor(res) {
         if (res.correct) {
@@ -13458,6 +13534,8 @@
         return `<div class="ch-stat"><span class="ch-stat-value">${value}</span><span class="ch-stat-label">${label}</span></div>`;
       }
       function chFinish() {
+        chTipQueue.length = 0;
+        chEl.tip.hidden = true;
         const s = chState.session;
         const meta = chState.meta;
         chState.locked = true;
@@ -13518,6 +13596,8 @@
       // Existing interface strings (translated by the page-wide dictionary) used in generated text.
       const tr = (s) => (settings.lang === 'es' && typeof UI_ES !== 'undefined' && UI_ES[s]) || (settings.lang === 'es' && typeof uiTranslate === 'function' && uiTranslate(s)) || s;
       function chExit() {
+        chTipQueue.length = 0;
+        chEl.tip.hidden = true;
         clearTimeout(chState.timer);
         clearInterval(chState.tick);
         chState.token++;
@@ -13593,12 +13673,14 @@
       chEl.undo.addEventListener('click', () => !chState.locked && CH.undo(chState.session) && chRenderTiles());
       chEl.clear.addEventListener('click', () => !chState.locked && CH.clear(chState.session) && chRenderTiles());
       chEl.check.addEventListener('click', chCheck);
+      chEl.tiles.addEventListener('scroll', chMoreBelow, { passive: true });
+      window.addEventListener('resize', () => !chEl.play.hidden && !chEl.screen.hidden && chMoreBelow());
       chEl.items.addEventListener('click', (e) => {
         const b = e.target.closest('.ch-item');
         if (b && !b.disabled) chUseItem(b.dataset.item);
       });
       chEl.tip.addEventListener('click', (e) => {
-        if (e.target.closest('[data-tip-close]')) chEl.tip.hidden = true;
+        if (e.target.closest('[data-tip-close]') || e.target === chEl.tip) chCloseTip();
       });
       chEl.end.addEventListener('click', (e) => {
         const b = e.target.closest('button[data-act]');
@@ -13609,6 +13691,10 @@
       });
       document.addEventListener('keydown', (e) => {
         if (chEl.screen.hidden || chEl.play.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (!chEl.tip.hidden) {
+          if (e.key === 'Escape') chCloseTip();
+          return;
+        }
         if (/^[1-9]$/.test(e.key)) {
           const b = chEl.tiles.querySelector(`button[data-n="${e.key}"]`);
           if (b && !b.disabled) {

@@ -99,3 +99,9 @@
 ## Word building, stage 2: tiles
 - No numbers on the tiles, and each tile fits closely around its word (at least 46 x 46 px to tap). Keys 1 to 9 still pick the tiles in order; focus outlines and labels are unchanged.
 - Service worker cache flashcards-v16.
+
+## Word building, stage 3: the question fits the screen
+- Answer, tiles, feedback and buttons always share the visible screen; the page itself no longer scrolls. The buttons stay in one place, and when there are many words only the tile bank (and, for very long answers, the answer box) scrolls. Phones held sideways show the question and answer on the left, tiles and buttons on the right.
+- Tutorial tips open as a small dialog, one at a time. A running clock waits while a tip is open.
+- Tests: `node tests/layout.js` checks 320x568, 390x800, 740x360, 1280x800, 360x640 and 568x320 with short, medium and the longest questions: nothing off screen, overlapping or cut, touch targets of at least 44 px.
+- Service worker cache flashcards-v17.
