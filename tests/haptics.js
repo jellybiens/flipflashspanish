@@ -101,6 +101,9 @@ const shots = process.argv[2];
   };
   await round(true);
 
+  // quick tapping: one light touch per word that moves, and none for taps that do nothing
+  { const r = await p.evaluate(() => { showScreen('setup'); chSetDev(true); chStart(chOpenLesson('presente:3')); chState.session.answerMode = 'build'; bz.length = 0; const ids = chState.session.q.tiles.map((t) => t.id); ids.forEach((id) => { chPickTile(id); chPickTile(id); }); const n = bz.length; bz.length = 0; chCheck(); chCheck(); chCheck(); ids.forEach(chPickTile); ids.forEach(chUnpick); const after = bz.slice(); chSetDev(false); return { words: ids.length, n, after }; }); ok('quick double taps: one per word, then one for the result', r.n === r.words && r.after.length === 1, r); }
+
   // the switch
   await p.evaluate(() => { showScreen('setup'); showSetupStep(el.stepOptions); }); await got();
   const sw = p.locator('#haptic-switch');
