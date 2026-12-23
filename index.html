@@ -3588,6 +3588,14 @@
       .ch-node.is-selected .ch-node-dot, .ch-boss.is-selected .ch-boss-dot, .ch-node:focus-visible .ch-node-dot, .ch-boss:focus-visible .ch-boss-dot { stroke: #1f3f9c; stroke-width: 10; stroke-dasharray: none; }
       .ch-gate.is-selected > path:first-child, .ch-gate:focus-visible > path:first-child { stroke: #1f3f9c; stroke-width: 7; }
       .ch-gate-icon { font-size: 26px; }
+      .ch-node.is-cut .ch-node-dot { stroke-dasharray: 14 7; }
+      .ch-node.is-bypassed .ch-node-dot { fill: hsl(var(--h) 38% 68%); }
+      .ch-node.is-cut.is-selected .ch-node-dot { stroke-dasharray: none; }
+      .ch-chest { cursor: pointer; }
+      .ch-chest:focus { outline: none; }
+      .ch-chest.is-locked .ch-grow { filter: grayscale(0.85) opacity(0.75); }
+      .ch-chest .ch-node-pulse { display: none; }
+      .ch-chest.is-ready .ch-node-pulse { display: inline; }
       .ch-boss-dot { fill: #fff4e0; stroke: #8b929a; stroke-width: 7; }
       .ch-boss.is-ready .ch-boss-dot { stroke: #d2414a; }
       .ch-boss.is-defeated .ch-boss-dot { stroke: #d79a00; }
@@ -13542,10 +13550,9 @@
         keyEarned: ['Key earned', 'Llave ganada'],
         keyOpens: [(list) => `Opens: ${list}.`, (list) => `Abre: ${list}.`],
         keyNote: ['Keys are earned by finishing groups. They are permanent and cannot be bought.', 'Las llaves se ganan completando grupos. Son permanentes y no se pueden comprar.'],
-        miniBossWhy: ['Tests the lessons of the first half of this world. You can walk past it.', 'Evalúa las lecciones de la primera mitad de este mundo. Puedes pasar de largo.'],
+        miniBossWhy: ['Asks about the lessons you have finished in this world. A side trip: you don\u2019t have to face it.', 'Pregunta por las lecciones que has terminado en este mundo. Es una excursión: no hace falta enfrentarse a él.'],
         worldBossWhy: ['Mixes every required lesson of this world. Beat it to open the way into the next one.', 'Mezcla todas las lecciones obligatorias de este mundo. Véncelo para abrir el camino al siguiente.'],
-        miniBossNeeds: ['Finish the lessons on the road before it.', 'Completa las lecciones del camino anterior.'],
-        worldBossNeeds: ['Finish every required lesson here.', 'Completa todas las lecciones obligatorias.'],
+        worldBossNeeds: ['Reach the end of the road: finish the lessons here, or pass the shortcuts.', 'Llega al final del camino: completa las lecciones de aquí o supera los atajos.'],
         gateLocked: ['Gate locked', 'Puerta cerrada'],
         gateOpen: ['Gate open', 'Puerta abierta'],
         startHere: ['Start here', 'Empieza aquí'],
@@ -13573,6 +13580,27 @@
         kind_verbs: ['New verbs', 'Verbos nuevos'],
         kind_words: ['New words', 'Palabras nuevas'],
         kind_mix: ['Integrated lesson', 'Lección integrada'],
+        kind_cut: ['Shortcut', 'Atajo'],
+        stBypassed: ['Bypassed', 'Saltada'],
+        bypassedNote: ['You passed this by a shortcut. It still counts as not done, and its rewards are waiting.', 'La saltaste con un atajo. Sigue sin contar como hecha y sus recompensas te esperan.'],
+        cutCovers: [(l) => `Leads past: ${l}.`, (l) => `Evita: ${l}.`],
+        cutHard: ['Hard, with long questions. Passing it opens the road ahead; the lessons beside it stay there for you.', 'Difícil, con preguntas largas. Si lo superas se abre el camino; las lecciones de al lado te esperan.'],
+        cutTries: [(n) => (n > 1 ? `${n} free tries. After two failures in a row a try costs coins.` : 'One free try left. After that a try costs coins.'), (n) => (n > 1 ? `${n} intentos gratis. Tras dos fallos seguidos, cada intento cuesta monedas.` : 'Queda un intento gratis. Después, cada intento cuesta monedas.')],
+        cutLeave: ['Leaving after a mistake counts as a failure.', 'Salir después de un error cuenta como fallo.'],
+        cutPay: [(n) => `Try for ${n} coins`, (n) => `Intentar por ${n} monedas`],
+        cutPrice: [(n, have) => `Two failures in a row: a try now costs ${n} coins (you have ${have}). Walking the roads around it is always free.`, (n, have) => `Dos fallos seguidos: ahora un intento cuesta ${n} monedas (tienes ${have}). Ir por los otros caminos siempre es gratis.`],
+        cutFree: ['The road beyond is already open, so this is free revision.', 'El camino de más allá ya está abierto: es repaso gratis.'],
+        cutWon: ['Shortcut passed: the road ahead is open. The lessons beside it are still there, with their rewards.', '¡Atajo superado! El camino sigue abierto. Las lecciones de al lado siguen ahí, con sus recompensas.'],
+        cutOneLeft: ['One more try is free.', 'Te queda un intento gratis.'],
+        cutShut: [(n) => `Two failures in a row: another try costs ${n} coins. The roads around it are free.`, (n) => `Dos fallos seguidos: otro intento cuesta ${n} monedas. Los otros caminos son gratis.`],
+        orCut: [(n) => `Or pass the shortcut "${n}".`, (n) => `O supera el atajo "${n}".`],
+        chest: ['Treasure', 'Tesoro'],
+        chestWhy: ['A reward for exploring. It can be opened once.', 'Un premio por explorar. Solo se abre una vez.'],
+        chestOpen: ['Open it', 'Ábrelo'],
+        chestEmpty: ['Opened', 'Abierto'],
+        chestGot: [(l) => `You found ${l}!`, (l) => `¡Has encontrado ${l}!`],
+        nCoins: [(n) => `${n} coins`, (n) => `${n} monedas`],
+        skippedToo: [(n) => ` ${n} passed by shortcut.`, (n) => ` ${n} saltadas con atajo.`],
         kind_regular: ['Regular forms', 'Formas regulares'],
         kind_irregular: ['Irregular forms', 'Formas irregulares'],
         kind_mixed: ['Regular and irregular', 'Regulares e irregulares'],
@@ -14163,6 +14191,7 @@
         clearInterval(chState.tick);
         chState.token++;
         chState.locked = true;
+        if (chState.session && chState.session.status === 'playing' && chState.meta && chState.meta.onLeave) chState.meta.onLeave();
         chState.session = null;
         showScreen('setup');
         chOpenMap(chState.meta && (chState.meta.lesson || chState.meta.bossId));
@@ -14829,61 +14858,75 @@
         'mix:8a': chMix('\uD83D\uDCA1', 'Big ideas', 'Grandes ideas', 'The king had told the truth', 'El rey había dicho la verdad'),
         'mix:8b': chMix('\uD83C\uDF0D', 'Around the world', 'Por el mundo', 'We would have travelled more', 'Habríamos viajado más'),
       };
+      // Shortcuts: one hard lesson that mixes everything the roads beside it teach. The name is the place it runs
+      // through; what it covers comes from the graph.
+      const chCut = (en, es) => ({ kind: 'cut', emoji: '\u23E9', en, es, tenses: [], sel: [] });
+      const CH_CUT_LESSONS = {
+        'cut:1a': chCut('Woodcutter\u2019s path', 'Sendero del leñador'), 'cut:1b': chCut('Mountain pass', 'Paso de montaña'),
+        'cut:2a': chCut('Stepping stones', 'Paso de piedras'), 'cut:2b': chCut('Rope bridge', 'Puente colgante'),
+        'cut:3a': chCut('Fallen tree', 'Tronco caído'), 'cut:3b': chCut('Lava crossing', 'Cruce de lava'),
+        'cut:4a': chCut('Service tunnel', 'Túnel de servicio'), 'cut:4b': chCut('Cable car', 'Teleférico'),
+        'cut:5a': chCut('Crater ridge', 'Borde del cráter'), 'cut:5b': chCut('Crystal bridge', 'Puente de cristal'),
+        'cut:6a': chCut('Fairy ring', 'Círculo de hadas'), 'cut:6b': chCut('Hollow trunk', 'Tronco hueco'),
+        'cut:7a': chCut('The canyon', 'El cañón'), 'cut:7b': chCut('Over the dunes', 'Por las dunas'),
+        'cut:8a': chCut('The current', 'La corriente'), 'cut:8b': chCut('Shipwreck passage', 'Paso del naufragio'),
+      };
       // Worlds, in order. This is the graph of the adventure; the map draws it.
       //   intro  the first lessons, one after another
-      //   forks  where the road divides: `lanes` are separate roads through different country, `then` is what
-      //          follows where they meet again
-      //   offs   optional side trips: [lesson they start from, the places along the way]
+      //   forks  where the road divides: `lanes` are separate roads through different country and both lead on,
+      //          `then` is what follows where they meet again. Between them runs the shortcut (cut:1a, cut:1b).
+      //   offs   optional side trips: [lesson they start from, the places along the way]. They may end at a
+      //          treasure (chest:1a) or an optional boss (cp3:w1).
       // 'verbs:5' = the fifth group of five verbs (what they mean, and their Present).
       const CH_WORLD_DEFS = [
         { id: 'w1', theme: 'medieval', difficulty: 1, intro: ['words:subject', 'verbs:1', 'words:articles'],
           forks: [
-            { lanes: [['words:family', 'words:greetings'], ['verbs:2', 'words:basic']], then: ['mix:1a'] },
-            { lanes: [['words:food', 'words:connectors', 'words:numbers'], ['verbs:3', 'verbs:4', 'pres-reg']], then: ['prog-reg', 'mix:1b'] },
+            { lanes: [['words:family', 'words:connectors'], ['verbs:2', 'words:basic']], then: ['mix:1a'] },
+            { lanes: [['words:food', 'words:greetings', 'words:numbers'], ['verbs:3', 'verbs:4', 'pres-reg']], then: ['prog-reg', 'mix:1b'] },
           ],
-          offs: [['words:family', ['words:people']], ['verbs:4', ['pres-irr']], ['words:food', ['words:age']]] },
+          offs: [['words:family', ['words:people', 'chest:1a']], ['verbs:4', ['pres-irr', 'cp3:w1']], ['words:food', ['words:age', 'chest:1b']]] },
         { id: 'w2', theme: 'pirate', difficulty: 1, intro: ['verbs:5', 'words:possessives', 'pret-reg'],
           forks: [
             { lanes: [['words:home', 'words:size'], ['verbs:6', 'pret-irr1']], then: ['mix:2a'] },
             { lanes: [['words:animals', 'words:demonstratives'], ['verbs:7', 'pret-irr2', 'verbs:8']], then: ['pret-mix', 'mix:2b'] },
           ],
-          offs: [['words:home', ['words:colours']], ['pret-reg', ['tb-1']], ['verbs:7', ['pres-stem', 'prog-irr']]] },
+          offs: [['words:home', ['words:colours', 'chest:2a']], ['pret-reg', ['tb-1', 'cp3:w2']], ['verbs:7', ['pres-stem', 'prog-irr', 'chest:2b']]] },
         { id: 'w3', theme: 'prehistoric', difficulty: 2, intro: ['verbs:9', 'words:prepositions', 'fut-reg'],
           forks: [
             { lanes: [['words:nature', 'words:looks'], ['verbs:10', 'fut-irr']], then: ['mix:3a'] },
             { lanes: [['words:body', 'words:questions'], ['verbs:11', 'pret-soft', 'verbs:12']], then: ['fut-mix', 'mix:3b'] },
           ],
-          offs: [['words:nature', ['words:farming']], ['fut-reg', ['tb-2']], ['pret-soft', ['cmp-pret-fut', 'ta-pret']], ['words:body', ['words:tens']]] },
+          offs: [['words:nature', ['words:farming', 'chest:3a']], ['fut-reg', ['tb-2', 'cp3:w3']], ['pret-soft', ['cmp-pret-fut', 'ta-pret', 'chest:3b']], ['words:body', ['words:tens']]] },
         { id: 'w4', theme: 'steampunk', difficulty: 2, intro: ['verbs:13', 'words:days', 'perf-reg'],
           forks: [
             { lanes: [['words:places', 'words:timeadverbs'], ['verbs:14', 'perf-irr']], then: ['mix:4a'] },
             { lanes: [['words:work', 'words:transit'], ['verbs:15', 'perf-mix', 'verbs:16']], then: ['cmp-pret-perf', 'mix:4b'] },
           ],
-          offs: [['words:places', ['words:tech']], ['perf-reg', ['tb-3']], ['verbs:15', ['ta-fut']], ['words:work', ['words:months']]] },
+          offs: [['words:places', ['words:tech', 'chest:4a']], ['perf-reg', ['tb-3', 'cp3:w4']], ['verbs:15', ['ta-fut', 'chest:4b']], ['words:work', ['words:months']]] },
         { id: 'w5', theme: 'scifi', difficulty: 2, intro: ['verbs:17', 'words:object', 'imp-reg'],
           forks: [
             { lanes: [['words:fashion', 'words:mood'], ['verbs:18', 'imp-irr']], then: ['mix:5a'] },
             { lanes: [['words:kitchen', 'words:taste'], ['verbs:19', 'verbs:20']], then: ['cmp-pret-imp', 'mix:5b'] },
           ],
-          offs: [['words:fashion', ['words:school']], ['imp-reg', ['tb-4']], ['verbs:19', ['ta-perf']], ['words:kitchen', ['words:things']]] },
+          offs: [['words:fashion', ['words:school', 'chest:5a']], ['imp-reg', ['tb-4', 'cp3:w5']], ['verbs:19', ['ta-perf', 'chest:5b']], ['words:kitchen', ['words:things']]] },
         { id: 'w6', theme: 'forest', difficulty: 3, intro: ['verbs:21', 'words:reflexive', 'cond-reg'],
           forks: [
             { lanes: [['words:health', 'words:traits'], ['verbs:22', 'cond-irr', 'cmp-fut-cond']], then: ['mix:6a'] },
             { lanes: [['words:travel', 'words:placemanner'], ['verbs:23', 'cmd-reg', 'cmd-irr', 'verbs:24']], then: ['cmd-mix', 'mix:6b'] },
           ],
-          offs: [['words:health', ['words:arts']], ['cond-reg', ['tb-5']], ['verbs:23', ['ta-past']], ['words:travel', ['words:sports']]] },
+          offs: [['words:health', ['words:arts', 'chest:6a']], ['cond-reg', ['tb-5', 'cp3:w6']], ['verbs:23', ['ta-past', 'chest:6b']], ['words:travel', ['words:sports']]] },
         { id: 'w7', theme: 'desert', difficulty: 3, intro: ['verbs:25', 'words:quantities', 'neg-reg'],
           forks: [
             { lanes: [['words:money', 'words:temperature'], ['neg-irr', 'verbs:26']], then: ['mix:7a'] },
             { lanes: [['words:objects', 'words:compare'], ['subj-reg', 'subj-irr', 'verbs:27']], then: ['subj-mix', 'mix:7b'] },
           ],
-          offs: [['words:money', ['words:order']], ['neg-reg', ['tb-6']], ['subj-reg', ['ta-cmd']], ['words:objects', ['words:position']]] },
+          offs: [['words:money', ['words:order', 'chest:7a']], ['neg-reg', ['tb-6', 'cp3:w7']], ['subj-reg', ['ta-cmd', 'chest:7b']], ['words:objects', ['words:position']]] },
         { id: 'w8', theme: 'sea', difficulty: 3, intro: ['verbs:28', 'plus', 'words:ideas'],
           forks: [
             { lanes: [['words:society', 'words:state'], ['verbs:29', 'futperf']], then: ['mix:8a'] },
             { lanes: [['words:world', 'words:origin'], ['verbs:30', 'condperf']], then: ['all-mix', 'mix:8b'] },
           ],
-          offs: [['words:society', ['words:army']], ['plus', ['tb-7']], ['verbs:30', ['ta-all']], ['words:world', ['words:latin', 'words:other']]] },
+          offs: [['words:society', ['words:army', 'chest:8a']], ['plus', ['tb-7', 'cp3:w8']], ['verbs:30', ['ta-all', 'chest:8b']], ['words:world', ['words:latin', 'words:other']]] },
       ];
       // The road as it was up to version 4 of the saved data. Only used once, to carry progress over.
       const CH_OLD_WORLDS = [
@@ -14903,6 +14946,10 @@
       const CH_ECON = {
         questions: { lesson: 20, throwback: 10, time: 12 }, // verb and word lessons ask everything they teach, up to 20 at a time
         timeAttackSeconds: 100,
+        // A shortcut: two tries for nothing, then a try costs coins (by the difficulty of the world).
+        shortcut: { questions: 25, freeTries: 2, price: [30, 45, 60] },
+        // Treasure at the end of a side trip, once each: coins (by difficulty) and, for the second of a world, an item.
+        chest: { coins: [40, 50, 60], items: ['potion', 'elimination', 'skip', 'time'] },
         xp: { firstCorrect: 10, repeat: 2, lessonBonus: 50 },
         coins: { session: 10, perNewCorrect: 1, lessonBonus: 25, timeAttack: 40, timeBonusPer10s: 2, replayFactor: 0.25 },
         boss: {
@@ -14953,7 +15000,9 @@
         const obj = (k) => {
           if (!data[k] || typeof data[k] !== 'object' || Array.isArray(data[k])) data[k] = {};
         };
-        ['decks', 'best', 'keys', 'xp', 'inv', 'bosses', 'mastered', 'tips', 'lessons', 'opened'].forEach(obj);
+        ['decks', 'best', 'keys', 'xp', 'inv', 'bosses', 'mastered', 'tips', 'lessons', 'opened', 'cuts', 'chests', 'skipped'].forEach(obj);
+        // A shortcut left after a mistake, or cut off by closing the app, counts as a failed try.
+        Object.values(data.cuts).forEach((c) => c && c.risk && ((c.fails = (c.fails | 0) + 1), delete c.risk));
         Object.keys(data.decks).forEach((k) => (!data.decks[k] || typeof data.decks[k] !== 'object') && delete data.decks[k]);
         if (typeof data.coins !== 'number' || !isFinite(data.coins) || data.coins < 0) data.coins = 0;
         // 1 -> 2: stars are gone, the gerund branch is "progresivo".
@@ -15229,10 +15278,10 @@
         // Verb groups met by the time a lesson opens: its own, or the most of what comes before it.
         const reach = (ids) => Math.max(0, ...ids.map((id) => lessons[id].upto));
         const worlds = CH_WORLD_DEFS.map((d, wi) => {
-          const w = { id: d.id, n: wi + 1, difficulty: d.difficulty, theme: CH_THEMES[d.theme], name: CH_THEMES[d.theme], route: [], side: [], from: 0, to: 0 };
+          const w = { id: d.id, n: wi + 1, difficulty: d.difficulty, theme: CH_THEMES[d.theme], name: CH_THEMES[d.theme], route: [], side: [], cuts: [], ends: [], forks: [], from: 0, to: 0 };
           const add = (id, after, optional) => {
             const m = /^verbs:(\d+)$/.exec(id);
-            const l = Object.assign({ id }, m ? chVerbLesson(Number(m[1])) : CH_WORD_LESSONS[id] || CH_MIX_LESSONS[id] || CH_LESSON_DEFS[id]);
+            const l = Object.assign({ id }, m ? chVerbLesson(Number(m[1])) : CH_WORD_LESSONS[id] || CH_MIX_LESSONS[id] || CH_CUT_LESSONS[id] || CH_LESSON_DEFS[id]);
             l.tenses = l.tenses || [...new Set(l.sel.map((x) => x[0]))];
             Object.assign(l, { world: w.id, worldN: w.n, difficulty: d.difficulty, after, optional: !!optional, upto: Math.max(1, l.group || 0, reach(after)) });
             if (l.group) {
@@ -15241,14 +15290,34 @@
             }
             lessons[id] = l;
             order.push(id);
-            (optional ? w.side : w.route).push(id);
+            l.step = 1 + Math.max(0, ...after.map((a) => lessons[a].step));
+            (l.kind === 'cut' ? w.cuts : optional ? w.side : w.route).push(id);
             return id;
           };
           let last = null;
           const next = (id) => (last = add(id, last ? [last] : []));
           d.intro.forEach(next);
-          d.forks.forEach((f) => [...f.lanes.flat(), ...f.then].forEach(next));
-          d.offs.forEach(([from, ids]) => ids.forEach((id, k) => add(id, [k ? ids[k - 1] : from], true)));
+          d.forks.forEach((f, k) => {
+            const from = last;
+            const ends = f.lanes.map((lane) => lane.reduce((a, id) => add(id, [a]), from));
+            const covers = f.lanes.flat(), id = `cut:${w.n}${'ab'[k]}`;
+            add(f.then[0], ends);
+            // the shortcut knows every verb its roads would have taught
+            Object.assign(lessons[add(id, [from], true)], { covers, beyond: f.then[0], upto: reach(ends), obj: { en: 'Everything these roads teach, in one go', es: 'Todo lo que enseñan estos caminos, de una vez' } });
+            covers.forEach((x) => (lessons[x].cut = id));
+            lessons[f.then[0]].orCut = id;
+            w.forks.push({ from, lanes: f.lanes, cut: id, then: f.then });
+            last = f.then[0];
+            f.then.slice(1).forEach(next);
+          });
+          w.offs = d.offs.map(([from, ids]) => {
+            ids.forEach((id, k) => {
+              const prev = k ? ids[k - 1] : from;
+              if (/^(chest|cp3):/.test(id)) w.ends.push({ id, after: prev });
+              else add(id, [prev], true);
+            });
+            return { from, ids };
+          });
           return w;
         });
         chCurCache = { lessons, order, worlds };
@@ -15263,7 +15332,7 @@
       const chWorldById = (id) => chWorlds().find((w) => w.id === id);
       const chIsMastery = (l) => l.sel.length > 0 && l.kind !== 'time'; // mastery = every form known
       const chTeaches = (l) => l.kind === 'verbs' || l.kind === 'words'; // done once everything in it has been answered correctly
-      const chLessonEmoji = (l) => l.emoji || (l.kind === 'time' ? '\u23F1\uFE0F' : l.kind === 'throwback' ? '\uD83D\uDD01' : l.kind === 'compare' ? '\u2696\uFE0F' : l.kind === 'verbs' ? '\u26A1' : CH_PROG.tenses[l.tenses[l.tenses.length - 1]].emoji);
+      const chLessonEmoji = (l) => l.emoji || (l.kind === 'time' ? '\u23F1\uFE0F' : l.kind === 'throwback' ? '\uD83D\uDD01' : l.kind === 'compare' ? '\u2696\uFE0F' : l.kind === 'verbs' ? '\uD83D\uDCAC' : CH_PROG.tenses[l.tenses[l.tenses.length - 1]].emoji);
       // Only "it" and "they" make natural questions with these verbs, and "gustar" is best learned in sentences.
       const chPersonsOf = (inf) => (inf === 'gustar' ? [] : CH_THIRD_ONLY.includes(inf) ? [2, 5] : [0, 1, 2, 3, 4, 5]);
       const chLessonCats = (l) => l.cats.map(([deck, key]) => ({ deck, cat: chCategories(deck).find((c) => c.key === key) })).filter((c) => c.cat && c.cat.items.length);
@@ -15283,7 +15352,7 @@
         const ids = new Set();
         const track = (t) => CH_PROG.tenses[t].track;
         if (l.kind === 'verbs') chGroupRows(l.group).forEach((r) => (ids.add(`inf:${r[0]}`), chPersonsOf(r[0]).forEach((i) => ids.add(`presente:${r[0]}:${i}`))));
-        else if (l.kind !== 'throwback') chLessonSel(l).forEach(({ tense, rows }) => rows.forEach((r) => { for (let i = 0; i < chFormCount(tense); i++) ids.add(`${track(tense)}:${r[0]}:${i}`); }));
+        else if (!['throwback', 'cut', 'mix', 'words'].includes(l.kind)) chLessonSel(l).forEach(({ tense, rows }) => rows.forEach((r) => { for (let i = 0; i < chFormCount(tense); i++) ids.add(`${track(tense)}:${r[0]}:${i}`); }));
         return (chIdsCache[l.id] = [...ids]);
       }
       const chTenseOfItem = (id) => {
@@ -15296,7 +15365,7 @@
         if (l.kind === 'words') {
           const parts = chLessonCats(l).map((c) => chCatProgress(c.deck, c.cat));
           const done = parts.reduce((a, x) => a + x.done, 0), total = parts.reduce((a, x) => a + x.total, 0);
-          return { done, total, complete: done >= total, mastered: done >= total && !!chData.mastered[l.id] };
+          return { done, total, complete: done >= total && !chBypassed(l.id), mastered: done >= total && !!chData.mastered[l.id] };
         }
         const ids = chLessonIds(l);
         const known = chKnown();
@@ -15304,10 +15373,17 @@
         const all = ids.length > 0 && n >= ids.length;
         const rec = chData.lessons[l.id];
         const complete = l.kind === 'verbs' ? all : !!(rec && rec.done) || (all && chIsMastery(l) && l.tenses[0] !== 'presente'); // Present forms are already covered by the verb groups, so those lessons must be played
+        if (chBypassed(l.id)) return { done: n, total: ids.length, complete: false, mastered: false };
         return { done: n, total: ids.length, complete, mastered: complete && all && (l.kind === 'verbs' ? !!chData.mastered[l.id] : chIsMastery(l)) };
       }
       const chLessonDone = (id) => !!chLesson(id) && chLessonProgress(chLesson(id)).complete;
+      // A shortcut opens the road beyond it. The lessons beside it that were not done are then marked as bypassed
+      // (chData.skipped): open, optional and never complete until they are played themselves, so nothing is
+      // paid out for them before that.
+      const chBypassed = (id) => !!chData.skipped[id];
+      const chPassed = (id) => chLessonDone(id) || chBypassed(id);
       const chKeyEarned = (key) => CH_PROG.keys[key].earnedBy.every(chLessonDone);
+      const chKeyOpens = (key) => CH_PROG.keys[key].earnedBy.every(chPassed); // the gate also opens for whoever came by a shortcut
       function chWorldOpen(w) {
         if (chDev() || w.n === 1 || (chData.openToGroup | 0) >= w.from) return true;
         return chBossDone(`wb3:${chWorlds()[w.n - 2].id}`);
@@ -15366,13 +15442,45 @@
         [...new Set(l.tenses.flatMap((t) => CH_PROG.tenses[t].keys))].forEach((key) => req.push({ type: 'key', key }));
         return req;
       }
-      const chReqMet = (r) => chDev() || (r.type === 'lesson' ? chLessonDone(r.id) : r.type === 'key' ? chKeyEarned(r.key) : false);
+      const chReqMet = (r) => chDev() || (r.type === 'lesson' ? chPassed(r.id) : r.type === 'key' ? chKeyOpens(r.key) : false);
       function chLessonStatus(id) {
         const l = chLesson(id);
         const progress = chLessonProgress(l);
         const needs = progress.complete ? [] : chLessonNeeds(l).filter((r) => !chReqMet(r));
         const state = progress.complete ? 'complete' : needs.length ? 'locked' : 'available';
-        return { l, state, needs, progress, mastered: progress.mastered };
+        return { l, state, needs, progress, mastered: progress.mastered, bypassed: chBypassed(id) };
+      }
+      // ---- Shortcuts: who may try, and what it costs ----
+      // Two tries are free. After two failures in a row a try costs coins, whatever else has been learned
+      // meanwhile. Once the road beyond is open by the long way, the shortcut is free for revision.
+      function chCutState(id) {
+        const l = chLesson(id), c = chData.cuts[id] || {}, fails = c.fails | 0, free = CH_ECON.shortcut.freeTries;
+        const passed = chLessonDone(id), around = !passed && chLessonStatus(l.beyond).state !== 'locked';
+        const revision = passed || around || chDev();
+        return { fails, passed, revision, left: Math.max(0, free - fails), price: revision || fails < free ? 0 : CH_ECON.shortcut.price[l.difficulty - 1] };
+      }
+      function chCutFailed(id) {
+        const c = chData.cuts[id] || (chData.cuts[id] = {});
+        c.fails = (c.fails | 0) + 1;
+        delete c.risk;
+        chSave();
+      }
+
+      // ---- Treasure at the end of a side trip ----
+      function chChest(id) {
+        const w = chWorlds()[parseInt(id.split(':')[1], 10) - 1], end = w.ends.find((e) => e.id === id);
+        const E = CH_ECON.chest, coins = E.coins[w.difficulty - 1];
+        const item = /b$/.test(id) ? E.items[(w.n - 1) % E.items.length] : null;
+        return { id, world: w.id, after: end.after, opened: !!chData.chests[id], open: chDev() || chLessonDone(end.after), coins, item };
+      }
+      function chOpenChest(id) {
+        const c = chChest(id);
+        if (!c.open || c.opened) return null;
+        chData.chests[id] = true;
+        chAddCoins(c.coins);
+        if (c.item) chData.inv[c.item] = chInv(c.item) + 1;
+        chSave();
+        return c;
       }
       function chNeedText(r) {
         if (r.type === 'key') return `\uD83D\uDD11 ${chName(CH_PROG.keys[r.key])}: ${chName(CH_PROG.keys[r.key].how)}.`;
@@ -15400,6 +15508,7 @@
         const upto = chVerbRows().slice(0, l.upto * CH_PROG.groupSize);
         let lists;
         if (l.kind === 'verbs') lists = [chInfItems(chGroupRows(l.group), upto), chSelItems('presente', chGroupRows(l.group), upto).filter((i) => chPersonsOf(i.inf).includes(+i.id.split(':')[2]))];
+        else if (l.kind === 'cut') lists = chReviewLists(l.covers, () => true);
         else if (l.kind === 'words') {
           // a word that stands in both categories of a lesson is asked once and counts for both
           const by = new Map();
@@ -15455,7 +15564,7 @@
       // for infinitives and one for words, so every part has its share. `also`: a lesson that counts as finished.
       function chReviewLists(ids, also) {
         const by = {};
-        ids.map(chLesson).filter((l) => l && !['throwback', 'time', 'mix'].includes(l.kind) && (chDev() || chLessonDone(l.id) || (also && also(l)))).forEach((l) => {
+        ids.map(chLesson).filter((l) => l && !['throwback', 'time', 'mix', 'cut'].includes(l.kind) && (chDev() || chLessonDone(l.id) || (also && also(l)))).forEach((l) => {
           const put = (k, list) => (by[k] = by[k] || []).push(...list);
           if (l.kind === 'verbs') chLessonLists(l).forEach((list, i) => put(l.tenses[i], list));
           else put(l.kind === 'words' ? 'words' : l.tenses.join('+'), chLessonLists(l).flat());
@@ -15486,6 +15595,7 @@
           return chunk ? chunk.filter((i) => !chItemKnown(i)) : chSample([items], size);
         }
         if (l.kind === 'mix') return chSample(chReviewLists(chBefore(l), (x) => x.world === l.world), CH_ECON.questions.lesson);
+        if (l.kind === 'cut') return chSample(chLessonLists(l), CH_ECON.shortcut.questions);
         if (l.kind === 'throwback') {
           const { order, lessons } = chCurriculum();
           return chSample(chReviewLists(order.filter((id) => lessons[id].worldN <= l.upToWorld)), CH_ECON.questions.throwback);
@@ -15494,7 +15604,7 @@
       }
       const chShareOut = (n) => Math.ceil(n / Math.max(1, Math.ceil(n / CH_SESSION_MAX))); // sessions of equal length, none over the limit
       const chQuestionCount = (l) =>
-        chTeaches(l) ? chShareOut(chLessonProgress(l).total) : l.kind === 'mix' ? CH_ECON.questions.lesson : l.kind === 'throwback' ? CH_ECON.questions.throwback : Math.min(l.kind === 'time' ? CH_ECON.questions.time : CH_ECON.questions.lesson, chLessonIds(l).length);
+        chTeaches(l) ? chShareOut(chLessonProgress(l).total) : l.kind === 'mix' ? CH_ECON.questions.lesson : l.kind === 'cut' ? CH_ECON.shortcut.questions : l.kind === 'throwback' ? CH_ECON.questions.throwback : Math.min(l.kind === 'time' ? CH_ECON.questions.time : CH_ECON.questions.lesson, chLessonIds(l).length);
       const chLessonMode = (l) => (l.kind === 'time' || CH_IMMEDIATE.includes(l.id) || (l.kind === 'words' && l.cats.every((c) => chAnswerMode(c[0], c[1]) === 'immediate')) ? 'immediate' : 'build');
 
       // ---- Bosses. Four kinds; none gives keys. Only the world boss opens something: the way into the next world. ----
@@ -15502,12 +15612,12 @@
       function chWorldInfo(w) {
         const done = (id) => chLessonDone(id);
         const requiredDone = w.route.filter(done).length;
-        // The checkpoint boss stands beside the road: an optional encounter once the first half is done.
-        const half = w.route.find((id) => chLesson(id).kind === 'mix'), upTo = w.route.slice(0, w.route.indexOf(half) + 1);
-        const mini = { id: `cp3:${w.id}`, kind: 'mini', world: w.id, lessons: upTo, after: half, appears: chDev() || !!chData.opened[`cp3:${w.id}`] || upTo.every(done), defeated: chBossDone(`cp3:${w.id}`) };
-        const reqDone = requiredDone === w.route.length;
+        // The checkpoint boss waits at the end of a side trip: an optional encounter about this world so far.
+        const after = w.ends.find((e) => e.id === `cp3:${w.id}`).after;
+        const mini = { id: `cp3:${w.id}`, kind: 'mini', world: w.id, lessons: w.route.concat(w.side), after, appears: chDev() || !!chData.opened[`cp3:${w.id}`] || done(after), defeated: chBossDone(`cp3:${w.id}`) };
+        const reqDone = w.route.every(chPassed); // by the roads or by the shortcuts
         const final = { id: `wb3:${w.id}`, kind: 'final', world: w.id, lessons: w.route, appears: chDev() || reqDone || !!chData.opened[`wb3:${w.id}`], defeated: chBossDone(`wb3:${w.id}`) };
-        return { w, unlocked: chWorldOpen(w), required: w.route.length, requiredDone, optional: w.side.length, optionalDone: w.side.filter(done).length, mini, final, reqDone, complete: final.defeated };
+        return { w, unlocked: chWorldOpen(w), required: w.route.length, requiredDone, bypassed: w.route.filter(chBypassed).length, optional: w.side.length, optionalDone: w.side.filter(done).length, mini, final, reqDone, complete: final.defeated };
       }
       const chWorldsDone = () => chWorlds().filter((w) => chWorldInfo(w).complete).length;
       const chTensesDone = () => CH_PROG.order.filter((t) => CH_PROG.tenses[t].finishedBy && chLessonDone(CH_PROG.tenses[t].finishedBy));
@@ -15551,7 +15661,8 @@
       const chBossIcon = (b) => (b.kind === 'mini' ? chWorldById(b.world).theme.mini : b.kind === 'final' ? chWorldById(b.world).theme.final : b.kind === 'regional' ? '\uD83D\uDEE1\uFE0F' : '\uD83D\uDC09');
       function chBossItems(b) {
         const n = CH_ECON.boss[b.kind].questions;
-        if (b.kind !== 'regional') return chSample(chReviewLists(b.lessons), n);
+        // whoever came by a shortcut is asked about what the shortcut asked
+        if (b.kind !== 'regional') return chSample(chReviewLists(b.lessons, (l) => chBypassed(l.id)), n);
         // Regional: these five groups, in every tense whose lessons are finished.
         const verbs = new Set(b.groups.flatMap((g) => chGroupRows(g).map((r) => r[0])));
         const all = chReviewLists(chCurriculum().order.filter((i) => !chLesson(i).optional));
@@ -15561,7 +15672,7 @@
       function chSnapshot() {
         const { order } = chCurriculum();
         return {
-          avail: new Set(order.filter((id) => chLessonStatus(id).state !== 'locked')),
+          avail: new Set(order.filter((id) => chLessonStatus(id).state !== 'locked' && !chBypassed(id) && chLesson(id).kind !== 'cut')),
           keys: new Set(Object.keys(CH_PROG.keys).filter(chKeyEarned)),
           worlds: new Set(chWorlds().filter(chWorldOpen).map((w) => w.id)),
           bosses: new Set(chBossesAvailable().map((b) => b.id)),
@@ -15616,10 +15727,11 @@
         const run = { xp: {}, fresh: 0, before: null };
         run.reset = () => {
           run.xp = {};
-          run.fresh = 0;
+          run.fresh = run.asked = 0;
           run.before = chSnapshot();
         };
         run.onCorrect = (item) => {
+          if (/^cut:/.test(saveTo)) return void run.asked++; // a shortcut proves knowledge, but finishes no other lesson
           if (item.cat) { // a word: saved in its category; words earn coins, not tense XP
             if (chItemKnown(item)) return;
             (item.cats || [item.cat]).map((c) => chDoneSet(c[0], c[1])).forEach((list) => list.includes(item.id) || list.push(item.id));
@@ -15652,6 +15764,12 @@
         const st = chLesson(id) && chLessonStatus(id);
         if (!st || st.state === 'locked') return null;
         const l = st.l;
+        const cut = l.kind === 'cut' ? chCutState(id) : null;
+        if (cut && cut.price) {
+          if (chCoins() < cut.price) return null;
+          chAddCoins(-cut.price);
+          chSave();
+        }
         const run = chVerbRun(l.id);
         let was = st.progress;
         const timed = l.kind === 'time';
@@ -15670,9 +15788,28 @@
             return { items: chLessonSession(l), pool: chWordPool(), fallback: [] };
           },
           onCorrect: run.onCorrect,
+          // From the first mistake on, walking out of a shortcut is a failed try.
+          onWrong: cut && !cut.revision ? () => {
+            (chData.cuts[id] || (chData.cuts[id] = {})).risk = true;
+            chSave();
+          } : undefined,
+          onLeave: cut && !cut.revision ? () => chData.cuts[id] && chData.cuts[id].risk && chCutFailed(id) : undefined,
           onFinish: (s, won, info) => {
             const result = { xp: 0, coins: 0, keys: [], unlocked: [], bosses: [], notes: [], won };
-            const fresh = run.fresh;
+            let fresh = run.fresh;
+            if (cut && !cut.revision) {
+              if (won) {
+                delete chData.cuts[id];
+                l.covers.forEach((x) => chLessonDone(x) || (chData.skipped[x] = true));
+                result.notes.push(chs('cutWon'));
+              } else {
+                chCutFailed(id);
+                const now = chCutState(id);
+                result.notes.push(now.left ? chs('cutOneLeft') : chs('cutShut', now.price));
+              }
+            }
+            if (won) delete chData.skipped[id]; // played after all
+            if (won && !l.optional) chData.last = id; // the road being walked, so the map can suggest where it goes on
             if (won && chTeaches(l) && s.wrong === 0 && chLessonProgress(l).complete) chData.mastered[l.id] = true;
             if (won && !chTeaches(l)) {
               const rec = chData.lessons[l.id] || (chData.lessons[l.id] = { done: false, count: 0 });
@@ -15681,7 +15818,8 @@
             }
             const p = chLessonProgress(l);
             const newly = p.complete && !was.complete;
-            result.xp = run.bank(newly && l.kind !== 'words' ? CH_ECON.xp.lessonBonus : 0, l.tenses.length ? l.tenses : ['presente']);
+            if (newly && cut) fresh = run.asked;
+            result.xp = run.bank((newly && l.kind !== 'words' ? CH_ECON.xp.lessonBonus : 0) + run.asked * (newly ? CH_ECON.xp.firstCorrect : CH_ECON.xp.repeat), l.tenses.length ? l.tenses : ['presente']);
             if (won) {
               const base = timed ? CH_ECON.coins.timeAttack : CH_ECON.coins.session;
               result.coins = Math.round(base * (was.complete ? CH_ECON.coins.replayFactor : 1)) + fresh * CH_ECON.coins.perNewCorrect;
@@ -15837,53 +15975,93 @@
       // far: names of lands replace names of lessons. pick: closer than this, a tap chooses a place; further
       // out it flies down there. land: the width of the land with the clouds on both sides. foot: where the
       // clouds close the land at the bottom.
-      const CH_MAP = { step: 200, swing: 235, reach: 1100, pass: 450, planned: 1500, far: 0.34, pick: 0.2, land: 4300, foot: 1750 };
+      const CH_MAP = { step: 205, reach: 1500, pass: 450, planned: 1500, far: 0.34, pick: 0.2, land: 4300, foot: 1750 };
       // Land that is planned but has no lessons yet. It stands beyond the last world.
       const CH_PLANNED = ['ancient', 'cosmic'];
       const chRiverY = (r, x) => r.p.y + Math.sin((x - r.p.x) / 170) * 34;
       let chAtlasCache = null;
+      // Where the roads of a fork run, left (-) and right (+) of the middle: the two roads, and the shortcut.
+      const CH_ROADS = {
+        w1: [{ x: [-300, 300], cut: 10 }, { x: [-330, 300], cut: -15 }],
+        w2: [{ x: [-350, 330], cut: 0 }, { x: [340, -340], cut: 0 }],
+        w3: [{ x: [310, -320], cut: 0 }, { x: [-340, 320], cut: 0 }],
+        w4: [{ x: [-310, 50], cut: 400 }, { x: [-50, 320], cut: -400 }],
+        w5: [{ x: [-330, 330], cut: 0 }, { x: [320, -60], cut: -410 }],
+        w6: [{ x: [-330, 320], cut: 0 }, { x: [-50, 330], cut: -400 }],
+        w7: [{ x: [-320, 320], cut: 0 }, { x: [330, -50], cut: -410 }],
+        w8: [{ x: [-340, 330], cut: 0 }, { x: [330, -330], cut: 0 }],
+      };
+      // One place on the map: { type, id, x, y }. One stretch of road: { a, b, kind, seg }.
+      //   road  the main road    lane  a road of a fork    cut  a shortcut    trip  a side trip    back  its way back
       function chAtlas() {
         if (chAtlasCache) return chAtlasCache;
         const regions = chWorlds().map((w) => ({ id: w.id, w, theme: w.theme })).concat(CH_PLANNED.map((k) => ({ id: k, w: null, theme: CH_THEMES[k] })));
         const at = {};
-        const chain = []; // every point the main road passes through, bottom to top
         const seenKeys = new Set();
+        const pieces = [[]]; // the main road between forks; each piece is one smooth curve
+        const smooth = (R, kind, list) => chCurve(list).forEach((seg, i) => R.edges.push({ a: list[i], b: list[i + 1], kind, seg }));
         let y = 0;
-        // 1. where the road goes
+        // 1. where the places are and where the roads go, from the bottom up
         regions.forEach((R, ri) => {
           R.i = ri;
           // each region lies a little to the left or right of the one before
           R.ox = ri ? (ri % 2 ? 1 : -1) * Math.round(150 + chRnd(R.id, 9) * 130) : 0;
-          R.first = chain.length;
-          R.stops = [];
-          if (R.w) {
-            R.w.route.forEach((id) => {
-              R.stops.push({ type: 'lesson', id });
-              if (id === chWorldInfo(R.w).mini.after) R.stops.push({ type: 'boss', id: `cp3:${R.id}` });
-            });
-            R.stops.push({ type: 'boss', id: `wb3:${R.id}` });
-          } else for (let k = 0; k * 420 < CH_MAP.planned; k++) R.stops.push({ type: 'way' });
-          const phase = chRnd(R.id, 1) * 2;
-          R.stops.forEach((s, i) => {
-            const wave = Math.sin(i * 0.82 + phase) + 0.35 * Math.sin(i * 1.9 + phase * 2);
-            s.x = R.ox + 500 + (CH_MAP.swing * wave) / 1.2;
+          const cx = R.ox + 500, phase = chRnd(R.id, 1) * 6;
+          Object.assign(R, { stops: [], sides: [], edges: [] });
+          let n = 0;
+          const gateFor = (id) => {
             // a key gate stands before the first lesson that needs a key not needed before
-            const keys = s.type === 'lesson' ? [...new Set(chLesson(s.id).tenses.flatMap((t) => CH_PROG.tenses[t].keys))].filter((k) => !seenKeys.has(k)) : [];
+            const keys = [...new Set(chLesson(id).tenses.flatMap((t) => CH_PROG.tenses[t].keys))].filter((k) => !seenKeys.has(k));
             keys.forEach((k) => seenKeys.add(k));
-            s.gate = i ? keys[keys.length - 1] : null;
-            if (i) y -= (s.type === 'way' ? 420 : CH_MAP.step) + (s.gate ? 80 : 0) + (i === R.stops.length - 1 && R.w ? 70 : 0);
-            s.y = y;
-            if (s.id) at[s.id] = s;
-            chain.push(s);
-          });
-          const end = R.stops[R.stops.length - 1];
-          if (R.w) end.x = R.ox + 500;
-          R.last = chain.length - 1;
+            return keys[keys.length - 1] || null;
+          };
+          const put = (type, id, x, py, more) => {
+            const s = Object.assign({ type, id, x, y: py, R }, more);
+            if (id) at[id] = s;
+            return s;
+          };
+          const trunk = (s) => (R.stops.push(s), pieces[pieces.length - 1].push(s), s);
+          const lesson = (id, far) => {
+            const gate = n ? gateFor(id) : null;
+            if (n || far) y -= (far || CH_MAP.step) + (gate ? 80 : 0);
+            n++;
+            return trunk(put('lesson', id, cx + 105 * Math.sin(n * 1.55 + phase), y, { gate: n > 1 ? gate : null }));
+          };
+          if (R.w) {
+            const forks = R.w.forks;
+            R.w.route.slice(0, R.w.route.indexOf(forks[0].lanes[0][0])).forEach((id) => lesson(id));
+            forks.forEach((f, k) => {
+              const from = at[f.from], shape = CH_ROADS[R.id][k], rows = Math.max(...f.lanes.map((l) => l.length));
+              const H = (rows + 1) * CH_MAP.step + 40, roads = [];
+              f.lanes.forEach((lane, j) =>
+                roads.push(lane.map((id, i) => {
+                  const t = (i + 1) / (lane.length + 1), sway = (chRnd(id, 3) - 0.5) * 90;
+                  const s = put('lesson', id, cx + shape.x[j] * (0.78 + 0.3 * Math.sin(Math.PI * t)) + sway, from.y - H * t, { gate: gateFor(id), lane: j, fork: k });
+                  R.stops.push(s);
+                  return s;
+                })));
+              const cut = put('lesson', f.cut, cx + shape.cut * 1.02, from.y - H * 0.5, { cut: true });
+              R.sides.push(cut);
+              pieces.push([]);
+              y = from.y - H;
+              const join = trunk(put('lesson', f.then[0], cx + 30 * Math.sin(k * 3 + phase), y, { gate: gateFor(f.then[0]) }));
+              n++;
+              roads.forEach((road) => smooth(R, 'lane', [from, ...road, join]));
+              smooth(R, 'cut', [from, cut, join]);
+              f.then.slice(1).forEach((id) => lesson(id));
+            });
+            y -= CH_MAP.step + 75;
+            trunk(put('boss', `wb3:${R.id}`, cx, y));
+          } else
+            for (let k = 0; k * 420 < CH_MAP.planned; k++) {
+              if (k) y -= 420;
+              trunk(put('way', null, cx + 110 * Math.sin(k * 1.3 + phase), y));
+            }
           // the way into the next region, with its gateway in the middle
           if (ri < regions.length - 1) {
             y -= CH_MAP.pass;
-            R.exit = { type: 'pass', x: 0, y };
-            chain.push(R.exit);
+            R.exit = { type: 'pass', x: 0, y, R };
+            pieces[pieces.length - 1].push(R.exit);
             y -= CH_MAP.pass - 40;
           } else R.exit = null;
         });
@@ -15893,56 +16071,78 @@
           R.y1 = R.entry ? R.entry.y : 1100; // bottom edge
           R.y0 = R.exit ? R.exit.y : R.stops[R.stops.length - 1].y - 900; // top edge
         });
-        const curve = chCurve(chain);
-        // 2. what stands beside it
+        // the stretch from a gateway belongs to the land it leads into
+        pieces.forEach((list) => chCurve(list).forEach((seg, i) => (list[i].type === 'pass' ? list[i + 1] : list[i]).R.edges.push({ a: list[i], b: list[i + 1], kind: 'road', seg })));
+        const sample = (e, n) => Array.from({ length: n + 1 }, (_, i) => chAt(e.seg, i / n));
+        // 2. what stands beside the roads
         regions.forEach((R) => {
-          const { stops, w } = R;
-          R.segs = curve.slice(R.first, R.last);
-          R.inSeg = R.entry ? curve[R.first - 1] : null;
-          R.outSeg = R.exit ? curve[R.last] : null;
-          const end = stops[stops.length - 1];
-          const cols = (list) => list.map((x) => x + R.ox);
-          const taken = new Set();
-          R.sides = !w ? [] : w.side.map((id) => {
-            let from = id;
-            while (chLesson(from).optional) from = chLesson(from).after[0];
-            let i = stops.findIndex((s) => s.id === from);
-            while (taken.has(i) || taken.has(i - 1) || taken.has(i + 1)) i++; // side trips from the same stretch of road stand further along
-            i = Math.min(i, stops.length - 3);
-            taken.add(i);
-            const a = stops[i], b = stops[i + 1], c = stops[i + 2] || b;
-            const y = (a.y + b.y) / 2 - 20;
-            // whichever side of the road has more room
-            const spots = cols([120, 200, 800, 880]).map((x) => ({ x, y, room: Math.min(...stops.map((s) => Math.hypot(s.x - x, (s.y - y) * 1.1)), 400) }));
-            const best = spots.sort((p, q) => q.room - p.room)[0];
-            return (at[id] = { type: 'lesson', id, x: best.x, y: best.y, optional: true, from: a, to: b === end ? b : c === end ? b : c });
+          const w = R.w, cx = R.ox + 500, first = R.stops[0], end = R.stops[R.stops.length - 1];
+          R.road = R.edges.flatMap((e) => sample(e, 7));
+          if (!R.i) [140, 280, 420, 560, 700].forEach((py) => R.road.push({ x: 500, y: py }));
+          const places = R.stops.concat(R.sides);
+          const roomAt = (x, py, list) => Math.min(...list.map((s) => Math.hypot((s.x - x) * 0.85, s.y - py)));
+          // side trips lead away from the road to wherever there is most room
+          (w ? w.offs : []).forEach(({ from, ids }) => {
+            let prev = at[from];
+            const sides = Math.abs(prev.x - cx) > 130 ? [Math.sign(prev.x - cx)] : [-1, 1];
+            let dirs = sides;
+            const chain = [prev];
+            ids.forEach((id) => {
+              let best = null;
+              const others = places.filter((s) => s !== prev), road = R.road.filter((q) => Math.hypot(q.x - prev.x, q.y - prev.y) > 120);
+              dirs.forEach((dir) => [205, 235, 270, 310].forEach((d) => [-32, -16, 0, 14, 28, 42, 56].forEach((a) => {
+                const x = prev.x + dir * Math.cos((a * Math.PI) / 180) * d, py = prev.y - Math.sin((a * Math.PI) / 180) * d;
+                if (Math.abs(x - cx) > 1150 || py > first.y + 60 || py < end.y + 60) return;
+                const score = Math.min(roomAt(x, py, others), 235) + Math.min(roomAt(x, py, road) * 1.6, 235) - Math.abs(a - 14) * 0.5 - d * 0.12;
+                if (!best || score > best.score) best = { x, y: py, score, dir };
+              })));
+              const type = /^chest:/.test(id) ? 'chest' : /^cp3:/.test(id) ? 'boss' : 'lesson';
+              const s = (at[id] = { type, id, x: best.x, y: best.y, R, optional: true });
+              dirs = [best.dir];
+              R.sides.push(s);
+              places.push(s);
+              chain.push(s);
+              prev = s;
+            });
+            const last = chain[chain.length - 1];
+            smooth(R, 'trip', chain);
+            // a trip without a destination of its own comes back to the road further on
+            if (last.type === 'lesson') {
+              const on = R.edges.find((e) => e.a === at[from] && (e.kind === 'lane' || e.kind === 'road'));
+              if (on) R.edges.push({ a: last, b: on.b, kind: 'back', seg: [last, { x: last.x, y: last.y - 90 }, { x: on.b.x + (last.x - on.b.x) * 0.5, y: on.b.y + 20 }, on.b] });
+            }
           });
-          const all = stops.concat(R.sides);
-          // three areas, each with a signpost where it begins
-          R.areas = (w ? [0, 1, 2] : []).map((k) => {
-            const p = at[w.route[Math.floor((w.route.length * k) / 3)]];
-            const y = p.y + (k ? 84 : 118);
-            const spots = cols([190, 330, 670, 810]).map((x) => ({ x, y, room: Math.min(...all.map((s) => Math.hypot((s.x - x) * 0.62, s.y + 16 - y))) }));
+          R.road = R.edges.flatMap((e) => sample(e, 7)).concat(R.road.slice(-(R.i ? 0 : 5)));
+          // three areas, each with a signpost where it begins: the way in, and the two forks
+          R.areas = (w ? [first, at[w.forks[0].from], at[w.forks[1].from]] : []).map((p, k) => {
+            const spots = [];
+            [84, 20, 150].forEach((dy, j) => [-430, -330, -230, 230, 330, 430].forEach((dx) => spots.push({ x: Math.round(p.x + dx), y: p.y + dy + (k ? 0 : 34), room: Math.min(...places.map((s) => Math.hypot((s.x - p.x - dx) * 0.62, s.y + 16 - p.y - dy)), 170) + Math.min(roomAt(p.x + dx, p.y + dy, R.road) * 0.9, 120) - j * 6 })));
             return Object.assign(spots.sort((a, b) => b.room - a.room)[0], { n: k + 1, name: { en: w.theme.areas[k][0], es: w.theme.areas[k][1] } });
           });
-          // rivers cross the road where nothing else stands
+          // rivers cross the main road where nothing else stands
           R.rivers = [];
-          const cross = (seg, t, wide) => ({ wide, p: chAt(seg, t), a: chAt(seg, t - 0.08), b: chAt(seg, t + 0.08) });
           if (w)
-            [0.34, 0.72].forEach((f) => {
-              let bestI = -1, bestD = 1e9;
-              for (let i = 1; i < R.segs.length - 1; i++) {
-                if (stops[i + 1].gate) continue;
-                const m = chAt(R.segs[i], 0.5);
-                const room = Math.min(...R.sides.concat(R.areas).map((s) => Math.abs(s.y - m.y)));
-                const d = Math.abs(i / R.segs.length - f) + (room < 105 ? 1 : 0);
-                if (d < bestD) (bestD = d), (bestI = i);
-              }
-              if (bestD < 0.3 && !R.rivers.some((r) => Math.abs(r.i - bestI) < 3)) R.rivers.push(Object.assign(cross(R.segs[bestI], 0.5), { i: bestI, colour: R.theme.river }));
+            [0.3, 0.72].forEach((f) => {
+              let best = null;
+              R.edges.filter((e) => e.kind === 'road' && e.a.R === R && e.b.R === R && !e.b.gate && e.a.type === 'lesson').forEach((e) => {
+                const r = { p: chAt(e.seg, 0.5), colour: R.theme.river };
+                const room = Math.min(...places.concat(R.areas).map((s) => Math.abs(s.y - chRiverY(r, s.x))));
+                const d = Math.abs((first.y - r.p.y) / (first.y - end.y) - f) + (room < 72 ? 1 : 0);
+                if (d < 0.3 && (!best || d < best.d) && !R.rivers.some((o) => Math.abs(o.p.y - r.p.y) < 500)) best = Object.assign(r, { d });
+              });
+              if (best) R.rivers.push(best);
             });
           // a coast lies in front of the regions that belong to the sea
           const next = regions[R.i + 1];
-          if (next && next.theme.coast) R.rivers.push(Object.assign(cross(R.outSeg, 0.5, true), { colour: next.theme.coast }));
+          if (next && next.theme.coast) R.rivers.push({ wide: true, p: chAt(R.edges.find((e) => e.b === R.exit).seg, 0.5), colour: next.theme.coast });
+          // a bridge wherever a road meets the water
+          R.rivers.forEach((r) => {
+            r.bridges = [];
+            R.edges.forEach((e) => {
+              const pts = sample(e, 40), over = (q) => q.y - chRiverY(r, q.x) > 0;
+              pts.forEach((q, i) => i && over(q) !== over(pts[i - 1]) && r.bridges.push({ p: q, a: pts[Math.max(0, i - 3)], b: pts[Math.min(40, i + 2)], wide: r.wide, small: e.kind === 'trip' || e.kind === 'back' || e.kind === 'cut' }));
+            });
+          });
         });
         // 3. scenery, last, because it keeps clear of everything above
         regions.forEach((R) => (R.props = chScatter(R, regions)));
@@ -15962,10 +16162,8 @@
       }
       // Scenery on a jittered grid, kept clear of roads, lessons, signs and rivers.
       function chScatter(R, regions) {
-        const segs = R.segs.concat(R.inSeg ? [R.inSeg] : [], R.outSeg ? [R.outSeg] : []);
-        const road = segs.flatMap((s) => [0, 0.17, 0.34, 0.5, 0.67, 0.84, 1].map((t) => chAt(s, t)));
-        if (!R.i) [140, 280, 420, 560, 700].forEach((y) => road.push({ x: 500, y }));
-        R.sides.forEach((s) => [s.from, s.to].forEach((e) => [0.25, 0.5, 0.75].forEach((t) => road.push({ x: s.x + (e.x - s.x) * t, y: s.y + (e.y - s.y) * t }))));
+        const out0 = R.i ? regions[R.i - 1].edges.filter((e) => e.b === R.entry) : [];
+        const road = R.road.concat(out0.flatMap((e) => [0.5, 0.75, 1].map((t) => chAt(e.seg, t))));
         const spots = R.stops.filter((s) => s.id).concat(R.sides);
         const bag = (T) => T.props.flatMap(([sym, n]) => Array(n).fill(sym));
         const rivers = R.rivers.concat(R.i ? regions[R.i - 1].rivers.filter((r) => r.wide) : []);
@@ -15987,7 +16185,7 @@
             i++;
             if (rnd('p') > 0.72) continue;
             const px = x + rnd('x') * G * 0.8, py = y + rnd('y') * G * 0.8;
-            const inner = px > R.ox - 60 && px < R.ox + 1060;
+            const inner = px > R.ox - 160 && px < R.ox + 1160;
             const big = rnd('b') < (inner ? 0.05 : 0.13);
             const need = big ? 190 : 78;
             if (road.some((p) => Math.hypot(p.x - px, p.y - py + (big ? 40 : 16)) < need)) continue;
@@ -16139,6 +16337,8 @@
           'ch-arrow is-done': line('#fff', 4, 0.95, { 'stroke-linejoin': 'round' }),
           'ch-lane': line('#6d5a35', 9, 0.6, { 'stroke-dasharray': '1 17' }),
           'ch-lane is-open': line('#fff', 9, 1, { 'stroke-dasharray': '1 17' }),
+          'ch-cutroad': line('#efe2c4', 14, 0.7, { 'stroke-dasharray': '15 20' }),
+          'ch-cutroad is-open': line('#fff', 14, 1, { 'stroke-dasharray': '15 20' }),
         };
         const shapes = (e, up, out) => {
           const look = LOOK[e.getAttribute('class')] || {}, get = (k, d) => e.getAttribute(k) || look[k] || d;
@@ -16480,7 +16680,8 @@
         chWorlds().forEach((w) => (S.info[w.id] = chWorldInfo(w)));
         // where to go next: an open lesson, or else the boss that is waiting
         // the first world that isn't won yet; lessons left behind in a finished world are extra practice
-        S.next = order.find((id) => !lessons[id].optional && S.st[id].state === 'available' && !S.info[lessons[id].world].complete) || null;
+        const ahead = order.filter((id) => !lessons[id].optional && S.st[id].state === 'available' && !S.st[id].bypassed && !S.info[lessons[id].world].complete);
+        S.next = ahead.find((id) => lessons[id].after.includes(chData.last)) || ahead[0] || null; // on along the same road, if there is one
         const waiting = Object.values(S.bosses).find((b) => b.kind === 'final' && b.appears && !b.defeated);
         const lastOpen = chWorlds().filter((w) => S.info[w.id].unlocked).pop();
         chWorld.currentId = S.next || (waiting ? waiting.id : `wb3:${lastOpen.id}`);
@@ -16492,10 +16693,10 @@
         chPlaceBosses(S);
         S.mist = S.open < A.regions.length - 1 ? A.regions[S.open].y0 : null; // the gateway the mist hangs behind
         const top = S.mist === null ? A.top + 200 : S.mist - CH_MIST.full - 150;
-        chWorld.bounds = { x0: A.x0 + 60, x1: A.x1 - 60, y0: top, y1: 40 };
+        chWorld.bounds = { x0: A.x0 - 300, x1: A.x1 + 300, y0: top, y1: 40 };
         // The picture depends on how far the learner is: walked roads, open side paths, land discovered.
         const at = (x) => (x.state || '-')[0];
-        const key = JSON.stringify([S.shown, S.open, order.map((id) => at(S.st[id])).join(''), Object.values(S.bosses).map((b) => (b.defeated ? 'd' : b.appears ? 'a' : '-')).join(''), A.regions.map((R) => (R.w && S.info[R.id].unlocked ? 1 : 0)).join('')]);
+        const key = JSON.stringify([S.shown, S.open, order.map((id) => at(S.st[id])).join(''), Object.values(S.bosses).map((b) => (b.defeated ? 'd' : b.appears ? 'a' : '-')).join(''), A.regions.map((R) => (R.w && S.info[R.id].unlocked ? 1 : 0)).join(''), Object.keys(chData.chests).join()]);
         chArt.set(key, () => chArtLayers(S), top - 900, 1900);
         chMapEls.world.innerHTML =
           // from the top of the map down, so nearer things stand in front
@@ -16664,17 +16865,17 @@
         Object.values(S.bosses).forEach((b) => {
           if (!b.appears || (b.kind !== 'regional' && b.kind !== 'roaming')) return;
           const R = chRegion(b.world);
-          const t = (taken[R.id] = taken[R.id] || R.stops.concat(R.sides, R.areas));
+          const t = (taken[R.id] = taken[R.id] || R.stops.concat(R.sides, R.areas, R.road.filter((_, i) => i % 2)));
           const last = R.stops[R.stops.length - 1], cur = chWorld.current;
           const nearY = b.kind === 'regional' ? chAtlas().at[b.near].y : (cur.y < R.y1 && cur.y >= R.y0 ? cur.y - 60 : (R.stops[0].y + last.y) / 2);
           const seed = b.kind === 'regional' ? b.id : b.id + b.seed;
           let best = null;
           for (let i = 0; i < 40; i++) {
-            const p = { x: R.ox + 90 + chRnd(seed, i) * 820, y: nearY + (chRnd(seed, i + 50) - 0.5) * 520 };
+            const p = { x: R.ox - 60 + chRnd(seed, i) * 1120, y: nearY + (chRnd(seed, i + 50) - 0.5) * 620 };
             const room = Math.min(...t.map((s) => Math.hypot(s.x - p.x, s.y - p.y)));
             if (p.y < R.stops[0].y && p.y > last.y + 120 && (!best || room > best.room)) best = Object.assign(p, { room });
           }
-          best = best || { x: R.ox + 120, y: nearY };
+          best = best || { x: R.ox - 60, y: nearY };
           t.push(best);
           chWorld.spots[b.id] = best;
         });
@@ -16683,19 +16884,23 @@
       function chLessonMark(R, s, S) {
         const w = R.w, x = S.st[s.id], l = x.l, pr = x.progress, r = 38;
         const last = l.tenses[l.tenses.length - 1];
-        const hue = last ? CH_PROG.tenses[last].hue : l.kind === 'words' ? { nouns: 200, adjectives: 145, grammar: 265 }[l.cats[0][0]] : l.kind === 'mix' ? 345 : 50;
+        const hue = last ? CH_PROG.tenses[last].hue : l.kind === 'words' ? { nouns: 200, adjectives: 145, grammar: 265 }[l.cats[0][0]] : l.kind === 'mix' ? 345 : l.kind === 'cut' ? 8 : 50;
         const part = chTeaches(l) && !pr.complete && pr.done > 0 ? pr.done / pr.total : 0;
         const C = 2 * Math.PI * (r + 7);
-        const state = x.mastered ? 'mastered' : x.state;
+        const state = x.mastered ? 'mastered' : x.state, shut = l.kind === 'cut' && state === 'available' && chCutState(l.id).price > 0;
         const icon = chLessonEmoji(l);
-        const glyph = state === 'mastered' ? '\u2605' : state === 'complete' ? '\u2713' : state === 'locked' ? '\uD83D\uDD12' : icon;
-        const word = chs(state === 'mastered' ? 'stMastered' : state === 'complete' ? 'stComplete' : state === 'locked' ? 'stLocked' : part ? 'stInProgress' : 'stAvailable');
+        const glyph = state === 'mastered' ? '\u2605' : state === 'complete' ? '\u2713' : state === 'locked' ? '\uD83D\uDD12' : shut ? '\uD83E\uDE99' : icon;
+        const word = chs(x.bypassed && state === 'available' ? 'stBypassed' : state === 'mastered' ? 'stMastered' : state === 'complete' ? 'stComplete' : state === 'locked' ? 'stLocked' : part ? 'stInProgress' : 'stAvailable');
         const isNext = s.id === S.next;
         // locked lessons further along the road stay a mystery: no name until the learner gets closer
-        const ahead = w.route.findIndex((id) => S.st[id].state !== 'complete');
-        const at = w.route.indexOf(s.optional ? l.after[0] : s.id);
-        const near = chDev() || x.state !== 'locked' || at <= ahead + (s.optional ? 3 : 4);
-        return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml((near ? chName(l) + ', ' : '') + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><g class="ch-grow"><ellipse cx="0" cy="${r - 2}" rx="${r}" ry="11" fill="#0003"/><circle class="ch-node-pulse" r="${r + 5}"/><circle class="ch-node-hit" r="56"/><circle class="ch-node-dot" r="${r}"/>${part ? `<circle class="ch-ring" r="${r + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}</g>${near ? chLabel(chName(l), r + 28) : ''}${isNext ? chHereFlag(-50) : ''}</g>`;
+        const ahead = Math.min(99, ...w.route.filter((id) => S.st[id].state === 'available').map((id) => chLesson(id).step));
+        const near = chDev() || x.state !== 'locked' || l.step <= ahead + 3;
+        return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${s.cut ? ' is-cut' : ''}${x.bypassed ? ' is-bypassed' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml((near ? chName(l) + ', ' : '') + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><g class="ch-grow"><ellipse cx="0" cy="${r - 2}" rx="${r}" ry="11" fill="#0003"/><circle class="ch-node-pulse" r="${r + 5}"/><circle class="ch-node-hit" r="56"/><circle class="ch-node-dot" r="${r}"/>${part ? `<circle class="ch-ring" r="${r + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}</g>${near ? chLabel(chName(l), r + 28) : ''}${isNext ? chHereFlag(-50) : ''}</g>`;
+      }
+      function chChestMark(s) {
+        const c = chChest(s.id), state = c.opened ? 'is-opened' : c.open ? 'is-ready' : 'is-locked';
+        const lid = c.opened ? '<path d="M-34 -14L-28 -44Q0 -58 28 -44L34 -14Z" fill="#7d5230"/><path d="M-30 -12H30V2H-30Z" fill="#3b2614"/>' : '<path d="M-34 -8V-20Q-34 -42 0 -42Q34 -42 34 -20V-8Z" fill="#b9793f"/><path d="M-34 -14H34V-8H-34Z" fill="#7d5230"/>';
+        return `<g class="ch-chest ${state}" data-chest="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('chest') + ', ' + chs(c.opened ? 'chestEmpty' : c.open ? 'stAvailable' : 'stLocked'))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><g class="ch-grow"><ellipse cy="26" rx="42" ry="10" fill="#0003"/><circle class="ch-node-pulse" r="50"/><circle class="ch-node-hit" r="56"/>${lid}<rect x="-34" y="-8" width="68" height="34" rx="4" fill="#a9693a"/><path d="M-34 -8H34M-22 -8V26M22 -8V26" stroke="#ffd23f" stroke-width="5" fill="none"/>${c.opened ? '' : '<rect x="-8" y="-14" width="16" height="18" rx="3" fill="#ffd23f"/><circle cy="-5" r="3" fill="#7d5230"/>'}</g>${chLabel(chs('chest'), 52)}</g>`;
       }
       function chBossMark(b, p, R, S) {
         const state = b.defeated ? 'is-defeated' : b.appears ? 'is-ready' : 'is-locked';
@@ -16711,10 +16916,10 @@
       }
       function chBridge(r) {
         const ang = (Math.atan2(r.b.y - r.a.y, r.b.x - r.a.x) * 180) / Math.PI;
-        const h = r.wide ? 108 : 46;
+        const h = r.wide ? 108 : 46, tight = r.small ? ' scale(1 0.6)' : '';
         let planks = '';
         for (let x = -h; x <= h - 6; x += 14) planks += `<rect x="${x}" y="-24" width="11" height="48" fill="#b98652"/>`;
-        return `<g transform="translate(${chN(r.p.x)} ${chN(r.p.y)}) rotate(${ang.toFixed(0)})"><rect x="${-h - 6}" y="-27" width="${h * 2 + 12}" height="54" rx="5" fill="#7d5230"/>${planks}<rect x="${-h - 8}" y="-31" width="${h * 2 + 16}" height="7" rx="3" fill="#6d4526"/><rect x="${-h - 8}" y="24" width="${h * 2 + 16}" height="7" rx="3" fill="#6d4526"/></g>`;
+        return `<g transform="translate(${chN(r.p.x)} ${chN(r.p.y)}) rotate(${ang.toFixed(0)})${tight}"><rect x="${-h - 6}" y="-27" width="${h * 2 + 12}" height="54" rx="5" fill="#7d5230"/>${planks}<rect x="${-h - 8}" y="-31" width="${h * 2 + 16}" height="7" rx="3" fill="#6d4526"/><rect x="${-h - 8}" y="24" width="${h * 2 + 16}" height="7" rx="3" fill="#6d4526"/></g>`;
       }
       // What a region looks like, as parts for the picture. Each says where it lies, so a tile draws only its own.
       function chRegionArt(R, S) {
@@ -16735,34 +16940,36 @@
           part(`<path d="${d}" fill="none" stroke="${r.wide ? '#f6e8bd' : '#fff'}" stroke-opacity="${r.wide ? 0.95 : 0.45}" stroke-width="${wd + (r.wide ? 40 : 16)}"/><path d="${d}" fill="none" stroke="${r.colour}" stroke-width="${wd}"/>`, r.p.y - 180, r.p.y + 180);
           if (r.wide) for (let i = 0; i < 22; i++) { const x = R.ox - 1100 + i * 150; if (Math.abs(x - r.p.x) > 90) part(`<path d="M${x} ${chN(chRiverY(r, x) + (i % 3) * 34 - 34)}q12 -9 24 0t24 0" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round"/>`, r.p.y - 180, r.p.y + 180, x - 10, x + 60); }
         });
-        // side roads first, then the main road
-        const known = (id) => S.st[id] && chLessonShown(R, id, S);
-        R.sides.filter((s) => known(s.id)).forEach((s) => {
-          const open = S.st[s.id].state !== 'locked', done = S.st[s.id].state === 'complete';
-          const mid = (a, b, k) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + k });
-          const q1 = mid(s.from, s, 34), q2 = mid(s, s.to, -34);
-          const ys = [s.from.y, s.y, s.to.y];
-          part(`<path class="ch-lane${open ? ' is-open' : ''}" d="M${chN(s.from.x)} ${chN(s.from.y)}Q${chN(q1.x)} ${chN(q1.y)} ${chN(s.x)} ${chN(s.y)}"/><path class="ch-lane${done ? ' is-open' : ''}" d="M${chN(s.x)} ${chN(s.y)}Q${chN(q2.x)} ${chN(q2.y)} ${chN(s.to.x)} ${chN(s.to.y)}"/>`, Math.min(...ys) - 60, Math.max(...ys) + 60);
+        // roads: the trips first, then the shortcuts, the roads of the forks and the main road on top
+        const box = (seg, m) => [Math.min(...seg.map((q) => q.y)) - m, Math.max(...seg.map((q) => q.y)) + m, Math.min(...seg.map((q) => q.x)) - m, Math.max(...seg.map((q) => q.x)) + m];
+        const known = (q) => q.type === 'pass' || q.type === 'way' || (q.type === 'lesson' ? chLessonShown(R, q.id, S) : chIsOpenLand(R, S));
+        const walked = (q) => (q.type === 'lesson' ? S.st[q.id].state === 'complete' : q.type === 'boss' ? S.bosses[q.id].defeated : q.type === 'pass' ? chGatewayOpen(R, S) && !!R.w : false);
+        const seen = R.edges.filter((e) => known(e.a) && known(e.b));
+        seen.filter((e) => e.kind === 'trip' || e.kind === 'back').forEach((e) => {
+          const open = e.b.type === 'lesson' ? S.st[e.b.id].state !== 'locked' : e.b.type === 'chest' ? chChest(e.b.id).open : S.bosses[e.b.id].appears;
+          part(`<path class="ch-lane${(e.kind === 'back' ? walked(e.a) : open) ? ' is-open' : ''}" d="${chSeg(e.seg)}"/>`, ...box(e.seg, 16));
         });
-        const all = (R.inSeg ? [R.inSeg] : []).concat(R.segs, R.outSeg ? [R.outSeg] : []);
-        let d = chRoad(all);
+        seen.filter((e) => e.kind === 'cut').forEach((e) => {
+          const open = e.a.cut ? walked(e.a) : S.st[e.b.id].state !== 'locked';
+          part(`<path d="${chSeg(e.seg)}" fill="none" stroke="${th.edge}" stroke-width="25" stroke-linecap="round" stroke-opacity="0.75"/><path class="ch-cutroad${open ? ' is-open' : ''}" d="${chSeg(e.seg)}"/>`, ...box(e.seg, 26));
+        });
+        const main = R.edges.filter((e) => e.kind === 'road' || e.kind === 'lane');
+        const line = (e, stroke, w) => part(`<path d="${chSeg(e.seg)}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round"/>`, ...box(e.seg, 30));
         if (!R.i) {
-          const f = R.stops[0];
-          d = `M500 1100C500 600 ${chN(f.x)} ${chN(f.y + 160)} ${chN(f.x)} ${chN(f.y)}` + d.replace(/^M[^C]*/, '');
+          const f = R.stops[0], d = `M500 1100C500 600 ${chN(f.x)} ${chN(f.y + 160)} ${chN(f.x)} ${chN(f.y)}`;
+          part(`<path d="${d}" fill="none" stroke="${th.edge}" stroke-width="42" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${th.path}" stroke-width="32" stroke-linecap="round"/>`, -40, 1200);
         }
-        part(`<path d="${d}" fill="none" stroke="${th.edge}" stroke-width="42" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${th.path}" stroke-width="32" stroke-linecap="round"/>`, R.y0 - 700, R.y1 + 700);
-        const walkedTo = (s) => (s.type === 'lesson' ? S.st[s.id].state === 'complete' : s.type === 'boss' ? S.bosses[s.id].defeated || (S.bosses[s.id].kind === 'mini' && S.bosses[s.id].appears) : false);
-        all.forEach((s, i) => {
-          const from = R.inSeg ? (i ? R.stops[i - 1] : null) : R.stops[i];
-          const done = !R.w ? false : from ? walkedTo(from) : S.info[R.id].unlocked && S.bosses[`wb3:${A.regions[R.i - 1].id}`].defeated;
-          const low = Math.min(...s.map((q) => q.y)) - 20, high = Math.max(...s.map((q) => q.y)) + 20;
-          if (done) part(`<path d="${chSeg(s)}" class="ch-walked"/>`, low, high);
+        main.forEach((e) => line(e, th.edge, 42));
+        main.forEach((e) => line(e, th.path, 32));
+        main.forEach((e) => {
+          const done = walked(e.a);
+          if (done) part(`<path d="${chSeg(e.seg)}" class="ch-walked"/>`, ...box(e.seg, 20));
           [0.36, 0.64].forEach((t) => {
-            const a = chAt(s, t), b = chAt(s, t + 0.04);
+            const a = chAt(e.seg, t), b = chAt(e.seg, t + 0.04);
             part(`<path class="ch-arrow${done ? ' is-done' : ''}" d="M-6 -8L6 0L-6 8" transform="translate(${chN(a.x)} ${chN(a.y)}) rotate(${((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI).toFixed(0)})"/>`, a.y - 14, a.y + 14, a.x - 14, a.x + 14);
           });
         });
-        R.rivers.forEach((r) => part(chBridge(r), r.p.y - 150, r.p.y + 150));
+        R.rivers.forEach((r) => r.bridges.forEach((b) => part(chBridge(b), b.p.y - 150, b.p.y + 150, b.p.x - 150, b.p.x + 150)));
         // scenery
         R.props.forEach((p) => o.push(chProp(p)));
         return chArt.ready(o);
@@ -16771,7 +16978,7 @@
       function chPaintRegion(R) {
         const S = chWorld.state, A = chAtlas();
         const next = A.regions[R.i + 1];
-        const known = (id) => S.st[id] && chLessonShown(R, id, S);
+        const known = (id) => S.st[id] && chLessonShown(R, id, S), open = chIsOpenLand(R, S);
         const o = [];
         // signposts
         R.areas.filter((a) => chAreaShown(R, a, S)).forEach((a) => {
@@ -16780,14 +16987,15 @@
           o.push(`<g class="ch-sign" transform="translate(${a.x} ${chN(a.y)})"><rect x="-6" y="16" width="12" height="42" fill="#7d5230"/><rect x="${-wd / 2}" y="-30" width="${wd}" height="54" rx="9" fill="#a9743f"/><rect x="${-wd / 2 + 5}" y="-25" width="${wd - 10}" height="44" rx="6" fill="#f3dfb2"/><text y="-8" text-anchor="middle" class="ch-sign-n">${escapeHtml(chs('areaLabel', a.n))}</text><text y="12" text-anchor="middle" class="ch-sign-t" data-no-i18n>${escapeHtml(name)}</text></g>`);
         });
         // key gates
-        R.stops.forEach((s, i) => {
-          const k = s.gate;
-          if (!k || !known(s.id)) return;
-          const p = chAt(R.segs[i - 1], 0.4), got = chKeyHeld(k);
+        R.edges.filter((e) => e.b.gate && (e.kind === 'road' || e.kind === 'lane')).forEach((e) => {
+          const k = e.b.gate;
+          if (!known(e.b.id) || (chWorld.spots['key:' + k] && chWorld.spots['key:' + k].for !== e.b.id)) return;
+          const p = Object.assign(chAt(e.seg, 0.42), { for: e.b.id }), got = chKeyHeld(k);
           chWorld.spots['key:' + k] = p;
           o.push(`<g class="ch-gate${got ? ' is-open' : ''}" data-key="${k}" tabindex="0" role="button" aria-label="${escapeHtml(chName(CH_PROG.keys[k]) + ': ' + chs(got ? 'gateOpen' : 'gateLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><path d="M-34 20V-22A34 30 0 0 1 34-22V20H22V-16A22 20 0 0 0-22-16V20Z" fill="#b8b5ad" stroke="#77746c" stroke-width="3"/>${got ? '' : '<path d="M-14 20V-28M0 20V-34M14 20V-28M-21-2H21" stroke="#4d5560" stroke-width="5"/>'}<text y="-34" text-anchor="middle" class="ch-gate-icon">${got ? '\uD83D\uDD11' : '\uD83D\uDD12'}</text></g>`);
         });
-        R.sides.concat(R.stops.filter((s) => s.type === 'lesson')).filter((s) => known(s.id)).forEach((s) => o.push(chLessonMark(R, s, S)));
+        R.sides.concat(R.stops).filter((s) => s.type === 'lesson' && known(s.id)).forEach((s) => o.push(chLessonMark(R, s, S)));
+        if (open) R.sides.filter((s) => s.type === 'chest').forEach((s) => o.push(chChestMark(s)));
         // bosses
         Object.values(S.bosses).filter((b) => b.world === R.id).forEach((b) => {
           const main = b.kind === 'mini' || b.kind === 'final';
@@ -16816,10 +17024,10 @@
       const chLessonShown = (R, id, S) => chIsOpenLand(R, S) || R.w.route.indexOf(id) >= 0 && R.w.route.indexOf(id) < 2;
       const chAreaShown = (R, a, S) => chIsOpenLand(R, S) || a.n === 1;
       const chBossShown = (R, b, S) => chIsOpenLand(R, S);
-      const chKeyHeld = (k) => chDev() || chKeyEarned(k);
+      const chKeyHeld = (k) => chDev() || chKeyOpens(k);
       const chGatewayOpen = (R, S) => !!R.w && S.info[R.id].unlocked;
 
-      const CH_HITS = '[data-node],[data-boss],[data-key],[data-portal]';
+      const CH_HITS = '[data-node],[data-boss],[data-chest],[data-key],[data-portal]';
       // One finger drags the map, two pinch it, the wheel and buttons zoom. A short press is a tap.
       //   double tap              zooms in by a third of the whole range, round the place that was tapped
       //   double tap and hold     sliding down zooms in and sliding up zooms out, as in other map apps
@@ -16840,7 +17048,7 @@
         // Down to the part of the land that was tapped.
         const flyTo = (p) => {
           const R = chRegionAt(p.y);
-          chCentreOn({ x: Math.max(R.ox + 250, Math.min(R.ox + 750, p.x)), y: p.y }, chHomeK(), { ms: 900 });
+          chCentreOn({ x: Math.max(R.ox - 100, Math.min(R.ox + 1100, p.x)), y: p.y }, chHomeK(), { ms: 900 });
         };
         const tap = (x, y) => {
           const t = document.elementFromPoint(x, y);
@@ -16982,7 +17190,7 @@
       // ---- Panel inside the map: what a place is, and the button that starts it ----
       const chSpotOf = (hit) => {
         const d = hit.dataset;
-        return chWorld.spots[d.node || d.boss || (d.portal ? 'to:' + d.portal : '') || (d.key ? 'key:' + d.key : '')] || null;
+        return chWorld.spots[d.node || d.boss || d.chest || (d.portal ? 'to:' + d.portal : '') || (d.key ? 'key:' + d.key : '')] || null;
       };
       let chPanelSpot = null;
       function chOpenPanel(html, spot, hit) {
@@ -17043,6 +17251,7 @@
         if (d.node) return chOpenPanel(chLessonPanel(d.node), spot, hit);
         if (d.portal) return chOpenPanel(chPortalPanel(d.portal), spot, hit);
         if (d.key) return chOpenPanel(chKeyPanel(d.key), spot, hit);
+        if (d.chest) return chOpenPanel(chChestPanel(d.chest), spot, hit);
         if (d.boss) return chOpenPanel(chBossPanel(chBossById(d.boss)), spot, hit);
       }
       const chBadge = (cls, key) => `<span class="ch-badge is-${cls}">${escapeHtml(chs(key))}</span>`;
@@ -17051,18 +17260,35 @@
       function chLessonPanel(id) {
         const st = chLessonStatus(id), l = st.l, p = st.progress;
         const n = chQuestionCount(l);
-        const badge = st.mastered ? chBadge('mastered', 'stMastered') : st.state === 'complete' ? chBadge('complete', 'stComplete') : st.state === 'locked' ? chBadge('locked', 'stLocked') : chTeaches(l) && p.done ? chBadge('available', 'stInProgress') : chBadge('available', 'stAvailable');
+        const badge = st.mastered ? chBadge('mastered', 'stMastered') : st.state === 'complete' ? chBadge('complete', 'stComplete') : st.state === 'locked' ? chBadge('locked', 'stLocked') : st.bypassed ? chBadge('optional', 'stBypassed') : chTeaches(l) && p.done ? chBadge('available', 'stInProgress') : chBadge('available', 'stAvailable');
         let h = `<h3 data-no-i18n>${escapeHtml(chName(l))}</h3><p class="ch-panel-obj" data-no-i18n>${escapeHtml(chName(l.obj))}</p>`;
-        h += `<p class="ch-panel-tags">${badge}${l.kind === 'irregular' ? chBadge('irregular', 'kind_irregular') : `<span class="ch-badge">${escapeHtml(chs('kind_' + l.kind))}</span>`}${l.optional ? chBadge('optional', 'optionalBoss') : ''}</p>`;
+        h += `<p class="ch-panel-tags">${badge}${l.kind === 'irregular' ? chBadge('irregular', 'kind_irregular') : `<span class="ch-badge">${escapeHtml(chs('kind_' + l.kind))}</span>`}${l.optional || st.bypassed ? chBadge('optional', 'optionalBoss') : ''}</p>`;
         const time = l.kind === 'time' ? chs('questionsTime', n, chClock(CH_ECON.timeAttackSeconds * 1000)) : chs('about', n);
-        if (st.state === 'locked') return h + chChips([chs('diff' + l.difficulty), time]) + chNeedList(st.needs);
+        if (l.kind === 'cut') h += `<p class="ch-note" data-no-i18n>${escapeHtml(chs('cutCovers', l.covers.map((x) => chName(chLesson(x))).join(', ')))}</p>`;
+        if (st.state === 'locked') return h + chChips([chs('diff' + l.difficulty), time]) + chNeedList(l.orCut && chLessonStatus(l.orCut).state === 'available' ? [...st.needs, chs('orCut', chName(chLesson(l.orCut)))] : st.needs);
         const f = p.complete ? CH_ECON.coins.replayFactor : 1;
         const coins = Math.round((l.kind === 'time' ? CH_ECON.coins.timeAttack : CH_ECON.coins.session) * f) + (p.complete ? 0 : CH_ECON.coins.lessonBonus);
         const xp = n * (p.complete ? CH_ECON.xp.repeat : CH_ECON.xp.firstCorrect) + (p.complete ? 0 : CH_ECON.xp.lessonBonus);
         h += chChips([chs('diff' + l.difficulty), time, l.kind === 'words' ? chs('upToCoins', coins + (p.complete ? 0 : n)) : chs('upTo', xp, coins + (p.complete ? 0 : n))]);
+        if (st.bypassed) h += `<p class="ch-note">${escapeHtml(chs('bypassedNote'))}</p>`;
+        if (l.kind === 'cut') {
+          const c = chCutState(id);
+          h += `<p class="ch-note">${escapeHtml(c.passed ? chs('cutHard') : c.revision ? chs('cutFree') : c.price ? chs('cutPrice', c.price, chCoins()) : `${chs('cutHard')} ${chs('cutTries', c.left)}`)}${c.revision ? '' : ' ' + escapeHtml(chs('cutLeave'))}</p>`;
+          if (c.price) return h + `<button type="button" class="primary-button ch-go" data-start-lesson="${id}"${chCoins() < c.price ? ' disabled' : ''}>\uD83E\uDE99 ${escapeHtml(chs('cutPay', c.price))}</button>`;
+        }
         if (chIsMastery(l)) h += `<p class="ch-note">${escapeHtml(chs('masteryLabel', p.done, p.total))}</p>`;
         else if (chTeaches(l) && !p.complete && p.done) h += `<p class="ch-note">${escapeHtml(chs('progressLabel', p.done, p.total))}</p>`;
         return h + `<button type="button" class="primary-button ch-go" data-start-lesson="${id}">${escapeHtml(chs(p.complete ? 'replay' : 'start'))}</button>`;
+      }
+      const chItemName = (id) => (settings.lang === 'es' ? CH_ECON.items[id].es : CH_ECON.items[id].en);
+      const chChestLoot = (c) => [chs('nCoins', c.coins), c.item && `${CH_ECON.items[c.item].icon} ${chItemName(c.item)}`].filter(Boolean).join(' + ');
+      function chChestPanel(id, got) {
+        const c = chChest(id);
+        const h = `<h3>\uD83D\uDC8E ${escapeHtml(chs('chest'))}</h3><p class="ch-panel-tags">${c.opened ? chBadge('complete', 'chestEmpty') : c.open ? chBadge('available', 'stAvailable') : chBadge('locked', 'stLocked')}${chBadge('optional', 'optionalBoss')}</p>`;
+        if (got) return h + `<p class="ch-panel-obj" role="status" data-no-i18n>${escapeHtml(chs('chestGot', chChestLoot(c)))}</p><button type="button" class="primary-button" data-sheet-close>${escapeHtml(chs('gotIt'))}</button>`;
+        if (c.opened) return h;
+        const why = `<p class="ch-panel-obj">${escapeHtml(chs('chestWhy'))}</p>`;
+        return h + why + (c.open ? `<button type="button" class="primary-button ch-go" data-open-chest="${id}">${escapeHtml(chs('chestOpen'))}</button>` : chNeedList([chs('needGroup', chName(chLesson(c.after)))]));
       }
       function chKeyPanel(k) {
         const got = chKeyEarned(k), key = CH_PROG.keys[k];
@@ -17078,7 +17304,7 @@
         let h = head + `<p class="ch-panel-tags">${x.complete ? chBadge('mastered', 'worldCompleteShort') : open ? chBadge('available', 'gateOpen') : chBadge('locked', 'stLocked')}</p>`;
         h += `<p class="ch-panel-obj" data-no-i18n>${escapeHtml(chWorldTopics(R.w))}</p>`;
         if (!open) return h + chNeedList([{ type: 'world', world: chWorlds()[R.w.n - 2] }]);
-        return h + `<p class="ch-note">${escapeHtml(chs('worldProgress', x.requiredDone, x.required, x.optionalDone, x.optional))}</p><button type="button" class="primary-button ch-go" data-travel="${id}">${escapeHtml(chs('travelOn'))}</button>`;
+        return h + `<p class="ch-note">${escapeHtml(chs('worldProgress', x.requiredDone, x.required, x.optionalDone, x.optional) + (x.bypassed ? chs('skippedToo', x.bypassed) : ''))}</p><button type="button" class="primary-button ch-go" data-travel="${id}">${escapeHtml(chs('travelOn'))}</button>`;
       }
       // Every region discovered so far; choosing one moves the camera there.
       function chJourneyPanel() {
@@ -17110,7 +17336,7 @@
         h += chChips([chs('questionsTime', cfg.questions, chClock(cfg.seconds * 1000)), chs('upTo', Math.round(cfg.xp * f), Math.round(cfg.coins * f))]);
         if (b.kind === 'regional') h += `<p class="ch-note" data-no-i18n>${escapeHtml(chs('worldGroups', b.groups[0], b.groups[b.groups.length - 1]))}</p>`;
         if (b.kind === 'roaming') h += `<p class="ch-note" data-no-i18n>${escapeHtml(b.tenses.map((t) => chName(CH_PROG.tenses[t])).join(', '))}</p>`;
-        if (!b.appears) return h + chNeedList([chs(b.kind === 'mini' ? 'miniBossNeeds' : 'worldBossNeeds')]);
+        if (!b.appears) return h + chNeedList([b.kind === 'mini' ? chs('needGroup', chName(chLesson(b.after))) : chs('worldBossNeeds')]);
         return h + `<button type="button" class="primary-button ch-go" data-start-boss="${b.id}">${escapeHtml(chs(b.defeated ? 'replay' : 'start'))}</button>`;
       }
       function chBoardPanel() {
@@ -17134,7 +17360,17 @@
           const boss = chBossById(b.dataset.startBoss);
           if (boss && boss.appears) chStart(chOpenBoss(boss));
         } else if ((b = hit('[data-open-boss]'))) chOpenPanel(chBossPanel(chBossById(b.dataset.openBoss)), chWorld.spots[b.dataset.openBoss] || null, chMapEls.world.querySelector(`[data-boss="${b.dataset.openBoss}"]`));
-        else if ((b = hit('[data-travel]'))) chTravel(b.dataset.travel);
+        else if ((b = hit('[data-open-chest]'))) {
+          const c = chOpenChest(b.dataset.openChest);
+          if (!c) return;
+          Haptics.celebrate();
+          Sounds.lesson();
+          const view = Object.assign({}, chMapView), spot = chWorld.spots[c.id];
+          renderChMap();
+          Object.assign(chMapView, view);
+          chApplyView();
+          chOpenPanel(chChestPanel(c.id, true), spot);
+        } else if ((b = hit('[data-travel]'))) chTravel(b.dataset.travel);
       });
       document.getElementById('ch-map-enc').addEventListener('click', () => chOpenPanel(chBoardPanel(), null));
       chMapEls.title.addEventListener('click', () => chOpenPanel(chJourneyPanel(), null));

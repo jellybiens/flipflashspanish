@@ -67,7 +67,7 @@ const shots = process.argv[2];
         const c = document.createElement('canvas'), v = chMapView, q = 2; c.width = innerWidth * q; c.height = innerHeight * q; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#f0f'; g.fillRect(0, 0, c.width, c.height);
         [...chMapEls.art.children].filter((e) => !e.hidden).sort((a, b) => a.style.zIndex - b.style.zIndex).forEach((e) => { const b = e.getBoundingClientRect(); g.drawImage(e, b.left * q, b.top * q, b.width * q, b.height * q); });
         const at = (p) => [...g.getImageData(Math.round((p.x * v.k + v.x) * q), Math.round((p.y * v.k + v.y) * q), 1, 1).data].slice(0, 3), hex = R.theme.path, want = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), walked = [240, 169, 46], close = (a, b) => Math.max(...a.map((x, i) => Math.abs(x - b[i]))) < 40;
-        let on = 0, all = 0; R.segs.slice(0, 5).forEach((s) => [0.25, 0.5, 0.75].forEach((t) => { const p = chAt(s, t), x = p.x * v.k + v.x, y = p.y * v.k + v.y; if (x < 2 || y < 2 || x > innerWidth - 2 || y > innerHeight - 2) return; all++; const c = at(p); if (close(c, want) || close(c, walked)) on++; }));
+        let on = 0, all = 0; R.edges.filter((e) => e.kind === 'lane').slice(0, 6).map((e) => e.seg).forEach((s) => [0.25, 0.5, 0.75].forEach((t) => { const p = chAt(s, t), x = p.x * v.k + v.x, y = p.y * v.k + v.y; if (x < 2 || y < 2 || x > innerWidth - 2 || y > innerHeight - 2) return; all++; const c = at(p); if (close(c, want) || close(c, walked)) on++; }));
         const d = g.getImageData(0, 0, c.width, c.height).data; let holes = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 235 && d[i + 1] < 30 && d[i + 2] > 235) holes++;
         const node = chMapEls.world.querySelector(`[data-node="${R.stops[2].id}"] .ch-node-dot`).getBoundingClientRect(), off = Math.hypot(node.left + node.width / 2 - (R.stops[2].x * v.k + v.x), node.top + node.height / 2 - (R.stops[2].y * v.k + v.y));
         return { on, all, holes, off: Math.round(off * 10) / 10, size: chArt.stats().size };
@@ -136,7 +136,7 @@ const shots = process.argv[2];
     await p.goto(URL);
     const r = await p.evaluate(async () => {
       const settle = async () => { const t0 = performance.now(); do await new Promise(requestAnimationFrame); while (chArt.stats().open && performance.now() - t0 < 6000); return chArt.stats(); };
-      chOpenMap(); const a = await settle(); const seg = chAtlas().regions[0].segs[0], s = chAt(seg, 0.5);
+      chOpenMap(); const a = await settle(); const seg = chAtlas().regions[0].edges.find((e) => e.a === chAtlas().regions[0].stops[0]).seg, s = chAt(seg, 0.24);
       const colour = () => { const v = chMapView, x = s.x * v.k + v.x, y = s.y * v.k + v.y, e = [...chMapEls.art.children].filter((c) => !c.hidden).sort((m, n) => n.style.zIndex - m.style.zIndex).find((c) => { const b = c.getBoundingClientRect(); return x >= b.left && x < b.right && y >= b.top && y < b.bottom; }), b = e.getBoundingClientRect(), c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(e, ((x - b.left) / b.width) * e.width, ((y - b.top) / b.height) * e.height, 1, 1, 0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3).join(); };
       const before = colour(), l = chLesson('words:subject');
       chLessonLists(l).flat().forEach((i) => chDoneSet(...i.cat).push(i.id)); chOpenMap(); const b2 = await settle(); chCentreOn(s, chHomeK(), { instant: true }); await settle(); const after = colour();

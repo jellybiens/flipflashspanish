@@ -56,7 +56,7 @@ const KEY = 'spanish-flashcards:challenge';
       let n = 0, rounds = 0;
       while (!chLessonDone(id) && rounds < 6) {
         const m = chOpenLesson(id), x = m.makeSession(), s = CH.createSession(x.items, x.pool, { onCorrect: m.onCorrect }, {}); rounds++; s.fallback = x.fallback;
-        if (!x.items.length || x.items.length > 20 || new Set(x.items.map((i) => i.id)).size !== x.items.length) bad.push([id, 'session', x.items.length]);
+        if (!x.items.length || x.items.length > (chLesson(id).kind === 'cut' ? 25 : 20) || new Set(x.items.map((i) => i.id)).size !== x.items.length) bad.push([id, 'session', x.items.length]);
         while (s.status === 'playing') { const q = CH.nextQuestion(s); if (!q) break; n++; if (q.tiles.length < 3) bad.push([id, 'tiles', q.prompt]); CH._resolve(s, q, true); }
         m.onFinish(s, true, {}); if (!isFinite(m.result.coins) || !isFinite(m.result.xp)) bad.push([id, 'reward']);
       }
