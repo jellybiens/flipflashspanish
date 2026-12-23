@@ -3356,7 +3356,7 @@
       .ch-sub { margin: 0; font-size: 0.85rem; line-height: 1.3; color: var(--muted); }
       .ch-sub[hidden] { display: none; }
       /* Formality is a solid badge, number a light one. Fixed colours, the same in every theme. */
-      .ch-marks { display: flex; gap: 6px; }
+      .ch-marks { display: contents; } /* every badge sits directly in .ch-notes, which spaces them all */
       .ch-marks[hidden] { display: none; }
       .ch-mark { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 24px; margin: 0; padding: 0 9px 0 6px; border: 1.5px solid; border-radius: 999px; font: inherit; font-size: 0.8rem; font-weight: 700; line-height: 1; cursor: pointer; }
       .ch-mark::after { content: ''; position: absolute; inset: -13px -3px -3px; } /* a finger-sized target, reaching up so it stays inside the question */
@@ -3364,7 +3364,7 @@
       .ch-mark.is-informal { background: #0b766c; border-color: #0b766c; color: #fff; }
       .ch-mark.is-formal { background: #5b37a8; border-color: #5b37a8; color: #fff; }
       .ch-mark.is-singular { background: #d3e8ff; border-color: #4f97dc; color: #0d3f73; }
-      .ch-mark.is-plural { background: #ffd9e8; border-color: #dd6c98; color: #86134e; }
+      .ch-mark.is-plural { background: #e0f2c2; border-color: #7dab3c; color: #35560c; }
       .ch-mark:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
       .is-tight .ch-mark { padding: 0 7px; }
       .is-tight .ch-mark span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -3474,11 +3474,11 @@
       /* The question and its notes share one block of a set height, so the answer always starts in the
          same place. It holds a one-line question with two rows of notes, or a two-line question with
          one row; only something longer than that makes it grow. */
-      .ch-play { --ask-text: clamp(1.7rem, 7vw, 2.4rem); --ask-long: clamp(1.3rem, 5.5vw, 1.8rem); --note-row: 1.65rem; }
+      .ch-play { --ask-text: clamp(1.7rem, 7vw, 2.4rem); --ask-long: clamp(1.3rem, 5.5vw, 1.8rem); --note-row: 1.7rem; --badge-gap: 6px; }
       .ch-play .ch-ask { display: flex; flex-direction: column; min-height: max(calc(var(--ask-text) * 1.2 + var(--note-row) * 2 + 4px), calc(var(--ask-long) * 2.4 + var(--note-row) + 4px)); }
       .ch-play .ch-prompt { flex: none; font-size: var(--ask-text); }
       .ch-play .ch-prompt.is-long { font-size: var(--ask-long); }
-      .ch-play .ch-notes { flex: 1 0 auto; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 4px 10px; padding-top: 4px; }
+      .ch-play .ch-notes { flex: 1 0 auto; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: var(--badge-gap); padding-top: 4px; }
       .ch-play .ch-instruction { margin: 0; }
       .ch-play .ch-built { flex: 0 1 auto; min-height: 70px; max-height: 176px; overflow-y: auto; box-sizing: border-box; padding: 9px; gap: 6px; }
       .ch-play .ch-tiles { flex: 1 1 0; min-height: 100px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 4px 10px; }
@@ -3564,7 +3564,7 @@
       .ch-badge.is-mastered { background: #8a5a00; border-color: #8a5a00; color: #fff; }
       .ch-badge.is-irregular { background: #ffd23f; border-color: #c79a00; color: #3a2c00; }
       .ch-badge.is-optional { border-style: dashed; }
-      .ch-irr { margin: 0; line-height: 1.3; padding: 2px 12px; border-radius: 999px; background: #ffd23f; color: #3a2c00; font-size: 0.85rem; font-weight: 700; }
+      .ch-irr { display: inline-flex; align-items: center; box-sizing: border-box; height: 24px; margin: 0; padding: 0 10px; border-radius: 999px; background: #ffd23f; color: #3a2c00; font-size: 0.8rem; font-weight: 700; line-height: 1; }
       .ch-irr[hidden] { display: none; }
       .ch-exit { display: grid; gap: 10px; margin-top: 12px; }
       .ch-exit button { min-height: 50px; width: 100%; }
@@ -14412,7 +14412,7 @@
             const variants = chEnglish(track, row, i);
             // "I spoke" can be either past in Spanish, so a comparison says which one is meant.
             if (track === 'preterito' && (rivals || []).includes('imperfecto')) variants.forEach((v) => v.tags.push('finished action'));
-            const item = { id: `${track}:${row[0]}:${i}`, en: variants[0].main, enVariants: variants, inf: row[0], es: text, dir: 'en2es', label: '', kind: 'conj', groups: [track], cls: tense ? chVerbClass(tense, row) : '' };
+            const item = { id: `${track}:${row[0]}:${i}`, en: variants[0].main, enVariants: variants, inf: row[0], es: text, dir: 'en2es', label: '', kind: 'conj', groups: [track], cls: tense ? chFormClass(tense, row, i) : '' };
             const peers = () => CH.shuffle(peerForms).filter((e) => allowed.has(e.row));
             const others = () => peers().filter((e) => e.row !== row[0] && !chSameMeaning(e.src, row));
             if (personTrack) {
@@ -14815,6 +14815,54 @@
           }
         }
         return (chClassCache[key] = c);
+      }
+      // The same question for one form: is "queremos" itself changed? The form is compared with what the
+      // regular pattern gives for that tense and person, so quiero is a stem change and queremos is not.
+      // chVerbClass above still decides which verbs a lesson uses; this decides the label on a question.
+      const CH_VOWEL_CHANGES = [['e', 'ie'], ['e', 'i'], ['o', 'ue'], ['o', 'u'], ['u', 'ue'], ['i', 'ie']];
+      const chChangedStems = (st) => CH_VOWEL_CHANGES.map(([a, b]) => {
+        const m = /[aeiou](?=[^aeiou]*$)/.exec(st.replace(/([gq])u$/, '$1_')); // the last vowel, not the u of "gu" / "qu"
+        return m && m[0] === a ? st.slice(0, m.index) + b + st.slice(m.index + 1) : null;
+      }).filter(Boolean);
+      // Spelling that keeps the sound: busc- + é = busqué, sigu- + o = sigo.
+      function chRespell(st, end, ending) {
+        const front = /^[eéií]/.test(ending);
+        if (end === 'ar') return front ? st.replace(/c$/, 'qu').replace(/z$/, 'c').replace(/gu$/, 'g\u00fc').replace(/g$/, 'gu') : st;
+        return front ? st : st.replace(/gu$/, 'g').replace(/qu$/, 'c').replace(/g$/, (x, at) => (/gu$/.test(st) ? x : 'j')).replace(/([lnr])c$/, '$1z');
+      }
+      function chFormClass(tense, row, i) {
+        if (['perfecto', 'pluscuamperfecto', 'futuro_perfecto', 'condicional_compuesto', 'progresivo', 'futuro', 'condicional'].includes(tense)) return chVerbClass(tense, row); // one stem or participle for every person
+        const forms = chVerbForms(CH_PROG.tenses[tense].track, row);
+        if (!forms[i]) return 'regular';
+        const reflexive = /se$/.test(row[0]);
+        const base = row[0].replace(/se$/, ''), end = chBare(base).slice(-2), st = base.slice(0, -2);
+        const at = tense === 'subjuntivo' ? [1, 0, 1, 2, 3, 4][i] : i;
+        const ending = CH_ENDINGS[tense === 'subjuntivo' ? 'imperativo_neg' : tense][end][at];
+        let form = chLast(forms[i][0]);
+        if (reflexive && tense === 'imperativo_aff') {
+          // take the pronoun off the end: convi\u00e9rte-te, convirt\u00e1mo(s)-nos, convert\u00ed(d)-os
+          form = chBare([form.replace(/te$/, ''), form.replace(/se$/, ''), form.replace(/nos$/, 's'), form.replace(/os$/, 'd'), form.replace(/se$/, '')][i]);
+        }
+        const plain = (x) => (reflexive && tense === 'imperativo_aff' ? chBare(x) : x);
+        const is = (x) => form === plain(x + ending);
+        if (is(st)) return 'regular';
+        if (chBare(form) === chBare(st + ending)) {
+          // Only an accent differs. One-syllable forms just drop it (dais, vio); after a vowel or in the stem
+          // it keeps the sound (le\u00edste, env\u00edo); an ending stressed out of turn is irregular (est\u00e1s).
+          if (!/[\u00e1\u00e9\u00ed\u00f3\u00fa]/.test(form)) return 'regular';
+          if ((form.match(/[aeiou\u00e1\u00e9\u00ed\u00f3\u00fa]/g) || []).length === 1) return 'spelling'; // d\u00e9
+          const stressedEnding = form.slice(0, st.length) === st;
+          return stressedEnding && !/[aeiou]$/.test(st) ? 'irregular' : 'spelling';
+        }
+        // pude, vine, dije: a new stem with its own endings, irregular in every person
+        if (tense === 'preterito' && !/[\u00e9\u00ed]$/.test(chLast(forms[0][0]))) return 'irregular';
+        const changed = chChangedStems(st).map((x) => x.replace(/^ue/, 'hue')); // oler: huelo
+        if (is(chRespell(st, end, ending))) return 'spelling';
+        if (/^i[\u00f3e]/.test(ending) && form === st + 'y' + ending.slice(1)) return 'spelling'; // ley\u00f3, creyeron
+        const near = (x) => chBare(form) === chBare(x + ending);
+        if (changed.some((x) => near(x) || near(chRespell(x, end, ending)))) return 'stem';
+        if (/u$/.test(st) && end === 'ir' && near(st + 'y')) return 'stem'; // construir: construyo
+        return 'irregular';
       }
       // A "tú" command that is not simply the él/ella form of the Present: haz, di, ve, pon, sal, sé, ten, ven.
       function chShortImperative(row) {
