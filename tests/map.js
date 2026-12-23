@@ -21,13 +21,37 @@ const shots = process.argv[2];
     const empty = () => p.evaluate(() => { for (let y = innerHeight * 0.35; y < innerHeight * 0.85; y += 17) for (let x = 40; x < innerWidth - 90; x += 23) { const near = [[0, 0], [-30, 0], [30, 0], [0, -30], [0, 30]].every(([a, c]) => { const t = document.elementFromPoint(x + a, y + c); return t && chMapEls.vp.contains(t) && !t.closest('.ch-map-ui') && !t.closest(CH_HITS); }); if (near) return [x, y]; } return null; });
     const drag = async (dx, dy) => { const x = w * 0.45, y = h / 2 - dy / 2; await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(x + (dx * i) / 8, y + (dy * i) / 8); await p.mouse.up(); };
 
-    const home = await st(), at = await empty();
+    // a press at a place on the screen: tap, or tap and hold and slide. Real touches on a phone, a mouse otherwise.
+    const cdp = await p.context().newCDPSession(p);
+    const press = (type, x, y) => (touch ? cdp.send('Input.dispatchTouchEvent', { type: { down: 'touchStart', move: 'touchMove', up: 'touchEnd' }[type], touchPoints: type === 'up' ? [] : [{ x, y }] }) : type === 'move' ? p.mouse.move(x, y) : p.mouse[type]());
+    const doubleTap = async (x, y) => { await click(x, y); await p.waitForTimeout(60); await click(x, y); };
+    const holdSlide = async (x, y, dy, steps = 12) => { await click(x, y); await p.waitForTimeout(60); if (!touch) await p.mouse.move(x, y); await press('down', x, y); const ks = [], where = await p.evaluate(([a, b]) => [(a - chMapView.x) / chMapView.k, (b - chMapView.y) / chMapView.k], [x, y]); for (let i = 1; i <= steps; i++) { await press('move', x + (i % 3) * 4, y + (dy * i) / steps); await p.waitForTimeout(20); ks.push((await st()).k); } const after = await p.evaluate(([a, b]) => [(a - chMapView.x) / chMapView.k, (b - chMapView.y) / chMapView.k], [x, y]); return { ks, where, after, up: () => press('up', x, y + dy) }; };
+
+    // an ordinary double tap: a third of the range closer, round the place
+    const home = await st(), third = Math.cbrt(2.2 / home.min), at0 = await empty();
+    const under = ([x, y]) => p.evaluate(([a, b]) => [(a - chMapView.x) / chMapView.k, (b - chMapView.y) / chMapView.k], [x, y]);
+    const spot = await under(at0); await click(...at0); await p.waitForTimeout(60); await click(...at0); await p.waitForTimeout(70); const midway = await st(); await settle(); const closer = await st(), spot2 = await under(at0);
+    ok(T('a double tap zooms in by a third of the range, smoothly'), Math.abs(closer.k - Math.min(2.2, home.k * third)) < 0.001 && midway.k > home.k && midway.k < closer.k && !closer.sheet, [home.k, midway.k, closer.k]);
+    ok(T('round the place that was tapped'), Math.hypot(spot[0] - spot2[0], spot[1] - spot2[1]) * closer.k < 60, [spot, spot2]);
+    await p.evaluate(() => chCentreOn({ x: 500, y: -1500 }, chMinK(), { instant: true })); let count = 0; for (; count < 6 && (await st()).k < 2.199; count++) { await doubleTap(w * 0.4, h * 0.5); await p.waitForTimeout(520); }
+    ok(T('three double taps go from the overview to the closest view'), count === 3, count);
+
+    // held: up for out, down for in, no jumps, round the same place, and the map does not pan
+    await p.evaluate(() => chRecentre({ instant: true })); await p.waitForTimeout(400);
+    const at = await empty();
+    let hs = await holdSlide(...at, -h * 0.18); const rising = hs.ks.every((k, i) => !i || k <= hs.ks[i - 1] + 1e-9), steps = hs.ks.map((k, i) => (i ? hs.ks[i - 1] / k : 1));
+    ok(T('double tap and hold, sliding up: zooms out smoothly'), rising && hs.ks[11] < home.k * 0.7 && Math.max(...steps) < 1.25, hs.ks);
+    await hs.up(); await p.waitForTimeout(500); let z = await st();
+    ok(T('letting go ends it, and opens nothing'), Math.abs(z.k - hs.ks[11]) < 0.02 * z.k && !z.sheet && !z.open, [hs.ks[11], z]);
+    hs = await holdSlide(...at, h * 0.2); ok(T('sliding down zooms in, round the place, sideways movement ignored'), hs.ks[11] > hs.ks[0] * 1.5 && Math.hypot(hs.where[0] - hs.after[0], hs.where[1] - hs.after[1]) * hs.ks[11] < 70, hs); await hs.up(); await p.waitForTimeout(350);
+    await click(...at); await p.waitForTimeout(60); if (!touch) await p.mouse.move(...at); const still0 = await st(); await press('down', ...at); await p.waitForTimeout(500); await press('up', ...at); await p.waitForTimeout(450); z = await st(); ok(T('held without sliding: nothing happens'), Math.abs(z.k - still0.k) < 1e-6 && !z.sheet, [still0.k, z.k]);
+    await p.evaluate(() => chRecentre({ instant: true })); await p.waitForTimeout(350);
     const before = await p.evaluate(([x, y]) => (y - chMapView.y) / chMapView.k, at);
-    await click(...at); await p.waitForTimeout(60); await click(...at); await settle();
+    hs = await holdSlide(...at, -h * 0.9 > -at[1] + 5 ? -h * 0.9 : -at[1] + 5, 20); await hs.up(); await p.waitForTimeout(400); if ((await st()).k > home.min * 1.001) { hs = await holdSlide(at[0], h - 60, -h * 0.75, 20); await hs.up(); await p.waitForTimeout(400); }
     const over = await st();
-    ok(T('double tap goes to the overview'), Math.abs(over.k - over.min) < 1e-6 && over.k < home.k * 0.6 && !over.sheet, over);
+    ok(T('sliding on stops at the overview'), Math.abs(over.k - over.min) < 1e-6 && hs.ks.every((k) => k >= over.min - 1e-9) && !over.sheet, [over, hs.ks]);
     ok(T('the whole land and its clouds fit across'), over.left <= -1560 && over.right >= 2560 && over.right - over.left < 5000, over);
-    ok(T('level with the place that was tapped'), (over.top <= before && over.bottom >= before), [before, over]);
+    ok(T('still at the same part of the land'), over.top <= before && over.bottom >= before, [before, over]);
     const seen = await p.evaluate(() => { const vis = (sel) => [...chMapEls.world.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).display !== 'none' && r.width > 0 && r.bottom > 0 && r.top < innerHeight; }); const nodes = vis('.ch-node'), dots = nodes.map((n) => n.querySelector('.ch-node-dot').getBoundingClientRect().width); const flag = vis('.ch-here-top')[0]; return { nodes: nodes.length, dot: Math.min(...dots), props: vis('.ch-small').length, names: vis('.ch-region-name').length, hidden: [...chMapEls.world.querySelectorAll('.ch-small,.ch-node,.ch-lane,.ch-gate')].filter((e) => getComputedStyle(e).display === 'none').length, flag: !!flag }; });
     ok(T('places, paths, scenery and names are all still drawn'), seen.nodes >= 5 && seen.dot >= 9 && seen.props > 40 && seen.names >= 1 && seen.hidden === 0, seen);
     ok(T('the current place is marked'), await p.evaluate(() => { const c = chWorld.current, y = c.y * chMapView.k + chMapView.y; if (y < 40 || y > innerHeight - 10) return true; const r = document.querySelector('.ch-here-top path').getBoundingClientRect(); return r.width > 40 && Math.abs(r.bottom - y) < 30; }), seen);
@@ -66,11 +90,12 @@ const shots = process.argv[2];
     const node = await p.evaluate(() => { chRecentre({ instant: true }); const c = chWorld.current; return [c.x * chMapView.k + chMapView.x, c.y * chMapView.k + chMapView.y]; });
     await click(...node); await p.waitForTimeout(900); s = await st(); ok(T('one tap on a place opens it'), s.sheet && !s.open, s);
     await p.evaluate(() => { chClosePanel(true); chRecentre({ instant: true }); }); await p.waitForTimeout(400);
-    await click(...node); await p.waitForTimeout(60); await click(...node); await settle(); s = await st(); ok(T('two quick taps on it give the overview, not the place'), !s.sheet && Math.abs(s.k - s.min) < 1e-6, s);
-    const e2 = await empty(); if (e2) { await click(...e2); await p.waitForTimeout(60); await click(...e2); await settle(); s = await st(); ok(T('a double tap on the overview goes back in'), Math.abs(s.k - s.home) < 0.01 && !s.sheet, s); }
+    await doubleTap(...node); await settle(); s = await st(); ok(T('two quick taps on a place zoom in and do not open it'), !s.sheet && s.k > s.home * 1.3, s);
+    await p.evaluate(() => chRecentre({ instant: true })); await p.waitForTimeout(400);
+    hs = await holdSlide(...node, 60); await hs.up(); await p.waitForTimeout(400); s = await st(); ok(T('holding and sliding on a place does not open it either'), !s.sheet && s.k > s.home, s);
     // a tap that turns into a drag chooses nothing
     await p.evaluate(() => { chClosePanel(true); chRecentre({ instant: true }); }); await p.waitForTimeout(400);
-    await click(...node); await p.mouse.move(node[0], node[1]); await p.mouse.down(); await p.mouse.move(node[0] + 10, node[1] + 40, { steps: 4 }); await p.waitForTimeout(350); await p.mouse.up(); s = await st(); ok(T('a tap followed by a drag chooses nothing'), !s.sheet, s);
+    await click(...node); await p.mouse.move(node[0] - 60, node[1] - 60); await p.mouse.down(); await p.mouse.move(node[0] - 50, node[1] - 10, { steps: 4 }); await p.waitForTimeout(350); await p.mouse.up(); s = await st(); ok(T('a tap followed by a drag chooses nothing'), !s.sheet, s);
     // turning the phone at the overview
     if (touch) { await p.evaluate(() => chCentreOn(chWorld.current, chMinK(), { instant: true })); await p.setViewportSize({ width: h, height: w }); await p.waitForTimeout(200); s = await st(); ok(T('turning the phone keeps the limit'), s.k >= s.min - 1e-9, s); }
     // smooth

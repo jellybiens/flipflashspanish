@@ -164,3 +164,4 @@
 
 ## Map gestures and performance
 - Stage 1, answer area: the placeholder text is gone; the empty box keeps its size, place and look. Service worker cache flashcards-v30.
+- Stage 2, gestures: a double tap now zooms in by a third of the whole zoom range, smoothly and round the place that was tapped (three go from the overview to the closest view). A double tap that is held zooms continuously while the finger slides: down for in, up for out, as in other map apps; letting go ends it. Neither pans the map or opens a place, and both stop at the zoom limits. This replaces the double tap to the overview. Finger, wheel and pinch movements are shown once per frame. Service worker cache flashcards-v31.

@@ -15888,15 +15888,41 @@
         chWorld.anim = requestAnimationFrame(step);
       }
       const chHomeK = () => Math.max(0.62, Math.min(1.05, chRect().width / 640));
-      function chZoomAt(cx, cy, factor) {
-        cancelAnimationFrame(chWorld.anim);
-        const nk = chClampK(chMapView.k * factor);
-        const f = nk / chMapView.k;
+      // Fingers and wheels report more often than the screen draws: the view moves at once, and is shown
+      // with the next frame.
+      let chViewDue = 0;
+      function chShowSoon() {
+        if (!chViewDue)
+          chViewDue = requestAnimationFrame(() => {
+            chViewDue = 0;
+            chApplyView();
+          });
+      }
+      // Zooms round a point on the screen, which stays where it is.
+      function chZoomTo(cx, cy, k) {
+        const nk = chClampK(k), f = nk / chMapView.k;
         chMapView.x = cx - (cx - chMapView.x) * f;
         chMapView.y = cy - (cy - chMapView.y) * f;
         chMapView.k = nk;
+      }
+      function chZoomAt(cx, cy, factor) {
+        cancelAnimationFrame(chWorld.anim);
+        chZoomTo(cx, cy, chMapView.k * factor);
         chApplyView();
       }
+      function chGlideZoom(cx, cy, k, ms) {
+        cancelAnimationFrame(chWorld.anim);
+        const from = chMapView.k, to = chClampK(k), t0 = performance.now();
+        const step = (now) => {
+          const u = chReduced() ? 1 : Math.min(1, Math.max(0, (now - t0) / ms));
+          chZoomTo(cx, cy, from * Math.pow(to / from, 1 - Math.pow(1 - u, 3)));
+          chApplyView();
+          if (u < 1) chWorld.anim = requestAnimationFrame(step);
+        };
+        chWorld.anim = requestAnimationFrame(step);
+      }
+      // How far apart the closest and the furthest view are, as a factor.
+      const chZoomRange = () => 2.2 / chMinK();
       const chRecentre = (opt) => chCentreOn(chWorld.current, chHomeK(), Object.assign({ ay: 0.62 }, opt));
       // Longer trips take a little longer, up to two seconds.
       const chTripMs = (a, b) => Math.min(2000, 500 + Math.hypot(a.x - b.x, a.y - b.y) * 0.9);
@@ -16210,8 +16236,9 @@
       const chGatewayOpen = (R, S) => !!R.w && S.info[R.id].unlocked;
 
       const CH_HITS = '[data-node],[data-boss],[data-key],[data-portal]';
-      // Drag to pan, wheel / pinch / buttons to zoom, double tap for the overview and back. A short press
-      // without movement is a tap.
+      // One finger drags the map, two pinch it, the wheel and buttons zoom. A short press is a tap.
+      //   double tap              zooms in by a third of the whole range, round the place that was tapped
+      //   double tap and hold     sliding down zooms in and sliding up zooms out, as in other map apps
       (function chMapInput() {
         const vp = chMapEls.vp;
         const pts = new Map();
@@ -16219,7 +16246,7 @@
         let pinch = 0;
         // A tap waits a moment before it acts, as in any map app: a second one close by makes it a double
         // tap, and a drag cancels it, so moving around never opens a place by accident.
-        const DOUBLE_MS = 260;
+        const DOUBLE_MS = 280;
         let last = null;
         let waiting = 0;
         const spotAt = (x, y) => {
@@ -16238,20 +16265,36 @@
           else if (!chMapEls.sheet.hidden) chClosePanel();
           else if (chMapView.k < CH_MAP.far) flyTo(spotAt(x, y));
         };
-        // Out to the overview, level with the place that was tapped; from the overview, back down to it.
-        const doubleTap = (x, y) => {
-          const p = spotAt(x, y);
-          chClosePanel(true);
-          if (chMapView.k > chMinK() * 1.15) chCentreOn({ x: 500, y: p.y }, chMinK(), { ms: 700 });
-          else flyTo(p);
+        // The second press of a double tap. Until it moves or is let go it can still be either gesture.
+        const SLIDE = 6; // px before a held press starts to zoom
+        const QUICK_MS = 300; // let go sooner than this, without moving, it is an ordinary double tap
+        let second = null;
+        const near = (e) => last && performance.now() - last.t < DOUBLE_MS && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40;
+        const slideZoom = (y) => {
+          if (!second.zooming && Math.abs(y - second.y) < SLIDE) return;
+          if (!second.zooming) Object.assign(second, { zooming: true, y, k: chMapView.k });
+          // two thirds of the screen run through every zoom there is
+          const k = second.k * Math.exp(((y - second.y) * Math.log(chZoomRange())) / (chRect().height * 0.66));
+          chZoomTo(second.cx, second.cy, k);
+          if (chMapView.k !== k) Object.assign(second, { y, k: chMapView.k }); // at a limit: turning back answers at once
+          chShowSoon();
         };
         vp.addEventListener('pointerdown', (e) => {
           if (e.target.closest('.ch-map-ui')) return;
           cancelAnimationFrame(chWorld.anim);
+          const again = !pts.size && near(e);
           pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
           vp.setPointerCapture(e.pointerId);
           moved = 0;
           pinch = 0;
+          second = null;
+          if (again) {
+            clearTimeout(waiting);
+            last = null;
+            chClosePanel(true);
+            const r = vp.getBoundingClientRect();
+            second = { t: performance.now(), y: e.clientY, cx: e.clientX - r.left, cy: e.clientY - r.top, zooming: false };
+          }
         });
         vp.addEventListener('pointermove', (e) => {
           const p = pts.get(e.pointerId);
@@ -16260,35 +16303,41 @@
           const dy = e.clientY - p.y;
           p.x = e.clientX;
           p.y = e.clientY;
+          if (second && pts.size === 1) return slideZoom(e.clientY); // never pans
           moved += Math.abs(dx) + Math.abs(dy);
           if (moved >= 8) clearTimeout(waiting);
           if (pts.size === 1) {
             chMapView.x += dx;
             chMapView.y += dy;
-            chApplyView();
+            chShowSoon();
           } else if (pts.size === 2) {
             const [a, b] = [...pts.values()];
             const dist = Math.hypot(a.x - b.x, a.y - b.y);
             if (pinch) {
               const r = vp.getBoundingClientRect();
-              chZoomAt((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, dist / pinch);
+              chZoomTo((a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top, chMapView.k * (dist / pinch));
+              chShowSoon();
             }
             pinch = dist;
           }
         });
         const end = (e) => {
-          const had = pts.has(e.pointerId);
-          const wasTap = had && pts.size === 1 && moved < 8 && e.type === 'pointerup';
+          const had = pts.has(e.pointerId), lifted = e.type === 'pointerup';
+          const wasTap = had && pts.size === 1 && moved < 8 && lifted;
           pts.delete(e.pointerId);
           pinch = 0;
+          if (!had) return;
+          if (second) {
+            const { zooming, t, cx, cy } = second;
+            second = null;
+            moved = 99; // what is left of this press is never a tap
+            if (lifted && !zooming && !pts.size && performance.now() - t < QUICK_MS) chGlideZoom(cx, cy, chMapView.k * Math.cbrt(chZoomRange()), 380);
+            return;
+          }
           if (wasTap) {
-            const { clientX: x, clientY: y } = e, now = performance.now();
+            const { clientX: x, clientY: y } = e;
             clearTimeout(waiting);
-            if (last && now - last.t < DOUBLE_MS && Math.hypot(x - last.x, y - last.y) < 40) {
-              last = null;
-              return doubleTap(x, y);
-            }
-            last = { t: now, x, y };
+            last = { t: performance.now(), x, y };
             waiting = setTimeout(() => tap(x, y), DOUBLE_MS);
           }
         };
@@ -16300,7 +16349,9 @@
             if (e.target.closest('.ch-map-ui')) return;
             e.preventDefault();
             const r = vp.getBoundingClientRect();
-            chZoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.12 : 1 / 1.12);
+            cancelAnimationFrame(chWorld.anim);
+            chZoomTo(e.clientX - r.left, e.clientY - r.top, chMapView.k * (e.deltaY < 0 ? 1.12 : 1 / 1.12));
+            chShowSoon();
           },
           { passive: false },
         );
