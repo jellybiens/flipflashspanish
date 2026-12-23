@@ -3342,8 +3342,8 @@
       .ch-star { color: var(--muted); opacity: 0.6; }
       .ch-star.is-on { color: #f2b01e; opacity: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.12); }
       .ch-cat-sub { font-size: 0.72rem; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
-      .ch-sub { margin: 6px 0 0; font-size: 0.85rem; color: var(--muted); min-height: 1.2em; }
-      .ch-sub[hidden] { display: block; visibility: hidden; }
+      .ch-sub { margin: 0; font-size: 0.85rem; line-height: 1.3; color: var(--muted); }
+      .ch-sub[hidden] { display: none; }
       .ch-prompt.is-long { font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
     
       /* ---- Challenge: items, timer, tips, celebration ---- */
@@ -3428,9 +3428,18 @@
       .ch-play { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; max-height: 740px; gap: 8px; }
       .ch-play > * { flex: none; margin: 0; }
       .ch-play .back-button { position: static; }
-      .ch-play .ch-top { min-height: 44px; }
+      .ch-play .ch-top { height: 44px; } /* the same with or without a clock */
+      .ch-play .ch-streak { line-height: 1.2; }
       .ch-play .ch-progress { margin: 0; }
-      .ch-play .ch-question { padding: 10px 4px 4px; }
+      .ch-play .ch-question { padding: 36px 4px 4px; } /* clear space under the progress bar */
+      /* The question and its notes share one block of a set height, so the answer always starts in the
+         same place. It holds a one-line question with two rows of notes, or a two-line question with
+         one row; only something longer than that makes it grow. */
+      .ch-play { --ask-text: clamp(1.7rem, 7vw, 2.4rem); --ask-long: clamp(1.3rem, 5.5vw, 1.8rem); --note-row: 1.65rem; }
+      .ch-play .ch-ask { display: flex; flex-direction: column; min-height: max(calc(var(--ask-text) * 1.2 + var(--note-row) * 2 + 4px), calc(var(--ask-long) * 2.4 + var(--note-row) + 4px)); }
+      .ch-play .ch-prompt { flex: none; font-size: var(--ask-text); }
+      .ch-play .ch-prompt.is-long { font-size: var(--ask-long); }
+      .ch-play .ch-notes { flex: 1 0 auto; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 4px 10px; padding-top: 4px; }
       .ch-play .ch-instruction { margin: 0; }
       .ch-play .ch-built { flex: 0 1 auto; min-height: 70px; max-height: 176px; overflow-y: auto; box-sizing: border-box; padding: 9px; gap: 6px; }
       .ch-play .ch-tiles { flex: 1 1 0; min-height: 100px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 4px 10px; }
@@ -3445,11 +3454,8 @@
       @media (max-height: 700px) {
         .ch-play { gap: 6px; }
         .ch-play .ch-dir, .ch-play .ch-instruction { display: none; }
-        .ch-play .ch-question { padding: 2px 4px; }
-        .ch-play .ch-prompt { font-size: clamp(1.35rem, 6vw, 1.7rem); }
-        .ch-play .ch-sub { margin-top: 2px; }
-        .ch-play .ch-sub[hidden] { display: none; }
-        .ch-play .ch-irr { margin-top: 3px; }
+        .ch-play .ch-question { padding: clamp(2px, calc(2px + (100dvh - 568px) * 0.42), 36px) 4px 2px; } /* gives the space to the words on the shortest phones */
+        .ch-play { --ask-text: clamp(1.35rem, 6vw, 1.7rem); --ask-long: var(--ask-text); }
         .ch-play .ch-subbar { margin: 0; }
         .ch-play .ch-item { width: 42px; height: 42px; }
         .ch-play .ch-built { min-height: 62px; padding: 6px; }
@@ -3463,8 +3469,7 @@
         .ch-play .ch-item { width: 40px; height: 40px; }
         .ch-play .ch-items { gap: 6px; flex-wrap: nowrap; }
         .ch-play .ch-progress { line-height: 1; font-size: 0.85rem; }
-        .ch-play .ch-prompt { font-size: 1.3rem; }
-        .ch-play .ch-sub, .ch-play .ch-irr:not([hidden]) { display: inline-block; margin: 2px 4px 0; min-height: 0; }
+        .ch-play { --ask-text: 1.3rem; }
         .ch-play .ch-tile-actions { gap: 6px; }
         .ch-play .ch-tile-actions button { padding: 8px 12px; }
         .ch-play .ch-top { grid-area: top; gap: 8px; white-space: nowrap; }
@@ -3520,7 +3525,7 @@
       .ch-badge.is-mastered { background: #8a5a00; border-color: #8a5a00; color: #fff; }
       .ch-badge.is-irregular { background: #ffd23f; border-color: #c79a00; color: #3a2c00; }
       .ch-badge.is-optional { border-style: dashed; }
-      .ch-irr { display: inline-block; margin: 6px auto 0; padding: 3px 12px; border-radius: 999px; background: #ffd23f; color: #3a2c00; font-size: 0.85rem; font-weight: 700; }
+      .ch-irr { margin: 0; line-height: 1.3; padding: 2px 12px; border-radius: 999px; background: #ffd23f; color: #3a2c00; font-size: 0.85rem; font-weight: 700; }
       .ch-irr[hidden] { display: none; }
       .ch-exit { display: grid; gap: 10px; margin-top: 12px; }
       .ch-exit button { min-height: 50px; width: 100%; }
@@ -4338,9 +4343,13 @@
           </div>
           <div class="ch-question">
             <p class="ch-dir" id="ch-dir"></p>
-            <h2 class="ch-prompt" id="ch-prompt" data-no-i18n></h2>
-            <p class="ch-sub" id="ch-sub" data-no-i18n></p>
-            <p class="ch-irr" id="ch-badge" hidden data-no-i18n></p>
+            <div class="ch-ask">
+              <h2 class="ch-prompt" id="ch-prompt" data-no-i18n></h2>
+              <div class="ch-notes" id="ch-notes">
+                <p class="ch-sub" id="ch-sub" data-no-i18n></p>
+                <p class="ch-irr" id="ch-badge" hidden data-no-i18n></p>
+              </div>
+            </div>
           </div>
           <p class="ch-instruction" id="ch-instruction"></p>
           <div class="ch-built" id="ch-built" aria-live="polite"></div>
@@ -13044,7 +13053,7 @@
       const CH_S = {
         gotIt: ['Got it', 'Entendido'],
         instrBuild: ['Tap the words in order, then press Check.', 'Toca las palabras en orden y pulsa Comprobar.'],
-        instrImmediate: ['Tap the next word. Each tile is checked straight away and a wrong one costs a heart.', 'Toca la siguiente palabra. Cada ficha se comprueba al instante y una incorrecta cuesta un corazón.'],
+        instrImmediate: ['Tap the next word. A wrong one costs a heart.', 'Palabra a palabra: cada error cuesta un corazón.'],
         answerHere: ['Your answer appears here', 'Tu respuesta aparece aquí'],
         checkAnswer: ['Check', 'Comprobar'],
         wrongAnswer: ['Not quite.', 'Casi.'],

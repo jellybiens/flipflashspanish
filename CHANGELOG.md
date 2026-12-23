@@ -122,3 +122,9 @@
 - Words slide between the two areas and the others close the gap; a word tapped again on the way turns round. No sliding with reduced motion.
 - Service worker cache flashcards-v19.
 - Answers are no longer accepted automatically (this replaces stage 4 above). In Build and Check nothing is judged until the button is pressed, and the button now says "Check". Immediate Feedback is unchanged.
+
+## Consistent question layout
+- The question and its notes share one block of a set height (`.ch-ask`), so the answer area starts in the same place with no notes, one note or two, and with one- or two-line questions. Notes sit centred in the space left, side by side when they fit. Only unusually long content makes the block grow.
+- The top row keeps its height with a clock, and the Immediate Feedback instruction is one line, so neither moves the answer.
+- Tests in `tests/layout.js`: every mix of notes and 2,600 real questions at 320x568, 390x800, 740x360, 820x1180 and 1280x800, in English and Spanish.
+- Clear space between the progress bar and the question (36px, less on very short phones so the words still fit).
