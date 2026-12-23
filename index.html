@@ -13115,8 +13115,9 @@
               }
             });
         } else wrongTexts = CH.distractors(item, side, s.pool, s.fallback).map((p) => p[side]);
-        const correctText = built ? built.correct : item[side];
-        const options = CH.shuffle([{ text: correctText, correct: true }, ...wrongTexts.map((t) => ({ text: t, correct: false }))]);
+        const flat = (t) => (Array.isArray(t) ? t.join(' ') : t);
+        const correctText = built ? flat(built.correct) : item[side];
+        const options = CH.shuffle([{ text: correctText, correct: true }, ...wrongTexts.map((t) => ({ text: flat(t), correct: false }))]);
         if (!item.dir) s.dirs[dir]++;
         // Other translations that are also right for this prompt (several words can share one meaning).
         const variants = [];
@@ -13127,7 +13128,7 @@
           });
         }
         if (built && built.variants) variants.push(...built.variants);
-        const tileSet = CH.makeTiles(correctText, wrongTexts, variants, built && built.must, built || {});
+        const tileSet = CH.makeTiles(built ? built.correct : correctText, wrongTexts, variants, built && built.must, built || {});
         s.q = {
           id,
           item,
@@ -13153,14 +13154,15 @@
       // The answer is built from single words. Tiles = the words of the right answer plus a few
       // words taken from the plausible wrong answers (wrong pronoun, wrong ending, wrong article...).
       CH.words = (t) => String(t).split(/\s+/).filter(Boolean);
-      const CH_PRONOUN_TILES = new Set(['yo', 't\u00fa', '\u00e9l', 'ella', 'usted', 'nosotros', 'nosotras', 'vosotros', 'vosotras', 'ellos', 'ellas', 'ustedes', 'me', 'te', 'se', 'nos', 'os']);
+      const CH_PRONOUN_TILES = new Set(['yo', 't\u00fa', '\u00e9l', 'ella', 'usted', 'nosotros', 'nosotras', 'vosotros', 'vosotras', 'ellos', 'ellas', 'ustedes', 'me', 'te', 'se', 'nos', 'os', 'i', 'you', 'he', 'she', 'we', 'they', 'him', 'her', 'us', 'them']);
       CH.isPronoun = (w) => CH_PRONOUN_TILES.has(w.toLowerCase());
       CH.MAX_PRONOUNS = 3;
       // opt.whole  an answer is one tile, however many words it has ("to look for")
       // opt.verbs  a verb question: few pronouns, so that the choice is mostly between verb forms
       // opt.more   further wrong answers, used only for tiles
+      // An answer may also come as a list of tiles, when some hold several words (['we', 'looked for']).
       CH.makeTiles = (correct, wrongs, variants, must, opt = {}) => {
-        const split = opt.whole ? (t) => [String(t).trim()].filter(Boolean) : CH.words;
+        const split = (t) => (Array.isArray(t) ? t : opt.whole ? [String(t).trim()].filter(Boolean) : CH.words(t));
         const words = split(correct);
         const accepted = [words];
         const seenAns = new Set([words.join(' ').toLowerCase()]);
@@ -13201,17 +13203,19 @@
             return list.flat().filter((w) => !have.has(w.toLowerCase()) && have.add(w.toLowerCase()));
           };
           const bank = opt.bank;
+          const isForm = (w) => !CH.isPronoun(w);
           let prons = words.filter(CH.isPronoun).length;
           const need = [];
+          // The first lessons know few verbs: a pronoun joins only while the forms still outnumber them.
+          const stock = words.filter(isForm).length + fresh([...(must || []), ...bank.fill].map(split)).filter(isForm).length;
           bank.prons.forEach((c) => {
             const own = fresh([[c.word], split(c.form)]).filter((w) => !need.includes(w));
             const extra = own.filter(CH.isPronoun).length; // a reflexive form brings "te" as well as "t\u00fa"
-            if (!extra || prons + extra > CH.MAX_PRONOUNS) return;
+            if (!extra || prons + extra > CH.MAX_PRONOUNS || prons + extra >= stock) return;
             prons += extra;
             need.push(...own);
           });
           const musts = fresh([need, ...(must || []).map(split)]).slice(0, need.length + 2);
-          const isForm = (w) => !CH.isPronoun(w);
           const short = prons + 1 - words.filter(isForm).length; // wrong forms needed to outnumber the pronouns
           const target = Math.max(musts.filter(isForm).length + 1, short, 3 + Math.floor(Math.random() * 2));
           // The rest are verb forms only: they come from the same people, so a stray pronoun would add nothing.
@@ -14261,47 +14265,58 @@
       // the tags, shown as badges, say which one is meant.
       const CH_EN_SUBJECTS = [
         [['I', 'I', [], ['yo']]],
-        [['You', 'pl', ['informal', 'singular'], ['t\u00fa']]],
-        [['He', '3', [], ['\u00e9l']], ['She', '3', [], ['ella']], ['You', 'pl', ['formal', 'singular'], ['usted']]],
-        [['We', 'pl', [], ['nosotros', 'nosotras']]],
-        [['You', 'pl', ['informal', 'plural'], ['vosotros', 'vosotras']]],
-        [['They', 'pl', [], ['ellos', 'ellas']], ['You', 'pl', ['formal', 'plural'], ['ustedes']]],
+        [['you', 'pl', ['informal', 'singular'], ['t\u00fa']]],
+        [['he', '3', [], ['\u00e9l']], ['she', '3', [], ['ella']], ['you', 'pl', ['formal', 'singular'], ['usted']]],
+        [['we', 'pl', [], ['nosotros', 'nosotras']]],
+        [['you', 'pl', ['informal', 'plural'], ['vosotros', 'vosotras']]],
+        [['they', 'pl', [], ['ellos', 'ellas']], ['you', 'pl', ['formal', 'plural'], ['ustedes']]],
       ];
-      const CH_EN_OBJECT = { I: 'me', You: 'you', He: 'him', She: 'her', We: 'us', They: 'them' };
+      const CH_EN_OBJECT = { I: 'me', you: 'you', he: 'him', she: 'her', we: 'us', they: 'them' };
       const CH_EN_IMP_TAG = [['informal', 'singular'], ['formal', 'singular'], [], ['informal', 'plural'], ['formal', 'plural']];
-      // One prompt per way of saying the form in English: { main, tags[], pron[] }. Several when the
-      // same Spanish form serves several pronouns ("He has" / "She has" / "You have").
+      // How a tense is said in English: the words before the verb, the form of the verb, and whether it is
+      // an infinitive ("used" + "to speak"). `agree`: 'I', '3' (he, she) or 'pl' (you, we, they).
+      function chEnSaid(track, subj, agree) {
+        const be = agree === 'I' ? 'am' : agree === '3' ? 'is' : 'are';
+        const as = (kind) => (h) => chEnForm(h, kind);
+        switch (track) {
+          case 'presente': return { pre: [subj], verb: (h) => (h === 'be' ? be : agree === '3' ? chEnForm(h, '3') : h) };
+          case 'preterito': return { pre: [subj], verb: (h) => (h === 'be' ? (agree === 'pl' ? 'were' : 'was') : chEnForm(h, 'past')) };
+          case 'futuro': return { pre: [subj, 'will'] };
+          case 'condicional': return { pre: [subj, 'would'] };
+          case 'perfecto': return { pre: [subj, agree === '3' ? 'has' : 'have'], verb: as('pp') };
+          case 'pluscuamperfecto': return { pre: [subj, 'had'], verb: as('pp') };
+          case 'futuro_perfecto': return { pre: [subj, 'will', 'have'], verb: as('pp') };
+          case 'condicional_compuesto': return { pre: [subj, 'would', 'have'], verb: as('pp') };
+          case 'gerundio': return { pre: [subj, be], verb: as('ger') };
+          case 'proximo': return { pre: [subj, be, 'going'], to: true };
+          case 'subjuntivo': return { pre: ['Ana', 'wants', CH_EN_OBJECT[subj]], to: true };
+          case 'participio': return { pre: [], verb: as('pp') };
+          default: return { pre: [subj, 'used'], to: true }; // imperfecto
+        }
+      }
+      // One entry per way of saying the form in English. Several when the same Spanish form serves several
+      // pronouns ("He has" / "She has" / "You have").
+      //   main   the sentence, with every meaning of the verb ("I make / do")
+      //   tiles  the same as word tiles, once per meaning: ['I', 'make'], ['I', 'do']. The verb and what
+      //          belongs to it is one tile ("looks for", "to speak").
+      //   who    the tile that says who ("I", "me"), if there is one
       function chEnglish(track, row, index) {
         const { alts, qual } = chEnParts(row);
-        const phrase = (word) => (a) => [word(a.head), a.rest].filter(Boolean).join(' ');
-        const all = (word) => alts.map(phrase(word)).join(' / ');
-        const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
         const q = qual === 'temporal' ? 'temporary' : qual;
-        const base = all((h) => h);
-        if (track === 'participio') return [{ main: cap(all((h) => chEnForm(h, 'pp'))), tags: [q].filter(Boolean), pron: [] }];
+        const entry = ({ pre, verb = (h) => h, to }, tags, pron, end = '') => {
+          const said = alts.map((a) => [verb(a.head), a.rest].filter(Boolean).join(' '));
+          const main = [...pre, (to ? 'to ' : '') + said.join(' / ')].join(' ');
+          return { main: main.charAt(0).toUpperCase() + main.slice(1) + end, tags: [...tags, q].filter(Boolean), pron, tiles: said.map((v) => [...pre, (to ? 'to ' : '') + v]) };
+        };
+        if (track === 'participio') return [entry(chEnSaid(track), [], [])];
         if (track === 'imperativo_aff' || track === 'imperativo_neg') {
           const neg = track === 'imperativo_neg';
-          const who = index;
-          const tags = [...CH_EN_IMP_TAG[who], q].filter(Boolean);
-          if (who === 2) return [{ main: (neg ? `Let\u2019s not ${base}` : `Let\u2019s ${base}`) + '!', tags: [q].filter(Boolean), pron: [] }];
-          return [{ main: (neg ? `Don\u2019t ${base}` : cap(base)) + '!', tags, pron: [] }];
+          const pre = index === 2 ? (neg ? ['let\u2019s', 'not'] : ['let\u2019s']) : neg ? ['don\u2019t'] : [];
+          return [entry({ pre }, CH_EN_IMP_TAG[index], [], '!')];
         }
         return CH_EN_SUBJECTS[index].map(([subj, agree, tag, pron]) => {
-          let v;
-          if (track === 'presente')
-            v = all((h) => (h === 'be' ? (agree === 'I' ? 'am' : agree === '3' ? 'is' : 'are') : agree === '3' ? chEnForm(h, '3') : h));
-          else if (track === 'preterito') v = all((h) => (h === 'be' ? (agree === 'I' || agree === '3' ? 'was' : 'were') : chEnForm(h, 'past')));
-          else if (track === 'futuro') v = `will ${base}`;
-          else if (track === 'condicional') v = `would ${base}`;
-          else if (track === 'perfecto') v = `${agree === '3' ? 'has' : 'have'} ${all((h) => chEnForm(h, 'pp'))}`;
-          else if (track === 'pluscuamperfecto') v = `had ${all((h) => chEnForm(h, 'pp'))}`;
-          else if (track === 'futuro_perfecto') v = `will have ${all((h) => chEnForm(h, 'pp'))}`;
-          else if (track === 'condicional_compuesto') v = `would have ${all((h) => chEnForm(h, 'pp'))}`;
-          else if (track === 'subjuntivo') return { main: `Ana wants ${CH_EN_OBJECT[subj]} to ${base}`, tags: [...tag, q].filter(Boolean), pron };
-          else if (track === 'gerundio') v = `${agree === 'I' ? 'am' : agree === '3' ? 'is' : 'are'} ${all((h) => chEnForm(h, 'ger'))}`;
-          else if (track === 'proximo') v = `${agree === 'I' ? 'am' : agree === '3' ? 'is' : 'are'} going to ${base}`;
-          else v = `used to ${base}`; // imperfecto
-          return { main: `${subj} ${v}`, tags: [...tag, q].filter(Boolean), pron };
+          const said = chEnSaid(track, subj, agree);
+          return Object.assign(entry(said, tag, pron), { who: track === 'subjuntivo' ? said.pre[2] : subj });
         });
       }
       function chVerbRows() {
@@ -14430,6 +14445,8 @@
         });
         return out;
       }
+      // Tenses English can swap when it translates: "he hablado" may be "I spoke", "hablo" "I am speaking".
+      const CH_EN_BLUR = { presente: ['gerundio', 'proximo', 'futuro'], imperfecto: ['preterito', 'gerundio'], perfecto: ['preterito'] };
       // Commands: t\u00fa, usted, nosotros, vosotros, ustedes.
       const CH_IMP_PERSON = [1, 2, 3, 4, 5];
       // `allowed`: the infinitives of this group and every group before it. Wrong answers only
@@ -14446,12 +14463,41 @@
             const variants = chEnglish(track, row, i);
             // "I spoke" can be either past in Spanish, so a comparison says which one is meant.
             if (track === 'preterito' && (rivals || []).includes('imperfecto')) variants.forEach((v) => v.tags.push('finished action'));
-            const item = { id: `${track}:${row[0]}:${i}`, en: variants[0].main, enVariants: variants, inf: row[0], es: text, dir: 'en2es', label: '', kind: 'conj', groups: [track], cls: tense ? chFormClass(tense, row, i) : '' };
+            const item = { id: `${track}:${row[0]}:${i}`, en: variants[0].main, enVariants: variants, inf: row[0], es: text, dir: track === 'participio' ? 'en2es' : undefined, label: '', kind: 'conj', groups: [track], cls: tense ? chFormClass(tense, row, i) : '' };
             const peers = () => CH.shuffle(peerForms).filter((e) => allowed.has(e.row));
             const others = () => peers().filter((e) => e.row !== row[0] && !chSameMeaning(e.src, row));
+            // Spanish to English: the same form the other way round, answered with English tiles.
+            const toEnglish = (v) => {
+              const pron = chPick(v.pron) || '';
+              const prompt = commands ? `\u00a1${CH.cap(text)}!` : chClause({ lead, subject: pron, verb: text }).correct;
+              const at = Math.floor(Math.random() * v.tiles.length);
+              const rest = (e) => (e.who ? e.tiles[0].filter((w) => w !== e.who) : e.tiles[0]);
+              const same = (tr, src) => chEnglish(tr, src, i).find((e) => e.who === v.who) || chEnglish(tr, src, i)[0];
+              // People of the same number, each with the form that goes with them ("she" with "speaks").
+              const company = [];
+              const want = Math.random() < 0.5 ? 1 : 2;
+              if (pron) CH.shuffle(CH_WHO.filter((w) => w.many === chWho(pron).many && forms[w.person])).forEach((w) => {
+                const e = chEnglish(track, row, w.person).find((x) => x.pron.includes(w.word));
+                if (company.length < want && e.who !== v.who && !company.some((c) => c.word === e.who)) company.push({ word: e.who, form: rest(e) });
+              });
+              // Another tense only where English keeps them apart: "hablaba" can also be "I spoke".
+              // And "hablamos" is "we speak" as well as "we spoke", so "speak" may not be among its tiles.
+              const alsoPresent = track === 'preterito' && text === chForm(row[2 + i]);
+              const must = (rivals || []).filter((tr) => !alsoPresent && !(CH_EN_BLUR[track] || []).includes(tr) && (chVerbForms(tr, row)[i] || [text])[0] !== text).map((tr) => rest(same(tr, row)));
+              // "fui" is "I was" and "I went": what another verb with this very form would mean is no wrong answer.
+              const fair = new Set(peerForms.filter((e) => e.row !== row[0] && e.forms[i] && e.forms[i][0] === text).flatMap((e) => same(track, e.src).tiles.map((ts) => ts[ts.length - 1])));
+              const fill = others().filter((e) => e.forms[i]).map((e) => rest(same(track, e.src))).filter((ts) => !fair.has(ts[ts.length - 1]));
+              if (commands) {
+                const { head, rest: tail } = chEnParts(row).alts[at];
+                fill.splice(1, 0, ...CH.shuffle(['3', 'ger']).map((k) => [[chEnForm(head, k), tail].filter(Boolean).join(' ')]));
+              }
+              const wrong = [...company.map((c) => [c.word, ...c.form]), ...must, ...fill];
+              return { verbs: true, prompt, tags: v.tags.filter((t) => CH_MARKS[t]), correct: v.tiles[at], variants: v.tiles.filter((_, k) => k !== at), show: v.main.replace(/!$/, ''), must, wrong: wrong.slice(0, 3), bank: { prons: company, fill } };
+            };
             if (personTrack || commands) {
-              item.build = () => {
+              item.build = (dir) => {
                 const v = chPick(variants);
+                if (dir === 'es2en') return toEnglish(v);
                 const who = commands ? CH_IMP_PERSON[i] : i;
                 const place = (person) => (commands ? person - 1 : person); // where a person's form is in `forms`
                 const pron = track === 'imperativo_aff' ? '' : chPick(commands ? CH_IMP_PRONOUNS[i] : v.pron);
@@ -14862,6 +14908,7 @@
         if (['perfecto', 'pluscuamperfecto', 'futuro_perfecto', 'condicional_compuesto', 'progresivo', 'futuro', 'condicional'].includes(tense)) return chVerbClass(tense, row); // one stem or participle for every person
         const forms = chVerbForms(CH_PROG.tenses[tense].track, row);
         if (!forms[i]) return 'regular';
+        if (tense === 'imperativo_aff' && i === 0 && chShortImperative(row)) return 'irregular'; // s\u00e9, haz, di, ve...
         const reflexive = /se$/.test(row[0]);
         const base = row[0].replace(/se$/, ''), end = chBare(base).slice(-2), st = base.slice(0, -2);
         const at = tense === 'subjuntivo' ? [1, 0, 1, 2, 3, 4][i] : i;

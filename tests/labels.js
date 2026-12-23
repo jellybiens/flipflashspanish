@@ -21,7 +21,7 @@ const WANT = {
   condicional: { '-': 'hablaría iríamos', irregular: 'tendría haríamos querrían' },
   perfecto: { '-': 'he hablado|hemos querido', irregular: 'he hecho|hemos visto|han dicho' },
   progresivo: { '-': 'estoy hablando|estamos queriendo:no', stem: 'están diciendo|estás pidiendo' },
-  imperativo_aff: { '-': 'habla come queramos volved haced tened salid', stem: 'cierra duerme pida sigamos', irregular: 'haz di ten ven pon sal vayan', spelling: 'busque lleguen dé' },
+  imperativo_aff: { '-': 'habla come queramos volved haced tened salid', stem: 'cierra duerme pida sigamos', irregular: 'sé haz di ten ven pon sal vayan', spelling: 'busque lleguen dé' },
   imperativo_neg: { '-': 'no hables|no volvamos|no entendáis', stem: 'no vuelvas|no duermas|no durmamos', irregular: 'no hagas|no vayamos', spelling: 'no busques|no lleguéis' },
   subjuntivo: { '-': 'hable queramos queráis podamos volváis', stem: 'quiera quieran pueda pidamos durmamos sintáis', irregular: 'tenga hagamos vaya sepáis conozca', spelling: 'busque lleguemos empecemos' },
 };

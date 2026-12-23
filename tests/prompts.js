@@ -15,6 +15,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
     const imp = ['informal singular', 'formal singular', '', 'informal plural', 'formal plural'];
     const bad = [], seen = {}; let n = 0;
     for (const t of CH_PROG.order.filter((t) => t !== 'inf')) for (const row of chVerbRows()) for (const it of chSelItems(t, [row], [row], [])) for (let k = 0; k < 4; k++) {
+      it.dir = 'en2es';
       const q = CH.nextQuestion(CH.createSession([it], [], {})); n++;
       const marks = q.tags.filter((x) => CH_MARKS[x]).join(' '), subj = q.accepted[0].find((w) => CH_SUBJECTS.includes(w));
       const want = t === 'imperativo_aff' ? imp[+it.id.split(':')[2] % 5] : who[subj] || '';
