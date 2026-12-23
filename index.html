@@ -13016,11 +13016,16 @@
           if (Math.abs(p[side].length - item[side].length) <= 3) score += 1;
           return score;
         };
+        // A word for "you" is never offered beside another word for "you", and a subject pronoun only beside
+        // those of the same number (see chMayStandBeside).
+        const isYou = (p) => !!p.tags && p.tags.some((t) => t === 'informal' || t === 'formal');
+        const beside = chWho(item.es) && chMayStandBeside(item.es);
+        const fair = (p) => !(isYou(item) && isYou(p)) && !(beside && chWho(p.es) && !beside.some((w) => w.word === p.es));
         const chosen = [];
         const used = new Set(valid);
         const take = (list, strict) => {
           list
-            .filter((p) => p.id !== item.id)
+            .filter((p) => p.id !== item.id && fair(p))
             .map((p) => [rank(p), p])
             .sort((a, b) => b[0] - a[0])
             .forEach(([, p]) => {
@@ -13188,13 +13193,30 @@
         let wrong;
         if (opt.whole) wrong = cand;
         else if (opt.verbs) {
-          // The answer keeps every pronoun it needs. One wrong pronoun joins it, sometimes two, never
-          // taking the total past the limit; everything else is a verb form.
-          const forms = cand.filter((w) => !CH.isPronoun(w));
-          const extra = n === 2 ? 3 + Math.floor(Math.random() * 3) : 4;
-          const room = CH.MAX_PRONOUNS - words.filter(CH.isPronoun).length;
-          const prons = cand.filter(CH.isPronoun).slice(0, Math.max(0, Math.min(room, extra === 5 ? 2 : 1)));
-          wrong = forms.slice(0, extra - prons.length).concat(prons);
+          // The bank says who may stand beside the answer. Every pronoun offered brings its own form, then
+          // come the forms a lesson insists on, then other verbs for the same person. Always more forms
+          // than pronouns, and never more than three pronouns unless the answer itself needs them.
+          const fresh = (list) => {
+            const have = new Set(forbidden);
+            return list.flat().filter((w) => !have.has(w.toLowerCase()) && have.add(w.toLowerCase()));
+          };
+          const bank = opt.bank;
+          let prons = words.filter(CH.isPronoun).length;
+          const need = [];
+          bank.prons.forEach((c) => {
+            const own = fresh([[c.word], split(c.form)]).filter((w) => !need.includes(w));
+            const extra = own.filter(CH.isPronoun).length; // a reflexive form brings "te" as well as "t\u00fa"
+            if (!extra || prons + extra > CH.MAX_PRONOUNS) return;
+            prons += extra;
+            need.push(...own);
+          });
+          const musts = fresh([need, ...(must || []).map(split)]).slice(0, need.length + 2);
+          const isForm = (w) => !CH.isPronoun(w);
+          const short = prons + 1 - words.filter(isForm).length; // wrong forms needed to outnumber the pronouns
+          const target = Math.max(musts.filter(isForm).length + 1, short, 3 + Math.floor(Math.random() * 2));
+          // The rest are verb forms only: they come from the same people, so a stray pronoun would add nothing.
+          const rest = fresh([musts, ...bank.fill.map(split)]).slice(musts.length).filter(isForm);
+          wrong = musts.concat(rest.slice(0, target - musts.filter(isForm).length));
         } else wrong = cand.slice(0, n === 1 ? 3 : n === 2 ? 2 + (Math.random() < 0.5 ? 1 : 0) : n === 3 ? 3 : 4);
         const base = words.map((w) => ({ text: w, correct: true })).concat(wrong.map((w) => ({ text: w, correct: false })));
         let tiles = CH.shuffle(base);
@@ -14361,24 +14383,6 @@
       const CH_ESTAR = ['estoy', 'estás', 'está', 'estamos', 'estáis', 'están'];
       const CH_IR = ['voy', 'vas', 'va', 'vamos', 'vais', 'van'];
       const chPick = (list) => list[Math.floor(Math.random() * list.length)];
-      // Wrong answers, one from each list in turn, so the options are mixed: three, or as many as asked.
-      function chMix(correct, a, b, c, count = 3) {
-        const seen = new Set([correct.toLowerCase()]);
-        const clean = (list) => {
-          const res = [];
-          CH.shuffle(list).forEach((t) => {
-            if (!seen.has(t.toLowerCase())) {
-              seen.add(t.toLowerCase());
-              res.push(t);
-            }
-          });
-          return res;
-        };
-        const tiers = [clean(a), clean(b), clean(c)];
-        const wrong = [];
-        for (let k = 0; wrong.length < count && k < 40; k++) tiers.forEach((tier) => wrong.length < count && tier[k] && wrong.push(tier[k]));
-        return wrong;
-      }
       // ---- Spanish answers by their parts ----
       // Spanish verbs show who is acting, so the subject pronoun is optional. Everything else has to
       // stay. An answer is described by its parts, never by counting words:
@@ -14399,54 +14403,78 @@
         }
         return { correct: join(lead, subject, verb), variants };
       }
+      // ---- Who may be offered beside the answer ----
+      // person: place in the conjugation; many: plural; you: a way of saying "you".
+      const CH_WHO = [
+        ['yo', 0], ['t\u00fa', 1, 'you'], ['\u00e9l', 2], ['ella', 2], ['usted', 2, 'you'],
+        ['nosotros', 3], ['nosotras', 3], ['vosotros', 4, 'you'], ['vosotras', 4, 'you'], ['ellos', 5], ['ellas', 5], ['ustedes', 5, 'you'],
+      ].map(([word, person, you]) => ({ word, person, many: person > 2, you: !!you }));
+      const chWho = (word) => CH_WHO.find((w) => w.word === word);
+      // The question is about the verb, so a wrong pronoun must be clearly wrong:
+      //  - the same number as the answer: no "ellos" beside "ella";
+      //  - if the answer is a "you", no other "you", and nobody who shares a form with another "you"
+      //    (beside "t\u00fa" stands "yo", not "\u00e9l", because habla is also what usted takes);
+      //  - never a word that would be right as well (nosotros / nosotras, ellos / ellas).
+      function chMayStandBeside(word) {
+        const me = chWho(word);
+        if (!me) return [];
+        const rivalYou = me.you ? CH_WHO.filter((w) => w.you && w.person !== me.person).map((w) => w.person) : [];
+        return CH_WHO.filter((w) => w.many === me.many && w.word !== word && !(me.you && w.you) && !rivalYou.includes(w.person) && !(w.person === me.person && w.person !== 2 && w.you === me.you));
+      }
+      // One or two of them, different people, at most one "you" among them.
+      function chCompany(word, usable) {
+        const out = [];
+        const want = Math.random() < 0.5 ? 1 : 2;
+        CH.shuffle(chMayStandBeside(word).filter((w) => usable(w))).forEach((w) => {
+          if (out.length < want && !out.some((o) => o.person === w.person || (o.you && w.you))) out.push(w);
+        });
+        return out;
+      }
+      // Commands: t\u00fa, usted, nosotros, vosotros, ustedes.
+      const CH_IMP_PERSON = [1, 2, 3, 4, 5];
       // `allowed`: the infinitives of this group and every group before it. Wrong answers only
       // ever use those verbs, so nothing the learner has not met yet shows up as an option.
       // `rivals`: other tenses whose form of the same verb must appear among the wrong tiles.
       function chConjItems(track, rows, peerForms, allowed, rivals, tense) {
         const out = [];
-        const personTrack = !/^imperativo|^participio/.test(track);
+        const commands = track === 'imperativo_aff' || track === 'imperativo_neg';
+        const personTrack = !commands && track !== 'participio';
         const lead = track === 'subjuntivo' ? 'Ana quiere que' : '';
         rows.forEach((row) => {
           const forms = chVerbForms(track, row);
-          forms.forEach(([text, who], i) => {
+          forms.forEach(([text], i) => {
             const variants = chEnglish(track, row, i);
             // "I spoke" can be either past in Spanish, so a comparison says which one is meant.
             if (track === 'preterito' && (rivals || []).includes('imperfecto')) variants.forEach((v) => v.tags.push('finished action'));
             const item = { id: `${track}:${row[0]}:${i}`, en: variants[0].main, enVariants: variants, inf: row[0], es: text, dir: 'en2es', label: '', kind: 'conj', groups: [track], cls: tense ? chFormClass(tense, row, i) : '' };
             const peers = () => CH.shuffle(peerForms).filter((e) => allowed.has(e.row));
             const others = () => peers().filter((e) => e.row !== row[0] && !chSameMeaning(e.src, row));
-            if (personTrack) {
-              // Answers are "pronoun + form": another person of the same verb, the same person of
-              // another verb, and another person of another verb.
+            if (personTrack || commands) {
               item.build = () => {
                 const v = chPick(variants);
-                const pron = chPick(v.pron);
-                const { correct, variants: also } = chClause({ lead, subject: pron, verb: text });
-                const o = others();
-                const a = forms.map((f, j) => (j === i ? null : `${chPick(CH_PRONOUNS[j])} ${f[0]}`)).filter(Boolean);
-                const b = o.filter((e) => e.forms[i]).map((e) => `${pron} ${e.forms[i][0]}`);
-                const c = o.map((e) => { const j = (i + 1 + Math.floor(Math.random() * 5)) % 6; return e.forms[j] ? `${chPick(CH_PRONOUNS[j])} ${e.forms[j][0]}` : null; }).filter(Boolean);
-                const r = (rivals || []).map((tr) => chVerbForms(tr, row)[i]).filter((f) => f && f[0] !== text).map((f) => `${pron} ${f[0]}`);
-                const wrong = r.length ? chMix(correct, r, a, b.concat(c), 7) : chMix(correct, a, b, c, 7);
-                return { verbs: true, prompt: v.main, tags: v.tags, correct, variants: also, must: r, wrong: wrong.slice(0, 3), more: wrong.slice(3) };
-              };
-            } else if (track === 'imperativo_aff' || track === 'imperativo_neg') {
-              const neg = track === 'imperativo_neg';
-              const mood = [0, 5];
-              const sameMood = (list) => list.slice(mood[0], mood[1]);
-              item.build = () => {
-                const v = variants[0];
-                const who = i % 5;
-                const pron = neg ? chPick(CH_IMP_PRONOUNS[who]) : '';
-                const fmt = (t, pr) => (pr ? `${pr} ${t}` : t);
-                // "no" and any reflexive pronoun are part of the verb here, so they always stay.
-                const { correct, variants: also } = chClause({ subject: pron, verb: text, after: true });
-                const o = others();
-                const a = sameMood(forms).filter((_, j) => j !== (i % 5)).map((f, j) => fmt(f[0], neg ? chPick(CH_IMP_PRONOUNS[sameMood(forms).findIndex((x) => x === f)]) : ''));
-                const b = o.map((e) => (e.forms[i] ? fmt(e.forms[i][0], pron) : null)).filter(Boolean);
-                const c = o.map((e) => { const jj = (i % 5 + 1 + Math.floor(Math.random() * 4)) % 5 + mood[0]; return e.forms[jj] ? fmt(e.forms[jj][0], neg ? chPick(CH_IMP_PRONOUNS[jj - mood[0]]) : '') : null; }).filter(Boolean);
-                const wrong = chMix(correct, a, b, c, 7);
-                return { verbs: true, prompt: v.main, tags: v.tags, correct, variants: also, wrong: wrong.slice(0, 3), more: wrong.slice(3) };
+                const who = commands ? CH_IMP_PERSON[i] : i;
+                const place = (person) => (commands ? person - 1 : person); // where a person's form is in `forms`
+                const pron = track === 'imperativo_aff' ? '' : chPick(commands ? CH_IMP_PRONOUNS[i] : v.pron);
+                // "no" and any reflexive pronoun are part of the verb, so they always stay.
+                const { correct, variants: also } = chClause({ lead, subject: pron, verb: text, after: commands });
+                const company = pron ? chCompany(pron, (w) => forms[place(w.person)] && (!commands || CH_IMP_PRONOUNS[place(w.person)].includes(w.word))) : [];
+                const prons = company.map((w) => ({ word: w.word, form: forms[place(w.person)][0] }));
+                // the same verb, the same person, in another tense
+                const must = (rivals || []).map((tr) => chVerbForms(tr, row)[i]).filter((f) => f && f[0] !== text).map((f) => f[0]);
+                // other verbs: mostly for this very person, one for someone else on offer
+                const o = others().filter((e) => e.forms[i]);
+                const fill = o.map((e) => e.forms[i][0]);
+                const guest = company.find((w) => w.person !== who);
+                if (guest && o.length > 2) fill.splice(1, 0, o[2].forms[place(guest.person)][0]);
+                // A command has few forms that aren't another "you", so its own infinitive and Present join in.
+                if (commands && !/se$/.test(row[0])) {
+                  const present = who === 2 ? '' : chForm(row[2 + who]);
+                  const taken = peerForms.some((e) => e.forms.some((f, j) => j !== i && f[0] === present)); // "ven" is another command
+                  fill.splice(1, 0, ...CH.shuffle([row[0], taken ? '' : present].filter(Boolean)));
+                }
+                const say = (p, f) => [p, f].filter(Boolean).join(' ');
+                const wrong = [...prons.map((c) => say(c.word, c.form)), ...must.map((f) => say(pron, f)), ...fill.map((f) => say(pron, f))].filter((x) => x !== correct);
+                return { verbs: true, prompt: v.main, tags: v.tags, correct, variants: also, must, wrong: wrong.slice(0, 3), bank: { prons, fill } };
               };
             } else {
               // Bare past participle ("Spoken" -> hablado): wrong answers are participles of the
