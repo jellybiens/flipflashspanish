@@ -29,8 +29,8 @@ await T('imperativo_aff','hablar',0,null,['habla'],['no habla']);
 await T('subjuntivo','hablar',0,'yo',['Ana quiere que yo hable','Ana quiere que hable','ana quiere que hable'],['quiere que hable','Ana quiere hable','que hable','hable','Ana quiere que']);
 // English answers keep their words
 const eng=await p.evaluate(()=>{const out={n:0,bad:[],pron:0,form:0};for(let k=0;k<4;k++)for(let g=1;g<=chVerbRows().length/5;g++)for(const it of chInfItems(chGroupRows(g),chVerbRows().slice(0,g*5))){it.dir='es2en';const q=CH.nextQuestion(CH.createSession([it],[],{}));out.n++;const t=q.tiles.map(x=>x.text),inf=t.filter(x=>/^to \S/.test(x)),right=q.tiles.filter(x=>x.correct);
-  const say=w=>out.bad.push(w+': '+q.prompt+' '+t.join(' | '));if(t.some(x=>/^to$/i.test(x)))say('loose to');if(right.length!==1||!/^to \S/.test(right[0].text)||!it.en.split(' / ').includes(right[0].text))say('answer not one tile');if(inf.length<3)say('too few infinitives');if(new Set(t).size!==t.length)say('repeat');
-  if(q.tiles.some(x=>!x.correct&&CH.isComplete(q,[x.text])))say('wrong tile accepted');if(!q.accepted.every(a=>a.length===1&&/^to \S/.test(a[0]))||q.accepted.length!==new Set(it.en.split(' / ')).size)say('accepted answers');if(t.some(x=>/^(I|you|he|she|we|they)$/.test(x)))out.pron++;if(t.length>inf.length+1)out.form++}return {...out,nbad:out.bad.length,bad:out.bad.slice(0,6)}});
+  const say=w=>out.bad.push(w+': '+q.prompt+' '+t.join(' | '));if(t.some(x=>/^to$/i.test(x)))say('loose to');if(right.length!==1||!/^(to \S|can$)/.test(right[0].text)||!it.alts.includes(right[0].text))say('answer not one tile');if(t.filter(x=>/^(to \S|can$)/.test(x)).length<3)say('too few infinitives');if(new Set(t).size!==t.length)say('repeat');
+  if(q.tiles.some(x=>!x.correct&&CH.isComplete(q,[x.text])))say('wrong tile accepted');if(!q.accepted.every(a=>a.length===1&&it.alts.some(x=>x===a[0]||x==='to '+a[0]))||!it.alts.every(x=>CH.isComplete(q,[x])))say('accepted answers');if(t.some(x=>/^(I|you|he|she|we|they)$/.test(x)))out.pron++;if(t.length>inf.length+1)out.form++}return {...out,nbad:out.bad.length,bad:out.bad.slice(0,6)}});
 ok('English infinitives: one tile each, among others',eng.nbad===0&&eng.pron===eng.n&&eng.n>200,eng);
 ok('an English infinitive can be placed, taken back and checked',await p.evaluate(()=>{const it=chInfItems(chGroupRows(1),chVerbRows())[0];it.dir='es2en';const s=CH.createSession([it],[],{});const q=CH.nextQuestion(s),id=q.tiles.find(x=>x.correct).id;CH.place(s,id);const a=CH.builtWords(q).join();CH.undo(s);const b=q.built.length;CH.place(s,id);const r=CH.check(s);return /^to /.test(a)&&b===0&&r.correct}));
 // the word bank: who may stand beside the answer
@@ -40,7 +40,7 @@ const bank=JSON.parse(await p.evaluate(()=>{const N={yo:0,'tú':1,'él':2,ella:2
   for(const upto of [5,20,rows.length])for(const it of chSelItems(t,rows.slice(0,upto),rows.slice(0,upto),[])){it.dir='en2es';const q=CH.nextQuestion(CH.createSession([it],[],{}));n++;const T=q.tiles.map(x=>x.text),L=T.map(x=>x.toLowerCase()),W=q.tiles.filter(x=>!x.correct).map(x=>x.text);
    const P=q.tiles.filter(x=>CH.isPronoun(x.text)).length,need=q.tiles.filter(x=>x.correct&&CH.isPronoun(x.text)).length;h[P]=(h[P]||0)+1;prons+=P;verbs+=T.length-P;
    if(P>Math.max(3,need)||P>=T.length-P)flag('balance',q,P);
-   for(const a of q.accepted){const b=[...T];for(const w of a){const i=b.indexOf(w);if(i<0)flag('missing',q,w);else b.splice(i,1)}}
+   for(const a of q.accepted.filter(a=>!a.some(w=>w in N&&!q.accepted[0].includes(w)))){const b=[...T];for(const w of a){const i=b.indexOf(w);if(i<0)flag('missing',q,w);else b.splice(i,1)}}
    for(const w of W)if(CH.isComplete(q,[w]))flag('wrong tile accepted',q,w);
    const row=chVerbRows().find(r=>r[0]===it.inf),F=chVerbForms(track,row).map(f=>f[0].split(' ')),at=p=>cmd?p-1:p,i=+it.id.split(':')[2],me=cmd?i+1:i;
    const subj=q.accepted[0].find(w=>w in N),others=W.filter(w=>w in N);
@@ -60,7 +60,7 @@ const sweep=JSON.parse(await p.evaluate(()=>{let n=0,bad=[],max=0,noSubj=0;const
   const full=q.accepted[0];const subj=full.find(w=>CH_SUBJECTS.includes(w));
   if(!subj){noSubj++;if(t!=='imperativo_aff')bad.push('no subject '+full.join(' '))}
   else{const drop=full.filter(w=>w!==subj).join(' ');if(q.accepted[1].join(' ')!==drop)bad.push('variant '+q.accepted[1].join(' '));}
-  for(const a of q.accepted){ // buildable from the tiles, and keeps every required word
+  for(const a of q.accepted.filter(a=>!a.some(w=>CH_SUBJECTS.includes(w)&&w!==subj))){ // buildable from the tiles, and keeps every required word
    const bag=q.tiles.map(x=>x.text);for(const w of a){const i=bag.indexOf(w);if(i<0)bad.push('not buildable '+a.join(' '));else bag.splice(i,1)}
    const need=full.filter(w=>w!==subj);if(!need.every(w=>a.includes(w)))bad.push('lost a word '+a.join(' '));
    if(!a.length)bad.push('empty');}

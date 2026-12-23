@@ -3303,6 +3303,7 @@
       .ch-answer.is-correct { background: color-mix(in srgb, var(--accent-green) 28%, var(--card-bg)); border-color: var(--accent-green); }
       .ch-answer.is-wrong { background: color-mix(in srgb, var(--accent-red, #e0525a) 26%, var(--card-bg)); border-color: var(--accent-red, #e0525a); animation: ch-shake 0.35s; }
       .ch-feedback { min-height: 1.6em; text-align: center; font-weight: 700; margin: 14px 0 0; }
+      .ch-learn { display: block; font-size: 0.82em; font-weight: 600; line-height: 1.3; color: var(--ink); }
       .ch-feedback.is-good { color: var(--good-text, var(--accent-green)); }
       .ch-feedback.is-bad { color: var(--bad-text, var(--accent-red)); }
       /* The summary fills the screen: the way on is always in reach at the bottom, and only the middle
@@ -3517,6 +3518,8 @@
         .ch-play .ch-built { grid-area: built; max-height: 112px; align-self: end; }
         .ch-play .ch-tiles { grid-area: tiles; min-height: 0; }
         .ch-play .ch-feedback { grid-area: say; }
+        .ch-play .ch-feedback { line-height: 1.2; font-size: 0.85rem; }
+        .ch-play .ch-learn { display: inline; }
         .ch-play .ch-tile-actions { grid-area: act; }
       }
       @media (max-height: 480px) and (min-width: 560px) and (max-width: 640px) { .ch-play .ch-coins { display: none; } .ch-play .back-button { padding-left: 2px; padding-right: 2px; } .ch-play .ch-top { gap: 5px; } .ch-play .ch-streak, .ch-play .ch-timer { font-size: 0.85rem; padding-left: 6px; padding-right: 6px; } .ch-play .ch-streak { padding: 0; } .ch-play .ch-heart { width: 20px; } .ch-play .ch-heart svg { width: 20px; height: 20px; } }
@@ -12951,8 +12954,11 @@
 
       // ---- Items: one entry per thing that can be asked about ----
       // { id, en, es, groups: [category keys], kind }  (en / es are what the learner sees)
-      // The word lists label "you" in brackets. In the adventure the English stays natural and the label
-      // becomes tags, which the question shows as badges. Flashcards keep the lists as they are.
+      // The word lists explain themselves in brackets ("our (f.)") and list meanings with slashes ("of / from").
+      // Flashcards show them like that. In the adventure an answer is only ever one plain meaning:
+      //   en    the meaning that is asked, and `alts` every meaning that is right, each on its own
+      //   tags  who or what is meant, shown as badges or as a note beside the question, never in an answer
+      // Saved progress uses the original wording, so the lists themselves stay as they are.
       const CH_PLAIN = {
         'you (informal)': ['you', 'informal', 'singular'],
         'you (formal)': ['you', 'formal', 'singular'],
@@ -12971,11 +12977,84 @@
         'yours (informal)': ['yours', 'informal', 'singular'],
         'how are you? (formal)': ['how are you?', 'formal', 'singular'],
         'how are you?': ['how are you?', 'informal', 'singular'],
+        'the (m. pl.)': ['the', 'several things'],
+        'the (f. pl.)': ['the', 'several things'],
+        'this (thing)': ['this', 'thing without a name'],
+        'that (thing)': ['that', 'thing without a name'],
+        "what's up? (how are things)": ["what's up? / how are things?"],
+        'so / then': ['so / then'],
+        'opposite / across': ['opposite / across the street'],
+        'teacher (female)': ['teacher'],
+        bigote: ['moustache'], // the list has the Spanish word on both sides
+        Korea: ['South Korea'],
       };
+      // Notes that only mark the grammar of the Spanish word. They are taught after the answer (see chLearnNote).
+      const CH_GRAMMAR_NOTE = /^(m|f)\.( sing\.| pl\.)?$/;
+      const chOnce = (list) => list.filter((x, i) => list.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i);
+      const chMeaningsOf = (text) => chOnce(text.split(' / ').map((x) => x.trim()).filter(Boolean));
       CH.plain = (en) => {
-        const [text, ...tags] = Object.prototype.hasOwnProperty.call(CH_PLAIN, en) ? CH_PLAIN[en] : [en];
-        return { en: text, tags };
+        let text, tags;
+        if (Object.prototype.hasOwnProperty.call(CH_PLAIN, en)) [text, ...tags] = CH_PLAIN[en];
+        else {
+          tags = [];
+          text = en.replace(/\s*\(([^)]*)\)/g, (_, note) => (CH_GRAMMAR_NOTE.test(note) || tags.push(note), '')).trim();
+        }
+        const alts = chMeaningsOf(text);
+        return { en: alts[0], alts, tags };
       };
+      // "el/la bebé" is two answers: "el bebé" and "la bebé".
+      const chBothArticles = (es) => (/^el\/la /.test(es) ? ['el', 'la'].map((a) => es.replace('el/la', a)) : [es]);
+      const chAltsOf = (p) => p.alts || chMeaningsOf(p.en);
+
+      // ---- Forms of one word ----
+      // Masculine, feminine and their plurals say the same thing in English. The right one depends on the
+      // noun, so where a question has no noun every form that fits is right, and only one is offered.
+      const CH_KIN = [
+        ['el', 'la', 'los', 'las'], ['un', 'una', 'unos', 'unas'], ['este', 'esta', 'estos', 'estas'], ['ese', 'esa', 'esos', 'esas'],
+        ['aquel', 'aquella', 'aquellos', 'aquellas'], ['nuestro', 'nuestra', 'nuestros', 'nuestras'], ['vuestro', 'vuestra', 'vuestros', 'vuestras'],
+        ['mío', 'mía', 'míos', 'mías'], ['tuyo', 'tuya', 'tuyos', 'tuyas'], ['otro', 'otra', 'otros', 'otras'],
+        ['mucho', 'mucha', 'muchos', 'muchas'], ['poco', 'poca', 'pocos', 'pocas'], ['todo', 'toda', 'todos', 'todas'],
+        ['', '', 'algunos', 'algunas'], ['', '', 'ambos', 'ambas'], ['', '', 'cuántos', 'cuántas'], ['cuánto', 'cuánta', '', ''],
+        ['', '', 'nosotros', 'nosotras'], ['', '', 'vosotros', 'vosotras'], ['', '', 'ellos', 'ellas'],
+      ];
+      // An adjective in its four forms: alto, alta, altos, altas; grande, grande, grandes, grandes.
+      function chAdjForms(es) {
+        if (es === 'gratis') return [es, es, es, es];
+        if (es === 'varios') return [es, 'varias', es, 'varias'];
+        const plural = (w) => (/[aeiouáéó]$/.test(w) ? w + 's' : /z$/.test(w) ? w.slice(0, -1) + 'ces' : chBareEnd(w) + 'es');
+        let f = es;
+        if (/o$/.test(es)) f = es.slice(0, -1) + 'a';
+        else if (/[áéíó][sn]$/.test(es)) f = chBareEnd(es) + 'a'; // inglés, alemán
+        else if (es === 'español') f = 'española';
+        return [es, f, plural(es), plural(f)];
+      }
+      // inglés -> ingles-, alemán -> aleman-: the accent goes once a syllable is added. "fácil" keeps its own.
+      const chBareEnd = (w) => (/[áéíó][sn]$/.test(w) ? w.slice(0, -2) + { á: 'a', é: 'e', í: 'i', ó: 'o' }[w.slice(-2, -1)] + w.slice(-1) : w);
+      // The other forms of an item's Spanish that are just as right, as [text, 'm' | 'f'].
+      const chKinCache = new Map();
+      function chKin(p) {
+        if (!p.es || !['grammar', 'adjective'].includes(p.kind)) return [];
+        if (chKinCache.has(p.id)) return chKinCache.get(p.id);
+        let set = p.kind === 'adjective' ? chAdjForms(p.es) : CH_KIN.find((k) => k.includes(p.es)) || [p.es];
+        // "la" and "los" are articles here, but also object pronouns ("her", "them"), which stay in their number.
+        if (p.groups && p.groups[0] === 'object') set = ['los', 'las'].includes(p.es) ? ['', '', 'los', 'las'] : [p.es];
+        const at = set.indexOf(p.es);
+        const many = p.tags && p.tags.includes('several things') || /^(these|those)\b/.test(p.en) || at > 1;
+        const one = /^(a|this|that)\b/.test(p.en);
+        const out = set.map((w, i) => [w, i % 2 ? 'f' : 'm', i > 1]).filter(([w, , pl], i) => w && i !== at && w !== p.es && (many ? pl : one ? !pl : true));
+        const list = out.filter(([w], i) => out.findIndex((o) => o[0] === w) === i);
+        chKinCache.set(p.id, list);
+        return list;
+      }
+      const chSameKin = (a, b) => a.es !== b.es && CH_KIN.some((k) => k.includes(a.es) && k.includes(b.es));
+
+      // Whether `p` is also a right answer to the question `item`. English to Spanish: it has the meaning that
+      // is asked, for the same person. Spanish to English: the same Spanish word.
+      const chSameTags = (a, b) => (a.tags || []).join() === (b.tags || []).join();
+      const chShare = (a, b) => chAltsOf(a).some((x) => chAltsOf(b).some((y) => CH.norm(x) === CH.norm(y)));
+      CH.alsoRight = (p, item, side) =>
+        side === 'es' ? chSameTags(p, item) && chAltsOf(p).some((x) => CH.norm(x) === CH.norm(item.en)) : p.es.toLowerCase() === item.es.toLowerCase();
+
       // What the learner is asked: the same English with different badges is a different question.
       CH.asked = (p, side) => CH.norm(p[side]) + (side === 'en' && p.tags && p.tags.length ? '|' + p.tags.join() : '');
       CH.itemsFrom = (kind, categories, listField) => {
@@ -12983,7 +13062,7 @@
         categories.forEach((c) =>
           c[listField].forEach((entry) => {
             const id = `${kind}:${entry[0]}|${entry[1]}`;
-            if (!byId.has(id)) byId.set(id, Object.assign({ id, es: entry[1], groups: [c.key], kind }, CH.plain(entry[0])));
+            if (!byId.has(id)) byId.set(id, Object.assign({ id, es: chBothArticles(entry[1])[0], esAlts: chBothArticles(entry[1]), groups: [c.key], kind }, CH.plain(entry[0])));
             else byId.get(id).groups.push(c.key);
           }),
         );
@@ -13007,9 +13086,9 @@
         const prompt = side === 'es' ? 'en' : 'es';
         const promptNorm = CH.asked(item, prompt);
         // Every answer that would be right for this prompt (several words can share a translation).
-        const valid = new Set([CH.norm(item[side])]);
+        const valid = new Set([item[side], ...(side === 'en' ? chAltsOf(item) : [...(item.esAlts || []), ...chKin(item).map((k) => k[0])])].map(CH.norm));
         pool.concat(fallback || []).forEach((p) => {
-          if (CH.asked(p, prompt) === promptNorm) valid.add(CH.norm(p[side]));
+          if (CH.asked(p, prompt) === promptNorm || CH.alsoRight(p, item, side)) valid.add(CH.norm(p[side]));
         });
         const mine = CH.article(item[side]);
         const rank = (p) => {
@@ -13025,6 +13104,9 @@
         // those of the same number (see chMayStandBeside).
         const isYou = (p) => !!p.tags && p.tags.some((t) => t === 'informal' || t === 'formal');
         const beside = chWho(item.es) && chMayStandBeside(item.es);
+        // Nor a word that shares a meaning with it (de and desde are both "from"), nor another form of it
+        // (nuestro, nuestra), nor two forms of one word.
+        const clash = (p) => chShare(p, item) || chSameKin(p, item) || chosen.some((c) => chSameKin(c, p));
         const fair = (p) => !(isYou(item) && isYou(p)) && !(beside && chWho(p.es) && !beside.some((w) => w.word === p.es));
         const chosen = [];
         const used = new Set(valid);
@@ -13037,7 +13119,7 @@
               if (chosen.length >= 3) return;
               const n = CH.norm(p[side]);
               if (strict && (valid.has(n) || CH.asked(p, prompt) === promptNorm)) return;
-              if (used.has(n) || !n) return;
+              if (used.has(n) || !n || (strict && clash(p))) return;
               used.add(n);
               chosen.push(p);
             });
@@ -13121,7 +13203,9 @@
             });
         } else wrongTexts = CH.distractors(item, side, s.pool, s.fallback).map((p) => p[side]);
         const flat = (t) => (Array.isArray(t) ? t.join(' ') : t);
-        const correctText = built ? flat(built.correct) : item[side];
+        // A word with several meanings asks for one of them and accepts the others.
+        const right = side === 'en' ? (item.wrongTiers ? [item.en] : chAltsOf(item)) : item.esAlts || [item.es];
+        const correctText = built ? flat(built.correct) : chPick(right);
         const options = CH.shuffle([{ text: correctText, correct: true }, ...wrongTexts.map((t) => ({ text: flat(t), correct: false }))]);
         if (!item.dir) s.dirs[dir]++;
         // Other translations that are also right for this prompt (several words can share one meaning).
@@ -13129,8 +13213,9 @@
         if (!built && !item.wrongTiers) {
           const pn = CH.asked(item, prompt);
           s.pool.concat(s.fallback || []).forEach((p) => {
-            if (p.id !== item.id && p[side] && p[prompt] && CH.asked(p, prompt) === pn) variants.push(p[side]);
+            if (p.id !== item.id && p[side] && p[prompt] && (CH.asked(p, prompt) === pn || CH.alsoRight(p, item, side))) variants.push(...(side === 'en' ? chAltsOf(p) : p.esAlts || [p.es]));
           });
+          variants.push(...right, ...(side === 'es' ? chKin(item).map((k) => k[0]) : []));
         }
         if (built && built.variants) variants.push(...built.variants);
         const tileSet = CH.makeTiles(built ? built.correct : correctText, wrongTexts, variants, built && built.must, built || {});
@@ -13139,13 +13224,15 @@
           item,
           dir,
           label: item.label || '',
-          prompt: built ? built.prompt : item.enVariants && dir === 'en2es' ? item.enVariants[0].main : item[prompt],
+          prompt: built ? built.prompt : item.enVariants && dir === 'en2es' ? item.enVariants[0].main : dir === 'es2en' && item.esAlts ? chPick(item.esAlts) : item[prompt],
           tags: (built ? built.tags : item.enVariants ? item.enVariants[0].tags : dir === 'en2es' && item.tags) || [],
+          also: (built ? built.also : dir === 'en2es' && !item.enVariants && chAltsOf(item).slice(1)) || [], // other meanings, shown beside the question
           options,
           correctIndex: options.findIndex((o) => o.correct),
           tiles: tileSet.tiles,
           accepted: tileSet.accepted,
           correctText: (built && built.show) || correctText,
+          note: built ? built.note || null : chLearnNote(item, dir, correctText, variants, s),
           cls: item.cls || '',
           built: [],
           missed: false,
@@ -13233,6 +13320,34 @@
         tiles.forEach((t, i) => (t.id = 't' + i));
         return { tiles, accepted };
       };
+      // ---- What to remember, said after the answer ----
+      // Returns { key, args } (see CH_S) or null: another meaning that is right as well, or the form that goes
+      // with the other gender. For adjectives only once per session; the rule is the same for all of them.
+      function chLearnNote(item, dir, given, variants, s) {
+        if (item.kind === 'grammar') {
+          const kin = chKin(item), set = CH_KIN.find((k) => k.includes(item.es));
+          if (kin.length && set) {
+            const at = set.indexOf(item.es), other = set[at % 2 ? at - 1 : at + 1];
+            if (!other) return null;
+            if (/^(ell|nosotr|vosotr)/.test(item.es)) return { key: at % 2 ? 'noteMixed' : 'noteWomen', args: [other] };
+            return { key: at % 2 ? 'noteMasc' : 'noteFem', args: [other] };
+          }
+        }
+        if (item.kind === 'adjective') {
+          const fem = chAdjForms(item.es)[1];
+          if (s.adjNoted || fem === item.es) return null;
+          s.adjNoted = true;
+          return { key: 'noteFem', args: [fem] };
+        }
+        if (item.esAlts && item.esAlts.length > 1) return { key: 'noteBoth', args: item.esAlts };
+        if (dir === 'es2en') {
+          const more = chAltsOf(item).filter((x) => x !== given);
+          return more.length ? { key: 'noteAlso', args: [more] } : null;
+        }
+        // another word with the same meaning ("el pez", "el pescado")
+        const more = chOnce(variants).filter((x) => x.toLowerCase() !== given.toLowerCase());
+        return more.length ? { key: 'noteAlso', args: [more.slice(0, 2)] } : null;
+      }
       CH.emit = (s, name, data) => (s.listeners || []).forEach((fn) => fn(name, data || {}, s));
       CH.listen = (s, fn) => s.listeners.push(fn);
       const chLower = (list) => list.map((w) => w.toLowerCase());
@@ -13425,6 +13540,15 @@
         why_singular: ['Singular: you are talking to one person.', 'Singular: hablas con una sola persona.'],
         why_plural: ['Plural: you are talking to more than one person.', 'Plural: hablas con varias personas.'],
         severalThings: ['several things', 'varias cosas'],
+        noName: ['something without a name', 'algo sin nombre'],
+        orElse: [(l) => `or: ${l.join(', ')}`, (l) => `o: ${l.join(', ')}`],
+        // what to remember, after an answer
+        noteFem: [(w) => `Remember: it can also be “${w}”, for something feminine.`, (w) => `Recuerda: también puede ser «${w}», para algo femenino.`],
+        noteMasc: [(w) => `Remember: it can also be “${w}”, for something masculine.`, (w) => `Recuerda: también puede ser «${w}», para algo masculino.`],
+        noteWomen: [(w) => `Remember: it is “${w}” when they are all women or girls.`, (w) => `Recuerda: es «${w}» si todas son mujeres o chicas.`],
+        noteMixed: [(w) => `Remember: it is “${w}” for men or a mixed group.`, (w) => `Recuerda: es «${w}» para hombres o un grupo mixto.`],
+        noteBoth: [(m, f) => `“${m}” for a man or boy, “${f}” for a woman or girl.`, (m, f) => `«${m}» para un hombre o chico, «${f}» para una mujer o chica.`],
+        noteAlso: [(l) => `Also right: ${l.join(', ')}.`, (l) => `También vale: ${l.join(', ')}.`],
         statRight: ['Right', 'Aciertos'],
         statWrong: ['Mistakes', 'Fallos'],
         statHearts: ['Hearts left', 'Vidas'],
@@ -13599,6 +13723,7 @@
         clearTimeout(chState.timer);
         clearInterval(chState.tick);
         chState.token++;
+        chState.next = null;
         chState.meta = meta;
         meta.result = null;
         Sounds.prepare();
@@ -13703,11 +13828,13 @@
         plural: { icon: CH_MANY, box: '0 0 24 20' },
       };
       const chMark = (k) => `<button type="button" class="ch-mark is-${k}" data-mark="${k}" aria-describedby="ch-mark-tip"><svg viewBox="${CH_MARKS[k].box}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CH_MARKS[k].icon}</svg><span>${escapeHtml(chs('mark_' + k))}</span></button>`;
-      function chShowMarks(tags) {
-        const marks = tags.filter((t) => CH_MARKS[t]), rest = tags.filter((t) => !CH_MARKS[t]);
+      const CH_TAG_TEXT = { 'several things': 'severalThings', 'thing without a name': 'noName' };
+      function chShowMarks(tags, also) {
+        const marks = tags.filter((t) => CH_MARKS[t]), rest = tags.filter((t) => !CH_MARKS[t]).map((t) => (CH_TAG_TEXT[t] ? chs(CH_TAG_TEXT[t]) : t));
+        if (also && also.length) rest.unshift(chs('orElse', also));
         chEl.marks.innerHTML = marks.map(chMark).join('');
         chEl.marks.hidden = !marks.length;
-        chEl.sub.textContent = rest.map((t) => (t === 'several things' ? chs('severalThings') : t)).join(' \u00b7 ');
+        chEl.sub.textContent = rest.join(' \u00b7 ');
         chEl.sub.hidden = !rest.length;
         chHideMarkTip();
       }
@@ -13739,7 +13866,7 @@
         chEl.feedback.className = 'ch-feedback';
         chEl.dir.textContent = q.label || (q.dir === 'en2es' ? 'Translate to Spanish' : 'Translate to English');
         chEl.prompt.textContent = CH.cap(q.prompt);
-        chShowMarks(q.tags || []);
+        chShowMarks(q.tags || [], q.also);
         const cls = q.cls && q.cls !== 'regular' ? q.cls : '';
         chEl.badge.hidden = !cls;
         chEl.badge.textContent = cls ? '\u26A0\uFE0E ' + chs('cls_' + cls) : '';
@@ -13843,6 +13970,7 @@
         t.classList.toggle('has-more', t.scrollTop + t.clientHeight < t.scrollHeight - 4);
       }
       function chFeedbackFor(res) {
+        const note = chNoteText(res);
         if (res.correct) {
           chEl.feedback.textContent = CH_PRAISE[Math.floor(Math.random() * CH_PRAISE.length)];
           chEl.feedback.className = 'ch-feedback is-good';
@@ -13856,6 +13984,26 @@
           chEl.feedback.className = 'ch-feedback is-bad';
           chEl.built.classList.add('is-wrong');
         }
+        if (note) {
+          const more = document.createElement('small');
+          more.className = 'ch-learn';
+          more.textContent = note;
+          chEl.feedback.append(' ', more);
+        }
+      }
+      const chNoteText = (res) => (res.q && res.q.note && !res.late ? chs(res.q.note.key, ...res.q.note.args) : '');
+      // How long an answer stays on screen: longer when there is something to read. A tap moves on sooner.
+      const chHoldMs = (res) => {
+        const base = res.correct ? CH.FEEDBACK_MS.correct : res.late ? 1500 : CH.FEEDBACK_MS.wrong;
+        const n = chNoteText(res).length;
+        return n && base > 100 ? Math.max(base, (res.correct ? 1300 : 2200) + n * 28) : base;
+      };
+      function chMoveOn() {
+        const s = chState.session;
+        clearTimeout(chState.timer);
+        chState.next = null;
+        if (s.status === 'playing') chAsk();
+        else chFinish();
       }
       // A question has just been judged (whole answer in Build and Check, last tile in Immediate Feedback).
       function chAfterResult(res) {
@@ -13880,14 +14028,9 @@
         if (s.streak === 3) chTip('tipStreak');
         const token = chState.token;
         clearTimeout(chState.timer);
-        chState.timer = setTimeout(
-          () => {
-            if (token !== chState.token) return; // the session was left or restarted
-            if (s.status === 'playing') chAsk();
-            else chFinish();
-          },
-          res.correct ? CH.FEEDBACK_MS.correct : res.late ? 1500 : CH.FEEDBACK_MS.wrong,
-        );
+        const go = () => token === chState.token && chState.session === s && chMoveOn(); // not if the session was left or restarted
+        chState.timer = setTimeout(go, chHoldMs(res));
+        chState.next = chNoteText(res) ? { go, from: performance.now() + 450 } : null; // the tap that answered can't also skip the note
       }
       function chPickTile(id) {
         if (chState.locked) return;
@@ -14088,6 +14231,10 @@
           showSetupStep(el.stepChPath);
         }
       }
+      chEl.play.addEventListener('click', (e) => {
+        const n = chState.next;
+        if (n && performance.now() > n.from && !e.target.closest('.ch-mark, #ch-back, .ch-item, .ch-tip')) n.go();
+      });
       chEl.back.addEventListener('click', chExit);
       chEl.tiles.addEventListener('click', (e) => {
         const b = e.target.closest('button.ch-tile');
@@ -14222,14 +14369,28 @@
         write: ['wrote', 'written'], run: ['ran', 'run'], swim: ['swam', 'swum'], drive: ['drove', 'driven'], sleep: ['slept', 'slept'],
         wake: ['woke', 'woken'], eat: ['ate', 'eaten'], drink: ['drank', 'drunk'], sing: ['sang', 'sung'], speak: ['spoke', 'spoken'],
         break: ['broke', 'broken'], mean: ['meant', 'meant'], meet: ['met', 'met'], lead: ['led', 'led'], spend: ['spent', 'spent'],
-        sell: ['sold', 'sold'], understand: ['understood', 'understood'], teach: ['taught', 'taught'], forget: ['forgot', 'forgotten'],
+        sell: ['sold', 'sold'], tell: ['told', 'told'], throw: ['threw', 'thrown'], understand: ['understood', 'understood'], teach: ['taught', 'taught'], forget: ['forgot', 'forgotten'],
         cut: ['cut', 'cut'], become: ['became', 'become'], wear: ['wore', 'worn'], show: ['showed', 'shown'], cost: ['cost', 'cost'],
         learn: ['learned', 'learned'], die: ['died', 'died'], hug: ['hugged', 'hugged'], stop: ['stopped', 'stopped'],
         spin: ['spun', 'spun'], prefer: ['preferred', 'preferred'], travel: ['travelled', 'travelled'],
       };
       const CH_EN_DOUBLE = ['spin', 'run', 'swim', 'put', 'cut', 'set', 'get', 'win', 'begin', 'forget', 'hug', 'stop', 'prefer', 'travel'];
+      // Meanings for the adventure where the list gives too few, or one that doesn't fit every form.
+      // Used only while the verb still has the meaning it came with, so the learner's own wording wins.
+      const CH_VERB_MEANING = {
+        poder: ['to be able', 'can / to be able'],
+        decir: ['to say', 'to say / to tell'],
+        llamar: ['to be called', 'to call'],
+        conocer: ['to meet up', 'to know / to meet (people, places)'],
+        saber: ['to know', 'to know (facts, skills)'],
+        tirar: ['to pull', 'to throw / to pull'],
+      };
+      const chMeaning = (row) => {
+        const m = CH_VERB_MEANING[row[0]];
+        return m && m[0] === row[1] ? m[1] : row[1];
+      };
       function chEnParts(row) {
-        const gloss = row[1];
+        const gloss = chMeaning(row);
         const qualMatch = /\(([^)]*)\)/.exec(gloss);
         let qual = qualMatch ? qualMatch[1] : '';
         if (row[0] === 'haber') qual = 'done';
@@ -14237,6 +14398,7 @@
         // Every meaning is kept ("to make / to do"): one entry per meaning.
         let alts = gloss
           .replace(/\(.*?\)/g, '')
+          .trim()
           .split(' / ')
           .map((a) => a.replace(/^to /, '').trim().replace(/\s+/g, ' '))
           .filter(Boolean)
@@ -14244,10 +14406,13 @@
             const words = phrase.split(' ');
             return { head: words[0], rest: words.slice(1).join(' ') };
           });
+        // "can" only exists in the Present; every other tense says "be able".
+        alts.forEach((a) => (a.modal = a.head === 'can'));
         if (row[0] === 'gustar') alts = [{ head: 'please', rest: '' }];
         return { alts, qual };
       }
       function chEnForm(head, kind) {
+        if (head === 'can') return kind === '3' ? 'can' : 'could';
         const irr = CH_EN_IRREG[head];
         if (kind === 'past') return irr ? irr[0] : /e$/.test(head) ? head + 'd' : /[^aeiou]y$/.test(head) ? head.slice(0, -1) + 'ied' : head + 'ed';
         if (kind === 'pp') return irr ? irr[1] : chEnForm(head, 'past');
@@ -14302,17 +14467,19 @@
       }
       // One entry per way of saying the form in English. Several when the same Spanish form serves several
       // pronouns ("He has" / "She has" / "You have").
-      //   main   the sentence, with every meaning of the verb ("I make / do")
+      //   main   the sentence, with the first meaning of the verb ("I make")
+      //   also   the verb in its other meanings ("do")
       //   tiles  the same as word tiles, once per meaning: ['I', 'make'], ['I', 'do']. The verb and what
       //          belongs to it is one tile ("looks for", "to speak").
       //   who    the tile that says who ("I", "me"), if there is one
       function chEnglish(track, row, index) {
-        const { alts, qual } = chEnParts(row);
+        const parts = chEnParts(row), qual = parts.qual;
+        const alts = parts.alts.filter((a) => !a.modal || track === 'presente');
         const q = qual === 'temporal' ? 'temporary' : qual;
         const entry = ({ pre, verb = (h) => h, to }, tags, pron, end = '') => {
           const said = alts.map((a) => [verb(a.head), a.rest].filter(Boolean).join(' '));
-          const main = [...pre, (to ? 'to ' : '') + said.join(' / ')].join(' ');
-          return { main: main.charAt(0).toUpperCase() + main.slice(1) + end, tags: [...tags, q].filter(Boolean), pron, tiles: said.map((v) => [...pre, (to ? 'to ' : '') + v]) };
+          const main = [...pre, (to ? 'to ' : '') + said[0]].join(' ');
+          return { main: main.charAt(0).toUpperCase() + main.slice(1) + end, also: chOnce(said).slice(1), tags: [...tags, q].filter(Boolean), pron, tiles: said.map((v) => [...pre, (to ? 'to ' : '') + v]) };
         };
         if (track === 'participio') return [entry(chEnSaid(track), [], [])];
         if (track === 'imperativo_aff' || track === 'imperativo_neg') {
@@ -14335,8 +14502,9 @@
       }
       // Meanings of a verb: "to make / to do" -> ['to make', 'to do']; a bracketed note becomes a small tag.
       function chGloss(row) {
-        const note = /\(([^)]*)\)/.exec(row[1]);
-        const alts = row[1].replace(/\(.*?\)/g, '').split(' / ').map((a) => a.trim().replace(/\s+/g, ' ')).filter(Boolean).map((a) => (/^to /.test(a) ? a : `to ${a}`));
+        const gloss = chMeaning(row);
+        const note = /\(([^)]*)\)/.exec(gloss);
+        const alts = gloss.replace(/\(.*?\)/g, '').split(' / ').map((a) => a.trim().replace(/\s+/g, ' ')).filter(Boolean).map((a) => (/^to /.test(a) || a === 'can' ? a : `to ${a}`));
         return { alts, tag: note ? (note[1] === 'temporal' ? 'temporary' : note[1]) : '' };
       }
       // Two verbs that share an English meaning can never be each other's wrong answer.
@@ -14347,17 +14515,17 @@
       function chInfItems(rows, upto) {
         return rows.map((r) => {
           const { alts, tag } = chGloss(r);
-          const item = { id: `inf:${r[0]}`, inf: r[0], en: alts.join(' / '), es: r[0], groups: ['verbs'], kind: 'infinitive' };
+          const item = { id: `inf:${r[0]}`, inf: r[0], en: alts[0], alts, es: r[0], groups: ['verbs'], kind: 'infinitive' };
           if (upto)
             item.build = (dir) => {
               const others = CH.shuffle(upto.filter((o) => o[0] !== r[0] && !chSameMeaning(o, r))).slice(0, 3);
-              if (dir === 'en2es') return { prompt: item.en, tags: [tag].filter(Boolean), correct: r[0], wrong: others.map((o) => o[0]) };
+              if (dir === 'en2es') return { prompt: item.en, also: alts.slice(1), tags: [tag].filter(Boolean), correct: r[0], wrong: others.map((o) => o[0]) };
               const pick = chPick(alts);
               // Each infinitive is one tile. Beside the other infinitives stand another form of this verb
               // ("sees", "seeing") and a pronoun.
-              const [head, ...rest] = pick.replace(/^to /, '').split(' ');
+              const [head, ...rest] = (pick === 'can' ? 'be able' : pick).replace(/^to /, '').split(' ');
               const form = [chEnForm(head, chPick(['3', 'ger', 'past'])), ...rest].join(' ');
-              return { whole: true, prompt: r[0], tags: [], correct: pick, show: item.en, variants: alts.filter((x) => x !== pick), wrong: others.map((o) => chPick(chGloss(o).alts)), more: [form, chPick(['I', 'you', 'he', 'she', 'we', 'they'])] };
+              return { whole: true, prompt: r[0], tags: [], correct: pick, variants: alts.concat(alts.map((x) => x.replace(/^to /, ''))).filter((x) => x !== pick), note: alts.length > 1 ? { key: 'noteAlso', args: [alts.filter((x) => x !== pick)] } : null, wrong: others.map((o) => chPick(chGloss(o).alts)), more: [form, chPick(['I', 'you', 'he', 'she', 'we', 'they'])] };
             };
           return item;
         });
@@ -14477,14 +14645,14 @@
               const pron = chPick(v.pron) || '';
               const prompt = commands ? `\u00a1${CH.cap(text)}!` : chClause({ lead, subject: pron, verb: text }).correct;
               const at = Math.floor(Math.random() * v.tiles.length);
-              const rest = (e) => (e.who ? e.tiles[0].filter((w) => w !== e.who) : e.tiles[0]);
+              const rest = (e, k = 0) => (e.who ? e.tiles[k].filter((w) => w !== e.who) : e.tiles[k]);
               const same = (tr, src) => chEnglish(tr, src, i).find((e) => e.who === v.who) || chEnglish(tr, src, i)[0];
               // People of the same number, each with the form that goes with them ("she" with "speaks").
               const company = [];
               const want = Math.random() < 0.5 ? 1 : 2;
               if (pron) CH.shuffle(CH_WHO.filter((w) => w.many === chWho(pron).many && forms[w.person])).forEach((w) => {
                 const e = chEnglish(track, row, w.person).find((x) => x.pron.includes(w.word));
-                if (company.length < want && e.who !== v.who && !company.some((c) => c.word === e.who)) company.push({ word: e.who, form: rest(e) });
+                if (company.length < want && e.who !== v.who && !company.some((c) => c.word === e.who)) company.push({ word: e.who, form: rest(e, at) }); // in the same meaning as the answer
               });
               // Another tense only where English keeps them apart: "hablaba" can also be "I spoke".
               // And "hablamos" is "we speak" as well as "we spoke", so "speak" may not be among its tiles.
@@ -14494,11 +14662,11 @@
               const fair = new Set(peerForms.filter((e) => e.row !== row[0] && e.forms[i] && e.forms[i][0] === text).flatMap((e) => same(track, e.src).tiles.map((ts) => ts[ts.length - 1])));
               const fill = others().filter((e) => e.forms[i]).map((e) => rest(same(track, e.src))).filter((ts) => !fair.has(ts[ts.length - 1]));
               if (commands) {
-                const { head, rest: tail } = chEnParts(row).alts[at];
+                const { head, rest: tail } = chEnParts(row).alts.filter((a) => !a.modal)[at];
                 fill.splice(1, 0, ...CH.shuffle(['3', 'ger']).map((k) => [[chEnForm(head, k), tail].filter(Boolean).join(' ')]));
               }
               const wrong = [...company.map((c) => [c.word, ...c.form]), ...must, ...fill];
-              return { verbs: true, prompt, tags: v.tags.filter((t) => CH_MARKS[t]), correct: v.tiles[at], variants: v.tiles.filter((_, k) => k !== at), show: v.main.replace(/!$/, ''), must, wrong: wrong.slice(0, 3), bank: { prons: company, fill } };
+              return { verbs: true, prompt, tags: v.tags.filter((t) => CH_MARKS[t]), correct: v.tiles[at], variants: v.tiles.filter((_, k) => k !== at), note: v.tiles.length > 1 ? { key: 'noteAlso', args: [chOnce(v.tiles.filter((_, k) => k !== at).map((t) => t.join(' ')))] } : null, must, wrong: wrong.slice(0, 3), bank: { prons: company, fill } };
             };
             if (personTrack || commands) {
               item.build = (dir) => {
@@ -14509,6 +14677,8 @@
                 const pron = track === 'imperativo_aff' ? '' : chPick(commands ? CH_IMP_PRONOUNS[i] : v.pron);
                 // "no" and any reflexive pronoun are part of the verb, so they always stay.
                 const { correct, variants: also } = chClause({ lead, subject: pron, verb: text, after: commands });
+                // "we" is nosotros or nosotras: the other one is right too, though it is never offered beside it
+                if (pron) (commands ? CH_IMP_PRONOUNS[i] : v.pron).filter((x) => x !== pron).forEach((x) => also.push(chClause({ lead, subject: x, verb: text }).correct));
                 const company = pron ? chCompany(pron, (w) => forms[place(w.person)] && (!commands || CH_IMP_PRONOUNS[place(w.person)].includes(w.word))) : [];
                 const prons = company.map((w) => ({ word: w.word, form: forms[place(w.person)][0] }));
                 // the same verb, the same person, in another tense
@@ -14526,7 +14696,7 @@
                 }
                 const say = (p, f) => [p, f].filter(Boolean).join(' ');
                 const wrong = [...prons.map((c) => say(c.word, c.form)), ...must.map((f) => say(pron, f)), ...fill.map((f) => say(pron, f))].filter((x) => x !== correct);
-                return { verbs: true, prompt: v.main, tags: v.tags, correct, variants: also, must, wrong: wrong.slice(0, 3), bank: { prons, fill } };
+                return { verbs: true, prompt: v.main, also: v.also, tags: v.tags, correct, variants: also, must, wrong: wrong.slice(0, 3), bank: { prons, fill } };
               };
             } else {
               // Bare past participle ("Spoken" -> hablado): wrong answers are participles of the
@@ -15282,7 +15452,7 @@
             const id = `${cfg.kind}:${e[0]}|${e[1]}`;
             if (seen.has(id)) return;
             seen.add(id);
-            items.push(Object.assign({ id, es: e[1], groups: [c.key], kind: cfg.kind }, CH.plain(e[0])));
+            items.push(Object.assign({ id, es: chBothArticles(e[1])[0], esAlts: chBothArticles(e[1]), groups: [c.key], kind: cfg.kind }, CH.plain(e[0])));
           });
           return { key: c.key, title: c.title, emoji: c.emoji, items };
         });

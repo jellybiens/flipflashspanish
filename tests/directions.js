@@ -31,8 +31,8 @@ const shots = process.argv[2];
         const alien = T.find((x) => spanish.has(x.toLowerCase()) && !english.has(x.toLowerCase()) && !/^(come|vote)s?$/.test(x)); if (alien) flag('Spanish tile', q, alien);
         if (T.some((x) => x === 'to' || /^(for|up|out|off|down)$/.test(x))) flag('loose word', q, '');
         if (new Set(W.map((x) => x.toLowerCase())).size !== W.length || W.some((x) => q.accepted[0].includes(x))) flag('repeat', q, '');
-        const alts = chEnParts(row).alts.length;
-        if (q.accepted.length !== new Set(chEnParts(row).alts.map((a) => a.head + ' ' + a.rest)).size) flag('accepted', q, q.accepted.length + '/' + alts);
+        const alts = new Set(chEnParts(row).alts.filter((a) => !a.modal || track === 'presente').map((a) => a.head + ' ' + a.rest)).size;
+        if (q.accepted.length !== alts) flag('accepted', q, q.accepted.length + '/' + alts);
         q.accepted[0].forEach((w) => T.includes(w) || flag('missing', q, w));
         W.forEach((w) => CH.isComplete(q, [w]) && flag('wrong tile accepted', q, w));
         const prons = T.filter((x) => GO[x]), P = prons.length; h[P] = (h[P] || 0) + 1;
@@ -99,7 +99,7 @@ const shots = process.argv[2];
   }
   // a wrong answer shows the English solution
   const w = await p.evaluate(() => { const row = chVerbRows().find((r) => r[0] === 'hacer'), it = Object.assign({}, chSelItems('presente', [row], chVerbRows().slice(0, 20), [])[3], { dir: 'es2en' }); chStart({ makeSession: () => ({ items: [it], pool: [], fallback: [] }), title: '', deck: 'verbs', returnTo: 'map' }); const q = chState.session.q; chPickTile(q.tiles.find((t) => !t.correct).id); chCheck(); return [q.prompt, chEl.feedback.textContent]; });
-  ok('a mistake shows the English answer', /We make \/ do/.test(w[1]), w);
+  ok('a mistake shows the English answer', /Answer: We (make|do)\b/.test(w[1]) && /Also right: we (make|do)/.test(w[1]), w);
   await p.evaluate(() => document.querySelectorAll('.ch-celebrate').forEach((e) => e.remove()));
   if (shots) for (const [i, [t, v, k]] of [['presente', 'ser', 3], ['progresivo', 'buscar', 5], ['subjuntivo', 'venir', 4], ['imperativo_aff', 'decir', 0]].entries()) { await p.evaluate(([t, v, k]) => { const row = chVerbRows().find((r) => r[0] === v), it = Object.assign({}, chSelItems(t, [row], chVerbRows().slice(0, 40), [])[k], { dir: 'es2en' }); chStart({ makeSession: () => ({ items: [it], pool: [], fallback: [] }), title: '', deck: 'verbs', returnTo: 'map' }); }, [t, v, k]); await p.waitForTimeout(100); await p.screenshot({ path: `${shots}/dir_${i}.png` }); }
   console.log('errors', errs, 'FAILS', fails);

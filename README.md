@@ -12,5 +12,6 @@ With [Playwright](https://playwright.dev) installed:
     node tests/sounds.js    # the right and wrong sounds, and their switch
     node tests/prompts.js   # natural English prompts and the grammar badges
     node tests/labels.js    # irregular, stem and spelling labels, form by form; badge spacing
+    node tests/meanings.js  # plain answers: no brackets or slashes, every meaning right on its own
     node tests/directions.js  # Spanish to English and English to Spanish
     node tests/map.js       # world map: overview, zoom limits, double tap, dragging
