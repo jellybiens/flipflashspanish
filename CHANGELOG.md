@@ -95,3 +95,7 @@
 - Spanish answers are now described by their parts (`chClause`): lead clause, subject, verb. Only the subject pronoun may be left out ("va" = "ella va"). "no", reflexive pronouns, haber / estar, participles, gerunds and the lead clause always stay. Works in every tense and mood, in Build and Check, Immediate Feedback, Time Attack and bosses.
 - Tests are now kept in the repository: `node tests/answers.js` (accepted and rejected constructions in all tenses, and a sweep of all 11,320 conjugation questions).
 - Service worker cache flashcards-v15.
+
+## Word building, stage 2: tiles
+- No numbers on the tiles, and each tile fits closely around its word (at least 46 x 46 px to tap). Keys 1 to 9 still pick the tiles in order; focus outlines and labels are unchanged.
+- Service worker cache flashcards-v16.
