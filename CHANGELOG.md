@@ -61,3 +61,12 @@
 - Service worker cache flashcards-v9.
 - Tests: reordering, 14 themes in light and dark (text contrast at least 4.5:1 in the map panel), reduced motion, Flashcards menus, full regression of lessons, bosses, saves and navigation.
 - Commits: stages 1-3 `50e23d9`, stage 4 `19f7155`, all pushed to `origin/main`.
+
+## One continuous adventure map (map update stages 1 and 2)
+- The hub and the separate world screens are gone. All eight worlds are regions on one coordinate system (`chAtlas`), joined by one road from the Medieval Kingdom at the bottom to the top. Lessons, rules and saved data are unchanged.
+- Land colour, ground patches and scenery blend from each region into the next. A named gateway with its own landmarks (lighthouse, great trees, mountain pass, mesas...) marks every entrance; coasts are crossed by long bridges.
+- Ancient Civilisations and Cosmic Realm are drawn beyond the last world as future land without lessons.
+- Zoom out to see the whole land with region names; tap a region to go down to it. The region name in the bar opens "Your journey", a list that travels there.
+- Regions are drawn the first time they come into view.
+- Back: challenge -> map -> exit question -> menu. The shop returns to the exact same view.
+- Service worker cache flashcards-v11.

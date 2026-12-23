@@ -3440,7 +3440,7 @@
       .ch-map-bar > * { pointer-events: auto; }
       .ch-map-bar button, .ch-map-zoom button { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 14px; border: 2px solid var(--card-border); background: var(--card-bg); color: var(--ink, inherit); font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); white-space: nowrap; }
       .ch-map-bar button:focus-visible, .ch-map-zoom button:focus-visible, .ch-panel-x:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
-      #ch-map-title { flex: 1; min-width: 0; text-align: center; font-size: 0.95rem; color: #1f2a33; text-shadow: 0 0 4px #fff, 0 0 4px #fff, 0 0 8px #fff; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; pointer-events: none; }
+      #ch-map-title { flex: 0 1 auto; margin: 0 auto; min-width: 0; padding: 4px 10px; font-size: 0.85rem; line-height: 1.15; white-space: normal; }
       .ch-map-zoom { position: absolute; right: calc(10px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); display: grid; gap: 6px; opacity: 0.92; }
       .ch-map-zoom button { padding: 0; font-size: 1.25rem; }
       .ch-sheet { position: absolute; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); max-height: calc(100% - 90px); overflow: auto; padding: 14px 16px; text-align: left; border-radius: 20px; border: 2px solid var(--card-border); background: var(--card-bg); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); animation: ch-panel-in 0.22s ease-out; }
@@ -3460,7 +3460,8 @@
       .ch-sheet .ch-go { width: 100%; margin-top: 8px; min-height: 50px; }
       .ch-needs { margin: 6px 0; padding-left: 20px; }
       .ch-enc { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
-      .ch-enc button { width: 100%; text-align: left; }
+      .ch-enc button { width: 100%; min-height: 46px; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }
+      .ch-enc em { font-style: normal; font-weight: 600; white-space: nowrap; opacity: 0.8; }
       .ch-badge { display: inline-block; font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--card-border); }
       .ch-badge.is-available { background: #2f5fc4; border-color: #2f5fc4; color: #fff; }
       .ch-badge.is-complete { background: #2c7a43; border-color: #2c7a43; color: #fff; }
@@ -3481,7 +3482,7 @@
       .ch-lane.is-open { stroke: #fff; opacity: 1; }
       .ch-sign-n { font-size: 13px; font-weight: 700; fill: #7a5a2c; }
       .ch-sign-t { font-size: 20px; font-weight: 800; fill: #4c3614; }
-      .ch-node, .ch-boss, .ch-gate, .ch-portal, .ch-building { cursor: pointer; outline: none; }
+      .ch-node, .ch-boss, .ch-gate, .ch-gateway { cursor: pointer; outline: none; }
       .ch-node-hit { fill: transparent; }
       .ch-node-dot { fill: hsl(var(--h) 62% 45%); stroke: #fff; stroke-width: 6; }
       .ch-node.is-locked .ch-node-dot { fill: #8b929a; stroke: #e4e6e8; }
@@ -3493,12 +3494,12 @@
       .ch-node-label { font-size: 20px; font-weight: 700; fill: #1f2a33; paint-order: stroke; stroke: rgba(255, 255, 255, 0.9); stroke-width: 6px; stroke-linejoin: round; pointer-events: none; }
       .ch-ring { fill: none; stroke: #ffd23f; stroke-width: 7; stroke-linecap: round; }
       .ch-irr-mark { font-size: 17px; font-weight: 900; fill: #3a2c00; }
-      .ch-node-pulse, .ch-portal-pulse { fill: none; stroke: #fff; stroke-width: 6; opacity: 0; transform-box: fill-box; transform-origin: center; }
-      .ch-node.is-next .ch-node-pulse, .ch-portal.is-next .ch-portal-pulse { animation: ch-pulse 2s ease-out infinite; }
+      .ch-node-pulse { fill: none; stroke: #fff; stroke-width: 6; opacity: 0; transform-box: fill-box; transform-origin: center; }
+      .is-next .ch-node-pulse { animation: ch-pulse 2s ease-out infinite; }
       @keyframes ch-pulse { 0% { opacity: 0.95; transform: scale(0.95); } 100% { opacity: 0; transform: scale(1.5); } }
       .ch-here path { fill: #1f3f9c; stroke: #fff; stroke-width: 3; }
       .ch-here text { font-size: 20px; font-weight: 800; fill: #fff; }
-      .ch-node.is-selected .ch-node-dot, .ch-boss.is-selected .ch-boss-dot, .ch-portal.is-selected .ch-portal-dot, .ch-building.is-selected circle, .ch-node:focus-visible .ch-node-dot, .ch-boss:focus-visible .ch-boss-dot, .ch-portal:focus-visible .ch-portal-dot, .ch-building:focus-visible circle { stroke: #1f3f9c; stroke-width: 10; stroke-dasharray: none; }
+      .ch-node.is-selected .ch-node-dot, .ch-boss.is-selected .ch-boss-dot, .ch-node:focus-visible .ch-node-dot, .ch-boss:focus-visible .ch-boss-dot { stroke: #1f3f9c; stroke-width: 10; stroke-dasharray: none; }
       .ch-gate.is-selected > path:first-child, .ch-gate:focus-visible > path:first-child { stroke: #1f3f9c; stroke-width: 7; }
       .ch-gate-icon { font-size: 26px; }
       .ch-boss-dot { fill: #fff4e0; stroke: #8b929a; stroke-width: 7; }
@@ -3508,19 +3509,20 @@
       .ch-flag { font-size: 28px; }
       .ch-roamer-bob { animation: ch-bob 3.2s ease-in-out infinite; }
       @keyframes ch-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-      .ch-hub-name { font-size: 28px; font-weight: 800; fill: #4c3614; }
-      .ch-hub-sub { font-size: 18px; font-weight: 600; fill: #5a4310; }
-      .ch-building circle { fill: #fffaf0; stroke: #a9743f; stroke-width: 5; }
-      .ch-building-icon { font-size: 40px; }
-      .ch-building-label { font-size: 20px; font-weight: 700; fill: #4c3614; }
-      .ch-portal-dot { fill: hsl(var(--h) 55% 58%); stroke: #fff; stroke-width: 6; }
-      .ch-portal.is-locked .ch-portal-dot { fill: #8b929a; stroke: #e4e6e8; }
-      .ch-portal.is-complete .ch-portal-dot { stroke: #d79a00; stroke-width: 9; }
-      .ch-portal-icon { font-size: 52px; }
-      .ch-portal-name, .ch-portal-sub { font-size: 23px; font-weight: 800; fill: #1f2a33; paint-order: stroke; stroke: rgba(255, 255, 255, 0.92); stroke-width: 6px; stroke-linejoin: round; }
+      .ch-gateway { cursor: pointer; outline: none; }
+      .ch-gateway-icon { font-size: 34px; }
+      .ch-gateway.is-selected circle, .ch-gateway:focus-visible circle { stroke: #1f3f9c; stroke-width: 11; }
+      /* zoomed out: names of lands instead of names of lessons */
+      .ch-region-name { display: none; pointer-events: none; }
+      .is-far .ch-region-name { display: block; }
+      .ch-region-scale { transform: scale(var(--inv, 1)); }
+      .ch-region-name text { font-size: 17px; font-weight: 800; fill: #1f2a33; paint-order: stroke; stroke: rgba(255, 255, 255, 0.95); stroke-width: 5px; stroke-linejoin: round; }
+      .ch-region-name .ch-region-sub { font-size: 13px; }
+      .is-far .ch-node-label, .is-far .ch-arrow, .is-far .ch-here, .is-far .ch-sign text { display: none; }
+      .is-tiny .ch-small, .is-tiny .ch-node, .is-tiny .ch-lane, .is-tiny .ch-gate, .is-tiny .ch-sign { display: none; }
       @media (prefers-reduced-motion: reduce) {
         .ch-sheet, .ch-roamer-bob { animation: none; }
-        .ch-node.is-next .ch-node-pulse, .ch-portal.is-next .ch-portal-pulse { animation: none; opacity: 0.8; }
+        .is-next .ch-node-pulse { animation: none; opacity: 0.8; }
       }
 
     </style>
@@ -3653,7 +3655,7 @@
             <svg id="ch-map-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Adventure map"><g id="ch-map-world"></g></svg>
             <div class="ch-map-ui ch-map-bar">
               <button type="button" id="ch-map-back" data-no-i18n></button>
-              <strong id="ch-map-title" data-no-i18n></strong>
+              <button type="button" id="ch-map-title" data-no-i18n></button>
               <button type="button" id="ch-map-enc" data-no-i18n></button>
               <button type="button" id="ch-map-shop" data-no-i18n></button>
             </div>
@@ -9832,10 +9834,9 @@
         // Customise verbs goes back to whichever menu opened it (Options, or
         // the verbs menu's Customise card).
         if (!el.stepCustomise.hidden) showSetupStep(state.customiseFrom || el.stepOptions);
-        // Adventure: world -> hub -> "are you sure?" -> Challenge menu. The shop returns to where it was opened.
-        else if (!el.stepChMap.hidden && chScene.name === 'world') chShowMap(chScene.world);
+        // Adventure: map -> "are you sure?" -> menu. The shop returns to where it was opened.
         else if (!el.stepChMap.hidden) chAskExit();
-        else if (!el.stepChShop.hidden && chShopFromMap) chOpenScene(chScene.name, chScene.world);
+        else if (!el.stepChShop.hidden && chShopFromMap) chOpenMap(null, true);
         else if (!el.stepChPath.hidden || !el.stepChShop.hidden) chLeaveAdventure();
         else if (!el.stepCategory.hidden || !el.stepChallenge.hidden || !el.stepLearn.hidden)
           showSetupStep(el.stepHome);
@@ -13030,13 +13031,8 @@
         needXp: [(t, n) => `${n} ${t} XP (you can't buy this).`, (t, n) => `${n} XP de ${t} (no se puede comprar).`],
         rewardsLine: [(xp, c) => `Rewards: up to ${xp} XP and ${c} coins`, (xp, c) => `Recompensas: hasta ${xp} XP y ${c} monedas`],
         questionsLine: [(n) => `${n} questions`, (n) => `${n} preguntas`],
-        hubTitle: ['Hub World', 'Mundo central'],
-        shopName: ['Shop', 'Tienda'],
-        profileName: ['Profile', 'Perfil'],
-        hubProgress: [(a, b) => `${a} / ${b} worlds complete`, (a, b) => `${a} / ${b} mundos completados`],
         worldCompleteShort: ['World complete', 'Mundo completado'],
         worldComplete: [(n) => `World complete: ${n}!`, (n) => `¡Mundo completado: ${n}!`],
-        toStart: ['Back to the start of this world', 'Volver al inicio de este mundo'],
         areaLabel: [(n) => `Area ${n}`, (n) => `Zona ${n}`],
         requiredWord: ['required', 'obligatorios'],
         optionalWord: ['optional', 'opcionales'],
@@ -13044,7 +13040,6 @@
         optionalRoute: ['Optional side challenge', 'Desafío opcional'],
         miniBoss: ['Checkpoint boss', 'Jefe de control'],
         worldBoss: ['World boss', 'Jefe del mundo'],
-        enterWorld: ['Enter world', 'Entrar al mundo'],
         worldGroups: [(a, b) => `Verb groups ${a} to ${b}.`, (a, b) => `Grupos de verbos ${a} a ${b}.`],
         worldProgress: [(a, b, c, d) => `Required lessons: ${a} / ${b}. Optional: ${c} / ${d}.`, (a, b, c, d) => `Lecciones obligatorias: ${a} / ${b}. Opcionales: ${c} / ${d}.`],
         keyEarned: ['Key earned', 'Llave ganada'],
@@ -13060,7 +13055,6 @@
         startHere: ['Start here', 'Empieza aquí'],
         hubName: ['Starting Kingdom', 'Reino inicial'],
         hubTip: ['Finish Infinitive 1 + Present 1 for the Foundation Key', 'Completa Infinitivo 1 + Presente 1 para la Llave Fundamental'],
-        toHub: ['Back to the starting kingdom', 'Volver al reino inicial'],
         toActive: ['Go to my current lesson', 'Ir a mi lección actual'],
         regionalBoss: ['Regional boss', 'Jefe regional'],
         crossBoss: ['Roaming boss', 'Jefe errante'],
@@ -13102,7 +13096,11 @@
         exitTitle: ['Are you sure you want to exit Adventure Mode?', '¿Seguro que quieres salir del modo Aventura?'],
         exitStay: ['Continue Adventure', 'Seguir la aventura'],
         exitLeave: ['Exit Adventure', 'Salir de la aventura'],
-        backToHub: ['Hub', 'Plaza'],
+        journey: ['Your journey', 'Tu viaje'],
+        wayTo: [(n) => `Way into ${n}`, (n) => `Entrada a ${n}`],
+        travelOn: ['Go there', 'Ir allí'],
+        plannedLand: ['Future land', 'Tierra futura'],
+        plannedWhy: ['This part of the world is still being built. New lessons will appear here later.', 'Esta parte del mundo aún está en construcción. Más adelante habrá lecciones nuevas aquí.'],
         exitWord: ['Exit', 'Salir'],
         // shop / profile
         shopTitle: ['Shop & profile', 'Tienda y perfil'],
@@ -13504,7 +13502,7 @@
         chState.session = null;
         showScreen('setup');
         if (rt === 'map') {
-          chOpenScene(chScene.name, chScene.world, chState.meta.lesson || chState.meta.bossId);
+          chOpenMap(chState.meta.lesson || chState.meta.bossId);
         } else {
           renderChPath();
           showSetupStep(el.stepChPath);
@@ -14813,14 +14811,16 @@
       // ---- Adventure worlds: settings and drawing. Nothing here decides what is open or finished. ----
       // props: [symbol, how often]; big: large landmarks; river: colour of the river that crosses the land.
       const CH_THEMES = {
-        medieval: { en: 'Medieval Kingdom', es: 'Reino medieval', emoji: '\uD83C\uDFF0', hue: 120, ground: '#a9d18e', patch: '#95c47a', path: '#ead9ae', edge: '#a98d58', river: '#7cc0e0', props: [['tree', 5], ['pine', 4], ['bush', 3], ['house', 2], ['rock', 1]], big: ['mountain', 'castle', 'tower'], mini: '\uD83D\uDDE1\uFE0F', final: '\uD83D\uDC32', areas: [['The Village Green', 'La aldea'], ['The Royal Forest', 'El bosque real'], ['Dragon Keep', 'Fortaleza del dragón']] },
-        pirate: { en: 'Pirate Archipelago', es: 'Archipiélago pirata', emoji: '\uD83C\uDFF4\u200D\u2620\uFE0F', hue: 190, ground: '#ecd9a0', patch: '#b9d48b', path: '#fff3cf', edge: '#b08a4a', river: '#5fc3d6', props: [['palm', 6], ['bush', 3], ['rock', 2], ['barrel', 2], ['hut', 2]], big: ['ship', 'tower', 'mountain'], mini: '\uD83E\uDD9C', final: '\uD83D\uDC19', areas: [['The Harbour', 'El puerto'], ['Treasure Cove', 'Cala del tesoro'], ['The Cursed Fortress', 'La fortaleza maldita']] },
-        prehistoric: { en: 'Prehistoric Wilderness', es: 'Naturaleza prehistórica', emoji: '\uD83E\uDD96', hue: 85, ground: '#b4c77c', patch: '#9ab562', path: '#e4d1a2', edge: '#8d7443', river: '#e8743b', props: [['fern', 6], ['palm', 3], ['rock', 3], ['bone', 2], ['bush', 2]], big: ['volcano', 'mountain'], mini: '\uD83E\uDDA3', final: '\uD83E\uDD96', areas: [['Fern Valley', 'Valle de helechos'], ['Volcano Ridge', 'Cresta del volcán'], ['Mammoth Plains', 'Llanuras de mamuts']] },
-        steampunk: { en: 'Steampunk Empire', es: 'Imperio steampunk', emoji: '\u2699\uFE0F', hue: 28, ground: '#d2bd98', patch: '#bfa67c', path: '#f0e2c4', edge: '#7a5a34', river: '#8fa9a4', props: [['gear', 4], ['factory', 3], ['house', 3], ['rock', 2], ['barrel', 2]], big: ['factory', 'airship', 'tower'], mini: '\uD83D\uDE82', final: '\uD83E\uDD16', areas: [['Gear Town', 'Ciudad engranaje'], ['Airship Docks', 'Muelles de dirigibles'], ['Clockwork Citadel', 'Ciudadela mecánica']] },
-        scifi: { en: 'Sci-Fi Frontier', es: 'Frontera espacial', emoji: '\uD83D\uDE80', hue: 265, ground: '#a99bd0', patch: '#9484c2', path: '#e2dcff', edge: '#5d4f95', river: '#63e0c8', props: [['crystal', 5], ['crater', 4], ['dome', 3], ['rock', 3], ['antenna', 2]], big: ['dome', 'rocket', 'mountain'], mini: '\uD83D\uDEF0\uFE0F', final: '\uD83D\uDC7D', areas: [['Landing Site', 'Zona de aterrizaje'], ['Crystal Plain', 'Llanura de cristal'], ['Star Station', 'Estación estelar']] },
-        forest: { en: 'Enchanted Forest', es: 'Bosque encantado', emoji: '\uD83E\uDDDA', hue: 150, ground: '#86bf95', patch: '#6fab80', path: '#efe3bd', edge: '#7c6a45', river: '#86d3e6', props: [['tree', 5], ['pine', 5], ['mushroom', 4], ['fern', 3], ['bush', 2]], big: ['bigtree', 'mountain'], mini: '\uD83E\uDD89', final: '\uD83E\uDD84', areas: [['Mushroom Glade', 'Claro de setas'], ['Fairy Hollow', 'Valle de las hadas'], ['The Elder Tree', 'El árbol anciano']] },
-        desert: { en: 'Desert Kingdom', es: 'Reino del desierto', emoji: '\uD83C\uDFDC\uFE0F', hue: 42, ground: '#edcf93', patch: '#e2bd77', path: '#fff0c9', edge: '#b5853f', river: '#66bfc9', props: [['cactus', 5], ['dune', 4], ['rock', 3], ['palm', 2], ['tent', 2]], big: ['pyramid', 'ruin'], mini: '\uD83E\uDD82', final: '\uD83D\uDC0D', areas: [['The Oasis', 'El oasis'], ['Sand Bazaar', 'Bazar de arena'], ['Sun Pyramid', 'Pirámide del sol']] },
-        sea: { en: 'Underwater World', es: 'Mundo submarino', emoji: '\uD83D\uDC20', hue: 200, ground: '#76b7cb', patch: '#62a5bd', path: '#f3e6bf', edge: '#3f7189', river: '#2f6f9c', props: [['coral', 6], ['weed', 5], ['rock', 3], ['shell', 3]], big: ['ruin', 'ship'], mini: '\uD83E\uDD80', final: '\uD83E\uDD88', areas: [['Coral Gardens', 'Jardines de coral'], ['Kelp Forest', 'Bosque de algas'], ['Sunken Palace', 'Palacio hundido']] },
+        medieval: { en: 'Medieval Kingdom', es: 'Reino medieval', emoji: '\uD83C\uDFF0', hue: 120, ground: '#a9d18e', patch: '#95c47a', path: '#ead9ae', edge: '#a98d58', river: '#7cc0e0', arch: ['#c5c2ba', '#5b78b5'], flank: ['tower', 'tower'], props: [['tree', 5], ['pine', 4], ['bush', 3], ['house', 2], ['rock', 1]], big: ['mountain', 'castle', 'tower'], mini: '\uD83D\uDDE1\uFE0F', final: '\uD83D\uDC32', areas: [['The Village Green', 'La aldea'], ['The Royal Forest', 'El bosque real'], ['Dragon Keep', 'Fortaleza del dragón']] },
+        pirate: { en: 'Pirate Archipelago', es: 'Archipiélago pirata', emoji: '\uD83C\uDFF4\u200D\u2620\uFE0F', hue: 190, ground: '#ecd9a0', patch: '#b9d48b', path: '#fff3cf', edge: '#b08a4a', river: '#5fc3d6', arch: ['#a9743f', '#6d4a26'], flank: ['lighthouse', 'ship', 'palm', 'palm', 'mountain', 'mountain'], coast: '#4fb6cf', props: [['palm', 6], ['bush', 3], ['rock', 2], ['barrel', 2], ['hut', 2]], big: ['ship', 'tower', 'mountain'], mini: '\uD83E\uDD9C', final: '\uD83D\uDC19', areas: [['The Harbour', 'El puerto'], ['Treasure Cove', 'Cala del tesoro'], ['The Cursed Fortress', 'La fortaleza maldita']] },
+        prehistoric: { en: 'Prehistoric Wilderness', es: 'Naturaleza prehistórica', emoji: '\uD83E\uDD96', hue: 85, ground: '#b4c77c', patch: '#9ab562', path: '#e4d1a2', edge: '#8d7443', river: '#e8743b', arch: ['#ece3cd', '#9c8a62'], flank: ['bigtree', 'bigtree', 'volcano', 'volcano', 'fern', 'fern'], props: [['fern', 6], ['palm', 3], ['rock', 3], ['bone', 2], ['bush', 2]], big: ['volcano', 'mountain'], mini: '\uD83E\uDDA3', final: '\uD83E\uDD96', areas: [['Fern Valley', 'Valle de helechos'], ['Volcano Ridge', 'Cresta del volcán'], ['Mammoth Plains', 'Llanuras de mamuts']] },
+        steampunk: { en: 'Steampunk Empire', es: 'Imperio steampunk', emoji: '\u2699\uFE0F', hue: 28, ground: '#d2bd98', patch: '#bfa67c', path: '#f0e2c4', edge: '#7a5a34', river: '#8fa9a4', arch: ['#b27a35', '#5e3a22'], flank: ['mountain', 'mountain', 'factory', 'airship'], props: [['gear', 4], ['factory', 3], ['house', 3], ['rock', 2], ['barrel', 2]], big: ['factory', 'airship', 'tower'], mini: '\uD83D\uDE82', final: '\uD83E\uDD16', areas: [['Gear Town', 'Ciudad engranaje'], ['Airship Docks', 'Muelles de dirigibles'], ['Clockwork Citadel', 'Ciudadela mecánica']] },
+        scifi: { en: 'Sci-Fi Frontier', es: 'Frontera espacial', emoji: '\uD83D\uDE80', hue: 265, ground: '#a99bd0', patch: '#9484c2', path: '#e2dcff', edge: '#5d4f95', river: '#63e0c8', arch: ['#dfe6f5', '#5d4f95'], flank: ['mesa', 'mesa', 'rocket', 'dome'], props: [['crystal', 5], ['crater', 4], ['dome', 3], ['rock', 3], ['antenna', 2]], big: ['dome', 'rocket', 'mountain'], mini: '\uD83D\uDEF0\uFE0F', final: '\uD83D\uDC7D', areas: [['Landing Site', 'Zona de aterrizaje'], ['Crystal Plain', 'Llanura de cristal'], ['Star Station', 'Estación estelar']] },
+        forest: { en: 'Enchanted Forest', es: 'Bosque encantado', emoji: '\uD83E\uDDDA', hue: 150, ground: '#86bf95', patch: '#6fab80', path: '#efe3bd', edge: '#7c6a45', river: '#86d3e6', arch: ['#7d5230', '#39804e'], flank: ['bigtree', 'bigtree', 'pine', 'pine', 'bigtree', 'bigtree'], props: [['tree', 5], ['pine', 5], ['mushroom', 4], ['fern', 3], ['bush', 2]], big: ['bigtree', 'mountain'], mini: '\uD83E\uDD89', final: '\uD83E\uDD84', areas: [['Mushroom Glade', 'Claro de setas'], ['Fairy Hollow', 'Valle de las hadas'], ['The Elder Tree', 'El árbol anciano']] },
+        desert: { en: 'Desert Kingdom', es: 'Reino del desierto', emoji: '\uD83C\uDFDC\uFE0F', hue: 42, ground: '#edcf93', patch: '#e2bd77', path: '#fff0c9', edge: '#b5853f', river: '#66bfc9', arch: ['#dcb168', '#a8742f'], flank: ['mesa', 'mesa', 'ruin', 'pyramid'], props: [['cactus', 5], ['dune', 4], ['rock', 3], ['palm', 2], ['tent', 2]], big: ['pyramid', 'ruin'], mini: '\uD83E\uDD82', final: '\uD83D\uDC0D', areas: [['The Oasis', 'El oasis'], ['Sand Bazaar', 'Bazar de arena'], ['Sun Pyramid', 'Pirámide del sol']] },
+        ancient: { en: 'Ancient Civilisations', es: 'Civilizaciones antiguas', emoji: '\uD83C\uDFDB\uFE0F', hue: 18, ground: '#c9cf9c', patch: '#b5bd84', path: '#f2ead2', edge: '#8f8460', river: '#7cc0e0', arch: ['#e2dccd', '#b0a588'], flank: ['ruin', 'ruin', 'pyramid', 'mountain'], props: [['ruin', 3], ['pine', 3], ['rock', 3], ['bush', 3], ['tree', 2]], big: ['pyramid', 'ruin', 'mountain'] },
+        cosmic: { en: 'Cosmic Realm', es: 'Reino cósmico', emoji: '\uD83C\uDF0C', hue: 290, ground: '#4b4585', patch: '#5a5399', path: '#d9d4ff', edge: '#2d2960', river: '#8c7bff', arch: ['#8c7bff', '#ffd23f'], flank: ['planet', 'planet', 'crystal', 'crystal'], props: [['crystal', 4], ['crater', 4], ['star', 6]], big: ['planet', 'rocket'] },
+        sea: { en: 'Underwater World', es: 'Mundo submarino', emoji: '\uD83D\uDC20', hue: 200, ground: '#76b7cb', patch: '#62a5bd', path: '#f3e6bf', edge: '#3f7189', river: '#2f6f9c', arch: ['#ef9aa3', '#2f6f9c'], flank: ['lighthouse', 'ship', 'coral', 'coral', 'dune', 'dune'], coast: '#4b9cc0', props: [['coral', 6], ['weed', 5], ['rock', 3], ['shell', 3]], big: ['ruin', 'ship'], mini: '\uD83E\uDD80', final: '\uD83E\uDD88', areas: [['Coral Gardens', 'Jardines de coral'], ['Kelp Forest', 'Bosque de algas'], ['Sunken Palace', 'Palacio hundido']] },
       };
       // Drawn once, reused with <use>. Every symbol stands on (0,0).
       const CH_SYMBOLS = {
@@ -14854,6 +14854,10 @@
         dune: '<path d="M-60 0C-36-6-22-26 2-26C28-26 34-4 64 0Z" fill="#dcb168"/><path d="M2-26C28-26 34-4 64 0H22C16-10 12-20 2-26Z" fill="#cfa056"/>',
         pyramid: '<path d="M-104 0L0-124L110 0Z" fill="#e3b862"/><path d="M0-124L110 0H26Z" fill="#c99b48"/><path d="M-78-31H92M-52-62H60M-26-93H32" stroke="#b88a3b" stroke-width="2"/>',
         ruin: '<rect x="-64" y="-8" width="128" height="9" fill="#cfc8b8"/><rect x="-54" y="-70" width="16" height="62" fill="#e2dccd"/><rect x="-20" y="-70" width="16" height="62" fill="#e2dccd"/><rect x="14" y="-42" width="16" height="34" fill="#d5cebd"/><rect x="42" y="-56" width="14" height="48" fill="#d5cebd"/><rect x="-62" y="-82" width="66" height="13" fill="#cfc8b8"/>',
+        mesa: '<ellipse cx="4" cy="0" rx="112" ry="13" fill="#0002"/><path d="M-104 0L-82-70H-66L-58-112H44L54-66H74L100 0Z" fill="#c9824c"/><path d="M44-112L54-66H74L100 0H40L22-112Z" fill="#ad6b3a"/><path d="M-90-44H88M-62-92H48" stroke="#9c5d31" stroke-width="5"/>',
+        lighthouse: '<ellipse cx="4" cy="0" rx="42" ry="9" fill="#0002"/><path d="M-24 0L-15-112H15L24 0Z" fill="#fff"/><path d="M-22-26L-20-50H20L22-26ZM-18-74L-16-98H16L18-74Z" fill="#d9534f"/><rect x="-20" y="-118" width="40" height="8" fill="#54606b"/><rect x="-12" y="-138" width="24" height="20" fill="#ffe48a"/><path d="M-17-138L0-156L17-138Z" fill="#d9534f"/>',
+        planet: '<circle cx="0" cy="-70" r="46" fill="#ff9d7a"/><path d="M-46-70A46 46 0 0 0 46-70Z" fill="#e57f66"/><ellipse cx="0" cy="-70" rx="82" ry="17" fill="none" stroke="#ffe0a3" stroke-width="9" transform="rotate(-14 0 -70)"/><path d="M-45-76A46 46 0 0 1 45-76Z" fill="#ff9d7a"/>',
+        star: '<path d="M0-30L4-14L20-10L4-6L0 10L-4-6L-20-10L-4-14Z" fill="#fff3b0"/>',
         coral: '<path d="M0 0V-26M0-14L-16-34M0-20L16-40M-16-34V-46M16-40V-52M0-26L-4-48" stroke="#ef7f8c" stroke-width="8" stroke-linecap="round" fill="none"/>',
         weed: '<path d="M-10 0C-20-18 0-28-10-48M2 0C12-22-8-36 4-64M14 0C22-14 8-24 16-40" stroke="#2f8f6b" stroke-width="7" stroke-linecap="round" fill="none"/>',
         shell: '<path d="M0 0L-22-14A22 20 0 0 1 22-14Z" fill="#ffd3b8"/><path d="M0 0L-10-31M0 0V-34M0 0L10-31" stroke="#e8a27f" stroke-width="3"/>',
@@ -14896,119 +14900,188 @@
         return chCurve(loop).slice(1, n + 1).map((s, i) => (i ? chSeg(s).replace(/^M[^C]*/, '') : chSeg(s))).join('') + 'Z';
       }
 
-      // ---- Where everything stands in a world. Worked out from the lesson list, never typed in. ----
-      // The journey starts at the bottom and climbs; side lessons sit off the road and lead back to it.
-      const CH_MAP = { width: 1000, step: 200, swing: 235, margin: 1100 };
-      const chLayoutCache = {};
-      function chWorldLayout(w) {
-        if (chLayoutCache[w.id]) return chLayoutCache[w.id];
-        const stops = [];
-        w.route.forEach((id) => {
-          stops.push({ type: 'lesson', id });
-          if (id === w.checkpointAfter) stops.push({ type: 'boss', id: `cp3:${w.id}` });
-        });
-        stops.push({ type: 'boss', id: `wb3:${w.id}` });
-        // a key gate needs a longer stretch of road
-        const seen = new Set();
-        let y = 0;
-        const phase = chRnd(w.id, 1) * 2;
-        stops.forEach((s, i) => {
-          const wave = Math.sin(i * 0.82 + phase) + 0.35 * Math.sin(i * 1.9 + phase * 2);
-          s.x = 500 + (CH_MAP.swing * wave) / 1.2;
-          const keys = s.type === 'lesson' ? [...new Set(chLesson(s.id).tenses.flatMap((t) => CH_PROG.tenses[t].keys))].filter((k) => !seen.has(k)) : [];
-          keys.forEach((k) => seen.add(k));
-          if (i) y -= CH_MAP.step + (keys.length ? 80 : 0);
-          s.gate = i ? keys[keys.length - 1] : null;
-          s.y = y;
-        });
-        const end = stops[stops.length - 1];
-        end.x = 500;
-        end.y -= 70;
-        const at = {};
-        stops.forEach((s) => (at[s.id] = s));
-        const segs = chCurve(stops);
-        const sides = w.side.map((id) => {
-          const i = stops.findIndex((s) => s.id === chLesson(id).after);
-          const a = stops[i], b = stops[i + 1], c = stops[i + 2] || b;
-          const y = (a.y + b.y) / 2 - 20;
-          // whichever side of the road has more room
-          const spots = [120, 200, 800, 880].map((x) => ({ x, y, room: Math.min(...stops.map((s) => Math.hypot(s.x - x, (s.y - y) * 1.1)), 400) }));
-          const best = spots.sort((p, q) => q.room - p.room)[0];
-          return (at[id] = { type: 'lesson', id, x: best.x, y: best.y, optional: true, from: a, to: b === end ? b : c === end ? b : c });
-        });
-        const all = stops.concat(sides);
-        // three areas, each with a signpost where it begins
-        const n = w.route.length;
-        const areas = [0, 1, 2].map((k) => {
-          const id = w.route[Math.floor((n * k) / 3)];
-          const p = at[id];
-          const y = p.y + (k ? 84 : 118);
-          const spots = [190, 330, 670, 810].map((x) => ({ x, y, room: Math.min(...all.map((s) => Math.hypot((s.x - x) * 0.62, s.y + 16 - y))) }));
-          return Object.assign(spots.sort((a, b) => b.room - a.room)[0], { n: k + 1, name: { en: w.theme.areas[k][0], es: w.theme.areas[k][1] } });
-        });
-        // a river crosses where nothing else stands
-        const rivers = [];
-        const hasGate = (i) => !!stops[i + 1].gate;
-        [0.34, 0.72].forEach((f) => {
-          let bestI = -1, bestD = 1e9;
-          for (let i = 1; i < segs.length - 1; i++) {
-            const m = chAt(segs[i], 0.5);
-            if (hasGate(i)) continue;
-            const room = Math.min(...sides.concat(areas).map((s) => Math.abs(s.y - m.y)));
-            const d = Math.abs(i / segs.length - f) + (room < 105 ? 1 : 0);
-            if (d < bestD) (bestD = d), (bestI = i);
-          }
-          if (bestD < 0.3 && !rivers.some((r) => Math.abs(r.i - bestI) < 3)) rivers.push({ i: bestI, p: chAt(segs[bestI], 0.5), a: chAt(segs[bestI], 0.42), b: chAt(segs[bestI], 0.58) });
-        });
-        const L = { stops, segs, sides, areas, rivers, at, top: end.y - 420, bottom: 420 };
-        L.props = chScatter(w, L);
-        return (chLayoutCache[w.id] = L);
-      }
+      // ---- One continuous map. Every world is a region on the same coordinate system. ----
+      // Positions are worked out from the lesson list; nothing here decides what is open or finished.
+      // The journey starts at the bottom (y = 0) and climbs, so y gets smaller on the way.
+      const CH_MAP = { step: 200, swing: 235, reach: 1100, pass: 450, planned: 1500, far: 0.34, tiny: 0.13 };
+      // Land that is planned but has no lessons yet. It stands beyond the last world.
+      const CH_PLANNED = ['ancient', 'cosmic'];
       const chRiverY = (r, x) => r.p.y + Math.sin((x - r.p.x) / 170) * 34;
+      let chAtlasCache = null;
+      function chAtlas() {
+        if (chAtlasCache) return chAtlasCache;
+        const regions = chWorlds().map((w) => ({ id: w.id, w, theme: w.theme })).concat(CH_PLANNED.map((k) => ({ id: k, w: null, theme: CH_THEMES[k] })));
+        const at = {};
+        const chain = []; // every point the main road passes through, bottom to top
+        const seenKeys = new Set();
+        let y = 0;
+        // 1. where the road goes
+        regions.forEach((R, ri) => {
+          R.i = ri;
+          // each region lies a little to the left or right of the one before
+          R.ox = ri ? (ri % 2 ? 1 : -1) * Math.round(150 + chRnd(R.id, 9) * 130) : 0;
+          R.first = chain.length;
+          R.stops = [];
+          if (R.w) {
+            R.w.route.forEach((id) => {
+              R.stops.push({ type: 'lesson', id });
+              if (id === R.w.checkpointAfter) R.stops.push({ type: 'boss', id: `cp3:${R.id}` });
+            });
+            R.stops.push({ type: 'boss', id: `wb3:${R.id}` });
+          } else for (let k = 0; k * 420 < CH_MAP.planned; k++) R.stops.push({ type: 'way' });
+          const phase = chRnd(R.id, 1) * 2;
+          R.stops.forEach((s, i) => {
+            const wave = Math.sin(i * 0.82 + phase) + 0.35 * Math.sin(i * 1.9 + phase * 2);
+            s.x = R.ox + 500 + (CH_MAP.swing * wave) / 1.2;
+            // a key gate stands before the first lesson that needs a key not needed before
+            const keys = s.type === 'lesson' ? [...new Set(chLesson(s.id).tenses.flatMap((t) => CH_PROG.tenses[t].keys))].filter((k) => !seenKeys.has(k)) : [];
+            keys.forEach((k) => seenKeys.add(k));
+            s.gate = i ? keys[keys.length - 1] : null;
+            if (i) y -= (s.type === 'way' ? 420 : CH_MAP.step) + (s.gate ? 80 : 0) + (i === R.stops.length - 1 && R.w ? 70 : 0);
+            s.y = y;
+            if (s.id) at[s.id] = s;
+            chain.push(s);
+          });
+          const end = R.stops[R.stops.length - 1];
+          if (R.w) end.x = R.ox + 500;
+          R.last = chain.length - 1;
+          // the way into the next region, with its gateway in the middle
+          if (ri < regions.length - 1) {
+            y -= CH_MAP.pass;
+            R.exit = { type: 'pass', x: 0, y };
+            chain.push(R.exit);
+            y -= CH_MAP.pass - 40;
+          } else R.exit = null;
+        });
+        regions.forEach((R, i) => {
+          if (R.exit) R.exit.x = (R.ox + regions[i + 1].ox) / 2 + 500;
+          R.entry = i ? regions[i - 1].exit : null;
+          R.y1 = R.entry ? R.entry.y : 1100; // bottom edge
+          R.y0 = R.exit ? R.exit.y : R.stops[R.stops.length - 1].y - 900; // top edge
+        });
+        const curve = chCurve(chain);
+        // 2. what stands beside it
+        regions.forEach((R) => {
+          const { stops, w } = R;
+          R.segs = curve.slice(R.first, R.last);
+          R.inSeg = R.entry ? curve[R.first - 1] : null;
+          R.outSeg = R.exit ? curve[R.last] : null;
+          const end = stops[stops.length - 1];
+          const cols = (list) => list.map((x) => x + R.ox);
+          R.sides = !w ? [] : w.side.map((id) => {
+            const i = stops.findIndex((s) => s.id === chLesson(id).after);
+            const a = stops[i], b = stops[i + 1], c = stops[i + 2] || b;
+            const y = (a.y + b.y) / 2 - 20;
+            // whichever side of the road has more room
+            const spots = cols([120, 200, 800, 880]).map((x) => ({ x, y, room: Math.min(...stops.map((s) => Math.hypot(s.x - x, (s.y - y) * 1.1)), 400) }));
+            const best = spots.sort((p, q) => q.room - p.room)[0];
+            return (at[id] = { type: 'lesson', id, x: best.x, y: best.y, optional: true, from: a, to: b === end ? b : c === end ? b : c });
+          });
+          const all = stops.concat(R.sides);
+          // three areas, each with a signpost where it begins
+          R.areas = (w ? [0, 1, 2] : []).map((k) => {
+            const p = at[w.route[Math.floor((w.route.length * k) / 3)]];
+            const y = p.y + (k ? 84 : 118);
+            const spots = cols([190, 330, 670, 810]).map((x) => ({ x, y, room: Math.min(...all.map((s) => Math.hypot((s.x - x) * 0.62, s.y + 16 - y))) }));
+            return Object.assign(spots.sort((a, b) => b.room - a.room)[0], { n: k + 1, name: { en: w.theme.areas[k][0], es: w.theme.areas[k][1] } });
+          });
+          // rivers cross the road where nothing else stands
+          R.rivers = [];
+          const cross = (seg, t, wide) => ({ wide, p: chAt(seg, t), a: chAt(seg, t - 0.08), b: chAt(seg, t + 0.08) });
+          if (w)
+            [0.34, 0.72].forEach((f) => {
+              let bestI = -1, bestD = 1e9;
+              for (let i = 1; i < R.segs.length - 1; i++) {
+                if (stops[i + 1].gate) continue;
+                const m = chAt(R.segs[i], 0.5);
+                const room = Math.min(...R.sides.concat(R.areas).map((s) => Math.abs(s.y - m.y)));
+                const d = Math.abs(i / R.segs.length - f) + (room < 105 ? 1 : 0);
+                if (d < bestD) (bestD = d), (bestI = i);
+              }
+              if (bestD < 0.3 && !R.rivers.some((r) => Math.abs(r.i - bestI) < 3)) R.rivers.push(Object.assign(cross(R.segs[bestI], 0.5), { i: bestI, colour: R.theme.river }));
+            });
+          // a coast lies in front of the regions that belong to the sea
+          const next = regions[R.i + 1];
+          if (next && next.theme.coast) R.rivers.push(Object.assign(cross(R.outSeg, 0.5, true), { colour: next.theme.coast }));
+        });
+        // 3. scenery, last, because it keeps clear of everything above
+        regions.forEach((R) => (R.props = chScatter(R, regions)));
+        const top = regions[regions.length - 1].y0;
+        return (chAtlasCache = { regions, at, top, x0: Math.min(...regions.map((R) => R.ox)), x1: Math.max(...regions.map((R) => R.ox)) + 1000 });
+      }
+      const chRegion = (id) => chAtlas().regions.find((R) => R.id === id);
+      const chRegionAt = (y) => chAtlas().regions.find((R) => y >= R.y0 && y < R.y1) || (y >= 0 ? chAtlas().regions[0] : chAtlas().regions[chAtlas().regions.length - 1]);
+      // How much of the neighbouring region's scenery is mixed in at height y: 0 inside a region,
+      // rising to a half at the gateway. This is what makes one land turn into the next.
+      const CH_BLEND = 620;
+      function chNeighbour(R, regions, y) {
+        const up = regions[R.i + 1], down = regions[R.i - 1];
+        if (up && y - R.y0 < CH_BLEND) return { to: up, mix: 0.5 * (1 - (y - R.y0) / CH_BLEND) };
+        if (down && R.y1 - y < CH_BLEND) return { to: down, mix: 0.5 * (1 - (R.y1 - y) / CH_BLEND) };
+        return { to: R, mix: 0 };
+      }
       // Scenery on a jittered grid, kept clear of roads, lessons, signs and rivers.
-      function chScatter(w, L) {
-        const road = L.segs.flatMap((s) => [0, 0.2, 0.4, 0.6, 0.8].map((t) => chAt(s, t)));
-        L.sides.forEach((s) => [s.from, s.to].forEach((e) => [0.25, 0.5, 0.75].forEach((t) => road.push({ x: s.x + (e.x - s.x) * t, y: s.y + (e.y - s.y) * t }))));
-        const spots = L.stops.concat(L.sides);
-        const bag = w.theme.props.flatMap(([sym, n]) => Array(n).fill(sym));
+      function chScatter(R, regions) {
+        const segs = R.segs.concat(R.inSeg ? [R.inSeg] : [], R.outSeg ? [R.outSeg] : []);
+        const road = segs.flatMap((s) => [0, 0.17, 0.34, 0.5, 0.67, 0.84, 1].map((t) => chAt(s, t)));
+        if (!R.i) [140, 280, 420, 560, 700].forEach((y) => road.push({ x: 500, y }));
+        R.sides.forEach((s) => [s.from, s.to].forEach((e) => [0.25, 0.5, 0.75].forEach((t) => road.push({ x: s.x + (e.x - s.x) * t, y: s.y + (e.y - s.y) * t }))));
+        const spots = R.stops.filter((s) => s.id).concat(R.sides);
+        const bag = (T) => T.props.flatMap(([sym, n]) => Array(n).fill(sym));
+        const rivers = R.rivers.concat(R.i ? regions[R.i - 1].rivers.filter((r) => r.wide) : []);
+        const gates = [R.entry, R.exit].filter(Boolean);
         const out = [];
+        // tall landmarks on both sides of the gateway form a natural pass into the next region
+        if (R.exit) {
+          const flank = regions[R.i + 1].theme.flank;
+          flank.forEach((sym, k) => {
+            const side = k % 2 ? 1 : -1, row = Math.floor(k / 2);
+            out.push({ sym, big: true, x: R.exit.x + side * (290 + row * 215), y: R.exit.y + 40 + row * 46, k: 1.25 - row * 0.1, flip: false });
+          });
+        }
         const G = 128;
         let i = 0;
-        for (let y = L.top - 500; y < L.bottom + 500; y += G)
-          for (let x = -CH_MAP.margin; x < CH_MAP.width + CH_MAP.margin; x += G) {
+        const rnd = (c) => chRnd(R.id + c, i);
+        for (let y = R.y0; y < R.y1; y += G)
+          for (let x = R.ox - CH_MAP.reach; x < R.ox + 1000 + CH_MAP.reach; x += G) {
             i++;
-            if (chRnd(w.id + 'p', i) > 0.72) continue;
-            const px = x + chRnd(w.id + 'x', i) * G * 0.8, py = y + chRnd(w.id + 'y', i) * G * 0.8;
-            const inner = px > -60 && px < 1060;
-            const big = chRnd(w.id + 'b', i) < (inner ? 0.05 : 0.13);
+            if (rnd('p') > 0.72) continue;
+            const px = x + rnd('x') * G * 0.8, py = y + rnd('y') * G * 0.8;
+            const inner = px > R.ox - 60 && px < R.ox + 1060;
+            const big = rnd('b') < (inner ? 0.05 : 0.13);
             const need = big ? 190 : 78;
             if (road.some((p) => Math.hypot(p.x - px, p.y - py + (big ? 40 : 16)) < need)) continue;
             if (spots.some((p) => Math.abs(p.x - px) < (big ? 190 : 100) && py > p.y - 60 && py < p.y + (big ? 190 : 118))) continue;
-            if (L.areas.some((a) => Math.abs(a.x - px) < (big ? 280 : 215) && py > a.y - 50 && py < a.y + (big ? 170 : 95))) continue;
-            if (L.rivers.some((r) => Math.abs(chRiverY(r, px) - py + 10) < (big ? 90 : 56))) continue;
-            if (big && out.some((o) => o.big && Math.hypot(o.x - px, o.y - py) < 300)) continue;
-            const sym = big ? w.theme.big[Math.floor(chRnd(w.id + 'k', i) * w.theme.big.length)] : bag[Math.floor(chRnd(w.id + 's', i) * bag.length)];
-            out.push({ sym, big, x: px, y: py, k: (big ? 1 : 0.85) + chRnd(w.id + 'z', i) * 0.35, flip: !/house|castle|tower|ship|factory/.test(sym) && chRnd(w.id + 'f', i) < 0.5 });
+            if (R.areas.some((a) => Math.abs(a.x - px) < (big ? 280 : 215) && py > a.y - 50 && py < a.y + (big ? 170 : 95))) continue;
+            if (gates.some((g) => Math.abs(g.x - px) < (big ? 330 : 215) && py > g.y - 190 && py < g.y + (big ? 190 : 100))) continue;
+            if (rivers.some((r) => Math.abs(chRiverY(r, px) - py + 10) < (r.wide ? 118 : 56) + (big ? 34 : 0))) continue;
+            if (out.some((o) => o.big && Math.hypot(o.x - px, o.y - py) < (big ? 300 : 105))) continue;
+            const near = chNeighbour(R, regions, py);
+            const T = rnd('m') < near.mix ? near.to.theme : R.theme;
+            const list = big ? T.big : bag(T);
+            const sym = list[Math.floor(rnd('s') * list.length)];
+            out.push({ sym, big, x: px, y: py, k: (big ? 1 : 0.85) + rnd('z') * 0.35, flip: !/house|castle|tower|ship|factory|lighthouse/.test(sym) && rnd('f') < 0.5 });
           }
         return out.sort((a, b) => a.y - b.y);
       }
 
-      // ---- One pan/zoom view shared by the hub and the worlds ----
-      const chScene = { name: 'hub', world: null };
-      const chWorld = { bounds: { x0: 0, y0: 0, x1: 1000, y1: 1000 }, anim: 0, current: null, spots: {}, before: null };
+      // ---- Camera ----
+      const chWorld = { bounds: { x0: 0, y0: 0, x1: 1000, y1: 1000 }, anim: 0, current: null, currentId: null, spots: {}, before: null, state: null, drawn: {}, here: null };
       const chMapEls = {
         step: document.getElementById('step-ch-map'),
         vp: document.getElementById('ch-map-vp'),
         svg: document.getElementById('ch-map-svg'),
         world: document.getElementById('ch-map-world'),
         sheet: document.getElementById('ch-sheet'),
+        title: document.getElementById('ch-map-title'),
       };
       const chMapView = { k: 1, x: 0, y: 0 };
       const chReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const chRect = () => chMapEls.vp.getBoundingClientRect();
       const chWide = () => chRect().width >= 720;
       let chBands = [];
-      // Keeps the land under the screen, then moves the drawing. Scenery far off screen is not painted.
+      // Keeps the land under the screen, then moves the drawing. Regions are drawn the first time they
+      // come into view, and scenery far off screen is not painted.
       function chApplyView() {
         const r = chRect(), b = chWorld.bounds, v = chMapView;
         const hold = (pos, size, lo, hi) => {
@@ -15017,12 +15090,27 @@
         };
         v.x = hold(v.x, r.width, b.x0, b.x1);
         v.y = hold(v.y, r.height, b.y0, b.y1);
-        chMapEls.world.setAttribute('transform', `translate(${v.x.toFixed(1)} ${v.y.toFixed(1)}) scale(${v.k.toFixed(3)})`);
+        const g = chMapEls.world;
+        g.setAttribute('transform', `translate(${v.x.toFixed(1)} ${v.y.toFixed(1)}) scale(${v.k.toFixed(4)})`);
+        const far = v.k < CH_MAP.far;
+        if (far !== chWorld.far) g.classList.toggle('is-far', (chWorld.far = far));
+        const tiny = v.k < CH_MAP.tiny;
+        if (tiny !== chWorld.tiny) g.classList.toggle('is-tiny', (chWorld.tiny = tiny));
+        if (far) g.style.setProperty('--inv', (1 / v.k).toFixed(3));
         const top = -v.y / v.k, bottom = (r.height - v.y) / v.k;
-        chBands.forEach((g) => {
-          const on = g.y1 > top - 220 && g.y0 < bottom + 220;
-          if (on !== g.on) g.el.style.display = (g.on = on) ? '' : 'none';
+        if (chWorld.state)
+          chAtlas().regions.forEach((R) => {
+            if (!chWorld.drawn[R.id] && R.i <= chWorld.state.shown && R.y1 > top - 300 && R.y0 < bottom + 300) chPaintRegion(R);
+          });
+        chBands.forEach((n) => {
+          const on = n.y1 > top - 220 && n.y0 < bottom + 220;
+          if (on !== n.on) n.el.style.display = (n.on = on) ? '' : 'none';
         });
+        const here = chRegionAt((top + bottom) / 2);
+        if (chWorld.state && here && here.id !== chWorld.here) {
+          chWorld.here = here.id;
+          chMapEls.title.textContent = `${here.theme.emoji} ${chName(here.theme)} \u25BE`;
+        }
       }
       // Moves a world point to a place on screen (ax, ay: 0..1), smoothly unless motion is reduced.
       function chCentreOn(p, k, opt) {
@@ -15035,35 +15123,82 @@
           Object.assign(chMapView, to);
           return chApplyView();
         }
-        const s = Object.assign({}, chMapView), t0 = performance.now();
+        // glide in map units, so a change of zoom does not swing the view sideways
+        const v = chMapView;
+        const mid = (q) => ({ x: (r.width / 2 - q.x) / q.k, y: (r.height / 2 - q.y) / q.k });
+        const s = { k: v.k }, a = mid(v), z = mid(to), t0 = performance.now();
         const step = (now) => {
-          const u = Math.min(1, Math.max(0, (now - t0) / o.ms)), e = 1 - Math.pow(1 - u, 3);
-          ['k', 'x', 'y'].forEach((n) => (chMapView[n] = s[n] + (to[n] - s[n]) * e));
+          const u = Math.min(1, Math.max(0, (now - t0) / o.ms)), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+          v.k = s.k * Math.pow(nk / s.k, e);
+          v.x = r.width / 2 - (a.x + (z.x - a.x) * e) * v.k;
+          v.y = r.height / 2 - (a.y + (z.y - a.y) * e) * v.k;
           chApplyView();
           if (u < 1) chWorld.anim = requestAnimationFrame(step);
         };
         chWorld.anim = requestAnimationFrame(step);
       }
-      const chHomeK = () => {
-        const r = chRect();
-        if (chScene.name === 'hub') return Math.max(0.34, Math.min(1.1, r.width / 700, r.height / 1130));
-        return Math.max(0.62, Math.min(1.05, r.width / 640));
-      };
+      const chHomeK = () => Math.max(0.62, Math.min(1.05, chRect().width / 640));
+      // Zooming out goes far enough to see all the land that has been discovered.
+      const chMinK = () => Math.max(0.018, Math.min(0.3, (chRect().height * 0.94) / (chWorld.bounds.y1 - chWorld.bounds.y0 + 700)));
       function chZoomAt(cx, cy, factor) {
         cancelAnimationFrame(chWorld.anim);
-        const nk = Math.min(2.2, Math.max(0.3, chMapView.k * factor));
+        const nk = Math.min(2.2, Math.max(chMinK(), chMapView.k * factor));
         const f = nk / chMapView.k;
         chMapView.x = cx - (cx - chMapView.x) * f;
         chMapView.y = cy - (cy - chMapView.y) * f;
         chMapView.k = nk;
         chApplyView();
       }
-      const chHere = () => chWorld.current || (chScene.name === 'hub' ? { x: 0, y: 0 } : { x: 500, y: 0 });
-      const chRecentre = (opt) => (chScene.name === 'hub' ? chCentreOn({ x: 0, y: 20 }, chHomeK(), opt) : chCentreOn(chHere(), chHomeK(), Object.assign({ ay: 0.62 }, opt)));
-      // Draws whichever scene is current; call again after progress changes.
+      const chRecentre = (opt) => chCentreOn(chWorld.current, chHomeK(), Object.assign({ ay: 0.62 }, opt));
+      // Longer trips take a little longer, up to two seconds.
+      const chTripMs = (a, b) => Math.min(2000, 500 + Math.hypot(a.x - b.x, a.y - b.y) * 0.9);
+      const chMiddle = () => {
+        const r = chRect(), v = chMapView;
+        return { x: (r.width / 2 - v.x) / v.k, y: (r.height / 2 - v.y) / v.k };
+      };
+      function chGoTo(p, opt) {
+        chCentreOn(p, chHomeK(), Object.assign({ ay: 0.62, ms: chTripMs(chMiddle(), p) }, opt));
+      }
+      // The last region the learner can see at all (as an index).
+      const chShownTo = () => chAtlas().regions.length - 1;
+      // Works out the state of everything once, then draws the land; regions fill in as they are seen.
       function renderChMap() {
-        chScene.name === 'hub' ? chDrawHub() : chDrawWorld();
-        chBands = [...chMapEls.world.querySelectorAll('.ch-band')].map((el) => ({ el, y0: Number(el.dataset.y0), y1: Number(el.dataset.y1), on: true }));
+        const A = chAtlas();
+        const { order, lessons } = chCurriculum();
+        const S = { st: {}, bosses: {}, info: {}, shown: chShownTo() };
+        order.forEach((id) => (S.st[id] = chLessonStatus(id)));
+        chBosses().forEach((b) => (S.bosses[b.id] = b));
+        chWorlds().forEach((w) => (S.info[w.id] = chWorldInfo(w)));
+        // where to go next: an open lesson, or else the boss that is waiting
+        S.next = order.find((id) => !lessons[id].optional && S.st[id].state === 'available') || null;
+        const waiting = Object.values(S.bosses).find((b) => (b.kind === 'mini' || b.kind === 'final') && b.appears && !b.defeated);
+        const lastOpen = chWorlds().filter((w) => S.info[w.id].unlocked).pop();
+        chWorld.currentId = S.next || (waiting ? waiting.id : `wb3:${lastOpen.id}`);
+        S.nextBoss = S.next ? null : waiting ? waiting.id : null;
+        chWorld.state = S;
+        chWorld.spots = Object.assign({}, A.at);
+        chWorld.current = A.at[chWorld.currentId];
+        A.regions.forEach((R) => R.exit && (chWorld.spots['to:' + A.regions[R.i + 1].id] = R.exit));
+        chPlaceBosses(S);
+        const top = chTopOfView(S);
+        chWorld.bounds = { x0: A.x0 + 60, x1: A.x1 - 60, y0: top, y1: 40 };
+        // Land colour runs through the whole journey as one gradient, blending around each gateway.
+        const span = 1200 - A.top;
+        const off = (y) => Math.min(1, Math.max(0, (1200 - y) / span)).toFixed(5);
+        const stops = A.regions.map((R) => `<stop offset="${off(R.y1 - (R.i ? 430 : 0))}" stop-color="${R.theme.ground}"/><stop offset="${off(R.y0 + 430)}" stop-color="${R.theme.ground}"/>`).join('');
+        const syms = Object.keys(CH_SYMBOLS);
+        chMapEls.world.innerHTML =
+          `<defs><linearGradient id="chs-land" gradientUnits="userSpaceOnUse" x1="0" y1="1200" x2="0" y2="${A.top}">${stops}</linearGradient></defs>${chDefs(syms)}` +
+          `<rect x="-40000" y="${A.top - 30000}" width="81000" height="${31200 - A.top + 30000}" fill="url(#chs-land)"/>` +
+          // painted from the top of the map down, so nearer things stand in front
+          A.regions.slice(0, S.shown + 1).reverse().map((R) => `<g data-region="${R.id}"></g>`).join('') +
+          chShores() +
+          chVeil(S) +
+          A.regions.slice(0, S.shown + 1).map((R) => `<g class="ch-region-name" transform="translate(${R.ox + 500} ${((R.stops[0].y + R.stops[R.stops.length - 1].y) / 2).toFixed(0)})"><g class="ch-region-scale"><text y="-4" text-anchor="middle" data-no-i18n>${R.theme.emoji} ${escapeHtml(chName(R.theme))}</text><text class="ch-region-sub" y="16" text-anchor="middle" data-no-i18n>${R.w ? `${S.info[R.id].requiredDone} / ${S.info[R.id].required}` : escapeHtml(chs('plannedLand'))}</text></g></g>`).join('');
+        chBands = [];
+        chWorld.drawn = {};
+        chWorld.here = null;
+        chWorld.far = chWorld.tiny = undefined;
         chClosePanel(true);
         const encN = chBossesAvailable().filter((b) => !b.defeated).length;
         const set = (id, text, label) => {
@@ -15077,32 +15212,46 @@
         set('ch-zoom-in', null, chs('zoomIn'));
         set('ch-zoom-out', null, chs('zoomOut'));
         set('ch-zoom-me', null, chs('toActive'));
-        const hub = chScene.name === 'hub';
-        set('ch-map-back', `\u2190 ${chs(hub ? 'exitWord' : 'backToHub')}`, chs(hub ? 'exitLeave' : 'toHub'));
+        set('ch-map-back', `\u2190 ${chs('exitWord')}`, chs('exitLeave'));
+        chMapEls.title.title = chs('journey');
       }
-      // from: a lesson to start the camera at, before it glides to where the learner should go next.
-      function chOpenScene(name, worldId, from) {
-        chScene.name = name;
-        chScene.world = worldId || null;
+      const chTopOfView = (S) => chAtlas().regions[S.shown].y0 + 200;
+      const chVeil = () => '';
+      // The land ends in mist on both sides, along an uneven edge that follows the journey.
+      let chShoreCache = '';
+      function chShores() {
+        if (chShoreCache) return chShoreCache;
+        const A = chAtlas(), out = [];
+        const mid = (y) => {
+          const R = chRegionAt(y), n = chNeighbour(R, A.regions, y);
+          return 500 + R.ox * (1 - n.mix) + n.to.ox * n.mix;
+        };
+        [[-1, 0], [1, 0], [-1, 1], [1, 1], [-1, 2], [1, 2]].forEach(([side, layer]) => {
+          const pts = [];
+          for (let y = 3000; y > A.top - 3000; y -= 260) {
+            const wob = Math.sin(y / 610 + side) * 170 + Math.sin(y / 233 + layer + side * 2) * 90 + (chRnd('sh' + side, Math.round(y / 260)) - 0.5) * 220;
+            pts.push({ x: mid(y) + side * (1560 + layer * 190 + wob), y });
+          }
+          out.push(`<path d="${chRoad(chCurve(pts))}L${side * 40000} ${A.top - 3000}V30000H${chN(pts[0].x)}Z" fill="#e4ecf1" opacity="${[0.45, 0.6, 1][layer]}"/>`);
+        });
+        return (chShoreCache = `<g class="ch-shores">${out.join('')}<rect x="-40000" y="${A.top - 30000}" width="81000" height="30200" fill="#e4ecf1"/><rect x="-40000" y="2200" width="81000" height="30000" fill="#e4ecf1"/></g>`);
+      }
+      // from: the lesson or boss the learner comes back from; the camera glides on to what is next.
+      // keep: stay exactly where the camera was (coming back from the shop).
+      function chOpenMap(from, keep) {
         renderChMap();
         showSetupStep(el.stepChMap);
-        const start = from && chWorld.spots[from];
-        // a short fade and zoom, so moving between places feels like travelling
         chMapEls.svg.classList.remove('is-arriving');
         void chMapEls.svg.getBoundingClientRect();
         if (!chReduced()) chMapEls.svg.classList.add('is-arriving');
-        if (start && name === 'hub') {
-          chCentreOn(start, chHomeK() * 1.9, { instant: true }); // step out of the gateway into the square
-          chRecentre({ ms: 800 });
-        } else if (start) {
-          chCentreOn(start, chHomeK(), { ay: 0.62, instant: true });
-          if (chWorld.current && chWorld.current !== start) chRecentre({ ms: 900 });
-        } else chRecentre({ instant: true });
+        if (keep) return chApplyView();
+        const start = from && chWorld.spots[from];
+        if (!start) return chRecentre({ instant: true });
+        chCentreOn(start, chHomeK(), { ay: 0.62, instant: true });
+        if (chWorld.current !== start) chGoTo(chWorld.current, { ms: Math.max(900, chTripMs(start, chWorld.current)) });
       }
-      const chShowMap = (fromWorld) => chOpenScene('hub', null, fromWorld);
-      const chShowWorld = (id, from) => chOpenScene('world', id, from);
 
-      // ---- Drawing helpers ----
+      // ---- Drawing ----
       const chBandWrap = (items, y0, y1, size) => {
         const out = [];
         for (let y = y0; y < y1; y += size) {
@@ -15111,7 +15260,6 @@
         }
         return out.join('');
       };
-      const chGround = (colour) => `<rect x="-6000" y="-12000" width="13000" height="18000" fill="${colour}"/>`;
       // Labels wrap onto two lines so neighbours never collide.
       function chLabel(name, y, cls) {
         const words = name.split(' ');
@@ -15125,175 +15273,149 @@
         }
         return lines.map((t, i) => `<text class="${cls || 'ch-node-label'}" y="${y + i * 23}" text-anchor="middle" data-no-i18n>${escapeHtml(t)}</text>`).join('');
       }
-
-      function chDrawWorld() {
-        const w = chWorldById(chScene.world) || chWorlds()[0];
-        chScene.world = w.id;
-        const th = w.theme, L = chWorldLayout(w), info = chWorldInfo(w);
-        const st = {};
-        w.route.concat(w.side).forEach((id) => (st[id] = chLessonStatus(id)));
-        const bosses = {};
-        chBosses().forEach((b) => (bosses[b.id] = b));
-        chWorld.spots = Object.assign({}, L.at);
-        chWorld.bounds = { x0: 60, x1: 940, y0: L.stops[L.stops.length - 1].y - 60, y1: 40 };
-        // where to go next: a waiting checkpoint boss never hides the next lesson
-        const nextId = w.route.find((id) => st[id].state === 'available');
-        const waiting = [info.mini, info.final].find((b) => b && b.appears && !b.defeated);
-        const hereId = nextId || (waiting && waiting.id) || (info.complete ? w.route[0] : w.route.find((id) => st[id].state !== 'complete') || info.final.id);
-        chWorld.current = L.at[hereId];
-        const o = [chDefs(w.theme.props.map((p) => p[0]).concat(w.theme.big)), chGround(th.ground)];
-        // ground patches
+      const chHereFlag = (y) => `<g class="ch-here" transform="translate(0 ${y})"><path d="M-46 -48H46A10 10 0 0 1 56 -38V-22A10 10 0 0 1 46 -12H10L0 0L-10 -12H-46A10 10 0 0 1 -56 -22V-38A10 10 0 0 1 -46 -48Z"/><text y="-23" text-anchor="middle">${escapeHtml(chs('start'))}</text></g>`;
+      // Regional and roaming bosses take free ground: regional near the lesson that called them,
+      // roaming wherever they have wandered to.
+      function chPlaceBosses(S) {
+        const taken = {};
+        Object.values(S.bosses).forEach((b) => {
+          if (!b.appears || (b.kind !== 'regional' && b.kind !== 'roaming')) return;
+          const R = chRegion(b.world);
+          const t = (taken[R.id] = taken[R.id] || R.stops.concat(R.sides, R.areas));
+          const last = R.stops[R.stops.length - 1], cur = chWorld.current;
+          const nearY = b.kind === 'regional' ? chAtlas().at[b.near].y : (cur.y < R.y1 && cur.y >= R.y0 ? cur.y - 60 : (R.stops[0].y + last.y) / 2);
+          const seed = b.kind === 'regional' ? b.id : b.id + b.seed;
+          let best = null;
+          for (let i = 0; i < 40; i++) {
+            const p = { x: R.ox + 90 + chRnd(seed, i) * 820, y: nearY + (chRnd(seed, i + 50) - 0.5) * 520 };
+            const room = Math.min(...t.map((s) => Math.hypot(s.x - p.x, s.y - p.y)));
+            if (p.y < R.stops[0].y && p.y > last.y + 120 && (!best || room > best.room)) best = Object.assign(p, { room });
+          }
+          best = best || { x: R.ox + 120, y: nearY };
+          t.push(best);
+          chWorld.spots[b.id] = best;
+        });
+      }
+      const chRoad = (segs) => segs.map((s, i) => (i ? chSeg(s).replace(/^M[^C]*/, '') : chSeg(s))).join('');
+      function chLessonMark(R, s, S) {
+        const w = R.w, x = S.st[s.id], l = x.l, pr = x.progress, r = 38;
+        const last = l.tenses[l.tenses.length - 1];
+        const hue = last ? CH_PROG.tenses[last].hue : 50;
+        const part = l.kind === 'vocab' && !pr.complete && pr.done > 0 ? pr.done / pr.total : 0;
+        const C = 2 * Math.PI * (r + 7);
+        const state = x.mastered ? 'mastered' : x.state;
+        const icon = l.kind === 'time' ? '\u23F1\uFE0F' : l.kind === 'throwback' ? '\uD83D\uDD01' : l.kind === 'compare' ? '\u2696\uFE0F' : CH_PROG.tenses[last].emoji;
+        const glyph = state === 'mastered' ? '\u2605' : state === 'complete' ? '\u2713' : state === 'locked' ? '\uD83D\uDD12' : icon;
+        const word = chs(state === 'mastered' ? 'stMastered' : state === 'complete' ? 'stComplete' : state === 'locked' ? 'stLocked' : part ? 'stInProgress' : 'stAvailable');
+        const isNext = s.id === S.next;
+        // locked lessons further along the road stay a mystery: no name until the learner gets closer
+        const ahead = w.route.findIndex((id) => S.st[id].state !== 'complete');
+        const at = w.route.indexOf(s.optional ? l.after : s.id);
+        const near = x.state !== 'locked' || at <= ahead + (s.optional ? 3 : 4);
+        return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml((near ? chName(l) + ', ' : '') + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><ellipse cx="0" cy="${r - 2}" rx="${r}" ry="11" fill="#0003"/><circle class="ch-node-pulse" r="${r + 5}"/><circle class="ch-node-hit" r="56"/><circle class="ch-node-dot" r="${r}"/>${part ? `<circle class="ch-ring" r="${r + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}${near ? chLabel(chName(l), r + 28) : ''}${isNext ? chHereFlag(-50) : ''}</g>`;
+      }
+      function chBossMark(b, p, R, S) {
+        const state = b.defeated ? 'is-defeated' : b.appears ? 'is-ready' : 'is-locked';
+        const next = b.id === S.nextBoss;
+        return `<g class="ch-boss ${state}${b.kind === 'final' ? ' is-final' : ''}${next ? ' is-next' : ''}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chBossTitle(b) + ', ' + chs(b.defeated ? 'bossDefeated' : b.appears ? 'bossWaiting' : 'stLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><ellipse cy="${R - 4}" rx="${R}" ry="13" fill="#0003"/><g class="${b.kind === 'roaming' ? 'ch-roamer-bob' : ''}"><circle class="ch-node-pulse" r="${R + 6}"/><circle class="ch-boss-dot" r="${R}"/><text class="ch-boss-icon" y="${R * 0.36}" text-anchor="middle" style="font-size:${R}px">${chBossIcon(b)}</text>${b.defeated ? `<text x="${R * 0.66}" y="${-R * 0.55}" text-anchor="middle" class="ch-flag">\uD83D\uDEA9</text>` : b.appears ? '' : `<text x="${R * 0.7}" y="${R * 0.8}" text-anchor="middle" class="ch-flag">\uD83D\uDD12</text>`}</g>${chLabel(chs(b.kind === 'mini' ? 'miniBoss' : b.kind === 'final' ? 'worldBoss' : b.kind === 'regional' ? 'regionalBoss' : 'crossBoss'), R + 28)}${next ? chHereFlag(-R - 12) : ''}</g>`;
+      }
+      // The landmark at the entrance to a region: pillars in its own style and its name across the top.
+      function chGateway(R, p, open) {
+        const [stone, trim] = R.theme.arch;
+        const name = chName(R.theme);
+        const wd = Math.max(250, name.length * 14 + 50);
+        return `<g class="ch-gateway${open ? ' is-open' : ''}" data-portal="${R.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('wayTo', name) + ', ' + chs(open ? 'gateOpen' : 'stLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><ellipse cx="0" cy="34" rx="128" ry="16" fill="#0002"/><path d="M-116 34V-96H-62V34ZM62 34V-96H116V34Z" fill="${stone}"/><path d="M-76 34V-96H-62V34ZM102 34V-96H116V34Z" fill="#0002"/><path d="M-124 34H-54V20H-124ZM54 34H124V20H54ZM-124 -84H-54V-98H-124ZM54 -84H124V-98H54Z" fill="${trim}"/><path d="M-124 -96A124 92 0 0 1 124 -96H62A62 46 0 0 0 -62 -96Z" fill="${stone}"/><path d="M-124 -96A124 92 0 0 1 124 -96H112A112 81 0 0 0 -112 -96Z" fill="${trim}"/>${open ? '' : '<path d="M-42 34V-118M-21 34V-134M0 34V-140M21 34V-134M42 34V-118M-62 -20H62M-62 -76H62" stroke="#4d5560" stroke-width="7" fill="none"/>'}<circle cy="-186" r="34" fill="#fffaf0" stroke="${trim}" stroke-width="6"/><text y="-173" text-anchor="middle" class="ch-gateway-icon">${open ? R.theme.emoji : '\uD83D\uDD12'}</text><rect x="${-wd / 2}" y="-152" width="${wd}" height="44" rx="10" fill="${trim}"/><rect x="${-wd / 2 + 5}" y="-147" width="${wd - 10}" height="34" rx="7" fill="#fff6dc"/><text y="-122" text-anchor="middle" class="ch-sign-t" data-no-i18n>${escapeHtml(name)}</text></g>`;
+      }
+      function chBridge(r) {
+        const ang = (Math.atan2(r.b.y - r.a.y, r.b.x - r.a.x) * 180) / Math.PI;
+        const h = r.wide ? 108 : 46;
+        let planks = '';
+        for (let x = -h; x <= h - 6; x += 14) planks += `<rect x="${x}" y="-24" width="11" height="48" fill="#b98652"/>`;
+        return `<g transform="translate(${chN(r.p.x)} ${chN(r.p.y)}) rotate(${ang.toFixed(0)})"><rect x="${-h - 6}" y="-27" width="${h * 2 + 12}" height="54" rx="5" fill="#7d5230"/>${planks}<rect x="${-h - 8}" y="-31" width="${h * 2 + 16}" height="7" rx="3" fill="#6d4526"/><rect x="${-h - 8}" y="24" width="${h * 2 + 16}" height="7" rx="3" fill="#6d4526"/></g>`;
+      }
+      function chPaintRegion(R) {
+        const S = chWorld.state, A = chAtlas(), th = R.theme;
+        const next = A.regions[R.i + 1];
+        const o = [];
+        // patches of ground; near a gateway some already belong to the neighbouring land
         const patches = [];
-        for (let i = 0; i < Math.ceil((L.bottom - L.top) / 95); i++) {
-          const y = L.top - 300 + i * 105;
-          patches.push({ y, svg: `<path d="${chBlob(-900 + chRnd(w.id + 'g', i) * 2800, y, 130 + chRnd(w.id + 'h', i) * 190, w.id + 'b' + i, 80 + chRnd(w.id + 'j', i) * 90)}" fill="${th.patch}" opacity="0.75"/>` });
+        for (let y = R.y0, i = 0; y < R.y1; y += 105, i++) {
+          const near = chNeighbour(R, A.regions, y);
+          const T = chRnd(R.id + 'q', i) < near.mix ? near.to.theme : th;
+          patches.push({ y, svg: `<path d="${chBlob(R.ox - 900 + chRnd(R.id + 'g', i) * 2800, y, 130 + chRnd(R.id + 'h', i) * 190, R.id + 'b' + i, 80 + chRnd(R.id + 'j', i) * 90)}" fill="${T.patch}" opacity="0.75"/>` });
         }
-        o.push(chBandWrap(patches, L.top - 600, L.bottom + 600, 700));
-        // rivers
-        L.rivers.forEach((r) => {
+        o.push(chBandWrap(patches, R.y0, R.y1, 700));
+        R.rivers.forEach((r) => {
           const pts = [];
-          for (let x = -1500; x <= 2500; x += 125) pts.push({ x, y: chRiverY(r, x) });
-          const d = chCurve(pts).map((s, i) => (i ? chSeg(s).replace(/^M[^C]*/, '') : chSeg(s))).join('');
-          o.push(`<path d="${d}" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="74"/><path d="${d}" fill="none" stroke="${th.river}" stroke-width="58"/>`);
+          for (let x = R.ox - 3600; x <= R.ox + 4600; x += 125) pts.push({ x, y: chRiverY(r, x) });
+          const d = chRoad(chCurve(pts)), wd = r.wide ? 178 : 58;
+          o.push(`<path d="${d}" fill="none" stroke="${r.wide ? '#f6e8bd' : '#fff'}" stroke-opacity="${r.wide ? 0.95 : 0.45}" stroke-width="${wd + (r.wide ? 40 : 16)}"/><path d="${d}" fill="none" stroke="${r.colour}" stroke-width="${wd}"/>`);
+          if (r.wide) for (let i = 0; i < 22; i++) { const x = R.ox - 1100 + i * 150; if (Math.abs(x - r.p.x) > 90) o.push(`<path d="M${x} ${chN(chRiverY(r, x) + (i % 3) * 34 - 34)}q12 -9 24 0t24 0" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round"/>`); }
         });
         // side roads first, then the main road
-        L.sides.forEach((s) => {
-          const open = st[s.id].state !== 'locked', done = st[s.id].state === 'complete';
+        const known = (id) => S.st[id] && chLessonShown(R, id, S);
+        R.sides.filter((s) => known(s.id)).forEach((s) => {
+          const open = S.st[s.id].state !== 'locked', done = S.st[s.id].state === 'complete';
           const mid = (a, b, k) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + k });
           const q1 = mid(s.from, s, 34), q2 = mid(s, s.to, -34);
           o.push(`<path class="ch-lane${open ? ' is-open' : ''}" d="M${chN(s.from.x)} ${chN(s.from.y)}Q${chN(q1.x)} ${chN(q1.y)} ${chN(s.x)} ${chN(s.y)}"/><path class="ch-lane${done ? ' is-open' : ''}" d="M${chN(s.x)} ${chN(s.y)}Q${chN(q2.x)} ${chN(q2.y)} ${chN(s.to.x)} ${chN(s.to.y)}"/>`);
         });
-        const stopDone = (s) => (s.type === 'lesson' ? st[s.id].state === 'complete' : true);
-        const whole = L.segs.map((s, i) => (i ? chSeg(s).replace(/^M[^C]*/, '') : chSeg(s))).join('');
-        const trail = { x: L.stops[0].x, y: L.stops[0].y };
-        o.push(`<path d="M${chN(trail.x)} ${chN(trail.y)}C${chN(trail.x)} ${chN(trail.y + 140)} 500 200 500 700" fill="none" stroke="${th.edge}" stroke-width="42"/><path d="M${chN(trail.x)} ${chN(trail.y)}C${chN(trail.x)} ${chN(trail.y + 140)} 500 200 500 700" fill="none" stroke="${th.path}" stroke-width="32"/>`);
-        o.push(`<path d="${whole}" fill="none" stroke="${th.edge}" stroke-width="42" stroke-linecap="round"/><path d="${whole}" fill="none" stroke="${th.path}" stroke-width="32" stroke-linecap="round"/>`);
-        L.segs.forEach((s, i) => {
-          const done = stopDone(L.stops[i]) && (L.stops[i].type === 'lesson' || stopDone(L.stops[i - 1] || L.stops[i]));
-          if (done) o.push(`<path d="${chSeg(s)}" class="ch-walked" style="--h:${th.hue}"/>`);
+        const all = (R.inSeg ? [R.inSeg] : []).concat(R.segs, R.outSeg ? [R.outSeg] : []);
+        let d = chRoad(all);
+        if (!R.i) {
+          const f = R.stops[0];
+          d = `M500 1100C500 600 ${chN(f.x)} ${chN(f.y + 160)} ${chN(f.x)} ${chN(f.y)}` + d.replace(/^M[^C]*/, '');
+        }
+        o.push(`<path d="${d}" fill="none" stroke="${th.edge}" stroke-width="42" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${th.path}" stroke-width="32" stroke-linecap="round"/>`);
+        const walkedTo = (s) => (s.type === 'lesson' ? S.st[s.id].state === 'complete' : s.type === 'boss' ? S.bosses[s.id].defeated || (S.bosses[s.id].kind === 'mini' && S.bosses[s.id].appears) : false);
+        all.forEach((s, i) => {
+          const from = R.inSeg ? (i ? R.stops[i - 1] : null) : R.stops[i];
+          const done = !R.w ? false : from ? walkedTo(from) : S.info[R.id].unlocked && S.bosses[`wb3:${A.regions[R.i - 1].id}`].defeated;
+          if (done) o.push(`<path d="${chSeg(s)}" class="ch-walked"/>`);
           [0.36, 0.64].forEach((t) => {
             const a = chAt(s, t), b = chAt(s, t + 0.04);
             o.push(`<path class="ch-arrow${done ? ' is-done' : ''}" d="M-6 -8L6 0L-6 8" transform="translate(${chN(a.x)} ${chN(a.y)}) rotate(${((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI).toFixed(0)})"/>`);
           });
         });
-        // bridges
-        L.rivers.forEach((r) => {
-          const ang = (Math.atan2(r.b.y - r.a.y, r.b.x - r.a.x) * 180) / Math.PI;
-          let planks = '';
-          for (let x = -46; x <= 40; x += 14) planks += `<rect x="${x}" y="-24" width="11" height="48" fill="#b98652"/>`;
-          o.push(`<g transform="translate(${chN(r.p.x)} ${chN(r.p.y)}) rotate(${ang.toFixed(0)})"><rect x="-52" y="-27" width="104" height="54" rx="5" fill="#7d5230"/>${planks}<rect x="-54" y="-31" width="108" height="7" rx="3" fill="#6d4526"/><rect x="-54" y="24" width="108" height="7" rx="3" fill="#6d4526"/></g>`);
-        });
+        R.rivers.forEach((r) => o.push(chBridge(r)));
         // scenery
-        o.push(chBandWrap(L.props.map((p) => ({ y: p.y, svg: chUse(p.sym, p.x, p.y, p.k, p.flip) })), L.top - 700, L.bottom + 700, 400));
+        const prop = (p) => ({ y: p.y, svg: p.big ? chUse(p.sym, p.x, p.y, p.k, p.flip) : chUse(p.sym, p.x, p.y, p.k, p.flip).replace('<use', '<use class="ch-small"') });
+        o.push(chBandWrap(R.props.map(prop), R.y0 - 200, R.y1 + 400, 400));
         // signposts
-        L.areas.forEach((a) => {
+        R.areas.filter((a) => chAreaShown(R, a, S)).forEach((a) => {
           const name = chName(a.name);
           const wd = Math.max(180, name.length * 13.5 + 44);
           o.push(`<g class="ch-sign" transform="translate(${a.x} ${chN(a.y)})"><rect x="-6" y="16" width="12" height="42" fill="#7d5230"/><rect x="${-wd / 2}" y="-30" width="${wd}" height="54" rx="9" fill="#a9743f"/><rect x="${-wd / 2 + 5}" y="-25" width="${wd - 10}" height="44" rx="6" fill="#f3dfb2"/><text y="-8" text-anchor="middle" class="ch-sign-n">${escapeHtml(chs('areaLabel', a.n))}</text><text y="12" text-anchor="middle" class="ch-sign-t" data-no-i18n>${escapeHtml(name)}</text></g>`);
         });
-        // gates: the first lesson on the road that needs a key it did not need before
-        L.stops.forEach((s, i) => {
+        // key gates
+        R.stops.forEach((s, i) => {
           const k = s.gate;
-          if (!k) return;
-          const p = chAt(L.segs[i - 1], 0.4), got = chKeyEarned(k);
+          if (!k || !known(s.id)) return;
+          const p = chAt(R.segs[i - 1], 0.4), got = chKeyHeld(k);
           chWorld.spots['key:' + k] = p;
           o.push(`<g class="ch-gate${got ? ' is-open' : ''}" data-key="${k}" tabindex="0" role="button" aria-label="${escapeHtml(chName(CH_PROG.keys[k]) + ': ' + chs(got ? 'gateOpen' : 'gateLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><path d="M-34 20V-22A34 30 0 0 1 34-22V20H22V-16A22 20 0 0 0-22-16V20Z" fill="#b8b5ad" stroke="#77746c" stroke-width="3"/>${got ? '' : '<path d="M-14 20V-28M0 20V-34M14 20V-28M-21-2H21" stroke="#4d5560" stroke-width="5"/>'}<text y="-34" text-anchor="middle" class="ch-gate-icon">${got ? '\uD83D\uDD11' : '\uD83D\uDD12'}</text></g>`);
         });
-        // lessons
-        const ahead = w.route.indexOf(nextId);
-        const lesson = (s) => {
-          const x = st[s.id], l = x.l, pr = x.progress, R = 38;
-          const hue = l.tenses.length ? CH_PROG.tenses[l.tenses[l.tenses.length - 1]].hue : 50;
-          const part = l.kind === 'vocab' && !pr.complete && pr.done > 0 ? pr.done / pr.total : 0;
-          const C = 2 * Math.PI * (R + 7);
-          const state = x.mastered ? 'mastered' : x.state;
-          const icon = l.kind === 'time' ? '\u23F1\uFE0F' : l.kind === 'throwback' ? '\uD83D\uDD01' : l.kind === 'compare' ? '\u2696\uFE0F' : CH_PROG.tenses[l.tenses[l.tenses.length - 1]].emoji;
-          const glyph = state === 'mastered' ? '\u2605' : state === 'complete' ? '\u2713' : state === 'locked' ? '\uD83D\uDD12' : icon;
-          const word = chs(state === 'mastered' ? 'stMastered' : state === 'complete' ? 'stComplete' : state === 'locked' ? 'stLocked' : part ? 'stInProgress' : 'stAvailable');
-          const isNext = s.id === nextId;
-          // far-off locked lessons stay a mystery: no name until the learner gets closer
-          const near = s.optional ? x.state !== 'locked' || w.route.indexOf(l.after) <= ahead + 3 : x.state !== 'locked' || w.route.indexOf(s.id) <= Math.max(ahead, 0) + 4;
-          return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml(chName(l) + ', ' + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><ellipse cx="0" cy="${R - 2}" rx="${R}" ry="11" fill="#0003"/><circle class="ch-node-pulse" r="${R + 5}"/><circle class="ch-node-hit" r="56"/><circle class="ch-node-dot" r="${R}"/>${part ? `<circle class="ch-ring" r="${R + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}${near ? chLabel(chName(l), R + 28) : ''}${isNext ? `<g class="ch-here"><path d="M-46 -98H46A10 10 0 0 1 56 -88V-72A10 10 0 0 1 46 -62H10L0 -50L-10 -62H-46A10 10 0 0 1 -56 -72V-88A10 10 0 0 1 -46 -98Z"/><text y="-73" text-anchor="middle">${escapeHtml(chs('start'))}</text></g>` : ''}</g>`;
-        };
-        L.sides.forEach((s) => o.push(lesson(s)));
-        L.stops.filter((s) => s.type === 'lesson').forEach((s) => o.push(lesson(s)));
+        R.sides.concat(R.stops.filter((s) => s.type === 'lesson')).filter((s) => known(s.id)).forEach((s) => o.push(chLessonMark(R, s, S)));
         // bosses
-        const bossMark = (b, x, y, R, extra) => {
-          const state = b.defeated ? 'is-defeated' : b.appears ? 'is-ready' : 'is-locked';
-          chWorld.spots[b.id] = { x, y };
-          return `<g class="ch-boss ${state} ${extra || ''}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chBossTitle(b) + ', ' + chs(b.defeated ? 'bossDefeated' : b.appears ? 'bossWaiting' : 'stLocked'))}" transform="translate(${chN(x)} ${chN(y)})"><ellipse cy="${R - 4}" rx="${R}" ry="13" fill="#0003"/><g class="${extra === 'is-roaming' ? 'ch-roamer-bob' : ''}"><circle class="ch-boss-dot" r="${R}"/><text class="ch-boss-icon" y="${R * 0.36}" text-anchor="middle" style="font-size:${R}px">${chBossIcon(b)}</text>${b.defeated ? `<text x="${R * 0.66}" y="${-R * 0.55}" text-anchor="middle" class="ch-flag">\uD83D\uDEA9</text>` : b.appears ? '' : `<text x="${R * 0.7}" y="${R * 0.8}" text-anchor="middle" class="ch-flag">\uD83D\uDD12</text>`}</g>${chLabel(chs(b.kind === 'mini' ? 'miniBoss' : b.kind === 'final' ? 'worldBoss' : b.kind === 'regional' ? 'regionalBoss' : 'crossBoss'), R + 28)}</g>`;
-        };
-        if (info.mini) o.push(bossMark(bosses[info.mini.id], L.at[info.mini.id].x, L.at[info.mini.id].y, 46));
-        o.push(bossMark(bosses[info.final.id], L.at[info.final.id].x, L.at[info.final.id].y, 66, 'is-final'));
-        const taken = L.stops.concat(L.sides, L.areas);
-        const free = (seed, nearY) => {
-          let best = null;
-          for (let i = 0; i < 40; i++) {
-            const p = { x: 90 + chRnd(seed, i) * 820, y: nearY + (chRnd(seed, i + 50) - 0.5) * 520 };
-            const room = Math.min(...taken.map((s) => Math.hypot(s.x - p.x, s.y - p.y)));
-            if (p.y < 0 && p.y > L.stops[L.stops.length - 1].y + 120 && (!best || room > best.room)) best = Object.assign(p, { room });
-          }
-          best = best || { x: 120, y: nearY };
-          taken.push(best);
-          return best;
-        };
-        Object.values(bosses).filter((b) => b.world === w.id && b.appears && (b.kind === 'regional' || b.kind === 'roaming')).forEach((b) => {
-          const p = b.kind === 'regional' ? free(b.id, L.at[b.near].y) : free(b.id + b.seed, chWorld.current.y - 60);
-          o.push(bossMark(b, p.x, p.y, 40, b.kind === 'roaming' ? 'is-roaming' : ''));
+        Object.values(S.bosses).filter((b) => b.world === R.id).forEach((b) => {
+          const main = b.kind === 'mini' || b.kind === 'final';
+          if (main ? !chBossShown(R, b, S) : !b.appears) return;
+          o.push(chBossMark(b, chWorld.spots[b.id], b.kind === 'final' ? 66 : b.kind === 'mini' ? 46 : 40, S));
         });
-        chMapEls.world.innerHTML = o.join('');
-        chMapEls.vp.style.background = th.ground;
-        document.getElementById('ch-map-title').textContent = `${th.emoji} ${chName(w.name)} \u00b7 ${info.requiredDone}/${info.required}`;
+        // the gateway out of this region
+        if (next) o.push(chGateway(next, R.exit, chGatewayOpen(next, S)));
+        const g = chMapEls.world.querySelector(`[data-region="${R.id}"]`);
+        g.innerHTML = o.join('');
+        chWorld.drawn[R.id] = true;
+        g.querySelectorAll('.ch-band').forEach((n) => chBands.push({ el: n, y0: Number(n.dataset.y0), y1: Number(n.dataset.y1), on: true }));
       }
+      const chLessonShown = () => true;
+      const chAreaShown = () => true;
+      const chBossShown = () => true;
+      const chKeyHeld = (k) => chKeyEarned(k);
+      const chGatewayOpen = (R, S) => !!R.w && S.info[R.id].unlocked;
 
-      // ---- The hub: a village square with a road to every world ----
-      function chDrawHub() {
-        const infos = chWorlds().map(chWorldInfo);
-        const n = infos.length;
-        chWorld.bounds = { x0: -270, x1: 270, y0: -420, y1: 420 };
-        chWorld.spots = {};
-        const pos = (i) => {
-          const a = -Math.PI / 2 + ((i + 0.5) / n) * Math.PI * 2;
-          return { x: Math.cos(a) * 268, y: Math.sin(a) * 425 };
-        };
-        const o = [chDefs(['house', 'tree', 'pine', 'bush', 'fountain', 'tower', 'mountain', 'rock']), chGround('#a9d18e')];
-        for (let i = 0; i < 26; i++) o.push(`<path d="${chBlob((chRnd('hx', i) - 0.5) * 3000, (chRnd('hy', i) - 0.5) * 2600, 150 + chRnd('hr', i) * 150, 'hub' + i, 90)}" fill="#95c47a" opacity="0.75"/>`);
-        const next = infos.findIndex((x) => x.unlocked && !x.reqDone);
-        const at = next >= 0 ? next : infos.findIndex((x) => x.unlocked && !x.complete);
-        infos.forEach((x, i) => {
-          const p = pos(i), bend = i % 2 ? 40 : -40;
-          const d = `M0 0Q${chN(p.x / 2 + bend)} ${chN(p.y / 2)} ${chN(p.x)} ${chN(p.y)}`;
-          o.push(`<path d="${d}" fill="none" stroke="#a98d58" stroke-width="40"/><path d="${d}" fill="none" stroke="${x.unlocked ? '#ead9ae' : '#cfc7ad'}" stroke-width="30"/>`);
-        });
-        o.push(`<path d="${chBlob(0, 0, 200, 'plaza', 205)}" fill="#e6d3a3" stroke="#a98d58" stroke-width="6"/>`);
-        const props = [];
-        for (let i = 0; i < 190; i++) {
-          const x = (chRnd('px', i) - 0.5) * 2800, y = (chRnd('py', i) - 0.5) * 1900;
-          if (Math.hypot(x, y) < 262 || props.some((o) => Math.hypot(o.x - x, o.y - y) < 74)) continue;
-          if (infos.some((_, j) => { const p = pos(j); return Math.abs(p.x - x) < 135 && y > p.y - 90 && y < p.y + 175; })) continue;
-          if (infos.some((_, j) => { const p = pos(j); return [0.5, 0.62, 0.74, 0.86].some((t) => Math.hypot(p.x * t + (j % 2 ? 40 : -40) * 2 * t * (1 - t) - x, p.y * t - y) < 62); })) continue;
-          const sym = Math.hypot(x, y) > 760 && i % 6 === 0 ? 'mountain' : ['tree', 'pine', 'house', 'bush', 'tree', 'pine', 'rock'][i % 7];
-          props.push({ x, y, svg: chUse(sym, x, y, 0.9 + chRnd('pz', i) * 0.3) });
-        }
-        props.sort((a, b) => a.y - b.y).forEach((p) => o.push(p.svg));
-        o.push(chUse('fountain', 0, 8, 1));
-        o.push(`<text class="ch-hub-name" y="-128" text-anchor="middle">${escapeHtml(chs('hubTitle'))}</text><text class="ch-hub-sub" y="-100" text-anchor="middle" data-no-i18n>${escapeHtml(chName(chTitle()))}</text><text class="ch-hub-sub" y="158" text-anchor="middle" data-no-i18n>${escapeHtml(chs('hubProgress', chWorldsDone(), n))}</text>`);
-        const place = (act, x, y, icon, label) => `<g class="ch-building" data-act="${act}" tabindex="0" role="button" aria-label="${escapeHtml(label)}" transform="translate(${x} ${y})"><circle r="42"/><text class="ch-building-icon" y="14" text-anchor="middle">${icon}</text><text class="ch-building-label" y="66" text-anchor="middle">${escapeHtml(label)}</text></g>`;
-        o.push(place('shop', -112, -28, '\uD83C\uDFEA', chs('shopName')), place('profile', 112, -28, '\uD83C\uDFC5', chs('profileName')), place('board', 0, 72, '\uD83D\uDCDC', chs('encounters')));
-        infos.forEach((x, i) => {
-          const p = pos(i), w = x.w, R = 60, C = 2 * Math.PI * (R + 6);
-          chWorld.spots[w.id] = p;
-          const state = x.complete ? 'complete' : x.unlocked ? 'available' : 'locked';
-          const frac = x.requiredDone / x.required;
-          o.push(`<g class="ch-portal is-${state}${i === at ? ' is-next' : ''}" style="--h:${w.theme.hue}" data-portal="${w.id}" tabindex="0" role="button" aria-label="${escapeHtml(chName(w.name) + ', ' + chs(x.complete ? 'worldCompleteShort' : x.unlocked ? 'stAvailable' : 'stLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><path d="M-74 46V-14A74 74 0 0 1 74 -14V46Z" fill="#b8b5ad" stroke="#77746c" stroke-width="5"/><circle class="ch-portal-pulse" r="${R + 14}"/><circle class="ch-portal-dot" r="${R}" cy="-10"/>${x.unlocked && !x.complete && frac > 0 ? `<circle class="ch-ring" r="${R + 6}" cx="10" stroke-dasharray="${chN(C * frac)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-portal-icon" y="10" text-anchor="middle">${x.unlocked ? w.theme.emoji : '\uD83D\uDD12'}</text>${chLabel(chName(w.name), 74, 'ch-portal-name')}<text class="ch-portal-sub" y="122" text-anchor="middle" data-no-i18n>${x.complete ? '\u2605' : x.unlocked ? `${x.requiredDone} / ${x.required}` : ''}</text></g>`);
-        });
-        chWorld.current = at >= 0 ? pos(at) : null;
-        chMapEls.world.innerHTML = o.join('');
-        chMapEls.vp.style.background = '#a9d18e';
-        document.getElementById('ch-map-title').textContent = '';
-      }
-
-      const CH_HITS = '[data-node],[data-boss],[data-key],[data-portal],[data-act]';
+      const CH_HITS = '[data-node],[data-boss],[data-key],[data-portal]';
       // Drag to pan, wheel / pinch / buttons to zoom. A short press without movement is a tap.
       (function chMapInput() {
         const vp = chMapEls.vp;
@@ -15339,7 +15461,14 @@
             const t = document.elementFromPoint(e.clientX, e.clientY);
             const hit = t && t.closest && t.closest(CH_HITS);
             if (hit) chMapSelect(hit);
-            else chClosePanel();
+            else if (!chMapEls.sheet.hidden) chClosePanel();
+            else if (chMapView.k < CH_MAP.far) {
+              // zoomed far out: a tap goes down to that part of the land
+              const r = vp.getBoundingClientRect();
+              const p = { x: (e.clientX - r.left - chMapView.x) / chMapView.k, y: (e.clientY - r.top - chMapView.y) / chMapView.k };
+              const R = chRegionAt(p.y);
+              chCentreOn({ x: Math.max(R.ox + 250, Math.min(R.ox + 750, p.x)), y: p.y }, chHomeK(), { ms: 900 });
+            }
           }
         };
         vp.addEventListener('pointerup', end);
@@ -15397,7 +15526,7 @@
       // ---- Panel inside the map: what a place is, and the button that starts it ----
       const chSpotOf = (hit) => {
         const d = hit.dataset;
-        return chWorld.spots[d.node || d.boss || d.portal || (d.key ? 'key:' + d.key : '')] || null;
+        return chWorld.spots[d.node || d.boss || (d.portal ? 'to:' + d.portal : '') || (d.key ? 'key:' + d.key : '')] || null;
       };
       let chPanelSpot = null;
       function chOpenPanel(html, spot, hit) {
@@ -15417,7 +15546,7 @@
       // Wide screens: beside the place. Phones: a compact card at the bottom, with the place above it.
       function chPlacePanel() {
         const sh = chMapEls.sheet, r = chRect(), wide = chWide();
-        const k = Math.max(chMapView.k, chScene.name === 'hub' ? chHomeK() * 1.15 : 1.15);
+        const k = Math.max(chMapView.k, 1.15);
         sh.classList.toggle('is-side', wide && !!chPanelSpot);
         sh.style.left = sh.style.top = '';
         if (!chPanelSpot) return;
@@ -15446,7 +15575,7 @@
         }
         syncHistory();
       }
-      // Leaving the hub asks first, so nobody drops out of the adventure by accident.
+      // Leaving the map asks first, so nobody drops out of the adventure by accident.
       function chAskExit() {
         chOpenPanel(`<h3>${escapeHtml(chs('exitTitle'))}</h3><div class="ch-exit"><button type="button" class="primary-button" data-sheet-close>${escapeHtml(chs('exitStay'))}</button><button type="button" class="secondary-button" data-leave>${escapeHtml(chs('exitLeave'))}</button></div>`, null);
       }
@@ -15461,8 +15590,6 @@
         if (d.portal) return chOpenPanel(chPortalPanel(d.portal), spot, hit);
         if (d.key) return chOpenPanel(chKeyPanel(d.key), spot, hit);
         if (d.boss) return chOpenPanel(chBossPanel(chBossById(d.boss)), spot, hit);
-        if (d.act === 'shop' || d.act === 'profile') return chShowShop();
-        if (d.act === 'board') return chOpenPanel(chBoardPanel(), null, hit);
       }
       const chBadge = (cls, key) => `<span class="ch-badge is-${cls}">${escapeHtml(chs(key))}</span>`;
       const chNeedList = (needs) => `<ul class="ch-needs">${needs.map((r) => `<li>${escapeHtml(typeof r === 'string' ? r : chNeedText(r))}</li>`).join('')}</ul>`;
@@ -15488,13 +15615,32 @@
         const opens = CH_PROG.order.filter((t) => CH_PROG.tenses[t].keys.includes(k)).map((t) => chName(CH_PROG.tenses[t]));
         return `<h3 data-no-i18n>\uD83D\uDD11 ${escapeHtml(chName(key))}</h3><p class="ch-panel-tags">${got ? chBadge('complete', 'keyEarned') : chBadge('locked', 'stLocked')}</p>${got ? '' : chNeedList([chName(key.how)])}<p class="ch-note" data-no-i18n>${escapeHtml(chs('keyOpens', opens.join(', ')))}</p>`;
       }
+      // The gateway into a region: what waits there, and what opens it.
       function chPortalPanel(id) {
-        const x = chWorldInfo(chWorldById(id)), w = x.w;
-        let h = `<h3 data-no-i18n>${w.theme.emoji} ${escapeHtml(chName(w.name))}</h3><p class="ch-panel-tags">${x.complete ? chBadge('mastered', 'worldCompleteShort') : x.unlocked ? chBadge('available', 'stAvailable') : chBadge('locked', 'stLocked')}</p>`;
-        h += `<p class="ch-panel-obj" data-no-i18n>${escapeHtml(chWorldTopics(w))}</p>`;
-        if (!x.unlocked) return h + chNeedList([{ type: 'world', world: chWorlds()[w.n - 2] }]);
-        h += `<p class="ch-note">${escapeHtml(chs('worldProgress', x.requiredDone, x.required, x.optionalDone, x.optional))}</p>`;
-        return h + `<button type="button" class="primary-button ch-go" data-enter-world="${w.id}">${escapeHtml(chs('enterWorld'))}</button>`;
+        const R = chRegion(id), T = R.theme;
+        const head = `<h3 data-no-i18n>${T.emoji} ${escapeHtml(chName(T))}</h3>`;
+        if (!R.w) return head + `<p class="ch-panel-tags">${chBadge('locked', 'plannedLand')}</p><p class="ch-panel-obj">${escapeHtml(chs('plannedWhy'))}</p>`;
+        const x = chWorldInfo(R.w), open = chGatewayOpen(R, chWorld.state);
+        let h = head + `<p class="ch-panel-tags">${x.complete ? chBadge('mastered', 'worldCompleteShort') : open ? chBadge('available', 'gateOpen') : chBadge('locked', 'stLocked')}</p>`;
+        h += `<p class="ch-panel-obj" data-no-i18n>${escapeHtml(chWorldTopics(R.w))}</p>`;
+        if (!open) return h + chNeedList([{ type: 'world', world: chWorlds()[R.w.n - 2] }]);
+        return h + `<p class="ch-note">${escapeHtml(chs('worldProgress', x.requiredDone, x.required, x.optionalDone, x.optional))}</p><button type="button" class="primary-button ch-go" data-travel="${id}">${escapeHtml(chs('travelOn'))}</button>`;
+      }
+      // Every region discovered so far; choosing one moves the camera there.
+      function chJourneyPanel() {
+        const S = chWorld.state;
+        const rows = chAtlas().regions.slice(0, S.shown + 1).map((R) => {
+          const x = R.w && S.info[R.id];
+          const note = !R.w ? chs('plannedLand') : x.complete ? '\u2605' : chGatewayOpen(R, S) || !R.i ? `${x.requiredDone} / ${x.required}` : '\uD83D\uDD12';
+          return `<li><button type="button" class="secondary-button" data-travel="${R.id}"><span data-no-i18n>${R.theme.emoji} ${escapeHtml(chName(R.theme))}</span> <em data-no-i18n>${escapeHtml(note)}</em></button></li>`;
+        });
+        return `<h3>${escapeHtml(chs('journey'))}</h3><ul class="ch-enc">${rows.join('')}</ul>`;
+      }
+      function chTravel(id) {
+        const R = chRegion(id), S = chWorld.state;
+        chClosePanel(true);
+        const here = R.stops.find((s) => s.id === chWorld.currentId) || R.stops.find((s) => s.type === 'lesson' && S.st[s.id].state === 'available') || R.stops[0];
+        chGoTo(here);
       }
       // "Verb groups 5 to 8. Preterite."
       function chWorldTopics(w) {
@@ -15532,10 +15678,11 @@
         } else if ((b = hit('[data-start-boss]'))) {
           const boss = chBossById(b.dataset.startBoss);
           if (boss && boss.appears) chStart(chOpenBoss(boss));
-        } else if ((b = hit('[data-open-boss]'))) chOpenPanel(chBossPanel(chBossById(b.dataset.openBoss)), null);
-        else if ((b = hit('[data-enter-world]'))) chShowWorld(b.dataset.enterWorld);
+        } else if ((b = hit('[data-open-boss]'))) chOpenPanel(chBossPanel(chBossById(b.dataset.openBoss)), chWorld.spots[b.dataset.openBoss] || null, chMapEls.world.querySelector(`[data-boss="${b.dataset.openBoss}"]`));
+        else if ((b = hit('[data-travel]'))) chTravel(b.dataset.travel);
       });
       document.getElementById('ch-map-enc').addEventListener('click', () => chOpenPanel(chBoardPanel(), null));
+      chMapEls.title.addEventListener('click', () => chOpenPanel(chJourneyPanel(), null));
 
       // ---- Shop and profile ----
       let chShopMsg = '';
@@ -15600,15 +15747,15 @@
       document.querySelectorAll('#step-challenge [data-deck]').forEach((btn) =>
         btn.addEventListener('click', () => {
           if (btn.disabled) return;
-          if (btn.dataset.deck === 'verbs') chShowMap();
+          if (btn.dataset.deck === 'verbs') chOpenMap();
           else chShowPath(btn.dataset.deck);
         }),
       );
 
       function viewDepth() {
-        if (!el.challengeScreen.hidden) return chState.meta && chState.meta.returnTo === 'map' && chScene.name === 'world' ? 4 : 3;
-        if (!el.stepChShop.hidden && chShopFromMap) return chScene.name === 'world' ? 4 : 3;
-        if (!el.stepChMap.hidden) return (chScene.name === 'world' ? 3 : 2) + (chMapEls.sheet.hidden ? 0 : 1);
+        if (!el.challengeScreen.hidden) return 3;
+        if (!el.stepChShop.hidden && chShopFromMap) return 3;
+        if (!el.stepChMap.hidden) return chMapEls.sheet.hidden ? 2 : 3;
         if (!el.completeScreen.hidden || !el.sessionScreen.hidden) return 3;
         if (!el.stepHome.hidden) return 0;
         if (!el.stepCategory.hidden || !el.stepChallenge.hidden || !el.stepLearn.hidden) return 1;
