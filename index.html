@@ -3531,9 +3531,24 @@
         .is-next .ch-node-pulse { animation: none; opacity: 0.8; }
       }
 
+    
+      /* ---- Developer Mode ---- */
+      .dev-switch { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; margin-top: 22px; padding: 12px 16px; border: 1px dashed var(--card-border); border-radius: var(--radius-md, 14px); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+      .dev-switch:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
+      .dev-switch-text { display: grid; gap: 2px; }
+      .dev-switch-title { font-weight: 700; font-size: 0.95rem; }
+      .dev-switch-sub { font-size: 0.82rem; color: var(--muted); }
+      .dev-track { flex: none; position: relative; width: 48px; height: 28px; border-radius: 999px; background: #7c858e; transition: background 0.15s; }
+      .dev-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+      .dev-switch[aria-checked='true'] .dev-track { background: #b4530a; }
+      .dev-switch[aria-checked='true'] .dev-track::after { transform: translateX(20px); }
+      .dev-badge { position: fixed; z-index: 80; top: 0; left: 50%; transform: translateX(-50%); padding: calc(2px + env(safe-area-inset-top)) 12px 3px; border-radius: 0 0 10px 10px; background: #b4530a; color: #fff; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; line-height: 1.2; pointer-events: none; }
+      .dev-badge[hidden] { display: none; }
+      .is-dev .ch-map-bar { top: calc(24px + env(safe-area-inset-top)); }
     </style>
   </head>
   <body>
+    <div class="dev-badge" id="dev-badge" role="status" hidden data-no-i18n>DEVELOPER MODE</div>
     <div class="app" id="app">
       <section class="screen setup-screen" id="setup-screen">
         <button type="button" class="back-button" id="setup-back-button" hidden>
@@ -3564,6 +3579,13 @@
               </span>
             </button>
           </div>
+          <button type="button" class="dev-switch" id="dev-switch" role="switch" aria-checked="false">
+            <span class="dev-switch-text">
+              <span class="dev-switch-title">Developer Mode</span>
+              <span class="dev-switch-sub">See and test the whole adventure. Adventure progress is not saved while it is on.</span>
+            </span>
+            <span class="dev-track" aria-hidden="true"></span>
+          </button>
         </div>
 
         <div class="setup-step" id="step-category" hidden>
@@ -13073,6 +13095,7 @@
         bossTenses: ['Tenses included', 'Tiempos incluidos'],
         noEncounters: ['No encounters yet. Finish five verb groups for a regional boss, or three tenses for a roaming boss.', 'Aún no hay encuentros. Completa cinco grupos de verbos para un jefe regional, o tres tiempos para un jefe errante.'],
         group: ['Group', 'Grupo'],
+        devNote: ['Developer Mode: this was a test run. Nothing is saved.', 'Modo desarrollador: esto era una prueba. No se guarda nada.'],
         needWorld: [(n) => `Defeat the world boss of ${n}.`, (n) => `Vence al jefe del mundo de ${n}.`],
         worldOpened: [(n) => `New world open: ${n}!`, (n) => `¡Nuevo mundo abierto: ${n}!`],
         cls_irregular: ['Irregular verb', 'Verbo irregular'],
@@ -13461,7 +13484,7 @@
         if (r.keys && r.keys.length) rewards.push(line(`\uD83D\uDD11 ${chs('keysEarned')}`, escapeHtml(r.keys.join(', '))));
         if (r.unlocked && r.unlocked.length) rewards.push(line(chs('newlyUnlocked'), escapeHtml(r.unlocked.join(', '))));
         if (r.bosses && r.bosses.length) rewards.push(line(`\uD83C\uDFF0 ${chs('newEncounter')}`, r.bosses.length));
-        const notes = [];
+        const notes = chDev() ? [chs('devNote')] : [];
         if (!boss && r.progress) {
           if (meta.deck === 'verbs' ? r.newlyComplete : r.complete) notes.push(meta.deck === 'verbs' ? chs('groupComplete') : 'Category complete!');
           else if (won && (meta.deck !== 'verbs' || !r.complete)) notes.push(meta.deck === 'verbs' ? chs('groupProgress', r.progress.done, r.progress.total) : `Category progress: ${r.progress.done} / ${r.progress.total} questions answered correctly.`);
@@ -14098,8 +14121,36 @@
         data.version = CH_VERSION;
         return data;
       }
-      const chData = chLoad();
+      let chData = chLoad();
+      // ---- Developer Mode ----
+      // While it is on, the game runs on a throwaway copy of the progress (chData) and nothing is
+      // written to storage. The real progress waits untouched in chReal and is put back when it ends.
+      const CH_DEV_KEY = 'spanish-flashcards:developer-mode';
+      let chReal = null;
+      const chDev = () => chReal !== null;
+      function chSetDev(on) {
+        if (on !== chDev()) {
+          if (on) {
+            chReal = chData;
+            chData = JSON.parse(JSON.stringify(chData));
+          } else {
+            chData = chReal;
+            chReal = null;
+          }
+          chKnownCache = null;
+          chMistAt = null;
+        }
+        try {
+          if (on) localStorage.setItem(CH_DEV_KEY, '1');
+          else localStorage.removeItem(CH_DEV_KEY);
+        } catch (e) {}
+        document.documentElement.classList.toggle('is-dev', on);
+        document.getElementById('dev-badge').hidden = !on;
+        document.getElementById('dev-switch').setAttribute('aria-checked', String(on));
+        renderChHub();
+      }
       function chSave() {
+        if (chDev()) return; // Developer Mode never saves
         try {
           localStorage.setItem(CH_STORE, JSON.stringify(chData));
         } catch (e) {}
@@ -14327,7 +14378,7 @@
       const chLessonDone = (id) => !!chLesson(id) && chLessonProgress(chLesson(id)).complete;
       const chKeyEarned = (key) => CH_PROG.keys[key].earnedBy.every(chLessonDone);
       function chWorldOpen(w) {
-        if (w.n === 1 || (chData.openToGroup | 0) >= w.from) return true;
+        if (chDev() || w.n === 1 || (chData.openToGroup | 0) >= w.from) return true;
         return chBossDone(`wb3:${chWorlds()[w.n - 2].id}`);
       }
       function chKeepOpenWorlds() {
@@ -14346,7 +14397,7 @@
         [...new Set(l.tenses.flatMap((t) => CH_PROG.tenses[t].keys))].forEach((key) => req.push({ type: 'key', key }));
         return req;
       }
-      const chReqMet = (r) => (r.type === 'lesson' ? chLessonDone(r.id) : r.type === 'key' ? chKeyEarned(r.key) : false);
+      const chReqMet = (r) => chDev() || (r.type === 'lesson' ? chLessonDone(r.id) : r.type === 'key' ? chKeyEarned(r.key) : false);
       function chLessonStatus(id) {
         const l = chLesson(id);
         const progress = chLessonProgress(l);
@@ -14435,7 +14486,7 @@
       // Throwbacks and bosses draw on lessons already finished.
       function chReviewLists(ids) {
         const byTense = {};
-        ids.map(chLesson).filter((l) => l && l.kind !== 'throwback' && l.kind !== 'time' && chLessonDone(l.id)).forEach((l) => {
+        ids.map(chLesson).filter((l) => l && l.kind !== 'throwback' && l.kind !== 'time' && (chDev() || chLessonDone(l.id))).forEach((l) => {
           const k = l.tenses.join('+');
           (byTense[k] = byTense[k] || []).push(...chLessonLists(l).flat());
         });
@@ -14467,9 +14518,9 @@
         const done = (id) => chLessonDone(id);
         const requiredDone = w.route.filter(done).length;
         const upTo = w.checkpointAfter ? w.route.slice(0, w.route.indexOf(w.checkpointAfter) + 1) : [];
-        const mini = w.checkpointAfter ? { id: `cp3:${w.id}`, kind: 'mini', world: w.id, lessons: upTo, appears: upTo.every(done), defeated: chBossDone(`cp3:${w.id}`) } : null;
+        const mini = w.checkpointAfter ? { id: `cp3:${w.id}`, kind: 'mini', world: w.id, lessons: upTo, appears: chDev() || upTo.every(done), defeated: chBossDone(`cp3:${w.id}`) } : null;
         const reqDone = requiredDone === w.route.length;
-        const final = { id: `wb3:${w.id}`, kind: 'final', world: w.id, lessons: w.route, appears: reqDone && (!mini || mini.defeated), defeated: chBossDone(`wb3:${w.id}`) };
+        const final = { id: `wb3:${w.id}`, kind: 'final', world: w.id, lessons: w.route, appears: chDev() || (reqDone && (!mini || mini.defeated)), defeated: chBossDone(`wb3:${w.id}`) };
         return { w, unlocked: chWorldOpen(w), required: w.route.length, requiredDone, optional: w.side.length, optionalDone: w.side.filter(done).length, mini, final, reqDone, complete: reqDone && (!mini || mini.defeated) && final.defeated };
       }
       const chWorldsDone = () => chWorlds().filter((w) => chWorldInfo(w).complete).length;
@@ -14487,9 +14538,9 @@
           const groups = Array.from({ length: every }, (_, i) => (k - 1) * every + 1 + i);
           const ls = groups.flatMap((g) => [`inf:${g}`, `presente:${g}`]);
           const id = `rg3:${k}`;
-          out.push({ id, kind: 'regional', k, groups, world: lessons[ls[ls.length - 1]].world, near: ls[ls.length - 1], lessons: ls, appears: ls.every(chLessonDone), defeated: chBossDone(id) });
+          out.push({ id, kind: 'regional', k, groups, world: lessons[ls[ls.length - 1]].world, near: ls[ls.length - 1], lessons: ls, appears: chDev() || ls.every(chLessonDone), defeated: chBossDone(id) });
         }
-        const done = chTensesDone();
+        const done = chDev() ? CH_PROG.order.filter((t) => CH_PROG.tenses[t].finishedBy) : chTensesDone();
         const total = CH_PROG.order.filter((t) => CH_PROG.tenses[t].finishedBy).length;
         const open = chWorlds().filter(chWorldOpen);
         for (let m = 1; m * CH_PROG.roamingEvery <= total; m++) {
@@ -14570,7 +14621,7 @@
         for (let i = 0; i < cats.length; i += CH_LEVEL_SIZE) {
           const list = cats.slice(i, i + CH_LEVEL_SIZE).map((c) => Object.assign({ progress: chCatProgress(deck, c) }, c));
           const prev = levels[levels.length - 1];
-          const unlocked = !prev || prev.cats.every((c) => c.progress.complete);
+          const unlocked = chDev() || !prev || prev.cats.every((c) => c.progress.complete);
           levels.push({ number: levels.length + 1, cats: list, unlocked, complete: list.every((c) => c.progress.complete) });
         }
         return levels;
@@ -15178,6 +15229,7 @@
       // Beyond that the land is under mist. Returns indexes into chAtlas().regions.
       function chDiscovered() {
         const all = chAtlas().regions;
+        if (chDev()) return { open: all.length - 1, shown: all.length - 1 };
         const open = Math.max(...chWorlds().filter(chWorldOpen).map((w) => w.n - 1));
         return { open, shown: Math.min(all.length - 1, open + 1) };
       }
@@ -15359,7 +15411,7 @@
         // locked lessons further along the road stay a mystery: no name until the learner gets closer
         const ahead = w.route.findIndex((id) => S.st[id].state !== 'complete');
         const at = w.route.indexOf(s.optional ? l.after : s.id);
-        const near = x.state !== 'locked' || at <= ahead + (s.optional ? 3 : 4);
+        const near = chDev() || x.state !== 'locked' || at <= ahead + (s.optional ? 3 : 4);
         return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml((near ? chName(l) + ', ' : '') + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><ellipse cx="0" cy="${r - 2}" rx="${r}" ry="11" fill="#0003"/><circle class="ch-node-pulse" r="${r + 5}"/><circle class="ch-node-hit" r="56"/><circle class="ch-node-dot" r="${r}"/>${part ? `<circle class="ch-ring" r="${r + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}${near ? chLabel(chName(l), r + 28) : ''}${isNext ? chHereFlag(-50) : ''}</g>`;
       }
       function chBossMark(b, p, R, S) {
@@ -15462,7 +15514,7 @@
       const chLessonShown = (R, id, S) => chIsOpenLand(R, S) || R.w.route.indexOf(id) >= 0 && R.w.route.indexOf(id) < 2;
       const chAreaShown = (R, a, S) => chIsOpenLand(R, S) || a.n === 1;
       const chBossShown = (R, b, S) => chIsOpenLand(R, S);
-      const chKeyHeld = (k) => chKeyEarned(k);
+      const chKeyHeld = (k) => chDev() || chKeyEarned(k);
       const chGatewayOpen = (R, S) => !!R.w && S.info[R.id].unlocked;
 
       const CH_HITS = '[data-node],[data-boss],[data-key],[data-portal]';
@@ -15926,6 +15978,8 @@
         'Verbs to add': 'Verbos para a\u00f1adir',
         'Flashcards': 'Tarjetas',
         'Adventure': 'Aventura',
+        'Developer Mode': 'Modo desarrollador',
+        'See and test the whole adventure. Adventure progress is not saved while it is on.': 'Mira y prueba toda la aventura. El progreso de la aventura no se guarda mientras está activado.',
         'Learn': 'Aprender',
         'Choose a mode': 'Elige un modo',
         'Coming soon': 'Pr\u00f3ximamente',
@@ -16132,6 +16186,10 @@
         saveSettings();
         applyUiLanguage();
       });
+      document.getElementById('dev-switch').addEventListener('click', () => chSetDev(!chDev()));
+      try {
+        if (localStorage.getItem(CH_DEV_KEY) === '1') chSetDev(true);
+      } catch (e) {}
       applyUiLanguage();
     </script>
   </body>

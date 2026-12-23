@@ -77,3 +77,10 @@
 - Undiscovered land is under mist. The next region shows its gateway, first signpost and first two lessons, then fades; beyond that there are only outlines. The camera stops there too.
 - Beating a world boss opens the gateway, rolls the mist back and moves on to the first lesson beyond it.
 - Service worker cache flashcards-v12.
+
+## Developer Mode (map update stage 4)
+- Switch on the main menu, with a "DEVELOPER MODE" badge while it is on. It opens every world, lesson, word level and boss and removes the mist.
+- The game then runs on a throwaway copy of the Adventure progress and nothing is written to storage. Switching off puts the real progress back exactly as it was. Only the switch itself is remembered (`spanish-flashcards:developer-mode`). Flashcards are not affected.
+- Results in Developer Mode say that the run was a test.
+- Tests: storage compared byte for byte before, during and after lessons, all boss kinds, word categories, shop purchases, a reload and repeated switching.
+- Service worker cache flashcards-v13.
