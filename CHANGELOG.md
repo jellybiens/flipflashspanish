@@ -112,3 +112,7 @@
 - Sideways phones: the top row has room for the clock, combo and tools on the smallest screens.
 - Tests: `node tests/play.js` (acceptance, editing, Check, double taps, shop items, Immediate Feedback, Time Attack and bosses).
 - Service worker cache flashcards-v18.
+
+## Word building, stage 5: integration
+- Full run on the finished version: answers (99 checks and all 11,320 conjugation questions), layout (6 screen sizes, 1,320 random questions), play (29 checks), curriculum and unlock order, old and damaged saves, lessons, bosses, Time Attack, throwbacks, map, Back order, offline reload, Developer Mode, 14 themes in light and dark, reduced motion, every noun, adjective and grammar category, Flashcards menus. No failures.
+- Commits: stage 1 `5ad69fb`, stage 2 `d1d9753`, stage 3 `4426c41`, stage 4 `e5b9653`, all pushed to `origin/main`.
