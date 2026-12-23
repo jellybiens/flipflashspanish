@@ -90,3 +90,8 @@
 - Tests: unlock order of all lessons and bosses, 35,979 questions, Back order with browser history, pinch, 320x568 / 390x800 / 740x360 / 1280x800, Spanish, all themes, reduced motion, offline reload, Flashcards menus, panning with the processor slowed four times.
 - Service worker cache flashcards-v14.
 - Commits: rename `2782661`, stages 1-2 `89ecab1`, stage 3 `cebc03d`, stage 4 `4c0ac04`, all pushed to `origin/main`.
+
+## Word building, stage 1: subject pronouns are optional
+- Spanish answers are now described by their parts (`chClause`): lead clause, subject, verb. Only the subject pronoun may be left out ("va" = "ella va"). "no", reflexive pronouns, haber / estar, participles, gerunds and the lead clause always stay. Works in every tense and mood, in Build and Check, Immediate Feedback, Time Attack and bosses.
+- Tests are now kept in the repository: `node tests/answers.js` (accepted and rejected constructions in all tenses, and a sweep of all 11,320 conjugation questions).
+- Service worker cache flashcards-v15.

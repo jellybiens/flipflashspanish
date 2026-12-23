@@ -13848,13 +13848,33 @@
         for (let k = 0; wrong.length < 3 && k < 40; k++) tiers.forEach((tier) => wrong.length < 3 && tier[k] && wrong.push(tier[k]));
         return wrong;
       }
+      // ---- Spanish answers by their parts ----
+      // Spanish verbs show who is acting, so the subject pronoun is optional. Everything else has to
+      // stay. An answer is described by its parts, never by counting words:
+      //   lead    words that belong to another clause and must stay ("Ana quiere que")
+      //   subject the optional subject pronoun (yo, t\u00fa, ella, ustedes...), or '' if there is none
+      //   verb    all that belongs to the verb and must stay: "no", reflexive and object pronouns
+      //           (me, te, se, lo...), haber or estar, the participle or gerund, and the verb form
+      //   after   true if the subject may also follow the verb ("no hables t\u00fa")
+      // Returns the full answer and the other constructions that are just as right.
+      const CH_SUBJECTS = ['yo', 't\u00fa', '\u00e9l', 'ella', 'usted', 'nosotros', 'nosotras', 'vosotros', 'vosotras', 'ellos', 'ellas', 'ustedes'];
+      function chClause({ lead, subject, verb, after }) {
+        const join = (...parts) => parts.filter(Boolean).join(' ');
+        const variants = [];
+        // Only a real subject pronoun is optional: a reflexive or object pronoun, or a name, never is.
+        if (subject && CH_SUBJECTS.includes(subject)) {
+          variants.push(join(lead, verb));
+          if (after) variants.push(join(lead, verb, subject));
+        }
+        return { correct: join(lead, subject, verb), variants };
+      }
       // `allowed`: the infinitives of this group and every group before it. Wrong answers only
       // ever use those verbs, so nothing the learner has not met yet shows up as an option.
       // `rivals`: other tenses whose form of the same verb must appear among the wrong tiles.
       function chConjItems(track, rows, peerForms, allowed, rivals, tense) {
         const out = [];
         const personTrack = !/^imperativo|^participio/.test(track);
-        const lead = track === 'subjuntivo' ? 'Ana quiere que ' : '';
+        const lead = track === 'subjuntivo' ? 'Ana quiere que' : '';
         rows.forEach((row) => {
           const forms = chVerbForms(track, row);
           forms.forEach(([text, who], i) => {
@@ -13870,13 +13890,13 @@
               item.build = () => {
                 const v = chPick(variants);
                 const pron = chPick(v.pron);
-                const correct = `${lead}${pron} ${text}`;
+                const { correct, variants: also } = chClause({ lead, subject: pron, verb: text });
                 const o = others();
                 const a = forms.map((f, j) => (j === i ? null : `${chPick(CH_PRONOUNS[j])} ${f[0]}`)).filter(Boolean);
                 const b = o.filter((e) => e.forms[i]).map((e) => `${pron} ${e.forms[i][0]}`);
                 const c = o.map((e) => { const j = (i + 1 + Math.floor(Math.random() * 5)) % 6; return e.forms[j] ? `${chPick(CH_PRONOUNS[j])} ${e.forms[j][0]}` : null; }).filter(Boolean);
                 const r = (rivals || []).map((tr) => chVerbForms(tr, row)[i]).filter((f) => f && f[0] !== text).map((f) => `${pron} ${f[0]}`);
-                return { prompt: v.main, tags: v.tags, correct, must: r, wrong: r.length ? chMix(correct, r, a, b.concat(c)) : chMix(correct, a, b, c) };
+                return { prompt: v.main, tags: v.tags, correct, variants: also, must: r, wrong: r.length ? chMix(correct, r, a, b.concat(c)) : chMix(correct, a, b, c) };
               };
             } else if (track === 'imperativo_aff' || track === 'imperativo_neg') {
               const neg = track === 'imperativo_neg';
@@ -13887,13 +13907,13 @@
                 const who = i % 5;
                 const pron = neg ? chPick(CH_IMP_PRONOUNS[who]) : '';
                 const fmt = (t, pr) => (pr ? `${pr} ${t}` : t);
-                const correct = fmt(text, pron);
+                // "no" and any reflexive pronoun are part of the verb here, so they always stay.
+                const { correct, variants: also } = chClause({ subject: pron, verb: text, after: true });
                 const o = others();
                 const a = sameMood(forms).filter((_, j) => j !== (i % 5)).map((f, j) => fmt(f[0], neg ? chPick(CH_IMP_PRONOUNS[sameMood(forms).findIndex((x) => x === f)]) : ''));
                 const b = o.map((e) => (e.forms[i] ? fmt(e.forms[i][0], pron) : null)).filter(Boolean);
                 const c = o.map((e) => { const jj = (i % 5 + 1 + Math.floor(Math.random() * 4)) % 5 + mood[0]; return e.forms[jj] ? fmt(e.forms[jj][0], neg ? chPick(CH_IMP_PRONOUNS[jj - mood[0]]) : '') : null; }).filter(Boolean);
-                // The pronoun can go before or after: "t\u00fa no hables" / "no hables t\u00fa".
-                return { prompt: v.main, tags: v.tags, correct, variants: pron ? [`${text} ${pron}`] : [], wrong: chMix(correct, a, b, c) };
+                return { prompt: v.main, tags: v.tags, correct, variants: also, wrong: chMix(correct, a, b, c) };
               };
             } else {
               // Bare past participle ("Spoken" -> hablado): wrong answers are participles of the
