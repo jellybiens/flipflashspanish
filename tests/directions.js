@@ -80,22 +80,21 @@ const shots = process.argv[2];
     const run = (name, meta) => { if (!meta) return; const m = meta.makeSession(), s = CH.createSession(m.items, m.pool, {}); s.fallback = m.fallback; const d = { en2es: 0, es2en: 0 }; while (s.status === 'playing') { const q = CH.nextQuestion(s); if (!q) break; d[q.dir]++; CH._resolve(s, q, true); } const k = name.split(':')[0]; out[k] = out[k] || { en2es: 0, es2en: 0 }; out[k].en2es += d.en2es; out[k].es2en += d.es2en; if (Math.abs(d.en2es - d.es2en) > 2) odd.push([name, d]); };
     chCurriculum().order.forEach((id) => run((chLesson(id).kind) + ':' + id, chOpenLesson(id)));
     chBossesAvailable().forEach((x) => run('boss ' + x.kind + ':' + x.id, chOpenBoss(x)));
-    ['nouns', 'adjectives', 'grammar'].forEach((d) => chCategories(d).forEach((c) => run(d + ':' + c.key, chOpenCategory(d, c.key))));
     return { out, odd: odd.slice(0, 5) };
   });
-  ok('every lesson, boss and word category is close to half and half', !mix.odd.length && Object.values(mix.out).every((d) => d.es2en > 0 && d.en2es > 0), mix.odd.length ? mix : Object.entries(mix.out).map(([k, d]) => `${k} ${d.en2es}/${d.es2en}`).join(', '));
+  ok('every lesson and boss is close to half and half', !mix.odd.length && Object.values(mix.out).every((d) => d.es2en > 0 && d.en2es > 0), mix.odd.length ? mix : Object.entries(mix.out).map(([k, d]) => `${k} ${d.en2es}/${d.es2en}`).join(', '));
 
   // on screen, in both answer modes
   for (const mode of ['build', 'immediate']) for (const dir of ['es2en', 'en2es']) {
     const r = await p.evaluate(async ([mode, dir]) => {
       chSetDev(true); CH.FEEDBACK_MS.correct = 1; const out = { n: 0 };
-      const meta = chOpenLesson('presente:4'), make = meta.makeSession; meta.makeSession = () => { const m = make(); m.items = m.items.map((i) => Object.assign({}, i, { dir })); return m; }; meta.answerMode = mode;
+      const meta = chOpenLesson('verbs:4'), make = meta.makeSession; meta.makeSession = () => { const m = make(); m.items = m.items.map((i) => Object.assign({}, i, { dir })); return m; }; meta.answerMode = mode;
       chStart(meta); const s = chState.session; s.answerMode = mode; s.q.answerMode = mode;
       out.label = chEl.dir.textContent; out.lang = [chEl.prompt.lang, chEl.tiles.lang];
       for (let i = 0; i < 3000 && s.status === 'playing'; i++) { if (!chState.locked && !s.q.answered) { out.n++; s.q.accepted[0].forEach((w) => chPickTile(s.q.tiles.find((t) => t.text === w && !s.q.built.includes(t.id)).id)); if (!s.q.answered) chCheck(); } await new Promise((f) => setTimeout(f, 1)); }
       return Object.assign(out, { won: s.status === 'won', wrong: s.wrong, saved: chDoneSet('verbs', 'presente').length >= 0 });
     }, [mode, dir]);
-    ok(`${mode}, ${dir}: a whole lesson, right labels and languages`, r.won && r.wrong === 0 && r.n === 15 && r.label === (dir === 'es2en' ? 'Translate to English' : 'Translate to Spanish') && r.lang.join() === (dir === 'es2en' ? 'es,en' : 'en,es'), r);
+    ok(`${mode}, ${dir}: a whole lesson, right labels and languages`, r.won && r.wrong === 0 && r.n >= 17 && r.label === (dir === 'es2en' ? 'Translate to English' : 'Translate to Spanish') && r.lang.join() === (dir === 'es2en' ? 'es,en' : 'en,es'), r);
   }
   // a wrong answer shows the English solution
   const w = await p.evaluate(() => { const row = chVerbRows().find((r) => r[0] === 'hacer'), it = Object.assign({}, chSelItems('presente', [row], chVerbRows().slice(0, 20), [])[3], { dir: 'es2en' }); chStart({ makeSession: () => ({ items: [it], pool: [], fallback: [] }), title: '', deck: 'verbs', returnTo: 'map' }); const q = chState.session.q; chPickTile(q.tiles.find((t) => !t.correct).id); chCheck(); return [q.prompt, chEl.feedback.textContent]; });

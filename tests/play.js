@@ -5,7 +5,7 @@ let fails=0;const ok=(n,c,x)=>{if(!c)fails++;console.log((c?'PASS ':'FAIL ')+n+(
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);
 await p.evaluate(()=>{Object.assign(chData.tips,{tipAnswer:true,tipImmediate:true,tipLives:true,tipProgress:true,tipStreak:true});chSetDev(true);Object.assign(chData.inv,{potion:3,elimination:3,skip:3,time:3});
  // "She goes" with the tiles of the specification: ella, va, tienes, nosotros
- window.setup=(mode,words)=>{chStart(chOpenLesson('presente:2'));const s=chState.session;s.answerMode=mode||'build';window.ev=[];CH.listen(s,n=>ev.push(n));
+ window.setup=(mode,words)=>{chStart(chOpenLesson('verbs:2'));const s=chState.session;s.answerMode=mode||'build';window.ev=[];CH.listen(s,n=>ev.push(n));
   const row=chVerbRows().find(r=>r[0]==='ir');const it=chSelItems('presente',[row],chVerbRows(),[])[2];it.build=()=>({prompt:'She goes',tags:[],...chClause({subject:'ella',verb:'va'}),wrong:['tienes','nosotros']});
   s.items.set(it.id,it);s.queue=[it.id,...s.queue.filter(x=>x!==it.id)];s.lastId=null;s.total=s.queue.length;chAsk();const mk=(t,i)=>({id:'t'+i,text:t,correct:t==='ella'||t==='va'});s.q.tiles=(words||['tienes','va','nosotros','ella']).map(mk);chRenderTiles()}});
 const tap=async w=>p.click(`#ch-tiles button:text-is("${w}")`);const take=async w=>p.click(`#ch-built button:text-is("${w}")`);
@@ -34,7 +34,7 @@ await p.evaluate(()=>chUnpick('t0'));ok('tapped again in flight, it turns round 
 ok('lands cleanly',await p.evaluate(()=>!document.querySelector('.ch-flyer')&&![...document.querySelectorAll('button.ch-tile')].some(b=>b.style.opacity)&&chState.session.q.built.length===0));await p.evaluate(()=>{chSlide.ms=240});
 await tap('ella');await tap('tienes');await tap('nosotros');await p.waitForTimeout(400);await p.evaluate(()=>{chSlide.ms=1e6;chUnpick('t3')});ok('the others close the gap',await p.evaluate(()=>[...document.querySelectorAll('#ch-built button')].every(b=>b.getAnimations().length===1)));await p.evaluate(()=>{chSlide.ms=240});
 await start();ok('a new question starts without leftovers',await p.evaluate(()=>!document.querySelector('.ch-flyer')));
-{const q=await b.newPage({reducedMotion:'reduce'});await q.goto(URL);ok('reduced motion: no sliding',await q.evaluate(()=>{chStart(chOpenLesson('inf:1'));chPickTile(chState.session.q.tiles.find(t=>!t.correct).id);return !document.querySelector('.ch-flyer')&&chState.session.q.built.length===1}));await q.close()}
+{const q=await b.newPage({reducedMotion:'reduce'});await q.goto(URL);ok('reduced motion: no sliding',await q.evaluate(()=>{chStart(chOpenLesson('words:subject'));chPickTile(chState.session.q.tiles.find(t=>!t.correct).id);return !document.querySelector('.ch-flyer')&&chState.session.q.built.length===1}));await q.close()}
 // only once: taps, button and keys in the same moment
 await start();await p.evaluate(()=>{const s=chState.session;const id='t1';chPickTile(id);chPickTile(id);chCheck();document.getElementById('ch-check').click();CH.check(s);CH.check(s);CH.place(s,'t3');CH._resolve(s,s.q,true);CH._resolve(s,s.q,false);document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))});r=await st();ok('a question is never scored twice',r.done===1&&r.streak===1&&r.ev===1&&r.evw===0&&r.lives===3,r);
 // shop items

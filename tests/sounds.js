@@ -25,7 +25,7 @@ const shots = process.argv[2];
   };
   const p = await open();
   const is = async (n, want, wait = 150) => { await p.waitForTimeout(wait); const g = (await p.evaluate(() => heard.splice(0))).join(' '); ok(`${n}: ${want || 'silent'}`, g === want, g); };
-  const lesson = (mode) => p.evaluate((m) => { showScreen('setup'); chSetDev(true); chStart(chOpenLesson('presente:3')); chState.session.answerMode = m; chRenderTiles(); }, mode);
+  const lesson = (mode) => p.evaluate((m) => { showScreen('setup'); chSetDev(true); chStart(chOpenLesson('verbs:3')); chState.session.answerMode = m; chRenderTiles(); }, mode);
   const ids = (right) => p.evaluate((r) => { const q = chState.session.q; if (!r) return [q.tiles.find((t) => !t.correct).id]; let used; q.accepted.some((a) => { used = []; return a.every((w) => { const t = q.tiles.find((x) => x.text.toLowerCase() === w.toLowerCase() && !used.includes(x.id)); if (t) used.push(t.id); return t; }); }); return used; }, right);
   const put = async (right) => { for (const id of await ids(right)) { await p.locator(`#ch-tiles button[data-id="${id}"]`).tap(); await p.waitForTimeout(280); } };
 
@@ -63,7 +63,7 @@ const shots = process.argv[2];
   await last(1); await is('the last answer: only the lesson fanfare', 'lesson', 1000);
   for (const n of [5, 15, 20]) { await lesson('build'); await last(n - 1); await is(`${n} in a row on the last answer: still only the lesson fanfare`, 'lesson', 1000); }
   await lesson('build'); await p.evaluate(() => { const s = chState.session; s.queue.splice(0, s.queue.length, s.q.id); chData.inv.skip = 1; chUseItem('skip'); }); await is('skipping the last question', (await p.evaluate(() => chEl.play.hidden)) ? 'lesson' : '', 600);
-  await p.evaluate(() => { chStart(chOpenLesson('presente:3')); chState.session.lives = 1; }); await put(false); await p.locator('#ch-check').tap(); await p.waitForFunction(() => chEl.play.hidden, null, { timeout: 6000 }); await is('out of hearts: no fanfare', 'wrong', 300);
+  await p.evaluate(() => { chStart(chOpenLesson('verbs:3')); chState.session.lives = 1; }); await put(false); await p.locator('#ch-check').tap(); await p.waitForFunction(() => chEl.play.hidden, null, { timeout: 6000 }); await is('out of hearts: no fanfare', 'wrong', 300);
   await p.evaluate(() => { chStart(chOpenBoss(chBossById('wb3:w1'))); }); await p.evaluate(() => { chState.session.streak = 0; const s = chState.session; s.queue.splice(0, s.queue.length, s.q.id); }); await put(true); await p.waitForFunction(() => chEl.play.hidden); await is('a boss beaten', 'lesson', 300);
   await lesson('immediate'); await put(false); await is('Immediate Feedback, a wrong word', 'wrong'); await put(true); await is('then the right words', '');
   await p.evaluate(() => { chExit(); showScreen('setup'); showSetupStep(el.stepHome); }); await p.locator('[data-mode="flashcards"]').tap(); await p.locator('#options-button').tap(); await is('menus', '');
@@ -75,7 +75,7 @@ const shots = process.argv[2];
   await lesson('build'); await put(false); await p.locator('#ch-check').tap(); await is('off: a wrong answer', '');
   { const q = await open(); ok('off is remembered, haptics are not touched', await q.evaluate(() => !settings.sounds && settings.haptics && document.getElementById('sound-switch').getAttribute('aria-checked') === 'false')); await q.close(); }
   await p.evaluate(() => { showScreen('setup'); showSetupStep(el.stepOptions); }); await sw.tap(); await is('switching on gives a sample', 'right');
-  { const q = await open(false); ok('no audio in the browser: the game still works', await q.evaluate(() => { chStart(chOpenLesson('inf:1')); chState.session.answerMode = 'build'; const s = chState.session; chPickTile(s.q.tiles.find((t) => !t.correct).id); chCheck(); return s.lives === 2; })); await q.close(); }
+  { const q = await open(false); ok('no audio in the browser: the game still works', await q.evaluate(() => { chStart(chOpenLesson('words:subject')); chState.session.answerMode = 'build'; const s = chState.session; chPickTile(s.q.tiles.find((t) => !t.correct).id); chCheck(); return s.lives === 2; })); await q.close(); }
   console.log('errors', errs, 'FAILS', fails);
   await b.close();
   process.exitCode = fails || errs.length ? 1 : 0;

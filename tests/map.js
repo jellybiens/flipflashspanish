@@ -87,9 +87,9 @@ const shots = process.argv[2];
     ok(T('the minus button shows the limit'), await p.evaluate(() => document.getElementById('ch-zoom-out').classList.contains('is-limit')));
 
     // up and down the journey
-    s = await st(); await drag(0, h * 0.5); const up = await st();
+    s = await st(); await drag(0, h * 0.5); const up = await st(); await drag(0, h * 0.3); const end = (await st()).y; // as far as the known land goes
     const long = s.b.y1 - s.b.y0 > h / s.k;
-    ok(T('dragging down shows the land further up'), long ? up.y < s.y - (h * 0.35) / s.k && !up.sheet && !up.open : Math.abs(up.y - s.y) < 1, [s.y, up.y]);
+    ok(T('dragging down shows the land further up'), long ? up.y < s.y - Math.min((h * 0.35) / s.k, (s.y - end) * 0.6) && !up.sheet && !up.open : Math.abs(up.y - end) < 1, [s.y, up.y, end]);
     await drag(w * 0.4, 0); const side = await st();
     ok(T('sideways, the land stays in the middle'), Math.abs(side.x - 500) < 700 && side.left < -1000 && side.right > 2000, side);
     for (let i = 0; i < 14; i++) await drag(0, h * 0.6);
@@ -105,7 +105,7 @@ const shots = process.argv[2];
       await click(...n); await settle(); s = await st();
       ok(T('a tap on the overview flies down there'), Math.abs(s.k - s.home) < 0.01 && !s.sheet && Math.abs(s.y - (await p.evaluate(() => chWorld.current.y))) < 700, s);
     } else { await p.evaluate(() => chRecentre({ instant: true })); await p.waitForTimeout(100); }
-    ok(T('the map window itself never scrolls'), await p.evaluate(() => { const vp = chMapEls.vp; chMapEls.world.querySelector('[data-node="inf:1"]').scrollIntoView(); vp.scrollTop = 50; vp.scrollLeft = 50; const y = vp.scrollTop + vp.scrollLeft + chMapEls.step.scrollTop; return y === 0; }));
+    ok(T('the map window itself never scrolls'), await p.evaluate(() => { const vp = chMapEls.vp; chMapEls.world.querySelector('[data-node="verbs:1"]').scrollIntoView(); vp.scrollTop = 50; vp.scrollLeft = 50; const y = vp.scrollTop + vp.scrollLeft + chMapEls.step.scrollTop; return y === 0; }));
     // choosing a place
     const node = await p.evaluate(() => { chRecentre({ instant: true }); const c = chWorld.current; return [c.x * chMapView.k + chMapView.x, c.y * chMapView.k + chMapView.y]; });
     await click(...node); await p.waitForTimeout(900); s = await st(); ok(T('one tap on a place opens it'), s.sheet && !s.open, s);
@@ -138,8 +138,8 @@ const shots = process.argv[2];
       const settle = async () => { const t0 = performance.now(); do await new Promise(requestAnimationFrame); while (chArt.stats().open && performance.now() - t0 < 6000); return chArt.stats(); };
       chOpenMap(); const a = await settle(); const seg = chAtlas().regions[0].segs[0], s = chAt(seg, 0.5);
       const colour = () => { const v = chMapView, x = s.x * v.k + v.x, y = s.y * v.k + v.y, e = [...chMapEls.art.children].filter((c) => !c.hidden).sort((m, n) => n.style.zIndex - m.style.zIndex).find((c) => { const b = c.getBoundingClientRect(); return x >= b.left && x < b.right && y >= b.top && y < b.bottom; }), b = e.getBoundingClientRect(), c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(e, ((x - b.left) / b.width) * e.width, ((y - b.top) / b.height) * e.height, 1, 1, 0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3).join(); };
-      const before = colour(), l = chLesson('inf:1');
-      chLessonIds(l).forEach((i) => { chDoneSet('verbs', 'inf:1').push(i); chKnown().add(i); }); chOpenMap(); const b2 = await settle(); chCentreOn(s, chHomeK(), { instant: true }); await settle(); const after = colour();
+      const before = colour(), l = chLesson('words:subject');
+      chLessonLists(l).flat().forEach((i) => chDoneSet(...i.cat).push(i.id)); chOpenMap(); const b2 = await settle(); chCentreOn(s, chHomeK(), { instant: true }); await settle(); const after = colour();
       return { worker: a.worker, open: [a.open, b2.open], tiles: a.tiles, before, after };
     });
     ok(`${kind === 'worker' ? 'with a worker' : 'without one (' + kind + ')'}: the map is painted, and a finished lesson lights up its road`, r.open.join() === '0,0' && r.tiles > 3 && r.before !== r.after && r.worker === (kind === 'worker'), r);

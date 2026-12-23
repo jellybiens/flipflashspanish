@@ -50,7 +50,7 @@ const shots = process.argv[2];
     await p.mouse.move(c.x, c.y); await p.mouse.down(); await p.mouse.move(c.x + 160, c.y, { steps: 8 }); await p.mouse.up(); await is(T('swiping a card'), say('confirm'), 700);
     await p.evaluate(() => { state.sessionId++; showCompletion(); }); await is(T('the end of a deck'), '');
     // a lesson, played by hand
-    await p.evaluate(() => { showScreen('setup'); chSetDev(true); chData.inv.potion = 1; chStart(chOpenLesson('presente:3')); }); await is(T('starting a lesson'), '');
+    await p.evaluate(() => { showScreen('setup'); chSetDev(true); chData.inv.potion = 1; chStart(chOpenLesson('verbs:3')); }); await is(T('starting a lesson'), '');
     const ids = (kind) => p.evaluate((k) => { const q = chState.session.q, free = (w) => (t) => t.text.toLowerCase() === w.toLowerCase(); if (k === 'wrong') return [q.tiles.find((t) => !t.correct).id]; const used = []; q.accepted.find((a) => { used.length = 0; return a.every((w) => { const t = q.tiles.find((x) => free(w)(x) && !used.includes(x.id)); if (t) used.push(t.id); return t; }); }); return used; }, kind);
     const pick = (id) => tap(`#ch-tiles button[data-id="${id}"]`);
     const put = async (kind) => { for (const id of await ids(kind)) { await pick(id); await p.waitForTimeout(280); } };
@@ -75,9 +75,9 @@ const shots = process.argv[2];
     await next(); await toLast(); await put('right'); await got(); await tap('#ch-check'); await is(T('the last answer'), say('success'), 200); await p.waitForFunction(() => chEl.play.hidden); await is(T('lesson complete'), say('complete'), 500);
     await tap('[data-act="exit"]'); await is(T('leaving the summary'), '', 1500);
     // out of hearts: the last wrong answer, and nothing more
-    await p.evaluate(() => { chStart(chOpenLesson('presente:3')); chState.session.lives = 1; }); await put('wrong'); await got(); await tap('#ch-check'); await p.waitForFunction(() => chEl.play.hidden, null, { timeout: 6000 }); await is(T('the last heart, then game over: one'), say('warning'), 300);
+    await p.evaluate(() => { chStart(chOpenLesson('verbs:3')); chState.session.lives = 1; }); await put('wrong'); await got(); await tap('#ch-check'); await p.waitForFunction(() => chEl.play.hidden, null, { timeout: 6000 }); await is(T('the last heart, then game over: one'), say('warning'), 300);
     // Immediate Feedback
-    await p.evaluate(() => { chStart(chOpenLesson('presente:3')); chState.session.answerMode = 'immediate'; }); await got();
+    await p.evaluate(() => { chStart(chOpenLesson('verbs:3')); chState.session.answerMode = 'immediate'; }); await got();
     await pick((await ids('wrong'))[0]); await is(T('immediate: a wrong word'), say('warning'), 500);
     { const r = await ids('right'); for (const id of r) { await pick(id); await p.waitForTimeout(280); } await is(T('immediate: then the right words, no heart lost'), say(r.map(() => 'select').join(' '))); }
     // out of time
@@ -102,7 +102,7 @@ const shots = process.argv[2];
   await round(true);
 
   // quick tapping: one light touch per word that moves, and none for taps that do nothing
-  { const r = await p.evaluate(() => { showScreen('setup'); chSetDev(true); chStart(chOpenLesson('presente:3')); chState.session.answerMode = 'build'; bz.length = 0; const ids = chState.session.q.tiles.map((t) => t.id); ids.forEach((id) => { chPickTile(id); chPickTile(id); }); const n = bz.length; bz.length = 0; chCheck(); chCheck(); chCheck(); ids.forEach(chPickTile); ids.forEach(chUnpick); const after = bz.slice(); chSetDev(false); return { words: ids.length, n, after }; }); ok('quick double taps: one per word, then one for the result', r.n === r.words && r.after.length === 1, r); }
+  { const r = await p.evaluate(() => { showScreen('setup'); chSetDev(true); chStart(chOpenLesson('verbs:3')); chState.session.answerMode = 'build'; bz.length = 0; const ids = chState.session.q.tiles.map((t) => t.id); ids.forEach((id) => { chPickTile(id); chPickTile(id); }); const n = bz.length; bz.length = 0; chCheck(); chCheck(); chCheck(); ids.forEach(chPickTile); ids.forEach(chUnpick); const after = bz.slice(); chSetDev(false); return { words: ids.length, n, after }; }); ok('quick double taps: one per word, then one for the result', r.n === r.words && r.after.length === 1, r); }
 
   // the switch
   await p.evaluate(() => { showScreen('setup'); showSetupStep(el.stepOptions); }); await got();
@@ -118,7 +118,7 @@ const shots = process.argv[2];
   // no motor, or one that fails: the game goes on
   for (const m of ['none', 'throws']) {
     const [q] = await open(m);
-    const r = await q.evaluate(() => { chStart(chOpenLesson('inf:1')); chState.session.answerMode = 'build'; const s = chState.session; chPickTile(s.q.tiles.find((t) => !t.correct).id); chCheck(); return { lives: s.lives, state: document.getElementById('haptic-switch').disabled }; });
+    const r = await q.evaluate(() => { chStart(chOpenLesson('words:subject')); chState.session.answerMode = 'build'; const s = chState.session; chPickTile(s.q.tiles.find((t) => !t.correct).id); chCheck(); return { lives: s.lives, state: document.getElementById('haptic-switch').disabled }; });
     ok(`motor "${m}": a question still works`, r.lives === 2 && r.state === (m === 'none'), r);
     if (m === 'none') { const h = q.locator('#haptic-switch'); ok('the switch is off, disabled and says why', (await h.getAttribute('aria-checked')) === 'false' && /cannot vibrate/.test(await h.textContent())); await q.evaluate(() => { settings.lang = 'es'; applyUiLanguage(); }); ok('in Spanish too', /no puede vibrar/.test(await h.textContent())); }
     await q.close();

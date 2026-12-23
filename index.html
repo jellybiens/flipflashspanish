@@ -3334,26 +3334,9 @@
       }
     
       .mode-card:disabled { opacity: 0.55; cursor: default; }
-      .ch-path-total { font-size: 0.8em; color: var(--muted); font-weight: 600; margin-left: 6px; }
-      .ch-level { margin: 0 0 22px; text-align: left; }
-      .ch-level header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-      .ch-level h3 { margin: 0; flex: 1; font-size: 1.1rem; }
-      .ch-level-count { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-      .ch-level-num { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; font-weight: 800; background: var(--accent-purple); color: #fff; }
-      .ch-level.is-complete .ch-level-num { background: var(--accent-green); }
-      .ch-level.is-locked .ch-level-num { background: var(--card-border); color: var(--muted); }
-      .ch-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-      .ch-cat { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px 12px; font: inherit; color: inherit; background: var(--card-bg); border: 2px solid var(--card-border); border-radius: var(--radius-md, 14px); box-shadow: var(--shadow-card); cursor: pointer; min-height: 112px; }
-      .ch-cat:hover:not(:disabled) { border-color: var(--accent-purple); }
-      .ch-cat:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
-      .ch-cat:disabled { opacity: 0.5; cursor: default; }
-      .ch-cat.is-complete { border-color: var(--accent-green); }
-      .ch-cat-emoji { font-size: 1.7rem; line-height: 1; }
-      .ch-cat-title { font-weight: 700; text-align: center; overflow-wrap: break-word; max-width: 100%; }
       .ch-stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: auto; font-size: 1.35rem; line-height: 1; }
       .ch-star { color: var(--muted); opacity: 0.6; }
       .ch-star.is-on { color: #f2b01e; opacity: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.12); }
-      .ch-cat-sub { font-size: 0.72rem; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
       .ch-sub { margin: 0; font-size: 0.85rem; line-height: 1.3; color: var(--muted); }
       .ch-sub[hidden] { display: none; }
       /* Formality is a solid badge, number a light one. Fixed colours, the same in every theme. */
@@ -3422,8 +3405,6 @@
       @media (prefers-reduced-motion: reduce) { .ch-toast { animation: none; } .ch-node-pulse, .ch-roamer-bob { animation: none !important; } }
 
       /* ---- Challenge hub, map, sheet, shop ---- */
-      .ch-hub-status { text-align: center; color: var(--muted); font-weight: 700; margin: 14px 0 8px; }
-      .ch-hub-shop { width: 100%; }
       .ch-shop-step { width: min(100%, 560px); text-align: left; }
       .ch-shop-step h2 { margin: 44px 0 10px; }
       .ch-profile { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
@@ -3755,39 +3736,6 @@
             </svg>
             Options
           </button>
-        </div>
-
-        <div class="setup-step home-menu" id="step-challenge" hidden>
-          <h2>Adventure</h2>
-          <div class="home-modes">
-            <button type="button" class="mode-card" data-deck="verbs" style="--mode: var(--accent-blue)">
-              <span class="mode-icon" aria-hidden="true">⚡</span>
-              <span class="mode-title">Verbs</span>
-              <span class="mode-sub"></span>
-            </button>
-            <button type="button" class="mode-card" data-deck="nouns" style="--mode: var(--accent-purple)">
-              <span class="mode-icon" aria-hidden="true">🏠</span>
-              <span class="mode-title">Nouns</span>
-              <span class="mode-sub"></span>
-            </button>
-            <button type="button" class="mode-card" data-deck="adjectives" style="--mode: var(--accent-green)">
-              <span class="mode-icon" aria-hidden="true">🎨</span>
-              <span class="mode-title">Adjectives</span>
-              <span class="mode-sub"></span>
-            </button>
-            <button type="button" class="mode-card" data-deck="grammar" style="--mode: var(--accent-blue)">
-              <span class="mode-icon" aria-hidden="true">🧩</span>
-              <span class="mode-title">Grammar</span>
-              <span class="mode-sub"></span>
-            </button>
-          </div>
-          <p class="ch-hub-status" id="ch-hub-status" data-no-i18n></p>
-          <button type="button" class="secondary-button ch-hub-shop" id="ch-open-shop" data-no-i18n></button>
-        </div>
-
-        <div class="setup-step ch-path" id="step-ch-path" hidden>
-          <h2><span id="ch-path-title"></span> <span class="ch-path-total" id="ch-path-total" data-no-i18n></span></h2>
-          <div id="ch-path-levels"></div>
         </div>
 
         <div class="setup-step ch-map-step" id="step-ch-map" hidden>
@@ -9490,8 +9438,6 @@
         completeScreen: document.getElementById('complete-screen'),
         challengeScreen: document.getElementById('challenge-screen'),
         stepHome: document.getElementById('step-home'),
-        stepChallenge: document.getElementById('step-challenge'),
-        stepChPath: document.getElementById('step-ch-path'),
         stepChMap: document.getElementById('step-ch-map'),
         stepChShop: document.getElementById('step-ch-shop'),
         stepLearn: document.getElementById('step-learn'),
@@ -9834,8 +9780,6 @@
 
       const SETUP_STEPS = [
         el.stepHome,
-        el.stepChallenge,
-        el.stepChPath,
         el.stepChMap,
         el.stepChShop,
         el.stepLearn,
@@ -9998,11 +9942,10 @@
         // Customise verbs goes back to whichever menu opened it (Options, or
         // the verbs menu's Customise card).
         if (!el.stepCustomise.hidden) showSetupStep(state.customiseFrom || el.stepOptions);
-        // Adventure: map -> "are you sure?" -> menu. The shop returns to where it was opened.
+        // Adventure: map -> "are you sure?" -> main menu. The shop returns to the map.
         else if (!el.stepChMap.hidden) chAskExit();
-        else if (!el.stepChShop.hidden && chShopFromMap) chOpenMap(null, true);
-        else if (!el.stepChPath.hidden || !el.stepChShop.hidden) chLeaveAdventure();
-        else if (!el.stepCategory.hidden || !el.stepChallenge.hidden || !el.stepLearn.hidden)
+        else if (!el.stepChShop.hidden) chOpenMap(null, true);
+        else if (!el.stepCategory.hidden || !el.stepLearn.hidden)
           showSetupStep(el.stepHome);
         else showSetupStep(el.stepCategory);
       }
@@ -12781,10 +12724,8 @@
       document.querySelectorAll('#step-home .mode-card').forEach((btn) =>
         btn.addEventListener('click', () => {
           const mode = btn.dataset.mode;
-          if (mode === 'challenge') renderChHub();
-          showSetupStep(
-            mode === 'challenge' ? el.stepChallenge : mode === 'learn' ? el.stepLearn : el.stepCategory,
-          );
+          if (mode === 'challenge') return chOpenMap(); // Adventure is one journey, so it opens on the map
+          showSetupStep(mode === 'learn' ? el.stepLearn : el.stepCategory);
         }),
       );
       document
@@ -12908,7 +12849,7 @@
     
       // ---- Phone back button / back gesture -----------------------------------
       // The browser history mirrors how deep in the app you are (0 = home,
-      // 1 = Flashcards menu / Challenge / Learn, 2 = a menu, 3 = customise verbs /
+      // 1 = Flashcards menu / Adventure map / Learn, 2 = a menu, a map panel or a lesson, 3 = customise verbs /
       // cards / results, 4 = a verb preview),
       // so the Android back button and the iPhone edge swipe step back one screen
       // instead of leaving. At the main menu they leave the app as usual.
@@ -13524,7 +13465,7 @@
         tipLives: ['A wrong answer costs a heart. Lose all three and the session ends, but progress you already earned is kept. Missed questions come back later.', 'Una respuesta incorrecta cuesta un corazón. Si pierdes los tres, la sesión termina, pero el progreso ganado se conserva. Las preguntas falladas vuelven más tarde.'],
         tipProgress: ['The bar shows how many different questions you have answered correctly. It never goes backwards.', 'La barra muestra cuántas preguntas distintas has acertado. Nunca retrocede.'],
         tipStreak: ['Answer correctly in a row to build a streak. Long streaks bring a celebration!', 'Acierta seguidas para formar una racha. ¡Las rachas largas traen una celebración!'],
-        tipGroups: ['Each verb group has two lessons: Infinitives, then Present. Finish groups 1 to 4 and "Present: regular" to earn the Foundation Key, which opens other tenses.', 'Cada grupo de verbos tiene dos lecciones: infinitivos y presente. Completa los grupos 1 a 4 y "Presente: regulares" para ganar la Llave de los cimientos, que abre otros tiempos.'],
+        tipGroups: ['A verb lesson teaches five verbs: what they mean and their Present. Word and grammar lessons stand along the same road, and integrated lessons bring everything together. Finish verb groups 1 to 4 and "Present: regular" to earn the Foundation Key, which opens other tenses.', 'Una lección de verbos enseña cinco verbos: qué significan y su presente. Las lecciones de palabras y gramática están en el mismo camino, y las integradas lo juntan todo. Completa los grupos de verbos 1 a 4 y "Presente: regulares" para ganar la Llave de los cimientos, que abre otros tiempos.'],
         streak5: ['5 in a row! Nice streak!', '¡5 seguidas! ¡Buena racha!'],
         streak10: ['10 in a row! You are on fire!', '¡10 seguidas! ¡Estás en racha!'],
         streak15: ['15 in a row! Unstoppable!', '¡15 seguidas! ¡Imparable!'],
@@ -13558,7 +13499,6 @@
         groupComplete: ['Lesson complete!', '¡Lección completada!'],
         groupProgress: [(a, b) => `Lesson progress: ${a} / ${b} questions answered correctly.`, (a, b) => `Progreso de la lección: ${a} / ${b} preguntas acertadas.`],
         backToMap: ['Back to the world map', 'Volver al mapa del mundo'],
-        backToPath: ['Back to pathway', 'Volver al camino'],
         replay: ['Replay', 'Repetir'],
         bossVictory: ['Boss defeated!', '¡Jefe derrotado!'],
         bossDefeat: ['Boss challenge failed', 'Desafío de jefe fallido'],
@@ -13602,10 +13542,10 @@
         keyEarned: ['Key earned', 'Llave ganada'],
         keyOpens: [(list) => `Opens: ${list}.`, (list) => `Abre: ${list}.`],
         keyNote: ['Keys are earned by finishing groups. They are permanent and cannot be bought.', 'Las llaves se ganan completando grupos. Son permanentes y no se pueden comprar.'],
-        miniBossWhy: ['Tests the required lessons so far. Beat it before the world boss.', 'Evalúa las lecciones obligatorias hasta aquí. Véncelo antes del jefe del mundo.'],
+        miniBossWhy: ['Tests the lessons of the first half of this world. You can walk past it.', 'Evalúa las lecciones de la primera mitad de este mundo. Puedes pasar de largo.'],
         worldBossWhy: ['Mixes every required lesson of this world. Beat it to open the way into the next one.', 'Mezcla todas las lecciones obligatorias de este mundo. Véncelo para abrir el camino al siguiente.'],
-        miniBossNeeds: ['Finish the required lessons before it.', 'Completa las lecciones obligatorias anteriores.'],
-        worldBossNeeds: ['Finish every required lesson here and beat the checkpoint boss, if there is one.', 'Completa todas las lecciones obligatorias y vence al jefe de control, si lo hay.'],
+        miniBossNeeds: ['Finish the lessons on the road before it.', 'Completa las lecciones del camino anterior.'],
+        worldBossNeeds: ['Finish every required lesson here.', 'Completa todas las lecciones obligatorias.'],
         gateLocked: ['Gate locked', 'Puerta cerrada'],
         gateOpen: ['Gate open', 'Puerta abierta'],
         startHere: ['Start here', 'Empieza aquí'],
@@ -13630,7 +13570,9 @@
         cls_irregular: ['Irregular verb', 'Verbo irregular'],
         cls_stem: ['Stem change', 'Cambio de raíz'],
         cls_spelling: ['Spelling change', 'Cambio ortográfico'],
-        kind_vocab: ['New verbs', 'Verbos nuevos'],
+        kind_verbs: ['New verbs', 'Verbos nuevos'],
+        kind_words: ['New words', 'Palabras nuevas'],
+        kind_mix: ['Integrated lesson', 'Lección integrada'],
         kind_regular: ['Regular forms', 'Formas regulares'],
         kind_irregular: ['Irregular forms', 'Formas irregulares'],
         kind_mixed: ['Regular and irregular', 'Regulares e irregulares'],
@@ -13643,6 +13585,7 @@
         about: [(n) => `About ${n} questions`, (n) => `Unas ${n} preguntas`],
         questionsTime: [(n, t) => `${n} questions in ${t}`, (n, t) => `${n} preguntas en ${t}`],
         masteryLabel: [(a, b) => `Mastery: ${a} / ${b} forms`, (a, b) => `Dominio: ${a} / ${b} formas`],
+        upToCoins: [(c) => `Up to ${c} coins`, (c) => `Hasta ${c} monedas`],
         upTo: [(xp, c) => `Up to ${xp} XP and ${c} coins`, (xp, c) => `Hasta ${xp} XP y ${c} monedas`],
         regionalWhy: ['A review of these five verb groups, in every tense you have finished.', 'Un repaso de estos cinco grupos de verbos, en todos los tiempos que has terminado.'],
         roamingWhy: ['Mixes the tenses you have finished. It moves around as you play.', 'Mezcla los tiempos que has terminado. Se mueve mientras juegas.'],
@@ -14172,12 +14115,12 @@
         if (r.xp) rewards.push(line(chs('xpEarned'), `+${r.xp}`, r.coins));
         if (r.coins) rewards.push(line(chs('coinsEarned'), `\uD83E\uDE99 +${r.coins}`, r.xp));
         if (r.keys && r.keys.length) rewards.push(line(`\uD83D\uDD11 ${chs('keysEarned')}`, escapeHtml(r.keys.join(', '))));
-        if (r.unlocked && r.unlocked.length) rewards.push(line(chs('newlyUnlocked'), escapeHtml(r.unlocked.join(', '))));
+        if (r.unlocked && r.unlocked.length) rewards.push(line(chs('newlyUnlocked'), escapeHtml(r.unlocked.slice(0, 4).join(', ') + (r.unlocked.length > 4 ? ` +${r.unlocked.length - 4}` : ''))));
         if (r.bosses && r.bosses.length) rewards.push(line(`\uD83C\uDFF0 ${chs('newEncounter')}`, r.bosses.length));
         const notes = chDev() ? [chs('devNote')] : [];
         if (!boss && r.progress) {
-          if (meta.deck === 'verbs' ? r.newlyComplete : r.complete) notes.push(meta.deck === 'verbs' ? chs('groupComplete') : 'Category complete!');
-          else if (won && (meta.deck !== 'verbs' || !r.complete)) notes.push(meta.deck === 'verbs' ? chs('groupProgress', r.progress.done, r.progress.total) : `Category progress: ${r.progress.done} / ${r.progress.total} questions answered correctly.`);
+          if (r.newlyComplete) notes.push(chs('groupComplete'));
+          else if (won && !r.complete) notes.push(chs('groupProgress', r.progress.done, r.progress.total));
           if (r.mastered) notes.push(chs('mastered'));
         }
         (r.notes || []).forEach((n) => notes.push(n));
@@ -14198,7 +14141,6 @@
         const lines = won ? CH_SENDOFF.won : CH_SENDOFF.lost;
         const at = (chState.sendoff = (chState.sendoff === undefined ? Math.floor(Math.random() * 12) : chState.sendoff + 1) % 12) % lines.length;
         const [es, en] = lines[at];
-        const where = meta.returnTo === 'map' ? chs('backToMap') : chs('backToPath');
         chEl.end.innerHTML =
           `<div class="ch-end-body"><div class="ch-end-head"><div class="ch-end-icon" aria-hidden="true">${icon}</div>` +
           `<h2 data-no-i18n>${escapeHtml(heading === 'Session complete!' || heading === 'Game over' ? tr(heading) : heading)}</h2>` +
@@ -14208,7 +14150,7 @@
           (rewards.length ? `<div class="ch-rewards">${rewards.join('')}</div>` : '') +
           notes.map((t) => `<p class="ch-note">${escapeHtml(tr(t))}</p>`).join('') +
           `</div></div><div class="ch-end-actions" data-no-i18n>` +
-          `<button type="button" class="primary-button" data-act="exit" aria-label="${escapeHtml(`${es} ${where}`)}"><span lang="es">${escapeHtml(es)}</span>${settings.lang === 'es' ? '' : `<small>${escapeHtml(en)}</small>`}</button>` +
+          `<button type="button" class="primary-button" data-act="exit" aria-label="${escapeHtml(`${es} ${chs('backToMap')}`)}"><span lang="es">${escapeHtml(es)}</span>${settings.lang === 'es' ? '' : `<small>${escapeHtml(en)}</small>`}</button>` +
           `</div>`;
         chEl.end.querySelector('button').focus({ preventScroll: true });
       }
@@ -14221,15 +14163,9 @@
         clearInterval(chState.tick);
         chState.token++;
         chState.locked = true;
-        const rt = (chState.meta && chState.meta.returnTo) || 'path';
         chState.session = null;
         showScreen('setup');
-        if (rt === 'map') {
-          chOpenMap(chState.meta.lesson || chState.meta.bossId);
-        } else {
-          renderChPath();
-          showSetupStep(el.stepChPath);
-        }
+        chOpenMap(chState.meta && (chState.meta.lesson || chState.meta.bossId));
       }
       chEl.play.addEventListener('click', (e) => {
         const n = chState.next;
@@ -14332,19 +14268,16 @@
         }
       });
 
-      // ---- Challenge ordering of words ----
-      // Most useful first (everyday Spain Spanish). Categories not listed keep their
-      // existing order after these, so added / renamed categories still appear.
+      // ---- Word categories, most useful first (everyday Spain Spanish) ----
       const CH_ORDER = {
         nouns: ['greetings', 'family', 'people', 'numbers', 'food', 'body', 'days', 'months', 'home', 'fashion', 'places', 'objects', 'work', 'farming', 'nature', 'travel', 'ideas', 'colours', 'animals', 'time', 'tens', 'kitchen', 'health', 'school', 'money', 'transit', 'tech', 'shapes', 'sports', 'arts', 'games', 'world', 'tools', 'society', 'hundreds', 'faith', 'army', 'other'],
         adjectives: ['basic', 'size', 'age', 'looks', 'mood', 'traits', 'things', 'amount', 'compare', 'order', 'temperature', 'taste', 'state', 'place', 'value', 'health', 'shape', 'origin', 'latin'],
         grammar: ['articles', 'subject', 'questions', 'demonstratives', 'possessives', 'prepositions', 'connectors', 'timeadverbs', 'object', 'reflexive', 'quantities', 'placemanner'],
       };
       const CH_DECKS = {
-        nouns: { icon: '\uD83C\uDFE0', label: 'Nouns', cats: () => nounCategories, field: 'nouns', kind: 'noun' },
-        adjectives: { icon: '\uD83C\uDFA8', label: 'Adjectives', cats: () => adjectiveCategories, field: 'adjectives', kind: 'adjective' },
-        grammar: { icon: '\uD83E\uDDE9', label: 'Grammar', cats: () => grammarCategories, field: 'words', kind: 'grammar' },
-        verbs: { icon: '\u26A1', label: 'Verbs', stage: 'Stage' },
+        nouns: { cats: () => nounCategories, field: 'nouns', kind: 'noun' },
+        adjectives: { cats: () => adjectiveCategories, field: 'adjectives', kind: 'adjective' },
+        grammar: { cats: () => grammarCategories, field: 'words', kind: 'grammar' },
       };
 
 
@@ -14442,7 +14375,7 @@
         [['you', 'pl', ['informal', 'plural'], ['vosotros', 'vosotras']]],
         [['they', 'pl', [], ['ellos', 'ellas']], ['you', 'pl', ['formal', 'plural'], ['ustedes']]],
       ];
-      const CH_EN_OBJECT = { I: 'me', you: 'you', he: 'him', she: 'her', we: 'us', they: 'them' };
+      const CH_EN_OBJECT = { I: 'me', you: 'you', he: 'him', she: 'her', we: 'us', they: 'them', it: 'it' };
       const CH_EN_IMP_TAG = [['informal', 'singular'], ['formal', 'singular'], [], ['informal', 'plural'], ['formal', 'plural']];
       // How a tense is said in English: the words before the verb, the form of the verb, and whether it is
       // an infinitive ("used" + "to speak"). `agree`: 'I', '3' (he, she) or 'pl' (you, we, they).
@@ -14487,7 +14420,8 @@
           const pre = index === 2 ? (neg ? ['let\u2019s', 'not'] : ['let\u2019s']) : neg ? ['don\u2019t'] : [];
           return [entry({ pre }, CH_EN_IMP_TAG[index], [], '!')];
         }
-        return CH_EN_SUBJECTS[index].map(([subj, agree, tag, pron]) => {
+        const whom = CH_THIRD_ONLY.includes(row[0]) ? { 2: [['it', '3', [], []]], 5: [['they', 'pl', [], []]] }[index] : null; // "cuesta": it costs, no pronoun in Spanish
+        return (whom || CH_EN_SUBJECTS[index]).map(([subj, agree, tag, pron]) => {
           const said = chEnSaid(track, subj, agree);
           return Object.assign(entry(said, tag, pron), { who: track === 'subjuntivo' ? said.pre[2] : subj });
         });
@@ -14652,6 +14586,7 @@
               const want = Math.random() < 0.5 ? 1 : 2;
               if (pron) CH.shuffle(CH_WHO.filter((w) => w.many === chWho(pron).many && forms[w.person])).forEach((w) => {
                 const e = chEnglish(track, row, w.person).find((x) => x.pron.includes(w.word));
+                if (!e) return;
                 if (company.length < want && e.who !== v.who && !company.some((c) => c.word === e.who)) company.push({ word: e.who, form: rest(e, at) }); // in the same meaning as the answer
               });
               // Another tense only where English keeps them apart: "hablaba" can also be "I spoke".
@@ -14740,7 +14675,7 @@
         },
         // Keys mark learning milestones. Permanent, never spent, never bought, never given by bosses.
         keys: {
-          foundation: { en: 'Foundation Key', es: 'Llave de los cimientos', earnedBy: ['inf:1', 'presente:1', 'inf:2', 'presente:2', 'inf:3', 'presente:3', 'inf:4', 'presente:4', 'pres-reg'], how: { en: 'Finish verb groups 1 to 4 and "Present: regular"', es: 'Completa los grupos 1 a 4 y "Presente: regulares"' } },
+          foundation: { en: 'Foundation Key', es: 'Llave de los cimientos', earnedBy: ['verbs:1', 'verbs:2', 'verbs:3', 'verbs:4', 'pres-reg'], how: { en: 'Finish verb groups 1 to 4 and "Present: regular"', es: 'Completa los grupos 1 a 4 y "Presente: regulares"' } },
           past: { en: 'Past Key', es: 'Llave del pasado', earnedBy: ['pret-mix'], how: { en: 'Finish "Preterite: mixed"', es: 'Completa "Pretérito: mezcla"' } },
           future: { en: 'Future Key', es: 'Llave del futuro', earnedBy: ['fut-mix'], how: { en: 'Finish "Future: mixed"', es: 'Completa "Futuro: mezcla"' } },
           perfect: { en: 'Perfect Key', es: 'Llave del perfecto', earnedBy: ['perf-mix'], how: { en: 'Finish "Present perfect: mixed"', es: 'Completa "Pretérito perfecto: mezcla"' } },
@@ -14811,24 +14746,162 @@
       };
       for (let n = 1; n <= 7; n++)
         CH_LESSON_DEFS[`tb-${n}`] = chL('throwback', n === 1 ? 'Throwback: World 1' : `Throwback: Worlds 1\u2013${n}`, n === 1 ? 'Repaso: mundo 1' : `Repaso: mundos 1\u2013${n}`, '10 quick questions from earlier', '10 preguntas rápidas de antes', [], { upToWorld: n });
-      // Worlds, in order. route: required lessons in the order they open ('g5' = Infinitive 5, then
-      // Present 5; 'CP' = where the checkpoint boss stands). side: [optional lesson, lesson it opens after].
+      // Lessons that teach words. cats: the word lists they cover, as [deck, category].
+      const chW = (emoji, en, es, objEn, objEs, ...cats) => ({ kind: 'words', emoji, en, es, obj: { en: objEn, es: objEs }, cats: cats.map((c) => c.split('.')), tenses: [], sel: [] });
+      const CH_WORD_LESSONS = {
+        'words:subject': chW('\uD83D\uDE4B', 'Subject pronouns', 'Pronombres personales', 'yo, tú, ella, nosotros', 'yo, tú, ella, nosotros', 'grammar.subject'),
+        'words:articles': chW('\uD83D\uDCF0', 'Articles', 'Artículos', 'el, la, un, una', 'el, la, un, una', 'grammar.articles'),
+        'words:family': chW('\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67', 'Family', 'La familia', 'el padre, la hermana', 'el padre, la hermana', 'nouns.family'),
+        'words:greetings': chW('\uD83D\uDC4B', 'Greetings', 'Saludos', 'hola, gracias, por favor', 'hola, gracias, por favor', 'nouns.greetings'),
+        'words:basic': chW('\uD83D\uDCDA', 'First adjectives', 'Primeros adjetivos', 'bueno, fácil, importante', 'bueno, fácil, importante', 'adjectives.basic'),
+        'words:food': chW('\uD83C\uDF4E', 'Food', 'La comida', 'el pan, la manzana', 'el pan, la manzana', 'nouns.food'),
+        'words:connectors': chW('\uD83D\uDD17', 'Connectors', 'Conectores', 'y, o, pero, porque', 'y, o, pero, porque', 'grammar.connectors'),
+        'words:numbers': chW('\uD83D\uDD22', 'Numbers to 20', 'Números hasta 20', 'uno, dos, tres', 'uno, dos, tres', 'nouns.numbers'),
+        'words:people': chW('\uD83D\uDC65', 'People', 'La gente', 'el hombre, la persona', 'el hombre, la persona', 'nouns.people'),
+        'words:age': chW('\uD83C\uDF82', 'Young and old', 'La edad', 'joven, viejo, nuevo', 'joven, viejo, nuevo', 'adjectives.age'),
+        'words:possessives': chW('\uD83D\uDC5C', 'Possessives', 'Posesivos', 'mi, tu, su, nuestro', 'mi, tu, su, nuestro', 'grammar.possessives'),
+        'words:home': chW('\uD83C\uDFE0', 'The house', 'La casa', 'la puerta, la cama', 'la puerta, la cama', 'nouns.home'),
+        'words:size': chW('\uD83D\uDCCF', 'Size', 'El tamaño', 'grande, pequeño, alto', 'grande, pequeño, alto', 'adjectives.size'),
+        'words:animals': chW('\uD83D\uDC36', 'Animals', 'Los animales', 'el perro, el caballo', 'el perro, el caballo', 'nouns.animals'),
+        'words:demonstratives': chW('\uD83D\uDC49', 'This and that', 'Este y ese', 'este, esa, aquel', 'este, esa, aquel', 'grammar.demonstratives'),
+        'words:colours': chW('\uD83C\uDFA8', 'Colours and shapes', 'Colores y formas', 'el rojo, el círculo', 'el rojo, el círculo', 'nouns.colours', 'nouns.shapes'),
+        'words:prepositions': chW('\uD83D\uDCCD', 'Prepositions', 'Preposiciones', 'en, con, para, debajo de', 'en, con, para, debajo de', 'grammar.prepositions'),
+        'words:nature': chW('\uD83C\uDF33', 'Nature', 'La naturaleza', 'el bosque, la lluvia', 'el bosque, la lluvia', 'nouns.nature'),
+        'words:looks': chW('\uD83D\uDC87', 'Looks', 'El aspecto', 'rubio, delgado, hermoso', 'rubio, delgado, hermoso', 'adjectives.looks'),
+        'words:body': chW('\uD83E\uDDCD', 'The body', 'El cuerpo', 'la mano, la cabeza', 'la mano, la cabeza', 'nouns.body'),
+        'words:questions': chW('\u2753', 'Question words', 'Palabras para preguntar', 'qué, quién, dónde', 'qué, quién, dónde', 'grammar.questions'),
+        'words:farming': chW('\uD83C\uDF3E', 'On the farm', 'En la granja', 'el granero, el heno', 'el granero, el heno', 'nouns.farming'),
+        'words:tens': chW('\uD83D\uDCAF', 'Bigger numbers', 'Números grandes', 'treinta, cien, mil', 'treinta, cien, mil', 'nouns.tens', 'nouns.hundreds'),
+        'words:days': chW('\uD83D\uDCC5', 'Days of the week', 'Días de la semana', 'el lunes, el martes', 'el lunes, el martes', 'nouns.days'),
+        'words:places': chW('\uD83C\uDFD9\uFE0F', 'Places in town', 'Lugares de la ciudad', 'la tienda, el parque', 'la tienda, el parque', 'nouns.places'),
+        'words:timeadverbs': chW('\u23F0', 'When?', '¿Cuándo?', 'hoy, siempre, ahora', 'hoy, siempre, ahora', 'grammar.timeadverbs'),
+        'words:work': chW('\uD83D\uDC69\u200D\u2695\uFE0F', 'Jobs', 'Los trabajos', 'el camarero, el doctor', 'el camarero, el doctor', 'nouns.work'),
+        'words:transit': chW('\uD83D\uDE97', 'Transport', 'El transporte', 'el tren, la calle', 'el tren, la calle', 'nouns.transit'),
+        'words:tech': chW('\uD83D\uDD27', 'Machines and tools', 'Máquinas y herramientas', 'el teléfono, el martillo', 'el teléfono, el martillo', 'nouns.tech', 'nouns.tools'),
+        'words:months': chW('\uD83D\uDDD3\uFE0F', 'Months and time', 'Los meses y el tiempo', 'enero, la semana', 'enero, la semana', 'nouns.months', 'nouns.time'),
+        'words:object': chW('\uD83C\uDFAF', 'Object pronouns', 'Pronombres de objeto', 'me, te, lo, la', 'me, te, lo, la', 'grammar.object'),
+        'words:fashion': chW('\uD83D\uDC55', 'Clothes', 'La ropa', 'la camisa, los zapatos', 'la camisa, los zapatos', 'nouns.fashion'),
+        'words:mood': chW('\uD83D\uDE0A', 'Feelings', 'Los sentimientos', 'feliz, triste, cansado', 'feliz, triste, cansado', 'adjectives.mood'),
+        'words:kitchen': chW('\uD83C\uDF7D\uFE0F', 'The kitchen', 'La cocina', 'el plato, la mesa', 'el plato, la mesa', 'nouns.kitchen'),
+        'words:taste': chW('\uD83C\uDF36\uFE0F', 'Taste', 'El sabor', 'dulce, salado, picante', 'dulce, salado, picante', 'adjectives.taste'),
+        'words:school': chW('\uD83C\uDF93', 'At school', 'En la escuela', 'el libro, la clase', 'el libro, la clase', 'nouns.school'),
+        'words:things': chW('\u2699\uFE0F', 'What it is like', 'Cómo es', 'claro, sencillo, real', 'claro, sencillo, real', 'adjectives.things'),
+        'words:reflexive': chW('\uD83D\uDD01', 'Reflexive pronouns', 'Pronombres reflexivos', 'me, te, se, nos', 'me, te, se, nos', 'grammar.reflexive'),
+        'words:health': chW('\uD83C\uDFE5', 'Health', 'La salud', 'el dolor, enfermo', 'el dolor, enfermo', 'nouns.health', 'adjectives.health'),
+        'words:traits': chW('\uD83E\uDDE0', 'Character', 'El carácter', 'fuerte, amigable', 'fuerte, amigable', 'adjectives.traits'),
+        'words:travel': chW('\uD83E\uDDF3', 'Travel', 'Los viajes', 'la maleta, el mapa', 'la maleta, el mapa', 'nouns.travel'),
+        'words:placemanner': chW('\uD83E\uDDED', 'Here, there and how', 'Aquí, allí y cómo', 'aquí, cerca, bien, muy', 'aquí, cerca, bien, muy', 'grammar.placemanner'),
+        'words:arts': chW('\uD83C\uDFB5', 'Music and art', 'Música y arte', 'la guitarra, el dibujo', 'la guitarra, el dibujo', 'nouns.arts'),
+        'words:sports': chW('\u26BD', 'Games and sports', 'Juegos y deportes', 'la pelota, la piscina', 'la pelota, la piscina', 'nouns.games', 'nouns.sports'),
+        'words:quantities': chW('\u2696\uFE0F', 'How much?', '¿Cuánto?', 'mucho, nada, algo', 'mucho, nada, algo', 'grammar.quantities'),
+        'words:money': chW('\uD83D\uDCB0', 'Money', 'El dinero', 'el precio, barato, caro', 'el precio, barato, caro', 'nouns.money', 'adjectives.value'),
+        'words:temperature': chW('\uD83C\uDF21\uFE0F', 'Hot and cold', 'Frío y calor', 'caliente, frío', 'caliente, frío', 'adjectives.temperature'),
+        'words:objects': chW('\uD83E\uDDFA', 'Everyday things', 'Objetos', 'la caja, la botella', 'la caja, la botella', 'nouns.objects'),
+        'words:compare': chW('\u2194\uFE0F', 'Same or different', 'Igual o distinto', 'mismo, distinto', 'mismo, distinto', 'adjectives.compare'),
+        'words:order': chW('\uD83E\uDD47', 'First, second, all', 'Primero, segundo, todo', 'primero, último, varios', 'primero, último, varios', 'adjectives.order', 'adjectives.amount'),
+        'words:position': chW('\uD83D\uDD37', 'Shape and position', 'Forma y posición', 'redondo, izquierdo', 'redondo, izquierdo', 'adjectives.shape', 'adjectives.place'),
+        'words:ideas': chW('\uD83D\uDCAD', 'Ideas', 'Las ideas', 'la verdad, el miedo', 'la verdad, el miedo', 'nouns.ideas'),
+        'words:society': chW('\uD83D\uDC51', 'Society', 'La sociedad', 'el rey, el idioma', 'el rey, el idioma', 'nouns.society'),
+        'words:state': chW('\uD83E\uDDF9', 'What state is it in?', '¿En qué estado está?', 'abierto, roto, sentado', 'abierto, roto, sentado', 'adjectives.state'),
+        'words:world': chW('\uD83C\uDF0E', 'Geography', 'Geografía', 'el país, la isla', 'el país, la isla', 'nouns.world'),
+        'words:origin': chW('\uD83C\uDF0D', 'Nationalities', 'Nacionalidades', 'español, inglés', 'español, inglés', 'adjectives.origin'),
+        'words:army': chW('\uD83C\uDFDB\uFE0F', 'Faith and army', 'Fe y ejército', 'la iglesia, la bandera', 'la iglesia, la bandera', 'nouns.faith', 'nouns.army'),
+        'words:latin': chW('\uD83D\uDC83', 'Latin America', 'América Latina', 'mexicano, cubano', 'mexicano, cubano', 'adjectives.latin'),
+        'words:other': chW('\uD83C\uDF92', 'Odds and ends', 'Cajón de sastre', 'la cosa, el nombre', 'la cosa, el nombre', 'nouns.other'),
+      };
+      // Integrated lessons: words, verbs and grammar met so far, together.
+      const chMix = (emoji, en, es, objEn, objEs) => ({ kind: 'mix', emoji, en, es, obj: { en: objEn, es: objEs }, tenses: [], sel: [] });
+      const CH_MIX_LESSONS = {
+        'mix:1a': chMix('\uD83C\uDFE1', 'My family', 'Mi familia', 'I have a brother', 'Tengo un hermano'),
+        'mix:1b': chMix('\uD83E\uDD57', 'Something to eat', 'Algo de comer', 'I want bread and cheese', 'Quiero pan y queso'),
+        'mix:2a': chMix('\uD83D\uDECB\uFE0F', 'At my house', 'En mi casa', 'Our house is big', 'Nuestra casa es grande'),
+        'mix:2b': chMix('\uD83D\uDC34', 'Animal stories', 'Historias de animales', 'That dog went out', 'Ese perro salió'),
+        'mix:3a': chMix('\uD83C\uDFDE\uFE0F', 'Out in nature', 'En la naturaleza', 'We will be in the forest', 'Estaremos en el bosque'),
+        'mix:3b': chMix('\uD83D\uDD75\uFE0F', 'Who is that?', '¿Quién es?', 'What does she look like?', '¿Cómo es ella?'),
+        'mix:4a': chMix('\uD83C\uDF03', 'In the city', 'En la ciudad', 'I have been in the park today', 'Hoy he estado en el parque'),
+        'mix:4b': chMix('\uD83D\uDCBC', 'The working week', 'La semana laboral', 'The doctor arrived on Monday', 'El doctor llegó el lunes'),
+        'mix:5a': chMix('\uD83E\uDDE5', 'Getting dressed', 'Vestirse', 'She used to wear a red dress', 'Llevaba un vestido rojo'),
+        'mix:5b': chMix('\uD83D\uDC69\u200D\uD83C\uDF73', 'Dinner is ready', 'La cena está lista', 'I was cooking, and he arrived', 'Yo cocinaba y él llegó'),
+        'mix:6a': chMix('\uD83E\uDE7A', 'How do you feel?', '¿Cómo te sientes?', 'I would rest', 'Yo descansaría'),
+        'mix:6b': chMix('\uD83D\uDDFA\uFE0F', 'On a trip', 'De viaje', 'Bring the suitcase', 'Trae la maleta'),
+        'mix:7a': chMix('\uD83E\uDE99', 'Money matters', 'Cosas de dinero', 'Do not spend so much', 'No gastes tanto'),
+        'mix:7b': chMix('\uD83D\uDCE6', 'I want you to…', 'Quiero que…', 'I want you to open the box', 'Quiero que abras la caja'),
+        'mix:8a': chMix('\uD83D\uDCA1', 'Big ideas', 'Grandes ideas', 'The king had told the truth', 'El rey había dicho la verdad'),
+        'mix:8b': chMix('\uD83C\uDF0D', 'Around the world', 'Por el mundo', 'We would have travelled more', 'Habríamos viajado más'),
+      };
+      // Worlds, in order. This is the graph of the adventure; the map draws it.
+      //   intro  the first lessons, one after another
+      //   forks  where the road divides: `lanes` are separate roads through different country, `then` is what
+      //          follows where they meet again
+      //   offs   optional side trips: [lesson they start from, the places along the way]
+      // 'verbs:5' = the fifth group of five verbs (what they mean, and their Present).
       const CH_WORLD_DEFS = [
-        { id: 'w1', theme: 'medieval', difficulty: 1, route: ['g1', 'g2', 'g3', 'g4', 'pres-reg', 'prog-reg'], side: [['pres-irr', 'presente:4']] },
-        { id: 'w2', theme: 'pirate', difficulty: 1, route: ['g5', 'g6', 'pret-reg', 'g7', 'pret-irr1', 'CP', 'pret-irr2', 'g8', 'pret-mix'], side: [['tb-1', 'presente:5'], ['pres-stem', 'presente:7'], ['prog-irr', 'pret-irr2']] },
-        { id: 'w3', theme: 'prehistoric', difficulty: 2, route: ['g9', 'fut-reg', 'g10', 'fut-irr', 'CP', 'g11', 'pret-soft', 'g12', 'fut-mix'], side: [['tb-2', 'presente:9'], ['cmp-pret-fut', 'fut-irr'], ['ta-pret', 'pret-soft']] },
-        { id: 'w4', theme: 'steampunk', difficulty: 2, route: ['g13', 'perf-reg', 'g14', 'perf-irr', 'CP', 'g15', 'perf-mix', 'g16', 'cmp-pret-perf'], side: [['tb-3', 'presente:13'], ['ta-fut', 'presente:15']] },
-        { id: 'w5', theme: 'scifi', difficulty: 2, route: ['g17', 'g18', 'imp-reg', 'CP', 'g19', 'imp-irr', 'g20', 'cmp-pret-imp'], side: [['tb-4', 'presente:17'], ['ta-perf', 'presente:19']] },
-        { id: 'w6', theme: 'forest', difficulty: 3, route: ['g21', 'cond-reg', 'cond-irr', 'g22', 'cmp-fut-cond', 'CP', 'g23', 'cmd-reg', 'cmd-irr', 'g24', 'cmd-mix'], side: [['tb-5', 'presente:21'], ['ta-past', 'presente:23']] },
-        { id: 'w7', theme: 'desert', difficulty: 3, route: ['g25', 'neg-reg', 'neg-irr', 'CP', 'g26', 'subj-reg', 'subj-irr', 'g27', 'subj-mix'], side: [['tb-6', 'presente:25'], ['ta-cmd', 'presente:26']] },
-        { id: 'w8', theme: 'sea', difficulty: 3, route: ['g28', 'plus', 'g29', 'CP', 'futperf', 'g30', 'condperf', 'all-mix'], side: [['tb-7', 'presente:28'], ['ta-all', 'futperf']] },
+        { id: 'w1', theme: 'medieval', difficulty: 1, intro: ['words:subject', 'verbs:1', 'words:articles'],
+          forks: [
+            { lanes: [['words:family', 'words:greetings'], ['verbs:2', 'words:basic']], then: ['mix:1a'] },
+            { lanes: [['words:food', 'words:connectors', 'words:numbers'], ['verbs:3', 'verbs:4', 'pres-reg']], then: ['prog-reg', 'mix:1b'] },
+          ],
+          offs: [['words:family', ['words:people']], ['verbs:4', ['pres-irr']], ['words:food', ['words:age']]] },
+        { id: 'w2', theme: 'pirate', difficulty: 1, intro: ['verbs:5', 'words:possessives', 'pret-reg'],
+          forks: [
+            { lanes: [['words:home', 'words:size'], ['verbs:6', 'pret-irr1']], then: ['mix:2a'] },
+            { lanes: [['words:animals', 'words:demonstratives'], ['verbs:7', 'pret-irr2', 'verbs:8']], then: ['pret-mix', 'mix:2b'] },
+          ],
+          offs: [['words:home', ['words:colours']], ['pret-reg', ['tb-1']], ['verbs:7', ['pres-stem', 'prog-irr']]] },
+        { id: 'w3', theme: 'prehistoric', difficulty: 2, intro: ['verbs:9', 'words:prepositions', 'fut-reg'],
+          forks: [
+            { lanes: [['words:nature', 'words:looks'], ['verbs:10', 'fut-irr']], then: ['mix:3a'] },
+            { lanes: [['words:body', 'words:questions'], ['verbs:11', 'pret-soft', 'verbs:12']], then: ['fut-mix', 'mix:3b'] },
+          ],
+          offs: [['words:nature', ['words:farming']], ['fut-reg', ['tb-2']], ['pret-soft', ['cmp-pret-fut', 'ta-pret']], ['words:body', ['words:tens']]] },
+        { id: 'w4', theme: 'steampunk', difficulty: 2, intro: ['verbs:13', 'words:days', 'perf-reg'],
+          forks: [
+            { lanes: [['words:places', 'words:timeadverbs'], ['verbs:14', 'perf-irr']], then: ['mix:4a'] },
+            { lanes: [['words:work', 'words:transit'], ['verbs:15', 'perf-mix', 'verbs:16']], then: ['cmp-pret-perf', 'mix:4b'] },
+          ],
+          offs: [['words:places', ['words:tech']], ['perf-reg', ['tb-3']], ['verbs:15', ['ta-fut']], ['words:work', ['words:months']]] },
+        { id: 'w5', theme: 'scifi', difficulty: 2, intro: ['verbs:17', 'words:object', 'imp-reg'],
+          forks: [
+            { lanes: [['words:fashion', 'words:mood'], ['verbs:18', 'imp-irr']], then: ['mix:5a'] },
+            { lanes: [['words:kitchen', 'words:taste'], ['verbs:19', 'verbs:20']], then: ['cmp-pret-imp', 'mix:5b'] },
+          ],
+          offs: [['words:fashion', ['words:school']], ['imp-reg', ['tb-4']], ['verbs:19', ['ta-perf']], ['words:kitchen', ['words:things']]] },
+        { id: 'w6', theme: 'forest', difficulty: 3, intro: ['verbs:21', 'words:reflexive', 'cond-reg'],
+          forks: [
+            { lanes: [['words:health', 'words:traits'], ['verbs:22', 'cond-irr', 'cmp-fut-cond']], then: ['mix:6a'] },
+            { lanes: [['words:travel', 'words:placemanner'], ['verbs:23', 'cmd-reg', 'cmd-irr', 'verbs:24']], then: ['cmd-mix', 'mix:6b'] },
+          ],
+          offs: [['words:health', ['words:arts']], ['cond-reg', ['tb-5']], ['verbs:23', ['ta-past']], ['words:travel', ['words:sports']]] },
+        { id: 'w7', theme: 'desert', difficulty: 3, intro: ['verbs:25', 'words:quantities', 'neg-reg'],
+          forks: [
+            { lanes: [['words:money', 'words:temperature'], ['neg-irr', 'verbs:26']], then: ['mix:7a'] },
+            { lanes: [['words:objects', 'words:compare'], ['subj-reg', 'subj-irr', 'verbs:27']], then: ['subj-mix', 'mix:7b'] },
+          ],
+          offs: [['words:money', ['words:order']], ['neg-reg', ['tb-6']], ['subj-reg', ['ta-cmd']], ['words:objects', ['words:position']]] },
+        { id: 'w8', theme: 'sea', difficulty: 3, intro: ['verbs:28', 'plus', 'words:ideas'],
+          forks: [
+            { lanes: [['words:society', 'words:state'], ['verbs:29', 'futperf']], then: ['mix:8a'] },
+            { lanes: [['words:world', 'words:origin'], ['verbs:30', 'condperf']], then: ['all-mix', 'mix:8b'] },
+          ],
+          offs: [['words:society', ['words:army']], ['plus', ['tb-7']], ['verbs:30', ['ta-all']], ['words:world', ['words:latin', 'words:other']]] },
+      ];
+      // The road as it was up to version 4 of the saved data. Only used once, to carry progress over.
+      const CH_OLD_WORLDS = [
+        { id: 'w1', theme: 'medieval', route: ['g1', 'g2', 'g3', 'g4', 'pres-reg', 'prog-reg'], side: [['pres-irr', 'presente:4']] },
+        { id: 'w2', theme: 'pirate', route: ['g5', 'g6', 'pret-reg', 'g7', 'pret-irr1', 'CP', 'pret-irr2', 'g8', 'pret-mix'], side: [['tb-1', 'presente:5'], ['pres-stem', 'presente:7'], ['prog-irr', 'pret-irr2']] },
+        { id: 'w3', theme: 'prehistoric', route: ['g9', 'fut-reg', 'g10', 'fut-irr', 'CP', 'g11', 'pret-soft', 'g12', 'fut-mix'], side: [['tb-2', 'presente:9'], ['cmp-pret-fut', 'fut-irr'], ['ta-pret', 'pret-soft']] },
+        { id: 'w4', theme: 'steampunk', route: ['g13', 'perf-reg', 'g14', 'perf-irr', 'CP', 'g15', 'perf-mix', 'g16', 'cmp-pret-perf'], side: [['tb-3', 'presente:13'], ['ta-fut', 'presente:15']] },
+        { id: 'w5', theme: 'scifi', route: ['g17', 'g18', 'imp-reg', 'CP', 'g19', 'imp-irr', 'g20', 'cmp-pret-imp'], side: [['tb-4', 'presente:17'], ['ta-perf', 'presente:19']] },
+        { id: 'w6', theme: 'forest', route: ['g21', 'cond-reg', 'cond-irr', 'g22', 'cmp-fut-cond', 'CP', 'g23', 'cmd-reg', 'cmd-irr', 'g24', 'cmd-mix'], side: [['tb-5', 'presente:21'], ['ta-past', 'presente:23']] },
+        { id: 'w7', theme: 'desert', route: ['g25', 'neg-reg', 'neg-irr', 'CP', 'g26', 'subj-reg', 'subj-irr', 'g27', 'subj-mix'], side: [['tb-6', 'presente:25'], ['ta-cmd', 'presente:26']] },
+        { id: 'w8', theme: 'sea', route: ['g28', 'plus', 'g29', 'CP', 'futperf', 'g30', 'condperf', 'all-mix'], side: [['tb-7', 'presente:28'], ['ta-all', 'futperf']] },
       ];
       // Lessons that use Immediate Feedback although they are not timed (advanced mixed practice).
       const CH_IMMEDIATE = ['cmp-fut-cond', 'cmd-mix', 'subj-mix', 'all-mix'];
 
       // Rewards, prices, lengths, timers. All balance numbers are here.
       const CH_ECON = {
-        questions: { lesson: 20, throwback: 10, time: 12 },
+        questions: { lesson: 20, throwback: 10, time: 12 }, // verb and word lessons ask everything they teach, up to 20 at a time
         timeAttackSeconds: 100,
         xp: { firstCorrect: 10, repeat: 2, lessonBonus: 50 },
         coins: { session: 10, perNewCorrect: 1, lessonBonus: 25, timeAttack: 40, timeBonusPer10s: 2, replayFactor: 0.25 },
@@ -14845,7 +14918,7 @@
           { xp: 1400, en: 'Expert', es: 'Especialista' },
           { xp: 3000, en: 'Master', es: 'Maestro' },
         ],
-        // Overall titles count finished lessons plus finished word categories.
+        // Overall titles count finished lessons.
         titles: [
           { min: 0, en: 'Traveller', es: 'Viajero' },
           { min: 5, en: 'Explorer', es: 'Explorador' },
@@ -14866,9 +14939,9 @@
       // ---- Saved Challenge data (own key, versioned; never touches Flashcards data) ----
       const CH_STORE = 'spanish-flashcards:challenge';
       const CH_BACKUP = 'spanish-flashcards:challenge-backup-v2';
-      const CH_VERSION = 4;
+      const CH_VERSION = 5;
+      const CH_BACKUP_5 = 'spanish-flashcards:challenge-backup-v4';
       const CH_SESSION_MAX = 20;
-      const CH_LEVEL_SIZE = 4;
       function chLoad() {
         let data = null;
         let raw = null;
@@ -14880,7 +14953,8 @@
         const obj = (k) => {
           if (!data[k] || typeof data[k] !== 'object' || Array.isArray(data[k])) data[k] = {};
         };
-        ['decks', 'best', 'keys', 'xp', 'inv', 'bosses', 'mastered', 'tips', 'lessons'].forEach(obj);
+        ['decks', 'best', 'keys', 'xp', 'inv', 'bosses', 'mastered', 'tips', 'lessons', 'opened'].forEach(obj);
+        Object.keys(data.decks).forEach((k) => (!data.decks[k] || typeof data.decks[k] !== 'object') && delete data.decks[k]);
         if (typeof data.coins !== 'number' || !isFinite(data.coins) || data.coins < 0) data.coins = 0;
         // 1 -> 2: stars are gone, the gerund branch is "progresivo".
         if (!(data.version >= 2)) {
@@ -14919,8 +14993,15 @@
           if (data.decks[d] && typeof data.decks[d] === 'object') delete data.decks[d].stars;
         });
         // 3 -> 4: a world now opens when the boss before it is beaten, not when the lessons are done.
-        // Worlds that were already open stay open (worked out in chKeepOpenWorlds, once lessons exist).
+        // Worlds that were already open stay open (worked out in chCarryOver, once lessons exist).
         if (!(data.version >= 4)) data.keepOpen = true;
+        // 4 -> 5: verbs, words and grammar became one road that divides. See chCarryOver.
+        if (!(data.version >= 5) && raw) {
+          data.carryOver = true;
+          try {
+            if (!localStorage.getItem(CH_BACKUP_5)) localStorage.setItem(CH_BACKUP_5, raw);
+          } catch (e) {}
+        }
         data.version = CH_VERSION;
         return data;
       }
@@ -14950,7 +15031,6 @@
         document.documentElement.classList.toggle('is-dev', on);
         document.getElementById('dev-badge').hidden = !on;
         document.getElementById('dev-switch').setAttribute('aria-checked', String(on));
-        renderChHub();
       }
       function chSave() {
         if (chDev()) return; // Developer Mode never saves
@@ -14964,7 +15044,7 @@
         if (!Array.isArray(d.done[key])) d.done[key] = [];
         return d.done[key];
       }
-      // Every verb form answered correctly at least once, in any lesson.
+      // Every verb form answered correctly at least once, in any lesson. Words are counted per category.
       let chKnownCache = null;
       function chKnown() {
         if (!chKnownCache) {
@@ -14974,6 +15054,8 @@
         }
         return chKnownCache;
       }
+
+      const chItemKnown = (i) => (i.cat ? (i.cats || [i.cat]).every((c) => chDoneSet(c[0], c[1]).includes(i.id)) : chKnown().has(i.id));
 
       // ---- Wallet, bag, XP, ranks, titles ----
       const chCoins = () => chData.coins | 0;
@@ -15144,55 +15226,47 @@
         if (chCurCache) return chCurCache;
         const lessons = {};
         const order = [];
-        let upto = 0;
-        let last = null;
+        // Verb groups met by the time a lesson opens: its own, or the most of what comes before it.
+        const reach = (ids) => Math.max(0, ...ids.map((id) => lessons[id].upto));
         const worlds = CH_WORLD_DEFS.map((d, wi) => {
-          const w = { id: d.id, n: wi + 1, difficulty: d.difficulty, theme: CH_THEMES[d.theme], name: CH_THEMES[d.theme], route: [], side: [], checkpointAfter: null, from: upto + 1, to: upto };
-          let prev = null;
-          const add = (l) => {
-            l.world = w.id;
-            l.worldN = w.n;
-            l.difficulty = d.difficulty;
-            l.upto = Math.max(upto, 1);
-            l.after = prev;
-            l.optional = false;
-            lessons[l.id] = l;
-            order.push(l.id);
-            w.route.push(l.id);
-            prev = l.id;
-            last = l.id;
-          };
-          const special = (id) => {
-            const def = CH_LESSON_DEFS[id];
-            return Object.assign({ id, tenses: [...new Set(def.sel.map((x) => x[0]))] }, def);
-          };
-          d.route.forEach((tok) => {
-            if (tok === 'CP') return (w.checkpointAfter = prev);
-            const m = /^g(\d+)$/.exec(tok);
-            if (!m) return add(special(tok));
-            const g = Number(m[1]);
-            upto = g;
-            w.to = g;
-            const sub = chGroupRows(g).map((r) => r[0]).join(', ');
-            add({ id: `inf:${g}`, kind: 'vocab', group: g, tenses: ['inf'], sel: [], en: `Infinitives ${g}`, es: `Infinitivos ${g}`, obj: { en: sub, es: sub } });
-            add({ id: `presente:${g}`, kind: 'vocab', group: g, tenses: ['presente'], sel: [], en: `Present ${g}`, es: `Presente ${g}`, obj: { en: sub, es: sub } });
-          });
-          d.side.forEach(([id, after]) => {
-            const l = special(id);
-            Object.assign(l, { world: w.id, worldN: w.n, difficulty: d.difficulty, upto: lessons[after].upto, after, optional: true });
+          const w = { id: d.id, n: wi + 1, difficulty: d.difficulty, theme: CH_THEMES[d.theme], name: CH_THEMES[d.theme], route: [], side: [], from: 0, to: 0 };
+          const add = (id, after, optional) => {
+            const m = /^verbs:(\d+)$/.exec(id);
+            const l = Object.assign({ id }, m ? chVerbLesson(Number(m[1])) : CH_WORD_LESSONS[id] || CH_MIX_LESSONS[id] || CH_LESSON_DEFS[id]);
+            l.tenses = l.tenses || [...new Set(l.sel.map((x) => x[0]))];
+            Object.assign(l, { world: w.id, worldN: w.n, difficulty: d.difficulty, after, optional: !!optional, upto: Math.max(1, l.group || 0, reach(after)) });
+            if (l.group) {
+              w.from = w.from || l.group;
+              w.to = Math.max(w.to, l.group);
+            }
             lessons[id] = l;
             order.push(id);
-            w.side.push(id);
-          });
+            (optional ? w.side : w.route).push(id);
+            return id;
+          };
+          let last = null;
+          const next = (id) => (last = add(id, last ? [last] : []));
+          d.intro.forEach(next);
+          d.forks.forEach((f) => [...f.lanes.flat(), ...f.then].forEach(next));
+          d.offs.forEach(([from, ids]) => ids.forEach((id, k) => add(id, [k ? ids[k - 1] : from], true)));
           return w;
         });
         chCurCache = { lessons, order, worlds };
         return chCurCache;
       }
+      function chVerbLesson(g) {
+        const sub = chGroupRows(g).map((r) => r[0]).join(', ');
+        return { kind: 'verbs', group: g, tenses: ['inf', 'presente'], sel: [], en: `Infinitives and Present ${g}`, es: `Infinitivos y presente ${g}`, obj: { en: sub, es: sub } };
+      }
       const chLesson = (id) => chCurriculum().lessons[id];
       const chWorlds = () => chCurriculum().worlds;
       const chWorldById = (id) => chWorlds().find((w) => w.id === id);
       const chIsMastery = (l) => l.sel.length > 0 && l.kind !== 'time'; // mastery = every form known
+      const chTeaches = (l) => l.kind === 'verbs' || l.kind === 'words'; // done once everything in it has been answered correctly
+      const chLessonEmoji = (l) => l.emoji || (l.kind === 'time' ? '\u23F1\uFE0F' : l.kind === 'throwback' ? '\uD83D\uDD01' : l.kind === 'compare' ? '\u2696\uFE0F' : l.kind === 'verbs' ? '\u26A1' : CH_PROG.tenses[l.tenses[l.tenses.length - 1]].emoji);
+      // Only "it" and "they" make natural questions with these verbs, and "gustar" is best learned in sentences.
+      const chPersonsOf = (inf) => (inf === 'gustar' ? [] : CH_THIRD_ONLY.includes(inf) ? [2, 5] : [0, 1, 2, 3, 4, 5]);
+      const chLessonCats = (l) => l.cats.map(([deck, key]) => ({ deck, cat: chCategories(deck).find((c) => c.key === key) })).filter((c) => c.cat && c.cat.items.length);
 
       // The verbs of a lesson, per tense: [{ tense, rows }]
       const chSelCache = {};
@@ -15208,7 +15282,7 @@
         if (chIdsCache[l.id]) return chIdsCache[l.id];
         const ids = new Set();
         const track = (t) => CH_PROG.tenses[t].track;
-        if (l.kind === 'vocab') chGroupRows(l.group).forEach((r) => (l.tenses[0] === 'inf' ? ids.add(`inf:${r[0]}`) : [0, 1, 2, 3, 4, 5].forEach((i) => ids.add(`presente:${r[0]}:${i}`))));
+        if (l.kind === 'verbs') chGroupRows(l.group).forEach((r) => (ids.add(`inf:${r[0]}`), chPersonsOf(r[0]).forEach((i) => ids.add(`presente:${r[0]}:${i}`))));
         else if (l.kind !== 'throwback') chLessonSel(l).forEach(({ tense, rows }) => rows.forEach((r) => { for (let i = 0; i < chFormCount(tense); i++) ids.add(`${track(tense)}:${r[0]}:${i}`); }));
         return (chIdsCache[l.id] = [...ids]);
       }
@@ -15216,16 +15290,21 @@
         const t = id.split(':')[0];
         return t === 'gerundio' ? 'progresivo' : t;
       };
-      // Vocabulary lessons are complete when every question has been answered correctly (that takes
+      // Verb and word lessons are complete when every question has been answered correctly (that takes
       // one or two sessions). Every other lesson is complete after one finished session.
       function chLessonProgress(l) {
+        if (l.kind === 'words') {
+          const parts = chLessonCats(l).map((c) => chCatProgress(c.deck, c.cat));
+          const done = parts.reduce((a, x) => a + x.done, 0), total = parts.reduce((a, x) => a + x.total, 0);
+          return { done, total, complete: done >= total, mastered: done >= total && !!chData.mastered[l.id] };
+        }
         const ids = chLessonIds(l);
         const known = chKnown();
         const n = ids.filter((i) => known.has(i)).length;
         const all = ids.length > 0 && n >= ids.length;
         const rec = chData.lessons[l.id];
-        const complete = l.kind === 'vocab' ? all : !!(rec && rec.done) || (all && chIsMastery(l) && l.tenses[0] !== 'presente'); // Present forms are already covered by the verb groups, so those lessons must be played
-        return { done: n, total: ids.length, complete, mastered: complete && all && (l.kind === 'vocab' ? !!chData.mastered[l.id] : chIsMastery(l)) };
+        const complete = l.kind === 'verbs' ? all : !!(rec && rec.done) || (all && chIsMastery(l) && l.tenses[0] !== 'presente'); // Present forms are already covered by the verb groups, so those lessons must be played
+        return { done: n, total: ids.length, complete, mastered: complete && all && (l.kind === 'verbs' ? !!chData.mastered[l.id] : chIsMastery(l)) };
       }
       const chLessonDone = (id) => !!chLesson(id) && chLessonProgress(chLesson(id)).complete;
       const chKeyEarned = (key) => CH_PROG.keys[key].earnedBy.every(chLessonDone);
@@ -15233,19 +15312,57 @@
         if (chDev() || w.n === 1 || (chData.openToGroup | 0) >= w.from) return true;
         return chBossDone(`wb3:${chWorlds()[w.n - 2].id}`);
       }
-      function chKeepOpenWorlds() {
-        if (!chData.keepOpen) return;
+      // ---- Carrying progress over to the road that divides (saved data version 4 -> 5) ----
+      // Nothing is taken away and nothing is made up:
+      //  - every correct answer, XP, coin, key, item and beaten boss stays as it is;
+      //  - "Infinitives 3" and "Present 3" are now "Infinitives and Present 3", complete only if both were;
+      //  - word categories were saved per category, so their lessons know what was done;
+      //  - lessons, worlds and bosses that were open stay open (chData.opened), even where the new road would
+      //    ask for something first. New lessons start as not done.
+      function chCarryOver() {
+        const go = chData.carryOver, keep = chData.keepOpen;
+        delete chData.carryOver;
         delete chData.keepOpen;
-        const ws = chWorlds();
-        for (let i = 1; i < ws.length && ws[i - 1].route.every(chLessonDone); i++) chData.openToGroup = Math.max(chData.openToGroup | 0, ws[i].from);
+        if (!go) return;
+        const known = chKnown(), did = {}, opened = chData.opened;
+        const done = (id) => {
+          if (id in did) return did[id];
+          const m = /^(inf|presente):(\d+)$/.exec(id);
+          return (did[id] = m ? chGroupRows(+m[2]).every((r) => (m[1] === 'inf' ? known.has(`inf:${r[0]}`) : [0, 1, 2, 3, 4, 5].every((i) => known.has(`presente:${r[0]}:${i}`)))) : !!chLesson(id) && chLessonProgress(chLesson(id)).complete);
+        };
+        const oldKey = (k) => (k === 'foundation' ? ['inf:1', 'presente:1', 'inf:2', 'presente:2', 'inf:3', 'presente:3', 'inf:4', 'presente:4', 'pres-reg'] : CH_PROG.keys[k].earnedBy).every(done);
+        const keysOk = (id) => (chLesson(id) ? chLesson(id).tenses : []).flatMap((t) => CH_PROG.tenses[t].keys).every(oldKey);
+        const nowId = (id) => id.replace(/^(inf|presente):/, 'verbs:');
+        const routes = CH_OLD_WORLDS.map((o) => o.route.flatMap((t) => (/^g\d/.test(t) ? [`inf:${t.slice(1)}`, `presente:${t.slice(1)}`] : [t])));
+        let count = 0;
+        CH_OLD_WORLDS.forEach((o, i) => {
+          const w = chWorldById(o.id), route = routes[i].filter((t) => t !== 'CP'), cp = routes[i].indexOf('CP');
+          if (keep && i && routes[i - 1].filter((t) => t !== 'CP').every(done)) chData.openToGroup = Math.max(chData.openToGroup | 0, w.from);
+          const open = !i || (chData.openToGroup | 0) >= w.from || chBossDone(`wb3:${CH_OLD_WORLDS[i - 1].id}`);
+          const list = route.map((id, k) => [id, k ? route[k - 1] : null]).concat(o.side);
+          list.forEach(([id, after]) => {
+            if (done(id)) count++;
+            if (done(id) || ((after ? done(after) : open) && keysOk(id))) opened[nowId(id)] = true;
+          });
+          const mini = cp < 0 || chBossDone(`cp3:${o.id}`);
+          if (cp >= 0 && open && routes[i].slice(0, cp).every(done)) opened[`cp3:${o.id}`] = true;
+          if (open && mini && route.every(done)) opened[`wb3:${o.id}`] = true;
+        });
+        chWorlds().flatMap((w) => w.route).filter((id) => /^verbs:/.test(id)).forEach((id) => {
+          if (chData.mastered[id.replace('verbs', 'inf')] && chData.mastered[id.replace('verbs', 'presente')]) chData.mastered[id] = true;
+        });
+        // The title counted finished lessons and word categories; it never goes down.
+        ['nouns', 'adjectives', 'grammar'].forEach((d) => chCategories(d).forEach((c) => chCatProgress(d, c).complete && count++));
+        chData.titleFloor = Math.max(chData.titleFloor | 0, CH_ECON.titles.filter((x) => count >= x.min).length - 1);
+        chSave();
       }
       // What a lesson needs, as data.
       function chLessonNeeds(l) {
         const w = chWorldById(l.world);
         const req = [];
-        if (!l.after) {
-          if (!chWorldOpen(w)) req.push({ type: 'world', world: chWorlds()[w.n - 2] });
-        } else req.push({ type: 'lesson', id: l.after });
+        if (chData.opened[l.id] || chBossDone(`wb3:${w.id}`)) return req; // open before, or in a world already won
+        if (!chWorldOpen(w)) req.push({ type: 'world', world: chWorlds()[w.n - 2] });
+        l.after.forEach((id) => req.push({ type: 'lesson', id }));
         [...new Set(l.tenses.flatMap((t) => CH_PROG.tenses[t].keys))].forEach((key) => req.push({ type: 'key', key }));
         return req;
       }
@@ -15263,9 +15380,7 @@
         return chs('needGroup', chName(chLesson(r.id)));
       }
       function chCompletedCount() {
-        let n = chCurriculum().order.filter(chLessonDone).length;
-        ['nouns', 'adjectives', 'grammar'].forEach((d) => chCategories(d).forEach((c) => chCatProgress(d, c).complete && n++));
-        return n;
+        return chCurriculum().order.filter(chLessonDone).length;
       }
       // The next required lesson that is open and unfinished, in curriculum order.
 
@@ -15284,7 +15399,12 @@
         if (chItemCache[l.id]) return chItemCache[l.id];
         const upto = chVerbRows().slice(0, l.upto * CH_PROG.groupSize);
         let lists;
-        if (l.kind === 'vocab') lists = [l.tenses[0] === 'inf' ? chInfItems(chGroupRows(l.group), upto) : chSelItems('presente', chGroupRows(l.group), upto)];
+        if (l.kind === 'verbs') lists = [chInfItems(chGroupRows(l.group), upto), chSelItems('presente', chGroupRows(l.group), upto).filter((i) => chPersonsOf(i.inf).includes(+i.id.split(':')[2]))];
+        else if (l.kind === 'words') {
+          // a word that stands in both categories of a lesson is asked once and counts for both
+          const by = new Map();
+          lists = chLessonCats(l).map((c) => c.cat.items.map((i) => (by.has(i.id) ? void by.get(i.id).cats.push(i.cat) : (by.set(i.id, Object.assign({}, i, { cats: [i.cat] })), by.get(i.id)))).filter(Boolean));
+        }
         else {
           const sel = chLessonSel(l);
           lists = sel.map(({ tense, rows }) => {
@@ -15298,7 +15418,8 @@
       // n questions: takes turns between the parts, uses every verb before repeating one, and
       // prefers forms not answered correctly yet.
       function chSample(lists, n) {
-        const known = chKnown();
+        const known = { has: (id) => seenBefore.has(id) };
+        const seenBefore = new Set(lists.flat().filter(chItemKnown).map((i) => i.id));
         const queues = lists.map((items) => {
           const byVerb = new Map();
           CH.shuffle(items).forEach((i) => {
@@ -15330,45 +15451,63 @@
           });
         return out;
       }
-      // Throwbacks and bosses draw on lessons already finished.
-      function chReviewLists(ids) {
-        const byTense = {};
-        ids.map(chLesson).filter((l) => l && l.kind !== 'throwback' && l.kind !== 'time' && (chDev() || chLessonDone(l.id))).forEach((l) => {
-          const k = l.tenses.join('+');
-          (byTense[k] = byTense[k] || []).push(...chLessonLists(l).flat());
+      // Throwbacks, bosses and integrated lessons draw on lessons already finished: one list for each tense, one
+      // for infinitives and one for words, so every part has its share. `also`: a lesson that counts as finished.
+      function chReviewLists(ids, also) {
+        const by = {};
+        ids.map(chLesson).filter((l) => l && !['throwback', 'time', 'mix'].includes(l.kind) && (chDev() || chLessonDone(l.id) || (also && also(l)))).forEach((l) => {
+          const put = (k, list) => (by[k] = by[k] || []).push(...list);
+          if (l.kind === 'verbs') chLessonLists(l).forEach((list, i) => put(l.tenses[i], list));
+          else put(l.kind === 'words' ? 'words' : l.tenses.join('+'), chLessonLists(l).flat());
         });
-        return Object.values(byTense);
+        return Object.values(by);
       }
+      // Everything a learner has met on the way to a lesson.
+      function chBefore(l) {
+        const out = new Set(), walk = (id) => out.has(id) || (out.add(id), chLesson(id).after.forEach(walk));
+        l.after.forEach(walk);
+        return [...out];
+      }
+      // The words that wrong answers may come from.
+      const chWordPool = () => ['nouns', 'adjectives', 'grammar'].flatMap((d) => CH.itemsFrom(CH_DECKS[d].kind, CH_DECKS[d].cats(), CH_DECKS[d].field));
       function chLessonSession(l) {
-        if (l.kind === 'vocab') {
-          const items = chLessonLists(l)[0];
-          const known = chKnown();
-          const size = items.length > CH_SESSION_MAX ? Math.ceil(items.length / 2) : items.length;
+        if (l.kind === 'verbs') {
+          // two sessions: what the verbs mean comes first, their forms fill up the rest
+          const [inf, forms] = chLessonLists(l), size = chQuestionCount(l);
+          const fresh = (list) => list.filter((i) => !chItemKnown(i));
+          const news = [...fresh(inf), ...chSample([fresh(forms)], size)].slice(0, size);
+          return news.length ? news : chSample([inf, forms], size);
+        }
+        if (l.kind === 'words') {
+          const items = chLessonLists(l).flat(), size = chQuestionCount(l);
           const chunks = [];
           for (let i = 0; i < items.length; i += size) chunks.push(items.slice(i, i + size));
-          const chunk = chunks.find((c) => c.some((i) => !known.has(i.id)));
-          return chunk ? chunk.filter((i) => !known.has(i.id)) : items.length > CH_SESSION_MAX ? chSample([items], size) : items;
+          const chunk = chunks.find((c) => c.some((i) => !chItemKnown(i)));
+          return chunk ? chunk.filter((i) => !chItemKnown(i)) : chSample([items], size);
         }
+        if (l.kind === 'mix') return chSample(chReviewLists(chBefore(l), (x) => x.world === l.world), CH_ECON.questions.lesson);
         if (l.kind === 'throwback') {
           const { order, lessons } = chCurriculum();
           return chSample(chReviewLists(order.filter((id) => lessons[id].worldN <= l.upToWorld)), CH_ECON.questions.throwback);
         }
         return chSample(chLessonLists(l), l.kind === 'time' ? CH_ECON.questions.time : CH_ECON.questions.lesson);
       }
+      const chShareOut = (n) => Math.ceil(n / Math.max(1, Math.ceil(n / CH_SESSION_MAX))); // sessions of equal length, none over the limit
       const chQuestionCount = (l) =>
-        l.kind === 'vocab' ? (l.tenses[0] === 'inf' ? CH_PROG.groupSize : 15) : l.kind === 'throwback' ? CH_ECON.questions.throwback : Math.min(l.kind === 'time' ? CH_ECON.questions.time : CH_ECON.questions.lesson, chLessonIds(l).length);
-      const chLessonMode = (l) => (l.kind === 'time' || CH_IMMEDIATE.includes(l.id) ? 'immediate' : 'build');
+        chTeaches(l) ? chShareOut(chLessonProgress(l).total) : l.kind === 'mix' ? CH_ECON.questions.lesson : l.kind === 'throwback' ? CH_ECON.questions.throwback : Math.min(l.kind === 'time' ? CH_ECON.questions.time : CH_ECON.questions.lesson, chLessonIds(l).length);
+      const chLessonMode = (l) => (l.kind === 'time' || CH_IMMEDIATE.includes(l.id) || (l.kind === 'words' && l.cats.every((c) => chAnswerMode(c[0], c[1]) === 'immediate')) ? 'immediate' : 'build');
 
       // ---- Bosses. Four kinds; none gives keys. Only the world boss opens something: the way into the next world. ----
       const chBossDone = (id) => !!(chData.bosses[id] && chData.bosses[id].defeated);
       function chWorldInfo(w) {
         const done = (id) => chLessonDone(id);
         const requiredDone = w.route.filter(done).length;
-        const upTo = w.checkpointAfter ? w.route.slice(0, w.route.indexOf(w.checkpointAfter) + 1) : [];
-        const mini = w.checkpointAfter ? { id: `cp3:${w.id}`, kind: 'mini', world: w.id, lessons: upTo, appears: chDev() || upTo.every(done), defeated: chBossDone(`cp3:${w.id}`) } : null;
+        // The checkpoint boss stands beside the road: an optional encounter once the first half is done.
+        const half = w.route.find((id) => chLesson(id).kind === 'mix'), upTo = w.route.slice(0, w.route.indexOf(half) + 1);
+        const mini = { id: `cp3:${w.id}`, kind: 'mini', world: w.id, lessons: upTo, after: half, appears: chDev() || !!chData.opened[`cp3:${w.id}`] || upTo.every(done), defeated: chBossDone(`cp3:${w.id}`) };
         const reqDone = requiredDone === w.route.length;
-        const final = { id: `wb3:${w.id}`, kind: 'final', world: w.id, lessons: w.route, appears: chDev() || (reqDone && (!mini || mini.defeated)), defeated: chBossDone(`wb3:${w.id}`) };
-        return { w, unlocked: chWorldOpen(w), required: w.route.length, requiredDone, optional: w.side.length, optionalDone: w.side.filter(done).length, mini, final, reqDone, complete: reqDone && (!mini || mini.defeated) && final.defeated };
+        const final = { id: `wb3:${w.id}`, kind: 'final', world: w.id, lessons: w.route, appears: chDev() || reqDone || !!chData.opened[`wb3:${w.id}`], defeated: chBossDone(`wb3:${w.id}`) };
+        return { w, unlocked: chWorldOpen(w), required: w.route.length, requiredDone, optional: w.side.length, optionalDone: w.side.filter(done).length, mini, final, reqDone, complete: final.defeated };
       }
       const chWorldsDone = () => chWorlds().filter((w) => chWorldInfo(w).complete).length;
       const chTensesDone = () => CH_PROG.order.filter((t) => CH_PROG.tenses[t].finishedBy && chLessonDone(CH_PROG.tenses[t].finishedBy));
@@ -15377,13 +15516,13 @@
         const { order, lessons } = chCurriculum();
         chWorlds().forEach((w) => {
           const inf = chWorldInfo(w);
-          if (inf.mini) out.push(inf.mini);
+          out.push(inf.mini);
           out.push(inf.final);
         });
         const every = CH_PROG.regionalEvery;
         for (let k = 1; k * every <= chGroupCount(); k++) {
           const groups = Array.from({ length: every }, (_, i) => (k - 1) * every + 1 + i);
-          const ls = groups.flatMap((g) => [`inf:${g}`, `presente:${g}`]);
+          const ls = groups.map((g) => `verbs:${g}`);
           const id = `rg3:${k}`;
           out.push({ id, kind: 'regional', k, groups, world: lessons[ls[ls.length - 1]].world, near: ls[ls.length - 1], lessons: ls, appears: chDev() || ls.every(chLessonDone), defeated: chBossDone(id) });
         }
@@ -15397,7 +15536,7 @@
           const tenses = done.slice(0, m * CH_PROG.roamingEvery);
           // it wanders: its world and spot change as the learner finishes more lessons
           const seed = chHash(id + ':' + order.filter(chLessonDone).length);
-          out.push({ id, kind: 'roaming', m, tenses: ['presente'].concat(tenses), world: open[seed % open.length].id, seed, lessons: order.filter((i) => !lessons[i].optional && lessons[i].tenses.every((t) => t === 'presente' || tenses.includes(t))), appears: true, defeated: chBossDone(id) });
+          out.push({ id, kind: 'roaming', m, tenses: ['presente'].concat(tenses), world: open[seed % open.length].id, seed, lessons: order.filter((i) => !lessons[i].optional && lessons[i].tenses.length && lessons[i].tenses.every((t) => t === 'presente' || tenses.includes(t))), appears: true, defeated: chBossDone(id) });
         }
         return out;
       }
@@ -15431,13 +15570,16 @@
       function chNews(before, result) {
         const after = chSnapshot();
         after.keys.forEach((k) => !before.keys.has(k) && result.keys.push(chName(CH_PROG.keys[k])));
-        after.avail.forEach((id) => !before.avail.has(id) && result.unlocked.push(chName(chLesson(id))));
+        // only what lies ahead: a won world opens everything that was left behind in it, which is no news
+        after.avail.forEach((id) => !before.avail.has(id) && !chBossDone(`wb3:${chLesson(id).world}`) && result.unlocked.push(chName(chLesson(id))));
         after.worlds.forEach((id) => !before.worlds.has(id) && result.notes.push(chs('worldOpened', chName(chWorldById(id).name))));
         after.bosses.forEach((id) => !before.bosses.has(id) && result.bosses.push(id));
       }
 
-      // ---- Words (nouns, adjectives, grammar): categories in levels of four ----
-      function chCategories(deck) {
+      // ---- Words (nouns, adjectives, grammar), by category. Progress is saved per category. ----
+      const chCatCache = {};
+      const chCategories = (deck) => chCatCache[deck] || (chCatCache[deck] = chReadCategories(deck));
+      function chReadCategories(deck) {
         const cfg = CH_DECKS[deck];
         const cats = cfg.cats();
         const rank = (c) => {
@@ -15452,7 +15594,7 @@
             const id = `${cfg.kind}:${e[0]}|${e[1]}`;
             if (seen.has(id)) return;
             seen.add(id);
-            items.push(Object.assign({ id, es: chBothArticles(e[1])[0], esAlts: chBothArticles(e[1]), groups: [c.key], kind: cfg.kind }, CH.plain(e[0])));
+            items.push(Object.assign({ id, cat: [deck, c.key], es: chBothArticles(e[1])[0], esAlts: chBothArticles(e[1]), groups: [c.key], kind: cfg.kind }, CH.plain(e[0])));
           });
           return { key: c.key, title: c.title, emoji: c.emoji, items };
         });
@@ -15462,89 +15604,12 @@
         const n = cat.items.filter((i) => done.has(i.id)).length;
         return { done: n, total: cat.items.length, complete: cat.items.length > 0 && n >= cat.items.length };
       }
-      function chLevels(deck) {
-        const cats = chCategories(deck);
-        const levels = [];
-        for (let i = 0; i < cats.length; i += CH_LEVEL_SIZE) {
-          const list = cats.slice(i, i + CH_LEVEL_SIZE).map((c) => Object.assign({ progress: chCatProgress(deck, c) }, c));
-          const prev = levels[levels.length - 1];
-          const unlocked = chDev() || !prev || prev.cats.every((c) => c.progress.complete);
-          levels.push({ number: levels.length + 1, cats: list, unlocked, complete: list.every((c) => c.progress.complete) });
-        }
-        return levels;
-      }
-      function chSessionChunks(cat) {
-        const count = Math.max(1, Math.ceil(cat.items.length / (cat.max || CH_SESSION_MAX)));
-        const size = Math.ceil(cat.items.length / count);
-        return Array.from({ length: count }, (_, i) => cat.items.slice(i * size, (i + 1) * size));
-      }
-
       // Answer mode for word categories. Verb lessons set their own (see CH_IMMEDIATE).
-      const CH_MODES = { wordImmediateFromLevel: 8 };
+      const CH_MODES = { wordImmediateFrom: 28 }; // the less common categories, from the 29th on
       function chAnswerMode(deck, key) {
         const at = chCategories(deck).findIndex((c) => c.key === key);
-        return at >= 0 && Math.floor(at / CH_LEVEL_SIZE) + 1 >= CH_MODES.wordImmediateFromLevel ? 'immediate' : 'build';
+        return at >= 0 && at >= CH_MODES.wordImmediateFrom ? 'immediate' : 'build';
       }
-      // ---- Opening a word category ----
-      function chSessionMeta(deck, cat, chunkIndex) {
-        const key = cat.key;
-        const doneSet = () => new Set(chDoneSet(deck, key));
-        const chunks = chSessionChunks(cat);
-        let index = chunkIndex;
-        if (index === undefined) {
-          const d = doneSet();
-          index = chunks.findIndex((ch) => ch.some((i) => !d.has(i.id)));
-          if (index < 0) index = 0; // already complete: replay the first session
-        }
-        const chunk = chunks[index];
-        const d0 = doneSet();
-        const todo = chunk.filter((i) => !d0.has(i.id));
-        const cfg = CH_DECKS[deck];
-        const all = CH.itemsFrom(cfg.kind, cfg.cats(), cfg.field);
-        const run = { newCorrect: 0, wasComplete: false, levels: 0 };
-        const progressNow = () => chCatProgress(deck, cat);
-        const meta = {
-          deck,
-          answerMode: chAnswerMode(deck, key),
-          returnTo: 'path',
-          title: `${cat.emoji ? cat.emoji + ' ' : ''}${cat.title}`,
-          makeSession: () => {
-            run.newCorrect = 0;
-            run.wasComplete = progressNow().complete;
-            run.levels = chLevels(deck).filter((l) => l.unlocked).length;
-            return { items: todo.length ? todo : chunk, pool: all, fallback: [] };
-          },
-          onCorrect: (item) => {
-            const list = chDoneSet(deck, key);
-            if (!list.includes(item.id)) {
-              list.push(item.id);
-              run.newCorrect++;
-              chSave();
-            }
-          },
-          onFinish: (s, won) => {
-            const result = { xp: 0, coins: 0, keys: [], unlocked: [], bosses: [], notes: [], won };
-            const p = progressNow();
-            result.complete = p.complete;
-            result.progress = p;
-            const newly = p.complete && !run.wasComplete;
-            if (s.best > (chData.best[deck] || 0)) chData.best[deck] = s.best;
-            if (won) result.coins = CH_ECON.coins.session + run.newCorrect * CH_ECON.coins.perNewCorrect;
-            if (newly) result.coins += CH_ECON.coins.lessonBonus;
-            chAddCoins(result.coins);
-            const after = chLevels(deck).filter((l) => l.unlocked).length;
-            if (after > run.levels) result.notes.push(`Level ${after} unlocked!`);
-            chSave();
-            meta.result = result;
-          },
-        };
-        return meta;
-      }
-      function chOpenCategory(deck, key) {
-        const cat = chCategories(deck).find((c) => c.key === key);
-        return cat && cat.items.length ? chSessionMeta(deck, cat) : null;
-      }
-
       // ---- Opening a lesson ----
       // Correct answers are saved as they happen, so losing a session never loses learning.
       function chVerbRun(saveTo) {
@@ -15555,6 +15620,12 @@
           run.before = chSnapshot();
         };
         run.onCorrect = (item) => {
+          if (item.cat) { // a word: saved in its category; words earn coins, not tense XP
+            if (chItemKnown(item)) return;
+            (item.cats || [item.cat]).map((c) => chDoneSet(c[0], c[1])).forEach((list) => list.includes(item.id) || list.push(item.id));
+            run.fresh++;
+            return chSave();
+          }
           const t = item.kind === 'infinitive' ? 'inf' : chTenseOfItem(item.id);
           const isNew = !chKnown().has(item.id);
           run.xp[t] = (run.xp[t] || 0) + (isNew ? CH_ECON.xp.firstCorrect : CH_ECON.xp.repeat);
@@ -15591,26 +15662,26 @@
           seconds: timed ? CH_ECON.timeAttackSeconds : 0,
           answerMode: chLessonMode(l),
           returnTo: 'map',
-          tutorial: l.group === 1,
-          title: `${CH_PROG.tenses[l.tenses[0]] ? CH_PROG.tenses[l.tenses[0]].emoji + ' ' : ''}${chName(l)}`,
+          tutorial: l.id === chCurriculum().order[0],
+          title: `${chLessonEmoji(l)} ${chName(l)}`,
           makeSession: () => {
             run.reset();
             was = chLessonProgress(l);
-            return { items: chLessonSession(l), pool: chInfItems(chVerbRows().slice(0, l.upto * CH_PROG.groupSize)), fallback: [] };
+            return { items: chLessonSession(l), pool: chWordPool(), fallback: [] };
           },
           onCorrect: run.onCorrect,
           onFinish: (s, won, info) => {
             const result = { xp: 0, coins: 0, keys: [], unlocked: [], bosses: [], notes: [], won };
             const fresh = run.fresh;
-            if (won && l.kind === 'vocab' && s.wrong === 0 && chLessonProgress(l).complete) chData.mastered[l.id] = true;
-            if (won && l.kind !== 'vocab') {
+            if (won && chTeaches(l) && s.wrong === 0 && chLessonProgress(l).complete) chData.mastered[l.id] = true;
+            if (won && !chTeaches(l)) {
               const rec = chData.lessons[l.id] || (chData.lessons[l.id] = { done: false, count: 0 });
               rec.done = true;
               rec.count = (rec.count | 0) + 1;
             }
             const p = chLessonProgress(l);
             const newly = p.complete && !was.complete;
-            result.xp = run.bank(newly ? CH_ECON.xp.lessonBonus : 0, l.tenses.length ? l.tenses : ['presente']);
+            result.xp = run.bank(newly && l.kind !== 'words' ? CH_ECON.xp.lessonBonus : 0, l.tenses.length ? l.tenses : ['presente']);
             if (won) {
               const base = timed ? CH_ECON.coins.timeAttack : CH_ECON.coins.session;
               result.coins = Math.round(base * (was.complete ? CH_ECON.coins.replayFactor : 1)) + fresh * CH_ECON.coins.perNewCorrect;
@@ -15642,7 +15713,7 @@
           title: `${chBossIcon(b)} ${chBossTitle(b)}`,
           makeSession: () => {
             run.reset();
-            return { items: chBossItems(b), pool: chInfItems(chVerbRows()), fallback: [] };
+            return { items: chBossItems(b), pool: chWordPool(), fallback: [] };
           },
           onCorrect: run.onCorrect,
           onFinish: (s, won, info) => {
@@ -15665,49 +15736,6 @@
         };
         return meta;
       }
-
-      // ---- Word pathways (nouns, adjectives, grammar) ----
-      let chPathDeck = null;
-      function chShowPath(deck) {
-        chPathDeck = deck;
-        renderChPath();
-        showSetupStep(el.stepChPath);
-      }
-      function renderChPath() {
-        if (!chPathDeck) return;
-        const cfg = CH_DECKS[chPathDeck];
-        const levels = chLevels(chPathDeck);
-        const all = levels.flatMap((l) => l.cats);
-        const doneCats = all.filter((c) => c.progress.complete).length;
-        document.getElementById('ch-path-title').textContent = cfg.label;
-        document.getElementById('ch-path-total').textContent = `${doneCats} / ${all.length}`;
-        document.getElementById('ch-path-levels').innerHTML = levels
-          .map((l) => {
-            const done = l.cats.filter((c) => c.progress.complete).length;
-            const state = l.complete ? 'is-complete' : l.unlocked ? 'is-open' : 'is-locked';
-            const cards = l.cats
-              .map((c) => {
-                const pct = c.progress.total ? Math.round((c.progress.done / c.progress.total) * 100) : 0;
-                return `<button type="button" class="ch-cat${c.progress.complete ? ' is-complete' : ''}" data-key="${escapeHtml(c.key)}"${l.unlocked ? '' : ' disabled'}>
-                  <span class="ch-cat-emoji" aria-hidden="true">${l.unlocked ? c.emoji || '' : '\uD83D\uDD12'}</span>
-                  <span class="ch-cat-title" data-no-i18n>${escapeHtml(c.title)}</span>
-                  <span class="ch-cat-bar"><span style="width:${pct}%"></span></span>
-                  <span class="ch-cat-count">${c.progress.complete ? '\u2713 ' : ''}${c.progress.done} / ${c.progress.total}</span>
-                </button>`;
-              })
-              .join('');
-            return `<section class="ch-level ${state}"><header><span class="ch-level-num">${l.complete ? '\u2713' : l.unlocked ? l.number : '\uD83D\uDD12'}</span><h3>Level ${l.number}</h3><span class="ch-level-count">${done} / ${l.cats.length}</span></header>${l.unlocked ? '' : '<p class="ch-note">Complete every category in the previous level to unlock this one.</p>'}<div class="ch-cats">${cards}</div></section>`;
-          })
-          .join('');
-        const first = document.querySelector('#ch-path-levels .ch-cat:not(:disabled)');
-        if (first && !el.stepChPath.hidden) first.focus({ preventScroll: true });
-      }
-      document.getElementById('ch-path-levels').addEventListener('click', (e) => {
-        const b = e.target.closest('.ch-cat');
-        if (!b || b.disabled) return;
-        const meta = chOpenCategory(chPathDeck, b.dataset.key);
-        if (meta) chStart(meta);
-      });
 
       // ---- Adventure worlds: settings and drawing. Nothing here decides what is open or finished. ----
       // props: [symbol, how often]; big: large landmarks; river: colour of the river that crosses the land.
@@ -15801,7 +15829,7 @@
         return chCurve(loop).slice(1, n + 1).map((s, i) => (i ? chSeg(s).replace(/^M[^C]*/, '') : chSeg(s))).join('') + 'Z';
       }
 
-      chKeepOpenWorlds();
+      chCarryOver();
 
       // ---- One continuous map. Every world is a region on the same coordinate system. ----
       // Positions are worked out from the lesson list; nothing here decides what is open or finished.
@@ -15831,7 +15859,7 @@
           if (R.w) {
             R.w.route.forEach((id) => {
               R.stops.push({ type: 'lesson', id });
-              if (id === R.w.checkpointAfter) R.stops.push({ type: 'boss', id: `cp3:${R.id}` });
+              if (id === chWorldInfo(R.w).mini.after) R.stops.push({ type: 'boss', id: `cp3:${R.id}` });
             });
             R.stops.push({ type: 'boss', id: `wb3:${R.id}` });
           } else for (let k = 0; k * 420 < CH_MAP.planned; k++) R.stops.push({ type: 'way' });
@@ -15874,8 +15902,14 @@
           R.outSeg = R.exit ? curve[R.last] : null;
           const end = stops[stops.length - 1];
           const cols = (list) => list.map((x) => x + R.ox);
+          const taken = new Set();
           R.sides = !w ? [] : w.side.map((id) => {
-            const i = stops.findIndex((s) => s.id === chLesson(id).after);
+            let from = id;
+            while (chLesson(from).optional) from = chLesson(from).after[0];
+            let i = stops.findIndex((s) => s.id === from);
+            while (taken.has(i) || taken.has(i - 1) || taken.has(i + 1)) i++; // side trips from the same stretch of road stand further along
+            i = Math.min(i, stops.length - 3);
+            taken.add(i);
             const a = stops[i], b = stops[i + 1], c = stops[i + 2] || b;
             const y = (a.y + b.y) / 2 - 20;
             // whichever side of the road has more room
@@ -16330,7 +16364,12 @@
         if (far !== chWorld.far) [g, chMapEls.names].forEach((e) => e.classList.toggle('is-far', (chWorld.far = far)));
         if (far) {
           // Names and the flag live on the screen, not on the land, so they keep their size by themselves.
-          chWorld.names.forEach((n) => n.el.setAttribute('transform', `translate(${(n.x * v.k + v.x).toFixed(1)} ${(n.y * v.k + v.y).toFixed(1)})`));
+          // The name of a long land stays in view while any good part of the land is.
+          chWorld.names.forEach((n) => {
+            let y = n.y * v.k + v.y;
+            if (n.from !== undefined) y = Math.max(n.from * v.k + v.y, Math.min(n.to * v.k + v.y, Math.max(120, Math.min(r.height - 70, y))));
+            n.el.setAttribute('transform', `translate(${(n.x * v.k + v.x).toFixed(1)} ${y.toFixed(1)})`);
+          });
         }
         // Places grow a little when far away, in a few steps, so most frames change nothing inside the drawing.
         const grow = Math.round(Math.min(2, Math.max(1, 0.17 / v.k)) * 4) - 4; // 0 to 4 quarters bigger
@@ -16440,8 +16479,9 @@
         chBosses().forEach((b) => (S.bosses[b.id] = b));
         chWorlds().forEach((w) => (S.info[w.id] = chWorldInfo(w)));
         // where to go next: an open lesson, or else the boss that is waiting
-        S.next = order.find((id) => !lessons[id].optional && S.st[id].state === 'available') || null;
-        const waiting = Object.values(S.bosses).find((b) => (b.kind === 'mini' || b.kind === 'final') && b.appears && !b.defeated);
+        // the first world that isn't won yet; lessons left behind in a finished world are extra practice
+        S.next = order.find((id) => !lessons[id].optional && S.st[id].state === 'available' && !S.info[lessons[id].world].complete) || null;
+        const waiting = Object.values(S.bosses).find((b) => b.kind === 'final' && b.appears && !b.defeated);
         const lastOpen = chWorlds().filter((w) => S.info[w.id].unlocked).pop();
         chWorld.currentId = S.next || (waiting ? waiting.id : `wb3:${lastOpen.id}`);
         S.nextBoss = S.next ? null : waiting ? waiting.id : null;
@@ -16464,11 +16504,12 @@
         const names = A.regions.slice(0, S.shown + 1).map((R) => ({
           x: R.ox + 500,
           y: R.i > S.open ? R.stops[0].y - 330 : (R.stops[0].y + R.stops[R.stops.length - 1].y) / 2,
+          ...(R.w && R.i <= S.open ? { from: R.stops[R.stops.length - 1].y + 200, to: R.stops[0].y - 100 } : {}),
           svg: `<g class="ch-region-name"><text y="-4" text-anchor="middle" data-no-i18n>${R.theme.emoji} ${escapeHtml(chName(R.theme))}</text><text class="ch-region-sub" y="16" text-anchor="middle" data-no-i18n>${R.w ? `${S.info[R.id].requiredDone} / ${S.info[R.id].required}` : escapeHtml(chs('plannedLand'))}</text></g>`,
         }));
         names.push({ x: chWorld.current.x, y: chWorld.current.y, svg: `<g class="ch-here-top">${chHereFlag(-6)}</g>` });
         chMapEls.names.innerHTML = names.map((n) => n.svg).join('');
-        chWorld.names = names.map((n, i) => ({ x: n.x, y: n.y, el: chMapEls.names.children[i] }));
+        chWorld.names = names.map((n, i) => ({ x: n.x, y: n.y, from: n.from, to: n.to, el: chMapEls.names.children[i] }));
         chWorld.grow = undefined;
         chWorld.drawn = {};
         chWorld.here = null;
@@ -16642,17 +16683,17 @@
       function chLessonMark(R, s, S) {
         const w = R.w, x = S.st[s.id], l = x.l, pr = x.progress, r = 38;
         const last = l.tenses[l.tenses.length - 1];
-        const hue = last ? CH_PROG.tenses[last].hue : 50;
-        const part = l.kind === 'vocab' && !pr.complete && pr.done > 0 ? pr.done / pr.total : 0;
+        const hue = last ? CH_PROG.tenses[last].hue : l.kind === 'words' ? { nouns: 200, adjectives: 145, grammar: 265 }[l.cats[0][0]] : l.kind === 'mix' ? 345 : 50;
+        const part = chTeaches(l) && !pr.complete && pr.done > 0 ? pr.done / pr.total : 0;
         const C = 2 * Math.PI * (r + 7);
         const state = x.mastered ? 'mastered' : x.state;
-        const icon = l.kind === 'time' ? '\u23F1\uFE0F' : l.kind === 'throwback' ? '\uD83D\uDD01' : l.kind === 'compare' ? '\u2696\uFE0F' : CH_PROG.tenses[last].emoji;
+        const icon = chLessonEmoji(l);
         const glyph = state === 'mastered' ? '\u2605' : state === 'complete' ? '\u2713' : state === 'locked' ? '\uD83D\uDD12' : icon;
         const word = chs(state === 'mastered' ? 'stMastered' : state === 'complete' ? 'stComplete' : state === 'locked' ? 'stLocked' : part ? 'stInProgress' : 'stAvailable');
         const isNext = s.id === S.next;
         // locked lessons further along the road stay a mystery: no name until the learner gets closer
         const ahead = w.route.findIndex((id) => S.st[id].state !== 'complete');
-        const at = w.route.indexOf(s.optional ? l.after : s.id);
+        const at = w.route.indexOf(s.optional ? l.after[0] : s.id);
         const near = chDev() || x.state !== 'locked' || at <= ahead + (s.optional ? 3 : 4);
         return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml((near ? chName(l) + ', ' : '') + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><g class="ch-grow"><ellipse cx="0" cy="${r - 2}" rx="${r}" ry="11" fill="#0003"/><circle class="ch-node-pulse" r="${r + 5}"/><circle class="ch-node-hit" r="56"/><circle class="ch-node-dot" r="${r}"/>${part ? `<circle class="ch-ring" r="${r + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}</g>${near ? chLabel(chName(l), r + 28) : ''}${isNext ? chHereFlag(-50) : ''}</g>`;
       }
@@ -16994,8 +17035,7 @@
         chOpenPanel(`<h3>${escapeHtml(chs('exitTitle'))}</h3><div class="ch-exit"><button type="button" class="primary-button" data-sheet-close>${escapeHtml(chs('exitStay'))}</button><button type="button" class="secondary-button" data-leave>${escapeHtml(chs('exitLeave'))}</button></div>`, null);
       }
       function chLeaveAdventure() {
-        renderChHub();
-        showSetupStep(el.stepChallenge);
+        showSetupStep(el.stepHome);
       }
       function chMapSelect(hit) {
         const d = hit.dataset;
@@ -17011,7 +17051,7 @@
       function chLessonPanel(id) {
         const st = chLessonStatus(id), l = st.l, p = st.progress;
         const n = chQuestionCount(l);
-        const badge = st.mastered ? chBadge('mastered', 'stMastered') : st.state === 'complete' ? chBadge('complete', 'stComplete') : st.state === 'locked' ? chBadge('locked', 'stLocked') : l.kind === 'vocab' && p.done ? chBadge('available', 'stInProgress') : chBadge('available', 'stAvailable');
+        const badge = st.mastered ? chBadge('mastered', 'stMastered') : st.state === 'complete' ? chBadge('complete', 'stComplete') : st.state === 'locked' ? chBadge('locked', 'stLocked') : chTeaches(l) && p.done ? chBadge('available', 'stInProgress') : chBadge('available', 'stAvailable');
         let h = `<h3 data-no-i18n>${escapeHtml(chName(l))}</h3><p class="ch-panel-obj" data-no-i18n>${escapeHtml(chName(l.obj))}</p>`;
         h += `<p class="ch-panel-tags">${badge}${l.kind === 'irregular' ? chBadge('irregular', 'kind_irregular') : `<span class="ch-badge">${escapeHtml(chs('kind_' + l.kind))}</span>`}${l.optional ? chBadge('optional', 'optionalBoss') : ''}</p>`;
         const time = l.kind === 'time' ? chs('questionsTime', n, chClock(CH_ECON.timeAttackSeconds * 1000)) : chs('about', n);
@@ -17019,9 +17059,9 @@
         const f = p.complete ? CH_ECON.coins.replayFactor : 1;
         const coins = Math.round((l.kind === 'time' ? CH_ECON.coins.timeAttack : CH_ECON.coins.session) * f) + (p.complete ? 0 : CH_ECON.coins.lessonBonus);
         const xp = n * (p.complete ? CH_ECON.xp.repeat : CH_ECON.xp.firstCorrect) + (p.complete ? 0 : CH_ECON.xp.lessonBonus);
-        h += chChips([chs('diff' + l.difficulty), time, chs('upTo', xp, coins + (p.complete ? 0 : n))]);
+        h += chChips([chs('diff' + l.difficulty), time, l.kind === 'words' ? chs('upToCoins', coins + (p.complete ? 0 : n)) : chs('upTo', xp, coins + (p.complete ? 0 : n))]);
         if (chIsMastery(l)) h += `<p class="ch-note">${escapeHtml(chs('masteryLabel', p.done, p.total))}</p>`;
-        else if (l.kind === 'vocab' && !p.complete && p.done) h += `<p class="ch-note">${escapeHtml(chs('progressLabel', p.done, p.total))}</p>`;
+        else if (chTeaches(l) && !p.complete && p.done) h += `<p class="ch-note">${escapeHtml(chs('progressLabel', p.done, p.total))}</p>`;
         return h + `<button type="button" class="primary-button ch-go" data-start-lesson="${id}">${escapeHtml(chs(p.complete ? 'replay' : 'start'))}</button>`;
       }
       function chKeyPanel(k) {
@@ -17056,13 +17096,14 @@
         const here = R.stops.find((s) => s.id === chWorld.currentId) || R.stops.find((s) => s.type === 'lesson' && S.st[s.id].state === 'available') || R.stops[0];
         chGoTo(here);
       }
-      // "Verb groups 5 to 8. Preterite."
+      // "Verb groups 5 to 8. Preterite. Possessives, The house, Size..."
       function chWorldTopics(w) {
-        const ts = [...new Set(w.route.map(chLesson).filter((l) => l.kind !== 'vocab' && l.kind !== 'compare' && l.tenses.length === 1).map((l) => l.tenses[0]))].filter((t) => t !== 'presente' || w.n === 1);
-        return `${chs('worldGroups', w.from, w.to)} ${ts.map((t) => chName(CH_PROG.tenses[t])).join(', ')}.`;
+        const ls = w.route.map(chLesson);
+        const ts = [...new Set(ls.filter((l) => l.kind !== 'verbs' && l.kind !== 'compare' && l.tenses.length === 1).map((l) => l.tenses[0]))].filter((t) => t !== 'presente' || w.n === 1);
+        return `${chs('worldGroups', w.from, w.to)} ${ts.map((t) => chName(CH_PROG.tenses[t])).join(', ')}. ${ls.filter((l) => l.kind === 'words').map(chName).join(', ')}.`;
       }
       function chBossPanel(b) {
-        const cfg = CH_ECON.boss[b.kind], opt = b.kind === 'regional' || b.kind === 'roaming';
+        const cfg = CH_ECON.boss[b.kind], opt = b.kind !== 'final';
         const f = b.defeated ? CH_ECON.coins.replayFactor : 1;
         let h = `<h3 data-no-i18n>${chBossIcon(b)} ${escapeHtml(chBossTitle(b))}</h3><p class="ch-panel-obj">${escapeHtml(chs({ mini: 'miniBossWhy', final: 'worldBossWhy', regional: 'regionalWhy', roaming: 'roamingWhy' }[b.kind]))}</p>`;
         h += `<p class="ch-panel-tags">${b.defeated ? chBadge('complete', 'bossDefeated') : b.appears ? chBadge('available', 'bossWaiting') : chBadge('locked', 'stLocked')}<span class="ch-badge">${escapeHtml(chs(opt ? 'optionalBoss' : 'neededForWorld'))}</span></p>`;
@@ -17123,10 +17164,8 @@
           `<p class="ch-note">${escapeHtml(chs('itemsOptional'))}</p><p class="ch-shop-msg" role="status" data-no-i18n>${escapeHtml(chShopMsg)}</p>` +
           `<h3>${escapeHtml(chs('bag'))}</h3><ul class="ch-shop">${shop}</ul><h3>${escapeHtml(chs('tenseRanks'))}</h3><ul class="ch-ranks">${ranks}</ul>`;
       }
-      let chShopFromMap = false;
       function chShowShop() {
         chShopMsg = '';
-        chShopFromMap = !el.stepChMap.hidden;
         renderChShop();
         showSetupStep(el.stepChShop);
       }
@@ -17141,40 +17180,13 @@
       });
       document.getElementById('ch-map-shop').addEventListener('click', chShowShop);
       document.getElementById('ch-map-back').addEventListener('click', () => onSetupBack());
-      document.getElementById('ch-open-shop').addEventListener('click', chShowShop);
-
-      // ---- Challenge hub ----
-      function renderChHub() {
-        ['nouns', 'adjectives', 'grammar'].forEach((deck) => {
-          const all = chLevels(deck).flatMap((l) => l.cats);
-          const n = all.filter((c) => c.progress.complete).length;
-          const sub = document.querySelector(`#step-challenge [data-deck="${deck}"] .mode-sub`);
-          if (sub) sub.textContent = `${n} / ${all.length}`;
-        });
-        const nodes = chCurriculum().order;
-        const doneNodes = nodes.filter(chLessonDone).length;
-        const vsub = document.querySelector('#step-challenge [data-deck="verbs"] .mode-sub');
-        if (vsub) vsub.textContent = chs('verbsDone', doneNodes, nodes.length);
-        const status = document.getElementById('ch-hub-status');
-        if (status) status.textContent = `${chName(chTitle())} \u00b7 \uD83E\uDE99 ${chCoins()}`;
-        const shopBtn = document.getElementById('ch-open-shop');
-        if (shopBtn) shopBtn.textContent = `\uD83E\uDE99 ${chs('shopProfile')}`;
-      }
-      document.querySelectorAll('#step-challenge [data-deck]').forEach((btn) =>
-        btn.addEventListener('click', () => {
-          if (btn.disabled) return;
-          if (btn.dataset.deck === 'verbs') chOpenMap();
-          else chShowPath(btn.dataset.deck);
-        }),
-      );
 
       function viewDepth() {
-        if (!el.challengeScreen.hidden) return 3;
-        if (!el.stepChShop.hidden && chShopFromMap) return 3;
-        if (!el.stepChMap.hidden) return chMapEls.sheet.hidden ? 2 : 3;
+        if (!el.challengeScreen.hidden || !el.stepChShop.hidden) return 2;
+        if (!el.stepChMap.hidden) return chMapEls.sheet.hidden ? 1 : 2;
         if (!el.completeScreen.hidden || !el.sessionScreen.hidden) return 3;
         if (!el.stepHome.hidden) return 0;
-        if (!el.stepCategory.hidden || !el.stepChallenge.hidden || !el.stepLearn.hidden) return 1;
+        if (!el.stepCategory.hidden || !el.stepLearn.hidden) return 1;
         if (!el.stepCustomise.hidden) return ap.root.hidden ? 3 : 4;
         return 2;
       }

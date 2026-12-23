@@ -58,7 +58,7 @@ ok('pronoun lesson: the same rules',!pr.length,pr);
 const sweep=JSON.parse(await p.evaluate(()=>{let n=0,bad=[],max=0,noSubj=0;const CL=['me','te','se','nos','os'];
  for(const t of CH_PROG.order.filter(t=>t!=='inf')){const rows=chVerbRows().filter(r=>chVerbForms(CH_PROG.tenses[t].track,r).length);for(const it of chSelItems(t,rows,chVerbRows(),[])){it.dir='en2es';const s=CH.createSession([it],[],{});const q=CH.nextQuestion(s);n++;max=Math.max(max,q.tiles.length);
   const full=q.accepted[0];const subj=full.find(w=>CH_SUBJECTS.includes(w));
-  if(!subj){noSubj++;if(t!=='imperativo_aff')bad.push('no subject '+full.join(' '))}
+  if(!subj){noSubj++;if(t!=='imperativo_aff'&&!CH_THIRD_ONLY.includes(it.inf))bad.push('no subject '+full.join(' '))}
   else{const drop=full.filter(w=>w!==subj).join(' ');if(q.accepted[1].join(' ')!==drop)bad.push('variant '+q.accepted[1].join(' '));}
   for(const a of q.accepted.filter(a=>!a.some(w=>CH_SUBJECTS.includes(w)&&w!==subj))){ // buildable from the tiles, and keeps every required word
    const bag=q.tiles.map(x=>x.text);for(const w of a){const i=bag.indexOf(w);if(i<0)bad.push('not buildable '+a.join(' '));else bag.splice(i,1)}

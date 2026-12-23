@@ -47,7 +47,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
   ok('Flashcards and saved progress keep the original wording', await p.evaluate(() => { const c = chCategories('grammar').find((x) => x.key === 'subject'); return grammarCategories.some((g) => g.words.some((w) => w[0] === 'you all (Spain)')) && c.items.some((i) => i.id === 'grammar:you all (Spain)|vosotros'); }), await p.evaluate(() => chCategories('grammar').find((x) => x.key === 'subject').items.map((i) => i.id)));
 
   // on screen
-  await p.evaluate(() => { Object.keys(CH_S).filter((k) => /^tip/.test(k)).forEach((k) => (chData.tips[k] = true)); chSetDev(true); chStart(chOpenLesson('presente:1')); });
+  await p.evaluate(() => { Object.keys(CH_S).filter((k) => /^tip/.test(k)).forEach((k) => (chData.tips[k] = true)); chSetDev(true); chStart(chOpenLesson('verbs:1')); });
   const look = {};
   for (const theme of ['classic', 'contrast', 'pirate']) for (const mode of ['light', 'dark']) {
     const r = await p.evaluate(([theme, mode]) => {
