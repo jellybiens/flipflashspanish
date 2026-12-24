@@ -2,7 +2,7 @@
 // Run with Playwright installed: node tests/answers.js
 const { chromium } = require('playwright');const URL='file://'+require('path').resolve(__dirname,'..','index.html');
 let fails=0;const ok=(n,c,x)=>{if(!c)fails++;console.log((c?'PASS ':'FAIL ')+n+(x!==undefined?' '+JSON.stringify(x):''))};
-(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);
+(async()=>{const b=await chromium.launch({ args: ['--allow-file-access-from-files'] });const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);
 // ask(tense, verb, person, pronoun): a question whose full answer uses that pronoun
 await p.evaluate(()=>{window.ask=(tense,verb,i,pron,mode)=>{const row=chVerbRows().find(r=>r[0]===verb);const it=chSelItems(tense,[row],chVerbRows(),[])[i];it.dir='en2es';for(let k=0;k<200;k++){const s=CH.createSession([it],[],{},{answerMode:mode||'build'});const q=CH.nextQuestion(s);if(!pron||q.accepted[0].includes(pron))return {s,q}}return null};
  window.acc=(tense,verb,i,pron,text)=>{const {q}=ask(tense,verb,i,pron);return CH.isComplete(q,CH.words(text))}});

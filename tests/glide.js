@@ -6,7 +6,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
   let fails = 0;
   const errs = [];
   const ok = (n, c, x) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', n, x === undefined ? '' : JSON.stringify(x).slice(0, 700)); };
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   for (const [w, h, touch] of [[360, 740, true], [320, 568, true], [740, 360, true], [1280, 800, false]]) {
     const at = `${w}x${h}:`;
     const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, reducedMotion: 'no-preference' });

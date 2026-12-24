@@ -9,7 +9,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
     fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'text/plain' }); r.end(d); });
   }).listen(0);
   const url = `http://localhost:${server.address().port}/`;
-  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 3 }), p = await ctx.newPage();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] }), ctx = await b.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 3 }), p = await ctx.newPage();
   let fails = 0;
   const errs = [], asked = [];
   const ok = (n, c, x) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', n, c ? (typeof x === 'string' ? x : '') : JSON.stringify(x)); };

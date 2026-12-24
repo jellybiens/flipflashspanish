@@ -4,7 +4,7 @@ const path = require('path');
 const URL = 'file://' + path.resolve(__dirname, '../index.html');
 const shots = process.argv[2];
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   let fails = 0;
   const errs = [];
   const ok = (n, c, x) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', n, c ? '' : JSON.stringify(x)); };

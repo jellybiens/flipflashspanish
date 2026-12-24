@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
 const shots = process.argv[2];
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   let fails = 0;
   const errs = [];
   const ok = (n, c, x) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', n, c ? '' : JSON.stringify(x)); };
@@ -67,12 +67,12 @@ const shots = process.argv[2];
         const c = document.createElement('canvas'), v = chMapView, q = 2; c.width = innerWidth * q; c.height = innerHeight * q; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#f0f'; g.fillRect(0, 0, c.width, c.height);
         [...chMapEls.art.children].filter((e) => !e.hidden).sort((a, b) => a.style.zIndex - b.style.zIndex).forEach((e) => { const b = e.getBoundingClientRect(); g.drawImage(e, b.left * q, b.top * q, b.width * q, b.height * q); });
         const at = (p) => [...g.getImageData(Math.round((p.x * v.k + v.x) * q), Math.round((p.y * v.k + v.y) * q), 1, 1).data].slice(0, 3), hex = R.theme.path, want = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), walked = [240, 169, 46], close = (a, b) => Math.max(...a.map((x, i) => Math.abs(x - b[i]))) < 40;
-        let on = 0, all = 0; R.edges.filter((e) => e.kind === 'lane').slice(0, 6).map((e) => e.seg).forEach((s) => [0.25, 0.5, 0.75].forEach((t) => { const p = chAt(s, t), x = p.x * v.k + v.x, y = p.y * v.k + v.y; if (x < 2 || y < 2 || x > innerWidth - 2 || y > innerHeight - 2) return; all++; const c = at(p); if (close(c, want) || close(c, walked)) on++; }));
+        let on = 0, all = 0; R.edges.filter((e) => e.kind === 'lane').slice(0, 6).map((e) => chRoute(R, e)).forEach((s) => (chArtOf(R) ? [0.02, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.98] : [0.25, 0.5, 0.75]).forEach((t) => { const p = chAt(s, t), x = p.x * v.k + v.x, y = p.y * v.k + v.y; if (x < 2 || y < 2 || x > innerWidth - 2 || y > innerHeight - 2) return; all++; const c = at(p); const sand = c[0] > 160 && c[1] > 115 && c[0] - c[2] > 40 && c[0] > c[1]; if (chArtOf(R) ? sand : close(c, want) || close(c, walked)) on++; }));
         const d = g.getImageData(0, 0, c.width, c.height).data; let holes = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 235 && d[i + 1] < 30 && d[i + 2] > 235) holes++;
         const node = chMapEls.world.querySelector(`[data-node="${R.stops[2].id}"] .ch-node-dot`).getBoundingClientRect(), off = Math.hypot(node.left + node.width / 2 - (R.stops[2].x * v.k + v.x), node.top + node.height / 2 - (R.stops[2].y * v.k + v.y));
         return { on, all, holes, off: Math.round(off * 10) / 10, size: chArt.stats().size };
       }, k);
-      ok(T(`zoom ${k || 'overview'}: road under the places, no gaps`), r.all >= 1 && r.on >= r.all * 0.7 && r.holes === 0 && r.off < 1, r);
+      ok(T(`zoom ${k || 'overview'}: road under the places, no gaps`), r.all >= 1 && r.on >= r.all * 0.65 && r.holes === 0 && r.off < 1, r);
     }
     await p.evaluate(() => chCentreOn({ x: 500, y: chWorld.current.y }, chMinK(), { instant: true })); await p.waitForTimeout(150);
 

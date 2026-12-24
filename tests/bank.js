@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   let fails = 0;
   const errs = [];
   const ok = (n, c, x) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', n, c ? (typeof x === 'string' ? x : '') : JSON.stringify(x).slice(0, 900)); };

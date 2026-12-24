@@ -26,7 +26,7 @@ const WANT = {
   subjuntivo: { '-': 'hable queramos queráis podamos volváis', stem: 'quiera quieran pueda pidamos durmamos sintáis', irregular: 'tenga hagamos vaya sepáis conozca', spelling: 'busque lleguemos empecemos' },
 };
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 360, height: 650 } });
   let fails = 0, n = 0;
   const errs = [];

@@ -6,7 +6,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
   let fails = 0;
   const errs = [];
   const ok = (n, c, x) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', n, c ? '' : JSON.stringify(x).slice(0, 1200)); };
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const p = await b.newPage();
   p.on('pageerror', (e) => errs.push(e.stack));
   await p.goto(URL);

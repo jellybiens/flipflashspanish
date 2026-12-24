@@ -17432,6 +17432,79 @@
       // out it flies down there. land: the width of the land with the clouds on both sides. foot: where the
       // clouds close the land at the bottom.
       const CH_MAP = { far: 0.34, pick: 0.2, land: 4300, foot: 1750 };
+      // Worlds with a painted picture instead of drawn land. Everything about the picture is said here, in the map's own
+      // coordinates; how it was made and how to change it is in docs/medieval.md.
+      //   src, w, h      the picture and its size in picture pixels        x, y, s   its corner, and map units per pixel
+      //   sea            the sea round it, from south to north             foot      where the clouds close it at the bottom
+      //   north          where its land ends and the sea begins            signs     where the names of the areas stand
+      //   rest           open spots where a wandering boss can stand
+      //   routes         where its painted paths run between the places, as x, y, x, y …; only for the arrows, the
+      //                  curriculum alone says which roads there are. An empty one has nothing to show.
+      const CH_ART = {
+        w1: {
+          src: 'assets/maps/medieval/base.webp', w: 1024, h: 1592, x: -958, y: -3012.6, s: 2.94,
+          sea: ['#003a88', '#003a88', '#0f5c9e'], foot: [1240, 1800], north: -2883,
+          signs: [[745, 340], [1130, -235], [765, -2045]],
+          routes: {
+            'words:articles>words:family': [559, -399, 490, -413, 422, -432, 356, -457, 296, -493, 229, -513, 159, -508],
+            'words:family>words:connectors': [160, -510, 143, -574, 105, -627, 53, -668, 1, -708, -40, -760],
+            'words:connectors>mix:1a': [-40, -760, -16, -828, 21, -890, 77, -934, 143, -965, 214, -973, 286, -980, 356, -997, 426, -1016, 493, -1042, 560, -1070],
+            'words:articles>verbs:2': [560, -400, 627, -403, 693, -407, 759, -416, 825, -426, 890, -440],
+            'verbs:2>words:basic': [890, -440, 958, -455, 1023, -481, 1084, -515, 1139, -559, 1180, -616, 1197, -683, 1180, -750],
+            'words:basic>mix:1a': [1180, -750, 1176, -821, 1167, -890, 1134, -953, 1099, -1015, 1042, -1056, 975, -1080, 906, -1095, 836, -1109, 767, -1120, 697, -1108, 629, -1088, 560, -1070],
+            'words:articles>cut:1a': [560, -400, 551, -463, 553, -528, 552, -592, 548, -656, 540, -720],
+            'cut:1a>mix:1a': [540, -720, 531, -790, 531, -861, 543, -930, 559, -999, 560, -1070],
+            'mix:1a>words:food': [560, -1070, 509, -1124, 444, -1160, 379, -1197, 311, -1228, 240, -1250],
+            'words:food>words:greetings': [240, -1250, 184, -1282, 122, -1303, 59, -1317, -2, -1340, -60, -1370],
+            'words:greetings>words:numbers': [-60, -1370, -116, -1398, -149, -1451, -161, -1513, -164, -1577, -160, -1640],
+            'words:numbers>prog-reg': [-160, -1640, -139, -1706, -106, -1767, -56, -1816, 2, -1853, 67, -1877, 136, -1886, 206, -1883, 275, -1878, 345, -1875, 414, -1875, 483, -1884, 552, -1886, 620, -1870],
+            'mix:1a>verbs:3': [560, -1070, 624, -1087, 688, -1106, 754, -1120, 817, -1141, 877, -1168, 939, -1192, 1000, -1220],
+            'verbs:3>verbs:4': [1000, -1220, 961, -1276, 906, -1315, 846, -1346, 794, -1388, 750, -1440],
+            'verbs:4>pres-reg': [750, -1440, 795, -1501, 861, -1539, 931, -1569, 997, -1607, 1060, -1650],
+            'pres-reg>prog-reg': [1060, -1650, 1045, -1716, 1005, -1771, 951, -1813, 890, -1843, 824, -1860, 756, -1867, 688, -1871, 620, -1870],
+            'mix:1a>cut:1b': [560, -1070, 527, -1129, 507, -1192, 480, -1254, 453, -1315, 429, -1378, 415, -1443, 410, -1510],
+            'cut:1b>prog-reg': [410, -1510, 424, -1580, 448, -1647, 487, -1706, 537, -1756, 588, -1807, 620, -1870],
+            'words:family>words:people': [160, -510, 103, -475, 39, -453, -21, -423, -80, -390],
+            'words:people>chest:1a': [-80, -390, -157, -416, -233, -445, -310, -470],
+            'verbs:4>pres-irr': [750, -1440, 822, -1432, 895, -1431, 968, -1433, 1040, -1440],
+            'pres-irr>cp3:w1': [1040, -1440, 1102, -1433, 1165, -1437, 1227, -1442, 1290, -1440],
+            'words:food>words:age': [240, -1250, 187, -1188, 120, -1141, 50, -1100],
+            'words:age>chest:1b': [50, -1100, -18, -1103, -85, -1104, -153, -1112, -220, -1120],
+            'start>words:subject': [547, 880, 519, 817, 484, 758, 456, 696, 469, 630, 510, 575, 546, 517, 541, 451, 491, 404, 431, 372, 372, 337, 333, 282, 343, 216, 392, 168, 444, 123, 481, 66, 500, 0],
+            'words:subject>verbs:1': [500, 0, 455, -55, 394, -89, 333, -125, 310, -190],
+            'verbs:1>words:articles': [310, -190, 356, -237, 409, -275, 463, -312, 512, -356, 560, -400],
+            'prog-reg>mix:1b': [620, -1870, 551, -1890, 487, -1922, 421, -1949, 354, -1975, 310, -2030],
+            'mix:1b>wb3:w1': [310, -2030, 353, -2087, 415, -2124, 478, -2159, 530, -2208, 561, -2274, 590, -2340],
+            'wb3:w1>pass': [],
+          },
+          rest: [[865, -42], [827, -223], [1112, -187], [1725, -640], [1515, -1475], [-252, -1760]],
+        },
+      };
+      // A picture that can't be had (no network on the first visit) leaves the drawn land in its place.
+      const chArtState = {};
+      const chArtOf = (R) => (R && CH_ART[R.id] && chArtState[R.id] !== 'failed' ? CH_ART[R.id] : null);
+      // The stretch of road between two places as it is painted, or as it is planned.
+      const chRoute = (R, e) => {
+        const p = ((chArtOf(R) || {}).routes || {})[`${e.a.id || e.a.type}>${e.b.id || e.b.type}`];
+        return p ? (p.length < 4 ? null : (e.painted = e.painted || chCurve(Array.from({ length: p.length / 2 }, (_, i) => ({ x: p[i * 2], y: p[i * 2 + 1] }))).flatMap((s, i) => (i ? s.slice(1) : s)))) : e.seg;
+      };
+      function chLoadArt() {
+        Object.keys(CH_ART).forEach((id) => {
+          if (chArtState[id]) return;
+          chArtState[id] = 'loading';
+          const img = new Image();
+          img.onload = () =>
+            (window.createImageBitmap ? createImageBitmap(img) : Promise.resolve(img)).then((b) => {
+              chArtState[id] = 'ready';
+              chArt.picture(id, b);
+            }, img.onerror);
+          img.onerror = () => {
+            chArtState[id] = 'failed';
+            if (chWorld.state) chDrawLand();
+          };
+          img.src = CH_ART[id].src;
+        });
+      }
       // Land that is planned but has no lessons yet. It stands beyond the last world.
       const CH_PLANNED = ['ancient', 'cosmic'];
       // ---- Shapes of the land ----
@@ -17650,7 +17723,7 @@
         });
         return (R.geo = {
           coast, isles, forms, edge,
-          dry: (x, y) => (!!coast && coast.has(x, y)) || isles.some((s) => s.has(x, y)),
+          dry: (x, y) => (!!coast && coast.has(x, y) && !(chArtOf(R) && y < chArtOf(R).north)) || isles.some((s) => s.has(x, y)),
           water: (x, y) => lakes.some((f) => f.has(x, y) && !f.isles.some((s) => s.has(x, y))) || flow.hit(x, y, 0),
         });
       }
@@ -17664,7 +17737,7 @@
       // Adventure opens without a wait.
       function chWarmUp() {
         const shown = () => chAtlas().regions.slice(0, chDiscovered().shown + 1);
-        const jobs = [() => chAtlas(), ...chCurriculum().order.map((id) => () => chLessonProgress(chLesson(id))), () => jobs.unshift(...shown().flatMap((R) => [() => chGeo(R), () => chProps(R)]))];
+        const jobs = [chLoadArt, () => chAtlas(), ...chCurriculum().order.map((id) => () => chLessonProgress(chLesson(id))), () => jobs.unshift(...shown().flatMap((R) => [() => chGeo(R), () => chArtOf(R) || chProps(R)]))];
         const idle = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 4 }), 60));
         const next = (d) => {
           while (jobs.length) {
@@ -17808,7 +17881,8 @@
       // The painter. It runs in the worker (and in the page where workers can't draw), so it may use
       // nothing from outside itself.
       function chPainter(newCanvas) {
-        let layers = [], symbols = {};
+        let layers = [], symbols = {}, zoom = 1;
+        const pictures = {};
         const paths = new WeakMap();
         const cloud = new Path2D();
         [[0, 0, 150, 42], [-70, -26, 78, 44], [30, -44, 92, 56], [104, -14, 66, 34]].forEach(([x, y, rx, ry]) => {
@@ -17861,7 +17935,16 @@
             g.restore();
           });
         };
+        // a painted world: hard pixels when it is enlarged, smooth when it is made smaller
+        const picture = (g, i) => {
+          const b = pictures[i.pic];
+          if (!b) return;
+          g.imageSmoothingEnabled = zoom * (i.w / b.width) < 1;
+          g.imageSmoothingQuality = 'high';
+          g.drawImage(b, i.x, i.y, i.w, i.h);
+        };
         const item = (g, i) => {
+          if (i.pic) return picture(g, i);
           if (i.clip) {
             g.save();
             g.clip(pathOf(i, i.clip));
@@ -17893,11 +17976,13 @@
             layers = w.layers;
             symbols = w.symbols;
           },
+          picture: (id, b) => (pictures[id] = b),
           items: (g, list) => list.forEach((i) => item(g, i)),
           clouds,
           // px: side of the tile. x, y: its corner in the world. s: px per unit
           bake({ px, x, y, s }) {
             const c = newCanvas(px), g = c.getContext('2d', { alpha: false }), u = px / s;
+            zoom = s;
             g.fillStyle = '#e4ecf1';
             g.fillRect(0, 0, px, px);
             g.setTransform(s, 0, 0, s, -x * s, -y * s);
@@ -17975,7 +18060,7 @@
         let worker = null, busy = 0, version = 0;
         try {
           if (window.Worker && window.OffscreenCanvas && window.ImageBitmapRenderingContext && new OffscreenCanvas(1, 1).getContext('2d')) {
-            const code = `const p=(${chPainter})((px)=>new OffscreenCanvas(px,px));onmessage=(e)=>{const d=e.data;if(d.world)return p.set(d.world);const b=p.bake(d.tile).transferToImageBitmap();postMessage({key:d.key,version:d.version,b},[b])};`;
+            const code = `const p=(${chPainter})((px)=>new OffscreenCanvas(px,px));onmessage=(e)=>{const d=e.data;if(d.world)return p.set(d.world);if(d.pic)return p.picture(d.pic,d.b);const b=p.bake(d.tile).transferToImageBitmap();postMessage({key:d.key,version:d.version,b},[b])};`;
             worker = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
             worker.onmessage = ({ data }) => {
               busy--;
@@ -18090,6 +18175,20 @@
           if (tiles.size > KEEP + floor.length) [...tiles].filter(([, t]) => t.z && t.used < clock).sort((a, b) => (a[1].z === 1) - (b[1].z === 1) || a[1].used - b[1].used).slice(0, tiles.size - KEEP - floor.length).forEach(([k]) => drop(k));
         }
         return {
+          // The picture of a painted world has arrived: what is shown of it is painted again.
+          picture(id, b) {
+            here.picture(id, b);
+            if (worker) {
+              try {
+                worker.postMessage({ pic: id, b });
+              } catch (error) {
+                worker = null; // it may not leave the page (a file opened from disk): paint here
+                busy = 0;
+              }
+            }
+            base = 0;
+            soon();
+          },
           // what: gives the layers to paint. key: changes when the picture does (progress, land discovered).
           set(key, what, y0, y1) {
             if (key === made) return;
@@ -18280,6 +18379,14 @@
         return { open, shown: Math.min(all.length - 1, open + 1) };
       }
       const CH_MIST = { from: 520, full: 1750 }; // how far past the gateway the mist begins and closes
+      // Has the land painted, unless it is painted just so already.
+      function chDrawLand() {
+        const A = chAtlas(), S = chWorld.state;
+        // The picture depends on how far the learner is: walked roads, open side paths, land discovered.
+        const at = (x) => (x.state || '-')[0];
+        const key = JSON.stringify([S.shown, S.open, A.regions.map((R) => (chArtOf(R) ? 1 : 0)).join(''), chCurriculum().order.map((id) => at(S.st[id])).join(''), Object.values(S.bosses).map((b) => (b.defeated ? 'd' : b.appears ? 'a' : '-')).join(''), A.regions.map((R) => (R.w && S.info[R.id].unlocked ? 1 : 0)).join(''), Object.keys(chData.chests).join()]);
+        chArt.set(key, () => chArtLayers(S), chWorld.bounds.y0 - 900, 1900);
+      }
       // Works out the state of everything once, then draws the land; regions fill in as they are seen.
       function renderChMap() {
         const A = chAtlas();
@@ -18304,10 +18411,7 @@
         S.mist = S.open < A.regions.length - 1 ? A.regions[S.open].y0 : null; // the gateway the mist hangs behind
         const top = S.mist === null ? A.top + 200 : S.mist - CH_MIST.full - 150;
         chWorld.bounds = { x0: A.x0 - 300, x1: A.x1 + 300, y0: top, y1: 40 };
-        // The picture depends on how far the learner is: walked roads, open side paths, land discovered.
-        const at = (x) => (x.state || '-')[0];
-        const key = JSON.stringify([S.shown, S.open, order.map((id) => at(S.st[id])).join(''), Object.values(S.bosses).map((b) => (b.defeated ? 'd' : b.appears ? 'a' : '-')).join(''), A.regions.map((R) => (R.w && S.info[R.id].unlocked ? 1 : 0)).join(''), Object.keys(chData.chests).join()]);
-        chArt.set(key, () => chArtLayers(S), top - 900, 1900);
+        chDrawLand();
         chMapEls.world.innerHTML =
           // from the top of the map down, so nearer things stand in front
           A.regions.slice(0, S.shown + 1).reverse().map((R) => `<g data-region="${R.id}"></g>`).join('');
@@ -18413,8 +18517,9 @@
             pts.push({ x: mid(y) + side * (1560 + layer * 190 + wob), y });
           }
           // the same curve in stretches, so a tile only draws the part it shows
-          const curve = chCurve(pts), size = 6;
-          for (let n = 0; n < curve.length; n += size) {
+          const curve = chCurve(pts);
+          // (the first land in one stretch: where two meet, a line would show on its dark sea)
+          for (let n = 0, size = 24; n < curve.length; n += size, size = 6) {
             const part = curve.slice(n, n + size), from = part[0][0], to = part[part.length - 1][3];
             out.push({ x0: -9e4, x1: 9e4, y0: to.y - 60, y1: from.y + 60, svg: `<path d="${chRoad(part)}V${chN(to.y - 0.5)}H${side * 40000}V${chN(from.y + 0.5)}H${chN(from.x)}Z" fill="#e4ecf1" opacity="${[0.45, 0.6, 1][layer]}"/>` });
           }
@@ -18426,7 +18531,7 @@
             for (let i = -9; i <= 9; i++) clouds.push([500 + i * 250 + chRnd(id + row, i + 10) * 170, from + (to - from) * (0.3 + row * 0.3 + chRnd(id + 'y' + row, i + 10) * 0.14), 1 + chRnd(id + 'k' + row, i + 10) * 0.8, [0.6, 0.8, 0.95][row]]);
           return { y0: Math.min(from, to) - (up ? 9e4 : 200), y1: Math.max(from, to) + (up ? 200 : 9e4), bank: { from, to, clouds } };
         };
-        return [{ y0: -9e4, y1: 9e4, items: chArt.ready(out) }, bank('foot', 1050, 1650), bank('head', A.top + 500, A.top - 100)];
+        return [{ y0: -9e4, y1: 9e4, items: chArt.ready(out) }, bank('foot', ...((chArtOf(A.regions[0]) || {}).foot || [1050, 1650])), bank('head', A.top + 500, A.top - 100)];
       }
       // The whole picture, back to front: the sea, the shapes of the land with their coasts, the regions from the top
       // of the map down, the clouds at the sides.
@@ -18442,7 +18547,7 @@
           return { from, to, stops };
         };
         const both = (R, c) => [[R.y1 - 130, c], [R.y0 + 130, c]];
-        const sea = grad(A.regions, (R) => [[R.y1 - 200, R.land.sea[0]], [(R.y1 + R.y0) / 2, R.land.sea[1]], [R.y0 + 200, R.land.sea[2]]]);
+        const sea = grad(A.regions, (R) => { const c = (chArtOf(R) || R.land).sea; return [[R.y1 - 200, c[0]], [(R.y1 + R.y0) / 2, c[1]], [R.y0 + 200, c[2]]]; });
         const wide = { x0: -9e4, x1: 9e4 };
         // the sea itself: deeper places, waves, stars
         all.forEach((R) => {
@@ -18454,13 +18559,14 @@
           const n = Math.round(tall / (R.land.space ? 12 : 22));
           for (let i = 0; i < n; i++) {
             const x = R.cx - 1650 + rnd('wx', i) * 3300, y = R.y0 + rnd('wy', i) * tall, r = 1.5 + rnd('wr', i) * 3.5;
-            if (R.land.space) add({ x0: x - 6, x1: x + 6, y0: y - 6, y1: y + 6 }, chOp(`M${chN(x - r)} ${chN(y)}a${chN(r)} ${chN(r)} 0 1 0 ${chN(r * 2)} 0a${chN(r)} ${chN(r)} 0 1 0 ${chN(-r * 2)} 0Z`, { fill: '#fff', a: 0.35 + rnd('wa', i) * 0.6 }));
+            if (chArtOf(R)) add({ x0: x - 40, x1: x + 60, y0: y - 6, y1: y + 6 }, chOp(`M${Math.round(x)} ${Math.round(y)}h${12 + 12 * Math.round(r)}`, { stroke: '#0a63c4', w: 6, cap: 'butt', a: 0.7 }));
+            else if (R.land.space) add({ x0: x - 6, x1: x + 6, y0: y - 6, y1: y + 6 }, chOp(`M${chN(x - r)} ${chN(y)}a${chN(r)} ${chN(r)} 0 1 0 ${chN(r * 2)} 0a${chN(r)} ${chN(r)} 0 1 0 ${chN(-r * 2)} 0Z`, { fill: '#fff', a: 0.35 + rnd('wa', i) * 0.6 }));
             else add({ x0: x - 6, x1: x + 54, y0: y - 12, y1: y + 12 }, chOp(`M${chN(x)} ${chN(y)}q12 -9 24 0t24 0`, { stroke: '#fff', w: 4, a: R.land.under ? 0.2 : 0.5 }));
           }
         });
-        // every piece of land: continents once, islands one by one
-        const masses = [];
-        all.forEach((R) => {
+        // every piece of land: continents once, islands one by one; a painted world brings its own
+        const masses = [], drawn = all.filter((R) => !chArtOf(R));
+        drawn.forEach((R) => {
           const geo = chGeo(R);
           if (geo.coast && !masses.some((m) => m.shape === geo.coast)) masses.push({ shape: geo.coast, lands: geo.coast.lands });
           geo.isles.forEach((shape) => masses.push({ shape, lands: [R], ground: chCountry(R, (shape.box.x0 + shape.box.x1) / 2, (shape.box.y0 + shape.box.y1) / 2).ground }));
@@ -18476,7 +18582,7 @@
         const tint = (m, k) => (m.lands.length > 1 ? grad(m.lands, (R) => both(R, [].concat(R.land[k]).pop())) : [].concat(m.lands[0].land[k]).pop());
         masses.filter((m) => m.lands.length > 1 || m.shape === chGeo(m.lands[0]).coast).forEach((m) => coast(m, [{ stroke: tint(m, 'shoal'), w: 190, a: 0.3, cap: 'butt' }, { stroke: tint(m, 'shoal'), w: 110, a: 0.55, cap: 'butt' }], 100));
         // round the islands of a land it is one shape, so that it doesn't grow darker where two of them are close
-        all.forEach((R) => {
+        drawn.forEach((R) => {
           const isles = chGeo(R).isles, d = isles.map((s) => s.d).join('');
           if (d) add(chBoxOf(isles.flatMap((s) => s.edge), 100), [[190, 0.3], [110, 0.55]].map(([w, a]) => chOp(d, { stroke: R.land.shoal, w, a })));
         });
@@ -18487,7 +18593,7 @@
         });
         // the areas of each land, from south to north, with soft uneven borders
         const clipOf = (R) => { const g = chGeo(R); return (g.coast ? g.coast.d : '') + g.isles.map((s) => s.d).join(''); };
-        all.forEach((R) => {
+        drawn.forEach((R) => {
           const land = R.land, clip = clipOf(R), next = R.exit && !land.end ? A.regions[R.i + 1].land : null, top = R.y0 - (next ? 320 : 700);
           land.split.forEach((l, k) => {
             const line = chCurve(chWander(chPts(R, l), 20, R.id + 's' + k)), a = land.areas[k + 1], d = chRoad(line), end = line[line.length - 1][3];
@@ -18499,7 +18605,7 @@
         });
         // beaches lie on top, along the inside of the coast
         masses.forEach((m) => coast(m, [{ stroke: tint(m, 'shore'), w: m.lands[0].land.L ? 46 : 62 }, { stroke: '#fff', w: 7, a: 0.45 }], 36, m.shape.d));
-        return [{ y0: -9e4, y1: 9e4, ground: sea }, { y0: -9e4, y1: 9e4, items: o }, ...A.regions.slice(0, S.shown + 1).reverse().map((R) => ({ y0: R.y0 - 700, y1: R.y1 + 700, items: chRegionArt(R, S) })), ...chShores()];
+        return [{ y0: -9e4, y1: 9e4, ground: sea }, { y0: -9e4, y1: 9e4, items: o }, ...A.regions.slice(0, S.shown + 1).reverse().map((R) => ({ y0: R.y0 - 700, y1: R.y1 + 700 + (chArtOf(R) ? 700 : 0), items: chRegionArt(R, S) })), ...chShores()];
       }
       // from: the lesson or boss the learner comes back from; the camera glides on to what is next.
       // keep: stay exactly where the camera was (coming back from the shop).
@@ -18555,9 +18661,10 @@
           const nearY = b.kind === 'regional' ? chAtlas().at[b.near].y : (cur.y < R.y1 && cur.y >= R.y0 ? cur.y - 60 : (R.stops[0].y + last.y) / 2);
           const seed = b.kind === 'regional' ? b.id : b.id + b.seed;
           let best = null;
-          for (let i = 0; i < 40; i++) {
-            const p = { x: R.ox - 60 + chRnd(seed, i) * 1120, y: nearY + (chRnd(seed, i + 50) - 0.5) * 620 };
-            const room = Math.min(170, ...t.map((s) => Math.hypot(s.x - p.x, s.y - p.y))) - (chIsWet(R, p.x, p.y) || chGeo(R).edge.hit(p.x, p.y, 50) ? 40 : 0); // on dry land, if there is any
+          const spots = ((chArtOf(R) || {}).rest || []).map(([x, y]) => ({ x, y })); // a painted world has a few open spots
+          for (let i = 0; i < (spots.length || 40); i++) {
+            const p = spots.length ? Object.assign(spots[(i + chHash(seed)) % spots.length], { room: 0 }) : { x: R.ox - 60 + chRnd(seed, i) * 1120, y: nearY + (chRnd(seed, i + 50) - 0.5) * 620 };
+            const room = Math.min(170, ...t.map((s) => Math.hypot(s.x - p.x, s.y - p.y))) - (!spots.length && (chIsWet(R, p.x, p.y) || chGeo(R).edge.hit(p.x, p.y, 50)) ? 40 : 0); // on dry land, if there is any
             if (p.y < R.stops[0].y && p.y > last.y + 120 && (!best || room > best.room)) best = Object.assign(p, { room });
           }
           best = best || { x: R.ox - 60, y: nearY };
@@ -18652,8 +18759,14 @@
         }
         if (f.is === 'line') lines([{ stroke: '#000', w: f.w, a: 0.15, m: chDown(12, 5) }, { stroke: f.c[0], w: f.w }, { stroke: f.c[1], w: f.w * 0.6, m: chDown(-f.w * 0.12) }], f.w + 20);
       }
+      // A painted world: its picture.
+      function chPictureArt(R, S) {
+        const art = chArtOf(R), w = art.w * art.s, h = art.h * art.s;
+        return [{ pic: R.id, x: art.x, y: art.y, w, h, x0: art.x, x1: art.x + w, y0: art.y, y1: art.y + h }];
+      }
       // What a region looks like, as parts for the picture. Each says where it lies, so a tile draws only its own.
       function chRegionArt(R, S) {
+        if (chArtOf(R)) return chPictureArt(R, S);
         const land = R.land, geo = chGeo(R), th = R.theme, o = [], props = chProps(R);
         const part = (svg, y0, y1, x0 = -9e4, x1 = 9e4) => o.push({ y0, y1, x0, x1, svg });
         const add = (box, ops, clip) => o.push({ x0: box.x0, x1: box.x1, y0: box.y0, y1: box.y1, ops: [].concat(ops), ...(clip ? { clip } : {}) });
@@ -18727,7 +18840,8 @@
         const known = (id) => S.st[id] && chLessonShown(R, id, S), open = chIsOpenLand(R, S);
         const o = [];
         // names of the areas, lettered on the open ground kept free for them; seen from nearby (see .ch-area)
-        R.areas.filter((a) => chAreaShown(R, a, S)).forEach((a) => {
+        R.areas.filter((a) => chAreaShown(R, a, S)).forEach((area) => {
+          const sign = ((chArtOf(R) || {}).signs || [])[area.n - 1], a = sign ? Object.assign({}, area, { x: sign[0], y: sign[1] }) : area;
           const w = chName(a.name).split(' '), cut = w.map((_, i) => i).slice(1).sort((i, j) => Math.abs(w.slice(0, i).join(' ').length - w.slice(i).join(' ').length) - Math.abs(w.slice(0, j).join(' ').length - w.slice(j).join(' ').length))[0];
           const lines = cut ? [w.slice(0, cut).join(' '), w.slice(cut).join(' ')] : [w.join(' ')];
           o.push(`<g class="ch-area" transform="translate(${a.x} ${chN(a.y + (lines.length > 1 ? 4 : 20))})">${lines.map((t, i) => `<text y="${i * 34}" text-anchor="middle" data-no-i18n>${escapeHtml(t)}</text>`).join('')}</g>`);

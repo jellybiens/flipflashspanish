@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 360, height: 740 }, hasTouch: true });
   let fails = 0;
   const errs = [];

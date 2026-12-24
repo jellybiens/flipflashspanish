@@ -6,7 +6,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
   let fails = 0;
   const errs = [];
   const ok = (n, c, x) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', n, c ? '' : JSON.stringify(x)); };
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const open = async (save) => { const c = await b.newContext({ viewport: { width: 390, height: 800 } }), p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.stack)); if (save) await p.addInitScript((s) => localStorage.getItem('spanish-flashcards:challenge') || localStorage.setItem('spanish-flashcards:challenge', s), JSON.stringify(save)); await p.goto(URL); return p; };
   const look = (p) => p.evaluate(() => { const r = (e) => e.getBoundingClientRect(), i = r(chEl.instruction), a = r(chEl.built), t = r(chEl.tiles); return { shown: i.height > 0, text: chEl.instruction.textContent, between: i.top >= a.bottom - 0.5 && i.bottom <= t.top + 0.5, gap: Math.round(t.top - a.bottom) }; });
   const start = (p, id) => p.evaluate((id) => { Object.keys(CH_S).filter((k) => /^tip/.test(k)).forEach((k) => (chData.tips[k] = true)); chData.opened[id] = true; chStart(chOpenLesson(id)); }, id);

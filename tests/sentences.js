@@ -5,7 +5,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
 // Little words a learner meets in sentences before (or without) their own lesson.
 const LITTLE = 'no a al de del en con muy me te por favor afuera ella él quisiera'.split(' ');
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 360, height: 740 }, hasTouch: true });
   let fails = 0;
   const errs = [];

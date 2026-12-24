@@ -8,7 +8,7 @@ const KEY = 'spanish-flashcards:challenge';
   let fails = 0;
   const errors = [];
   const ok = (name, good, info) => { if (!good) fails++; console.log(good ? 'PASS' : 'FAIL', name, info === undefined || (good && JSON.stringify(info).length > 160) ? '' : JSON.stringify(info).slice(0, 900)); };
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   const open = async (save) => {
     const c = await b.newContext({ viewport: { width: 390, height: 800 } });
     const p = await c.newPage();

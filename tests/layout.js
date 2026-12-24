@@ -2,7 +2,7 @@
 // Run with Playwright installed: node tests/layout.js [folder for screenshots]
 const { chromium } = require('playwright');const URL='file://'+require('path').resolve(__dirname,'..','index.html');const shots=process.argv[2];
 let fails=0;const ok=(n,c,x)=>{if(!c)fails++;console.log((c?'PASS ':'FAIL ')+n+(!c&&x!==undefined?' '+JSON.stringify(x):''))};
-(async()=>{const b=await chromium.launch();const errs=[];
+(async()=>{const b=await chromium.launch({ args: ['--allow-file-access-from-files'] });const errs=[];
 for(const [w,h] of [[320,568],[390,800],[740,360],[1280,800],[360,640],[568,320]]){const p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);
  await p.evaluate(()=>{Object.assign(chData.tips,{tipAnswer:true,tipImmediate:true,tipLives:true,tipProgress:true,tipStreak:true});chSetDev(true);Object.assign(chData.inv,{potion:2,elimination:2,skip:2,time:2})});
  await p.evaluate(()=>{window.measure=()=>{const $=i=>document.getElementById(i);const R=e=>{const r=e.getBoundingClientRect();return{l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height}};const vis=e=>!e.hidden&&getComputedStyle(e).display!=='none';

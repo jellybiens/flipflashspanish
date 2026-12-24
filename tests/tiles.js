@@ -7,7 +7,7 @@ const SAME = ['height', 'width', 'minHeight', 'minWidth', 'maxWidth', 'fontSize'
   let fails = 0;
   const errors = [];
   const ok = (name, good, info) => { if (!good) fails++; console.log(good ? 'PASS' : 'FAIL', name, info === undefined || good ? '' : JSON.stringify(info).slice(0, 900)); };
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   for (const [w, h, dpr] of [[320, 568, 2], [360, 740, 3], [393, 851, 2.75], [740, 360, 2], [568, 320, 2], [1280, 800, 1]]) {
     const at = `${w}x${h}:`;
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });

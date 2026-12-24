@@ -7,7 +7,7 @@ const URL = 'file://' + path.resolve(__dirname, '../index.html');
   let fails = 0;
   const errors = [];
   const ok = (name, good, info) => { if (!good) fails++; console.log(good ? 'PASS' : 'FAIL', name, info === undefined ? '' : JSON.stringify(info).slice(0, 500)); };
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--allow-file-access-from-files'] });
   for (const [w, h] of [[360, 740], [320, 568], [740, 360], [1280, 800]]) {
     const at = `${w}x${h}:`;
     const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: w < 900 });

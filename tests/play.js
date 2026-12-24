@@ -2,7 +2,7 @@
 // Run with Playwright installed: node tests/play.js
 const { chromium } = require('playwright');const URL='file://'+require('path').resolve(__dirname,'..','index.html');
 let fails=0;const ok=(n,c,x)=>{if(!c)fails++;console.log((c?'PASS ':'FAIL ')+n+(!c&&x!==undefined?' '+JSON.stringify(x):''))};
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);
+(async()=>{const b=await chromium.launch({ args: ['--allow-file-access-from-files'] });const p=await b.newPage({viewport:{width:390,height:800}});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);
 await p.evaluate(()=>{Object.assign(chData.tips,{tipAnswer:true,tipImmediate:true,tipLives:true,tipProgress:true,tipStreak:true});chSetDev(true);Object.assign(chData.inv,{potion:3,elimination:3,skip:3,time:3});
  // "She goes" with the tiles of the specification: ella, va, tienes, nosotros
  window.setup=(mode,words)=>{chStart(chOpenLesson('verbs:2'));const s=chState.session;s.answerMode=mode||'build';window.ev=[];CH.listen(s,n=>ev.push(n));
