@@ -3675,18 +3675,18 @@
 
         <div class="setup-step home-menu" id="step-home">
           <div class="home-modes" role="group" aria-label="Choose a mode">
-            <button type="button" class="mode-card" data-mode="flashcards" style="--mode: var(--accent-blue)">
-              <span class="mode-icon" aria-hidden="true">🃏</span>
-              <span class="mode-text">
-                <span class="mode-title">Flashcards</span>
-                <span class="mode-sub">Practise remembering Spanish words using traditional flip cards.</span>
-              </span>
-            </button>
             <button type="button" class="mode-card" data-mode="challenge" style="--mode: var(--accent-purple)">
               <span class="mode-icon" aria-hidden="true">🏆</span>
               <span class="mode-text">
                 <span class="mode-title">Adventure</span>
                 <span class="mode-sub">Test your knowledge, complete levels and unlock new vocabulary.</span>
+              </span>
+            </button>
+            <button type="button" class="mode-card" data-mode="flashcards" style="--mode: var(--accent-blue)">
+              <span class="mode-icon" aria-hidden="true">🃏</span>
+              <span class="mode-text">
+                <span class="mode-title">Flashcards</span>
+                <span class="mode-sub">Practise remembering Spanish words using traditional flip cards.</span>
               </span>
             </button>
             <button type="button" class="mode-card" data-mode="learn" style="--mode: var(--accent-green)">
@@ -18744,6 +18744,35 @@
       const chKeyHeld = (k) => chDev() || chKeyOpens(k);
       const chGatewayOpen = (R, S) => !!R.w && S.info[R.id].unlocked;
 
+      // Let go while moving and the map glides on a little. Speeds in px per ms, times in ms.
+      //   look  the last moments of the drag that count      rest  held still for this long: no glide
+      //   slow  a drag this slow stops where it is           fast  nothing glides faster than this
+      //   fade  the speed drops to a third in this time, so the furthest glide is about fast x fade px
+      const CH_GLIDE = { look: 90, rest: 50, slow: 0.15, fast: 1.4, fade: 140 };
+      function chGlide(vx, vy) {
+        const speed = Math.hypot(vx, vy), go = Math.min(CH_GLIDE.fast, speed) - CH_GLIDE.slow;
+        cancelAnimationFrame(chWorld.anim);
+        if (go <= 0 || chReduced()) return;
+        // what is still to go, in px; every frame takes its share by the time that has passed, whatever the frame rate
+        let x = (vx / speed) * go * CH_GLIDE.fade, y = (vy / speed) * go * CH_GLIDE.fade, then = performance.now();
+        const step = (now) => {
+          if (chMapEls.step.hidden) return;
+          const share = 1 - Math.exp(-Math.min(50, Math.max(0, now - then)) / CH_GLIDE.fade), v = chMapView; // after a hitch it goes on, it doesn't jump
+          then = now;
+          const wantX = v.x + x * share, wantY = v.y + y * share;
+          x -= x * share;
+          y -= y * share;
+          v.x = wantX;
+          v.y = wantY;
+          chApplyView();
+          // the edge of the land stops it, and only in that direction
+          if (Math.abs(v.x - wantX) > 0.01) x = 0;
+          if (Math.abs(v.y - wantY) > 0.01) y = 0;
+          if (Math.hypot(x, y) > 0.5) chWorld.anim = requestAnimationFrame(step);
+        };
+        chWorld.anim = requestAnimationFrame(step);
+      }
+
       const CH_HITS = '[data-node],[data-boss],[data-chest],[data-key],[data-portal]';
       // One finger drags the map, two pinch it, the wheel and buttons zoom. A short press is a tap.
       //   double tap              zooms in by a third of the whole range, round the place that was tapped
@@ -18758,6 +18787,7 @@
         const DOUBLE_MS = 280;
         let last = null;
         let waiting = 0;
+        let trail = []; // where the dragging finger was in the last moments: [time, x, y]
         const spotAt = (x, y) => {
           const r = vp.getBoundingClientRect();
           return { x: (x - r.left - chMapView.x) / chMapView.k, y: (y - r.top - chMapView.y) / chMapView.k };
@@ -18790,7 +18820,8 @@
         };
         vp.addEventListener('pointerdown', (e) => {
           if (e.target.closest('.ch-map-ui')) return;
-          cancelAnimationFrame(chWorld.anim);
+          cancelAnimationFrame(chWorld.anim); // also stops a glide at once
+          trail = [];
           const again = !pts.size && near(e);
           pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
           vp.setPointerCapture(e.pointerId);
@@ -18818,8 +18849,11 @@
           if (pts.size === 1) {
             chMapView.x += dx;
             chMapView.y += dy;
+            trail.push([e.timeStamp, e.clientX, e.clientY]);
+            while (e.timeStamp - trail[0][0] > CH_GLIDE.look) trail.shift();
             chShowSoon();
           } else if (pts.size === 2) {
+            trail = []; // a pinch never throws the map
             const [a, b] = [...pts.values()];
             const dist = Math.hypot(a.x - b.x, a.y - b.y);
             if (pinch) {
@@ -18848,7 +18882,12 @@
             clearTimeout(waiting);
             last = { t: performance.now(), x, y };
             waiting = setTimeout(() => tap(x, y), DOUBLE_MS);
+          } else if (lifted && !pts.size && moved >= 8 && trail.length > 1) {
+            // How fast the finger was going when it let go, not how far it had come. Held still first: no glide.
+            const [t0, x0, y0] = trail[0], [t1, x1, y1] = trail[trail.length - 1];
+            if (e.timeStamp - t1 < CH_GLIDE.rest && t1 > t0) chGlide((x1 - x0) / Math.max(16, t1 - t0), (y1 - y0) / Math.max(16, t1 - t0));
           }
+          trail = [];
         };
         vp.addEventListener('pointerup', end);
         vp.addEventListener('pointercancel', end);

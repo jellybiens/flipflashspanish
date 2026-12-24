@@ -102,6 +102,9 @@ To look at all lands: `node tests/lands.js some-folder`.
 - Tapping a place never changes the zoom. The map moves only as far as it must so that the panel doesn't cover the
   place, and goes back when the panel is closed or the lesson starts (`chPlacePanel`, `chLeaveMap`).
 - Only the player moves the view: dragging, pinching, the buttons, "Go there" and the list of worlds.
+- After a drag the map glides on a little (`chGlide`, numbers in `CH_GLIDE`). It is one animation that moves the finished
+  pictures and paints nothing anew, by the time that has passed, so it is the same at any frame rate. The next touch, the
+  wheel, a button or the edge of the land ends it.
 
 ## Names, chests and doors
 
