@@ -64,6 +64,16 @@ To add one: put the strip in `assets/maps/medieval/animations/`, add it to `spri
 The dragon sits with folded wings most of the time and breathes fire about every twelve seconds. In the GIF it shifted
 between frames; now its rock stays where it is.
 
+## Buttons
+
+Lessons and bosses here are discs with stepped edges and a dark rim (`chDisc`). Size, colours, icons and the room to tap are
+the same as in the other worlds.
+
+## Speed
+
+Phone screen, 3x pixels, processor four times slower, everything open: 17 ms a frame moving and zooming, 1.1 s to open, 95 MB
+of tiles, the same as before the picture. The download grew by 0.9 MB, once.
+
 ## Another painted world
 
 1. Make a picture of 2:3 from a layout guide of that world (its paths and clearings, without buttons).

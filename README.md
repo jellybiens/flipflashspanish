@@ -114,6 +114,7 @@ Use it to inspect later worlds, test branches or play individual lessons without
 | `icons/` | App and installation icons |
 | `docs/adventure.md` | Curriculum, shortcuts, rewards and save migration |
 | `docs/map.md` | Map rendering, geography and performance |
+| `docs/medieval.md` | The painted Medieval Kingdom: picture, arrows and animations |
 | `tests/` | Playwright-based regression scripts |
 | `CHANGELOG.md` | Implementation history |
 
@@ -166,4 +167,5 @@ These commands document the repository's existing test entry points; running the
 
 - [Adventure implementation and progression rules](docs/adventure.md)
 - [World map design and performance](docs/map.md)
+- [The painted Medieval Kingdom](docs/medieval.md)
 - [Changelog](CHANGELOG.md)

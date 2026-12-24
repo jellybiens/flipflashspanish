@@ -3591,6 +3591,7 @@
       .ch-node, .ch-boss, .ch-gate, .ch-gateway { cursor: pointer; outline: none; }
       .ch-node-hit { fill: transparent; }
       .ch-node-dot { fill: hsl(var(--h) 62% 45%); stroke: #fff; stroke-width: 6; }
+      .ch-node-rim { fill: #2b1c0c; stroke: none; }
       .ch-node.is-locked .ch-node-dot { fill: #8b929a; stroke: #e4e6e8; }
       .ch-node.is-complete .ch-node-dot { fill: #2f8a4c; }
       .ch-node.is-mastered .ch-node-dot { fill: #d79a00; }
@@ -18748,6 +18749,15 @@
           chWorld.spots[b.id] = best;
         });
       }
+      // In a painted world the places are made of squares too: a disc with stepped edges and a dark rim, so that it stands
+      // clear of the busy ground. Its size, its colours and what a finger can hit stay the same.
+      const chSquareDisc = (r, u = 6) => {
+        const n = Math.round(r / u), half = Array.from({ length: n }, (_, i) => Math.round(Math.sqrt(n * n - (i + 0.35) * (i + 0.35))) * u);
+        const side = (sx, sy) => half.map((w, i) => [[sx * w, sy * i * u], [sx * w, sy * (i + 1) * u]]);
+        const turn = (l) => l.map((q) => [...q].reverse()).reverse();
+        return `M${[...side(1, 1), ...turn(side(-1, 1)), ...side(-1, -1), ...turn(side(1, -1))].flat().filter((q, i, a) => !i || q.join() !== a[i - 1].join()).map((q) => q.join(' ')).join('L')}Z`;
+      };
+      const chDisc = (R, cls, r) => (chArtOf(R) ? `${/pulse/.test(cls) ? '' : `<path class="ch-node-rim" d="${chSquareDisc(r + 8)}"/>`}<path class="${cls}" d="${chSquareDisc(r)}"/>` : `<circle class="${cls}" r="${r}"/>`);
       const chRoad = (segs) => segs.map((s, i) => (i ? chSeg(s).replace(/^M[^C]*/, '') : chSeg(s))).join('');
       function chLessonMark(R, s, S) {
         const w = R.w, x = S.st[s.id], l = x.l, pr = x.progress, r = 38;
@@ -18763,7 +18773,7 @@
         // locked lessons further along the road stay a mystery: no name until the learner gets closer
         const ahead = Math.min(99, ...w.route.filter((id) => S.st[id].state === 'available').map((id) => chLesson(id).step));
         const near = chDev() || x.state !== 'locked' || l.step <= ahead + 3;
-        return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${s.cut ? ' is-cut' : ''}${x.bypassed ? ' is-bypassed' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml((near ? chName(l) + ', ' : '') + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><g class="ch-grow"><ellipse cx="0" cy="${r - 2}" rx="${r}" ry="11" fill="#0003"/><circle class="ch-node-pulse" r="${r + 5}"/><circle class="ch-node-hit" r="56"/><circle class="ch-node-dot" r="${r}"/>${part ? `<circle class="ch-ring" r="${r + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}</g>${near ? chLabel(chName(l), r + 28) : ''}${isNext ? chHereFlag(-50) : ''}</g>`;
+        return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${s.cut ? ' is-cut' : ''}${x.bypassed ? ' is-bypassed' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml((near ? chName(l) + ', ' : '') + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><g class="ch-grow"><ellipse cx="0" cy="${r - 2}" rx="${r}" ry="11" fill="#0003"/>${chDisc(R, 'ch-node-pulse', r + 5)}<circle class="ch-node-hit" r="56"/>${chDisc(R, 'ch-node-dot', r)}${part ? `<circle class="ch-ring" r="${r + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}</g>${near ? chLabel(chName(l), r + 28) : ''}${isNext ? chHereFlag(-50) : ''}</g>`;
       }
       function chChestMark(s) {
         const c = chChest(s.id), state = c.opened ? 'is-opened' : c.open ? 'is-ready' : 'is-locked';
@@ -18773,7 +18783,7 @@
       function chBossMark(b, p, R, S) {
         const state = b.defeated ? 'is-defeated' : b.appears ? 'is-ready' : 'is-locked';
         const next = b.id === S.nextBoss;
-        return `<g class="ch-boss ${state}${b.kind === 'final' ? ' is-final' : ''}${next ? ' is-next' : ''}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chBossTitle(b) + ', ' + chs(b.defeated ? 'bossDefeated' : b.appears ? 'bossWaiting' : 'stLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><g class="ch-grow"><ellipse cy="${R - 4}" rx="${R}" ry="13" fill="#0003"/><g class="${b.kind === 'roaming' ? 'ch-roamer-bob' : ''}"><circle class="ch-node-pulse" r="${R + 6}"/><circle class="ch-boss-dot" r="${R}"/><text class="ch-boss-icon" y="${R * 0.36}" text-anchor="middle" style="font-size:${R}px">${chBossIcon(b)}</text>${b.defeated ? `<text x="${R * 0.66}" y="${-R * 0.55}" text-anchor="middle" class="ch-flag">\uD83D\uDEA9</text>` : b.appears ? '' : `<text x="${R * 0.7}" y="${R * 0.8}" text-anchor="middle" class="ch-flag">\uD83D\uDD12</text>`}</g></g>${chLabel(chs(b.kind === 'mini' ? 'miniBoss' : b.kind === 'final' ? 'worldBoss' : b.kind === 'regional' ? 'regionalBoss' : 'crossBoss'), R + 28)}${next ? chHereFlag(-R - 12) : ''}</g>`;
+        return `<g class="ch-boss ${state}${b.kind === 'final' ? ' is-final' : ''}${next ? ' is-next' : ''}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chBossTitle(b) + ', ' + chs(b.defeated ? 'bossDefeated' : b.appears ? 'bossWaiting' : 'stLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><g class="ch-grow"><ellipse cy="${R - 4}" rx="${R}" ry="13" fill="#0003"/><g class="${b.kind === 'roaming' ? 'ch-roamer-bob' : ''}">${chDisc(chRegion(b.world), 'ch-node-pulse', R + 6)}${chDisc(chRegion(b.world), 'ch-boss-dot', R)}<text class="ch-boss-icon" y="${R * 0.36}" text-anchor="middle" style="font-size:${R}px">${chBossIcon(b)}</text>${b.defeated ? `<text x="${R * 0.66}" y="${-R * 0.55}" text-anchor="middle" class="ch-flag">\uD83D\uDEA9</text>` : b.appears ? '' : `<text x="${R * 0.7}" y="${R * 0.8}" text-anchor="middle" class="ch-flag">\uD83D\uDD12</text>`}</g></g>${chLabel(chs(b.kind === 'mini' ? 'miniBoss' : b.kind === 'final' ? 'worldBoss' : b.kind === 'regional' ? 'regionalBoss' : 'crossBoss'), R + 28)}${next ? chHereFlag(-R - 12) : ''}</g>`;
       }
       // The landmark at the entrance to a region: pillars in its own style and its name across the top.
       function chGateway(R, p, open) {
@@ -18870,9 +18880,21 @@
       // Each square as four, for an edge half as wide; the same squares and all those touching them.
       const chHalves = (cells) => cells.flatMap(([x, y]) => [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [x * 2 + i, y * 2 + j]));
       const chGrowCells = (cells) => [...new Set(cells.flatMap(([x, y]) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => `${x + i},${y + j}`))))].map((s) => s.split(',').map(Number));
-      const chCellPath = (cells, x, y, u) => {
+      // Squares side by side as one stripe: [column, row, how many].
+      const chStripes = (cells) => {
         const have = new Set(cells.map((c) => c.join()));
-        return cells.filter(([i, j]) => !have.has(`${i - 1},${j}`)).map(([i, j]) => { let n = 1; while (have.has(`${i + n},${j}`)) n++; return `M${chN(x + i * u)} ${chN(y + j * u)}h${chN(n * u)}v${chN(u)}h${chN(-n * u)}Z`; }).join('');
+        return cells.filter(([i, j]) => !have.has(`${i - 1},${j}`)).map(([i, j]) => { let n = 1; while (have.has(`${i + n},${j}`)) n++; return [i, j, n]; });
+      };
+      const chStripePath = (list, x, y, u) => list.map(([i, j, n]) => `M${chN(x + i * u)} ${chN(y + j * u)}h${chN(n * u)}v${chN(u)}h${chN(-n * u)}Z`).join('');
+      // An arrow, its edge and its glow, worked out once for each kind and way.
+      const chArrowParts = {};
+      const chArrow = (way, kind) => {
+        const key = kind + way;
+        if (!chArrowParts[key]) {
+          const cells = chArrowCells(way, kind), rim = chGrowCells(chHalves(cells));
+          chArrowParts[key] = { inner: chStripes(cells), rim: chStripes(rim), halo: chStripes(chGrowCells(chGrowCells(rim))) };
+        }
+        return chArrowParts[key];
       };
       // How far the learner is on a stretch of road.
       function chRouteState(R, S, e) {
@@ -18881,6 +18903,12 @@
         if (done) return 'done';
         return (b.type === 'lesson' ? S.st[b.id].state !== 'locked' : b.type === 'chest' ? chChest(b.id).open : b.type === 'boss' ? S.bosses[b.id].appears : false) ? 'open' : 'shut';
       }
+      // A stretch as close points, and how far along each of them is.
+      const chPaced = (seg) => {
+        const pts = chAlong({ seg }, 8), run = [0];
+        pts.forEach((p, i) => i && run.push(run[i - 1] + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y)));
+        return { pts, run };
+      };
       function chArrows(R, S) {
         const art = chArtOf(R), out = [], order = { road: 0, lane: 0, cut: 1, trip: 2, back: 2 };
         const places = R.stops.concat(R.sides).filter((q) => q.id), edges = R.edges.filter((e) => chPlaceKnown(R, S, e.a) && chPlaceKnown(R, S, e.b)).sort((a, b) => order[a.kind] - order[b.kind]);
@@ -18893,8 +18921,7 @@
             if (!seg) return;
             const kind = e.kind === 'cut' ? 'cut' : e.kind === 'trip' || e.kind === 'back' ? 'trip' : 'road', state = chRouteState(R, S, e);
             const [fill, edge, glow] = state === 'shut' ? CH_ARROWS.look.shut : CH_ARROWS.look[kind][state];
-            const pts = chAlong({ seg }, 8), run = [0];
-            pts.forEach((p, i) => i && run.push(run[i - 1] + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y)));
+            const { pts, run } = seg.line || (seg.line = chPaced(seg));
             const long = run[run.length - 1], n = Math.max(1, Math.round(long / gap)), inner = [], halo = [], rim = [];
             for (let i = 0; i < n; i++) {
               const at = run.findIndex((l) => l >= ((i + 0.5) * long) / n), p = pts[at], a = pts[Math.max(0, at - 2)], b = pts[Math.min(pts.length - 1, at + 2)];
@@ -18902,10 +18929,10 @@
               const x = art.x + Math.round((p.x - art.x) / art.s) * art.s, y = art.y + Math.round((p.y - art.y) / art.s) * art.s;
               if (!free(x, y, u * 2.5) || taken.some((q) => Math.hypot(q.x - x, q.y - y) < Math.min(gap * 0.6, u * 9))) continue;
               taken.push({ x, y });
-              const cells = chArrowCells((Math.round(Math.atan2(b.y - a.y, b.x - a.x) / (Math.PI / 4)) + 8) % 8, kind), wide = chGrowCells(chHalves(cells));
-              inner.push(chCellPath(cells, x, y, u));
-              if (edge) rim.push(chCellPath(wide, x, y, u / 2));
-              if (glow) halo.push(chCellPath(chGrowCells(chGrowCells(wide)), x, y, u / 2));
+              const arrow = chArrow((Math.round(Math.atan2(b.y - a.y, b.x - a.x) / (Math.PI / 4)) + 8) % 8, kind);
+              inner.push(chStripePath(arrow.inner, x, y, u));
+              if (edge) rim.push(chStripePath(arrow.rim, x, y, u / 2));
+              if (glow) halo.push(chStripePath(arrow.halo, x, y, u / 2));
             }
             if (!inner.length) return;
             const ops = [];

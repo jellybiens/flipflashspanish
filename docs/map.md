@@ -94,6 +94,9 @@ So there is no measurable difference. In the app the map is prepared while the m
 
 To look at all lands: `node tests/lands.js some-folder`.
 
+The Medieval Kingdom is a painted picture on the same tiles instead: see `docs/medieval.md`. Its plan stays in
+`CH_LANDS`, for the places and in case the picture can't be loaded.
+
 ## The view belongs to the player
 
 - The first time the map opens after starting the app it shows where to go on. After that it stays exactly where it was

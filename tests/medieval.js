@@ -79,6 +79,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   await see(500, -1200, 0.1); await p.waitForTimeout(100);
   r = await p.evaluate(() => chLife.state()); ok('from afar it keeps still', r.on === 1 && !r.running, r);
 
+  // the buttons: squares here, circles elsewhere, and as easy to hit as ever
+  r = await p.evaluate(async () => { for (const i of [0, 1]) { const R = chAtlas().regions[i]; chCentreOn(R.stops[1], 0.62, { instant: true }); for (let k = 0; k < 4; k++) await new Promise(requestAnimationFrame); } const q = (id, s) => document.querySelectorAll(`#ch-map-world [data-region="${id}"] ${s}`).length; const dot = document.querySelector('#ch-map-world [data-node="words:articles"] .ch-node-dot').getBBox(), hit = document.querySelector('#ch-map-world [data-node="words:articles"] .ch-node-hit').getBBox(); return { here: [q('w1', 'path.ch-node-dot'), q('w1', 'circle.ch-node-dot'), q('w1', 'path.ch-boss-dot')], there: [q('w2', 'path.ch-node-dot'), q('w2', 'circle.ch-node-dot'), q('w2', '.ch-node-rim')], dot: dot.width, hit: hit.width }; });
+  ok('its buttons have stepped edges, the other worlds keep theirs', r.here[0] === 21 && r.here[1] === 0 && r.here[2] >= 2 && r.there[0] === 0 && r.there[1] > 15 && r.there[2] === 0, r);
+  ok('their size and the room to tap are the same', Math.abs(r.dot - 76) <= 6 && r.hit === 112, r);
   if (shots) for (const [n, x, y, k] of [['whole', 500, -1000, 0.1], ['village', 500, -200, 0.62], ['lake', 760, -800, 0.62], ['keep', 590, -2200, 0.62]]) { await p.evaluate(async ([x, y, k]) => { chCentreOn({ x, y }, k, { instant: true }); do await new Promise(requestAnimationFrame); while (chArt.stats().open); }, [x, y, k]); await p.waitForTimeout(300); await p.screenshot({ path: `${shots}/medieval_${n}.png` }); }
   await p.context().close();
 
