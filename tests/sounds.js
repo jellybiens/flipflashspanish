@@ -20,6 +20,7 @@ const shots = process.argv[2];
       AudioBufferSourceNode.prototype.start = function (at) { heard.push({ 19812: 'right', 13651: 'wrong', 23337: 'streak5', 40829: 'streak10', 58790: 'streak15', 95918: 'lesson' }[this.buffer.length] || '?'); pitch.push(Math.round(12 * Math.log2(this.playbackRate.value) * 100) / 100); return start.call(this, at); };
     }, audio);
     await p.goto(URL);
+    await p.evaluate(() => setInterval(() => chState.waiting && !chEl.tip.hidden && chCloseTip(), 50)); // reads every explanation at once
     await p.evaluate(() => ['tipAnswer', 'tipImmediate', 'tipLives', 'tipProgress', 'tipStreak', 'tipGroups'].forEach((k) => (chData.tips[k] = true)));
     return p;
   };
