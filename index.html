@@ -12930,15 +12930,16 @@
         'your (informal, plural)': ['your', 'informal', 'singular'],
         'your (Spain, plural)': ['your', 'informal', 'plural'],
         'his / her / their / your (formal)': ['his / her / their / your'],
-        'his / her / their (plural)': ['his / her / their'],
+        'his / her / their (plural)': ['their / his / her'],
         'yours (informal)': ['yours', 'informal', 'singular'],
+        'for / by / through': ['by / through / for'],
         'how are you? (formal)': ['how are you?', 'formal', 'singular'],
         'how are you?': ['how are you?', 'informal', 'singular'],
         'the (m. pl.)': ['the'],
         'the (f. pl.)': ['the'],
         'this (thing)': ['this'],
         'that (thing)': ['that'],
-        "what's up? (how are things)": ["what's up? / how are things?"],
+        "what's up? (how are things)": ['how are things?'],
         'so / then': ['so / then'],
         'opposite / across': ['opposite / across the street'],
         'teacher (female)': ['teacher'],
@@ -12946,6 +12947,134 @@
         'American (US)': ['American'],
         bigote: ['moustache'], // the list has the Spanish word on both sides
         Korea: ['South Korea'],
+      };
+      // ---- Nouns and the article ----
+      // The list says "father" beside "el padre". A question has the article in both languages ("the father", "el
+      // padre"), or in neither, where English has none: days, colours, a few names.
+      const CH_BARE = /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|red|blue|green|yellow|orange|purple|pink|black|white|gray|brown|violet|India|chess|first aid|photography|mechanics|homework|hunger|livestock)$/;
+      // Entries of the lists that say too little, or not quite the right thing. See docs/vocabulary.md for the reasons
+      // and sources. The lists stay as they are: Flashcards and saved progress use them.
+      //   en    the meaning(s) to ask for, without article
+      //   es    the forms that are asked in turn;  also  other words that are right, because they are said elsewhere or
+      //         are the short or the long form;  bare  no article;  asIs  an article in Spanish only
+      const CH_NOUN_FIX = {
+        // people
+        'child|el niño': { en: 'child / boy' },
+        'kid|el niño': { en: 'child / boy' },
+        'boy|el muchacho': { also: ['el chico', 'el niño'] },
+        'girl|la niña': { also: ['la chica', 'la muchacha'] },
+        'children|los hijos': { also: ['los niños'] },
+        'siblings|los hermanos': { en: 'siblings / brothers' },
+        'husband|el marido': { also: ['el esposo'] },
+        'wife|la esposa': { also: ['la mujer'] },
+        'people|las personas': { en: 'people' },
+        // food
+        'banana|la banana': { also: ['el plátano', 'el banano'] },
+        'cake|el pastel': { also: ['la torta', 'la tarta', 'el bizcocho'] },
+        'candy|el caramelo': { en: 'candy / sweet', also: ['el dulce'] },
+        'French fries|las papas a la francesa': { en: 'French fries / chips', es: ['las papas fritas'], also: ['las patatas fritas', 'las papas a la francesa'] },
+        'juice|el jugo': { also: ['el zumo'] },
+        'typical dish|la comida tradicional': { en: 'traditional food', also: ['la comida típica'] },
+        'strawberries and cream|las fresas con crema': { also: ['las fresas con nata', 'las frutillas con crema'] },
+        'main courses|los platos principales': { also: ['los principales', 'los segundos', 'los platos fuertes'] },
+        // house and clothes
+        'furniture|el mueble': { en: 'piece of furniture' },
+        'stairs|la escalera': { also: ['las escaleras'] },
+        'rug|la alfombra': { en: 'rug / carpet' },
+        'bedroom|el dormitorio': { also: ['la habitación', 'el cuarto', 'la recámara'] },
+        'living room|la sala': { also: ['el salón', 'la sala de estar'] },
+        'corridor|el corredor': { also: ['el pasillo'] },
+        'glasses|los anteojos': { also: ['las gafas', 'los lentes'] },
+        'pants|el pantalón': { en: 'pants / trousers', also: ['los pantalones'] },
+        'sweater|el suéter': { en: 'sweater / jumper', also: ['el jersey', 'el pulóver'] },
+        'earring|el zarcillo': { also: ['el pendiente', 'el arete', 'el aro'] },
+        'knee socks|los calcetines largos': { en: 'long socks' },
+        'high heels|los zapatos de tacón': { also: ['los tacones'] },
+        // places and work
+        'store|la tienda': { en: 'store / shop' },
+        'shoe store|la zapatería': { en: 'shoe store / shoe shop' },
+        'prison|la prisión': { also: ['la cárcel'] },
+        'block|la cuadra': { also: ['la manzana'] },
+        'cinema|el cine': { en: 'cinema / movie theater' },
+        'cook|el cocinero': { en: 'cook / chef' },
+        'doctor|el doctor': { also: ['el médico', 'la doctora', 'la médica'] },
+        'nurse|el enfermero': { also: ['la enfermera'] },
+        'waiter|el camarero': { also: ['el mesero', 'el mozo'] },
+        'worker|el trabajador': { also: ['el obrero', 'la trabajadora'] },
+        'farmer|el granjero': { also: ['el agricultor'] },
+        // nature, time, animals
+        'fall|el otoño': { en: 'fall / autumn' },
+        'land|la tierra': { en: 'land / earth' },
+        'ground|el suelo': { en: 'ground / floor' },
+        'route|la vía': { en: 'road / track' },
+        'tour|el paseo': { en: 'walk / stroll' },
+        'mistake|el error': { en: 'mistake / error' },
+        'dawn|el amanecer': { en: 'dawn / sunrise' },
+        'dusk|el atardecer': { en: 'dusk / sunset' },
+        'afternoon|la tarde': { en: 'afternoon / evening' },
+        'deer|el venado': { also: ['el ciervo'] },
+        'donkey|el burro': { also: ['el asno'] },
+        'pig|el cerdo': { also: ['el puerco', 'el chancho', 'el cochino'] },
+        'puppy|el perrito': { also: ['el cachorro'] },
+        'poultry|las aves': { en: 'birds', also: ['los pájaros'] },
+        'sabertooth|el tigre dientes de sable': { en: 'saber-toothed tiger' },
+        'flock|el rebaño': { en: 'flock / herd' },
+        // things
+        'pot|la vasija': { en: 'vessel / pot' },
+        'silverware|los cubiertos': { en: 'silverware / cutlery' },
+        'grade / mark|la nota': {},
+        'teacher|el profesor': { also: ['el maestro'] },
+        'principal|el director': { en: 'principal / headteacher' },
+        'letter (of the alphabet)|la letra': {},
+        'sentence|la oración': { also: ['la frase'] },
+        'eraser|la goma': { also: ['el borrador', 'la goma de borrar'] },
+        'pen|el bolígrafo': { also: ['la pluma', 'el boli', 'la lapicera'] },
+        'cash register|la registradora': { also: ['la caja registradora', 'la caja'] },
+        'car|el coche': { also: ['el auto', 'el automóvil'] },
+        'car|el carro': { also: ['el auto', 'el automóvil'] },
+        'motorcycle|la motocicleta': { also: ['la moto'] },
+        'truck|el camión': { en: 'truck / lorry' },
+        'freeway|la autopista': { en: 'freeway / motorway' },
+        'parking|el estacionamiento': { en: 'parking lot / car park', also: ['el aparcamiento', 'el parqueadero'] },
+        'bicycle|la bicicleta': { also: ['la bici'] },
+        'bumper cars|carros chocones': { also: ['autos chocones', 'coches de choque'] },
+        'cellphone|el móvil': { also: ['el celular', 'el teléfono móvil', 'el teléfono celular'] },
+        'computer|la computadora': { also: ['el ordenador', 'el computador'] },
+        'radio|el radio': { also: ['la radio'] },
+        'video|el video': { also: ['el vídeo'] },
+        'internet|el internet': { also: ['internet', 'la internet'] },
+        'photo|la foto': { also: ['la fotografía'] },
+        'signal|la señal': { en: 'signal / sign' },
+        'swimming pool|la piscina': { also: ['la alberca', 'la pileta'] },
+        'ball|la pelota': { also: ['el balón'] },
+        'yellow card|la amarilla': { also: ['la tarjeta amarilla'] },
+        'direct red card|la roja directa': { en: 'straight red card', also: ['la tarjeta roja directa'] },
+        'rollerblades|patines en línea': { also: ['los patines en línea'] },
+        'work|la obra': { en: 'work of art', also: ['la obra de arte'] },
+        'doll|el muñeco': { also: ['la muñeca'] },
+        'East|el Este': { also: ['el Oriente'] },
+        'India|la India': { also: ['India'], asIs: true },
+        'glass|el vidrio': { bare: true }, // the material; "the glass" is el vaso
+        'Andes Mountains|Montañas de los Andes': { en: 'Andes Mountains', es: ['las montañas de los Andes'], also: ['los Andes'] },
+        'language|el idioma': { also: ['la lengua'] },
+        'position|el puesto': { en: 'position / post' },
+        'setting|el escenario': { en: 'stage / setting' },
+        'spot|la mancha': { en: 'spot / stain' },
+        // greetings
+        'nice to meet you|mucho gusto': { also: ['encantado', 'encantada'] },
+        'welcome|bienvenido': { also: ['bienvenida', 'bienvenidos', 'bienvenidas'] },
+        'excuse me / sorry|perdón': {},
+      };
+      const CH_WORD_FIX = {
+        'tiny / little|pequeñajo': {},
+        'beautiful|hermoso': { also: ['bonito', 'bello', 'bonita', 'bella'] },
+        'quiet|tranquilo': { en: 'calm / quiet' },
+        'standing|parado': { also: ['de pie'] },
+        'clumsy|patoso': { also: ['torpe'] },
+        'friendly|amigable': { also: ['simpático', 'simpática', 'amistoso', 'amistosa'] },
+        'American (US)|estadounidense': { also: ['americano', 'americana'] },
+        'fat|gordo': {},
+        'hot|caliente': {},
       };
       // Notes that only mark the grammar of the Spanish word. They are taught after the answer (see chLearnNote).
       const CH_GRAMMAR_NOTE = /^(m|f)\.( sing\.| pl\.)?$/;
@@ -12961,9 +13090,43 @@
         const alts = chMeaningsOf(text);
         return { en: alts[0], alts, tags };
       };
+      // One word of a list as the adventure asks it: both languages with an article, or both without.
+      function chWordItem(id, kind, [en, es], groups) {
+        const fix = (kind === 'noun' && CH_NOUN_FIX[`${en}|${es}`]) || (kind !== 'noun' && CH_WORD_FIX[`${en}|${es}`]) || {};
+        const p = CH.plain(fix.en || en);
+        let forms = fix.es || chBothArticles(es);
+        let silent = []; // right as well, but not worth a word: "el lunes" for "Monday"
+        if (kind === 'noun' && !fix.asIs && /^(el|la|los|las) /.test(forms[0])) {
+          if (CH_BARE.test(p.en) || fix.bare) (silent = forms), (forms = chOnce(forms.map((x) => x.replace(/^(el|la|los|las) /, ''))));
+          else p.alts = p.alts.map((x) => `the ${x}`);
+          p.en = p.alts[0];
+        }
+        return Object.assign({ id, es: forms[0], esAlts: forms, esAlso: (fix.also || []).concat(silent), silent, groups, kind }, p, { both: chTogether(p.alts) });
+      }
       // "el/la bebé" is two answers: "el bebé" and "la bebé".
       const chBothArticles = (es) => (/^el\/la /.test(es) ? ['el', 'la'].map((a) => es.replace('el/la', a)) : [es]);
       const chAltsOf = (p) => p.alts || chMeaningsOf(p.en);
+      // Two meanings as one: "to say/tell", "the test/quiz", "of/from the". What they share is said once. Of three
+      // or more, or when it would get long, only the first.
+      function chTogether(alts) {
+        if (alts.length !== 2) return alts[0];
+        const [a, b] = alts.map((x) => x.split(' '));
+        let i = 0, j = 0;
+        while (i < Math.min(a.length, b.length) - 1 && a[i] === b[i]) i++;
+        while (j < Math.min(a.length, b.length) - 1 - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+        const mid = (w) => w.slice(i, w.length - j).join(' '), out = [...a.slice(0, i), `${mid(a)}/${mid(b)}`, ...a.slice(a.length - j)].join(' ');
+        return out.length > 26 ? alts[0] : out;
+      }
+      // The same as tiles: the two meanings are one of them, whatever is around them stands alone.
+      function chTogetherTiles(p) {
+        const alts = chAltsOf(p), text = p.both || alts[0];
+        if (alts.length !== 2 || text === alts[0]) return CH.words(text);
+        const at = text.indexOf('/'), [a, b] = alts.map((x) => x.split(' '));
+        let i = 0, j = 0;
+        while (i < Math.min(a.length, b.length) - 1 && a[i] === b[i]) i++;
+        while (j < Math.min(a.length, b.length) - 1 - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+        return at < 0 ? CH.words(text) : [...a.slice(0, i), `${a.slice(i, a.length - j).join(' ')}/${b.slice(i, b.length - j).join(' ')}`, ...a.slice(a.length - j)];
+      }
 
       // ---- Forms of one word ----
       // Masculine, feminine and their plurals say the same thing in English. The right one depends on the
@@ -13022,7 +13185,7 @@
         categories.forEach((c) =>
           c[listField].forEach((entry) => {
             const id = `${kind}:${entry[0]}|${entry[1]}`;
-            if (!byId.has(id)) byId.set(id, Object.assign({ id, es: chBothArticles(entry[1])[0], esAlts: chBothArticles(entry[1]), groups: [c.key], kind }, CH.plain(entry[0])));
+            if (!byId.has(id)) byId.set(id, chWordItem(id, kind, entry, [c.key]));
             else byId.get(id).groups.push(c.key);
           }),
         );
@@ -13046,7 +13209,7 @@
         const prompt = side === 'es' ? 'en' : 'es';
         const promptNorm = CH.asked(item, prompt);
         // Every answer that would be right for this prompt (several words can share a translation).
-        const valid = new Set([item[side], ...(side === 'en' ? chAltsOf(item) : [...(item.esAlts || []), ...chKin(item).map((k) => k[0])])].map(CH.norm));
+        const valid = new Set([item[side], ...(side === 'en' ? chAltsOf(item) : [...(item.esAlts || []), ...(item.esAlso || []), ...chKin(item).map((k) => k[0])])].map(CH.norm));
         pool.concat(fallback || []).forEach((p) => {
           if (CH.asked(p, prompt) === promptNorm || CH.alsoRight(p, item, side)) valid.add(CH.norm(p[side]));
         });
@@ -13161,11 +13324,12 @@
                 }
               }
             });
-        } else wrongTexts = CH.distractors(item, side, s.pool, s.fallback).map((p) => p[side]);
+        } else wrongTexts = CH.distractors(item, side, s.pool, s.fallback).map((p) => (side === 'en' ? chTogetherTiles(p) : p.es));
         const flat = (t) => (Array.isArray(t) ? t.join(' ') : t);
         // A word with several meanings asks for one of them and accepts the others.
         const right = side === 'en' ? (item.wrongTiers ? [item.en] : chAltsOf(item)) : item.esAlts || [item.es];
-        const correctText = built ? flat(built.correct) : chPick(right);
+        const both = !built && side === 'en' && !item.wrongTiers ? chTogetherTiles(item) : null; // two meanings share a tile
+        const correctText = built ? flat(built.correct) : both ? both.join(' ') : chPick(right);
         const options = CH.shuffle([{ text: correctText, correct: true }, ...wrongTexts.map((t) => ({ text: flat(t), correct: false }))]);
         s.dirs[dir]++;
         // Other translations that are also right for this prompt (several words can share one meaning).
@@ -13173,18 +13337,20 @@
         if (!built && !item.wrongTiers) {
           const pn = CH.asked(item, prompt);
           s.pool.concat(s.fallback || []).forEach((p) => {
-            if (p.id !== item.id && p[side] && p[prompt] && (CH.asked(p, prompt) === pn || CH.alsoRight(p, item, side))) variants.push(...(side === 'en' ? chAltsOf(p) : p.esAlts || [p.es]));
+            const bare = (x) => !/^(el|la|los|las) /.test(x.es); // "the glass" is "el vaso", not "vidrio"
+            if (p.id !== item.id && p[side] && p[prompt] && !(item.kind === 'noun' && p.kind === 'noun' && bare(p) !== bare(item)) && (CH.asked(p, prompt) === pn || CH.alsoRight(p, item, side))) variants.push(...(side === 'en' ? chAltsOf(p) : p.esAlts || [p.es]));
           });
-          variants.push(...right, ...(side === 'es' ? chKin(item).map((k) => k[0]) : []));
+          variants.push(...right, ...(side === 'es' ? chKin(item).map((k) => k[0]).concat(item.esAlso || []) : []));
         }
         if (built && built.variants) variants.push(...built.variants);
-        const tileSet = CH.makeTiles(built ? built.correct : correctText, wrongTexts, variants, built && built.must, built || {});
+        const tileSet = CH.makeTiles(built ? built.correct : both || correctText, wrongTexts, variants, built && built.must, built || {});
         s.q = {
           id,
           item,
           dir,
           label: item.label || '',
-          prompt: built ? built.prompt : item.enVariants && dir === 'en2es' ? item.enVariants[0].main : dir === 'es2en' && item.esAlts ? chPick(item.esAlts) : item[prompt],
+          prompt: built ? built.prompt : item.enVariants && dir === 'en2es' ? item.enVariants[0].main : dir === 'es2en' && item.esAlts ? chPick(item.esAlts) : prompt === 'en' && item.both ? item.both : item[prompt],
+          asides: tileSet.asides,
           tags: (built ? built.tags : item.enVariants ? item.enVariants[0].tags : dir === 'en2es' && item.tags) || [],
           options,
           correctIndex: options.findIndex((o) => o.correct),
@@ -13204,7 +13370,7 @@
       // ---- Word tiles ----
       // The answer is built from single words. Tiles = the words of the right answer plus a few
       // words taken from the plausible wrong answers (wrong pronoun, wrong ending, wrong article...).
-      CH.words = (t) => String(t).split(/\s+/).filter(Boolean);
+      CH.words = (t) => String(t).replace(/[¿?¡!…,]/g, '').split(/\s+/).filter(Boolean);
       const CH_PRONOUN_TILES = new Set(['yo', 't\u00fa', '\u00e9l', 'ella', 'usted', 'nosotros', 'nosotras', 'vosotros', 'vosotras', 'ellos', 'ellas', 'ustedes', 'me', 'te', 'se', 'nos', 'os', 'i', 'you', 'he', 'she', 'we', 'they', 'him', 'her', 'us', 'them']);
       CH.isPronoun = (w) => CH_PRONOUN_TILES.has(w.toLowerCase());
       CH.MAX_PRONOUNS = 3;
@@ -13212,6 +13378,28 @@
       // opt.verbs  a verb question: few pronouns, so that the choice is mostly between verb forms
       // opt.more   further wrong answers, used only for tiles
       // An answer may also come as a list of tiles, when some hold several words (['we', 'looked for']).
+      // Two verbs that a question can't tell apart are never both on offer, in any form. This is a rule for every
+      // word bank: whatever a question suggests as a wrong word goes through chRivalOf first.
+      const CH_RIVALS = [['ser', 'estar'], ['saber', 'conocer']];
+      let chFamilies = null; // every form of these verbs: 'era' -> Set { 'ser' }
+      function chFamilyOf(word) {
+        if (!chFamilies) {
+          chFamilies = new Map();
+          const put = (w, inf) => w && chFamilies.set(w, (chFamilies.get(w) || new Set()).add(inf));
+          CH_RIVALS.flat().forEach((inf) => {
+            const row = DEFAULT_VERBS.find((r) => r[0] === inf), t = DEFAULT_VERB_TENSES[inf] || {};
+            row.forEach((c, i) => i !== 1 && put(chForm(c).toLowerCase(), inf));
+            JSON.stringify(t).match(/"([^"]+)"(?!:)/g).forEach((c) => put(chForm(c.slice(1, -1)).toLowerCase(), inf));
+          });
+        }
+        return chFamilies.get(word) || new Set();
+      }
+      // The words an answer rules out: the forms of a rival of any verb in it. A form that both share is no rival.
+      function chRivalOf(answers) {
+        const mine = new Set(answers.flat().flatMap((t) => t.toLowerCase().split(' ')).flatMap((w) => [...chFamilyOf(w)]));
+        const out = new Set(CH_RIVALS.flatMap((pair) => pair.filter((v) => !mine.has(v) && pair.some((o) => o !== v && mine.has(o)))));
+        return (tile) => out.size > 0 && tile.toLowerCase().split(' ').some((w) => [...chFamilyOf(w)].some((v) => out.has(v)));
+      }
       CH.makeTiles = (correct, wrongs, variants, must, opt = {}) => {
         const split = (t) => (Array.isArray(t) ? t : opt.whole ? [String(t).trim()].filter(Boolean) : CH.words(t));
         const words = split(correct);
@@ -13227,6 +13415,9 @@
         });
         const forbidden = new Set();
         accepted.forEach((a) => a.forEach((w) => forbidden.add(w.toLowerCase())));
+        const rival = chRivalOf(accepted), tried = [];
+        // Nor may two of the wrong words be rivals of each other.
+        const fits = (w) => !rival(w) && !chRivalOf(tried)(w) && (chFamilyOf(w.toLowerCase()).size && tried.push([w]), true);
         // One new word from each wrong answer first, so the tiles mix mistakes instead of repeating one.
         const cand = [];
         const seen = new Set();
@@ -13236,7 +13427,7 @@
             while (ws.length) {
               const w = ws.shift();
               const k = w.toLowerCase();
-              if (forbidden.has(k) || seen.has(k)) continue;
+              if (forbidden.has(k) || seen.has(k) || !fits(w)) continue;
               seen.add(k);
               cand.push(w);
               break;
@@ -13251,7 +13442,7 @@
           // than pronouns, and never more than three pronouns unless the answer itself needs them.
           const fresh = (list) => {
             const have = new Set(forbidden);
-            return list.flat().filter((w) => !have.has(w.toLowerCase()) && have.add(w.toLowerCase()));
+            return list.flat().filter((w) => !have.has(w.toLowerCase()) && fits(w) && have.add(w.toLowerCase()));
           };
           const bank = opt.bank;
           const isForm = (w) => !CH.isPronoun(w);
@@ -13277,7 +13468,7 @@
         let tiles = CH.shuffle(base);
         for (let tries = 0; tries < 6 && n > 1 && tiles.slice(0, n).every((t, i) => t.text === words[i]); tries++) tiles = CH.shuffle(base);
         tiles.forEach((t, i) => (t.id = 't' + i));
-        return { tiles, accepted };
+        return { tiles, accepted, asides: (opt.asides || []).map((a) => ({ words: split(a.words), note: a.note })) };
       };
       // ---- What to remember, said after the answer ----
       // Shown in a window that waits to be closed (chShowNote), and never against the clock.
@@ -13310,13 +13501,14 @@
           s.adjNoted = true;
           return { key: 'noteFem', args: [fem] };
         }
-        if (item.esAlts && item.esAlts.length > 1) return { key: 'noteBoth', args: item.esAlts };
+        if (item.esAlts && item.esAlts.length > 1 && /^el .*\|la /.test(item.esAlts.join('|'))) return { key: 'noteBoth', args: item.esAlts };
         if (dir === 'es2en') {
-          const more = chAltsOf(item).filter((x) => x !== given);
-          return more.length ? { key: 'noteAlso', args: [more] } : null;
+          // two meanings stand in the answer itself; more than two are told
+          const alts = chAltsOf(item), more = alts.length > 2 || item.both === alts[0] ? alts.filter((x) => x !== given) : [];
+          return more.length ? { key: 'noteAlso', args: [more.slice(0, 3)] } : null;
         }
-        // another word with the same meaning ("el pez", "el pescado")
-        const more = chOnce(variants).filter((x) => x.toLowerCase() !== given.toLowerCase());
+        // another word with the same meaning ("el pez", "el pescado"), first the one used elsewhere ("el zumo")
+        const more = chOnce((item.esAlts || []).concat(item.esAlso || [], variants)).filter((x) => x.toLowerCase() !== given.toLowerCase() && !(item.silent || []).includes(x));
         return more.length ? { key: 'noteAlso', args: [more.slice(0, 2)] } : null;
       }
       CH.emit = (s, name, data) => (s.listeners || []).forEach((fn) => fn(name, data || {}, s));
@@ -13341,6 +13533,9 @@
         const at = s.queue.indexOf(q.id);
         if (at >= 0) s.queue.splice(at, 1);
         const result = { correct, late: !!late, correctIndex: q.correctIndex, correctText: q.correctText, milestone: 0, q };
+        // right, but there is a better way to say it
+        const aside = correct && (q.asides || []).find((a) => chSameWords(chLower(CH.builtWords(q)), chLower(a.words)));
+        if (aside) q.note = aside.note;
         if (correct) {
           s.done.add(q.id);
           s.streak++;
@@ -13515,6 +13710,9 @@
         why_auxiliary: ['An auxiliary verb helps another verb form a tense.\nFor example: he has done, he has gone, she has eaten.', 'Un verbo auxiliar ayuda a otro verbo a formar un tiempo.\nPor ejemplo: ha hecho, ha ido, ha comido.'],
         why_finished: ['Finished: it happened and it is over, so it is not “used to”.', 'Terminado: ocurrió y se acabó, no era una costumbre.'],
         // rules that a sentence shows, said once per lesson
+        say_serEstar: ['“Ser” says what someone or something is: “soy doctor”, “es grande”. “Estar” says where it is or how it is right now: “estoy en casa”, “está cansada”.', '«Ser» dice qué o cómo es alguien: «soy doctor», «es grande». «Estar» dice dónde o cómo está ahora: «estoy en casa», «está cansada».'],
+        say_saberConocer: ['“Saber” is to know a fact or how to do something: “sé nadar”. “Conocer” is to know a person or a place: “conozco a Ana”.', '«Saber» es tener un dato o una habilidad: «sé nadar». «Conocer» es para personas y lugares: «conozco a Ana».'],
+        say_asQuestion: [(q) => `Your answer works, but remember that questions are usually formed as: ${q}`, (q) => `Tu respuesta vale, pero lo normal en inglés es: ${q}`],
         say_personalA: ['Spanish puts “a” before a person you see, call or help: “veo a la niña”.', 'Delante de una persona se pone «a»: «veo a la niña».'],
         say_adjAfter: ['Most adjectives stand after the noun and agree with it: “una casa pequeña”.', 'Casi todos los adjetivos van detrás del sustantivo y concuerdan: «una casa pequeña».'],
         say_gustar: ['“Me gusta” means that something pleases me, so the verb goes with the thing: “me gustan los trenes”.', '«Me gusta» concuerda con la cosa: «me gustan los trenes».'],
@@ -14391,19 +14589,25 @@
         wake: ['woke', 'woken'], eat: ['ate', 'eaten'], drink: ['drank', 'drunk'], sing: ['sang', 'sung'], speak: ['spoke', 'spoken'],
         break: ['broke', 'broken'], mean: ['meant', 'meant'], meet: ['met', 'met'], lead: ['led', 'led'], spend: ['spent', 'spent'],
         sell: ['sold', 'sold'], tell: ['told', 'told'], throw: ['threw', 'thrown'], understand: ['understood', 'understood'], teach: ['taught', 'taught'], forget: ['forgot', 'forgotten'],
-        cut: ['cut', 'cut'], become: ['became', 'become'], wear: ['wore', 'worn'], show: ['showed', 'shown'], cost: ['cost', 'cost'],
+        let: ['let', 'let'], cut: ['cut', 'cut'], become: ['became', 'become'], wear: ['wore', 'worn'], show: ['showed', 'shown'], cost: ['cost', 'cost'],
         learn: ['learned', 'learned'], die: ['died', 'died'], hug: ['hugged', 'hugged'], stop: ['stopped', 'stopped'],
         spin: ['spun', 'spun'], prefer: ['preferred', 'preferred'], travel: ['travelled', 'travelled'],
       };
-      const CH_EN_DOUBLE = ['spin', 'run', 'swim', 'put', 'cut', 'set', 'get', 'win', 'begin', 'forget', 'hug', 'stop', 'prefer', 'travel'];
+      const CH_EN_DOUBLE = ['spin', 'run', 'swim', 'put', 'cut', 'set', 'get', 'win', 'begin', 'forget', 'hug', 'stop', 'prefer', 'travel', 'let'];
       // Meanings for the adventure where the list gives too few, or one that doesn't fit every form.
       // Used only while the verb still has the meaning it came with, so the learner's own wording wins.
+      // Two meanings are asked and answered together ("to do/make"); of three or more only the first is.
       const CH_VERB_MEANING = {
-        poder: ['to be able', 'can / to be able'],
+        hacer: ['to make / to do', 'to do / to make'],
+        poder: ['to be able', 'can / to be able to'],
         decir: ['to say', 'to say / to tell'],
         llamar: ['to be called', 'to call'],
-        conocer: ['to meet up', 'to know / to meet (people, places)'],
-        saber: ['to know', 'to know (facts, skills)'],
+        conocer: ['to meet up', 'to know / to meet'],
+        dejar: ['to leave', 'to leave / to let'],
+        mirar: ['to watch', 'to look at / to watch'],
+        ganar: ['to win', 'to win / to earn'],
+        probar: ['to taste', 'to try / to taste'],
+        quedar: ['to remain / stay / arrange', 'to stay / to remain / to arrange'],
         tirar: ['to pull', 'to throw / to pull'],
       };
       const chMeaning = (row) => {
@@ -14427,9 +14631,9 @@
             const words = phrase.split(' ');
             return { head: words[0], rest: words.slice(1).join(' ') };
           });
-        // "can" only exists in the Present; every other tense says "be able".
+        // "can" is said wherever English has it (I can, I could); elsewhere "be able to" (I will be able to).
         alts.forEach((a) => (a.modal = a.head === 'can'));
-        if (row[0] === 'gustar') alts = [{ head: 'please', rest: '' }];
+        if (row[0] === 'gustar') alts = [{ head: 'please', rest: '', modal: false }];
         return { alts, qual };
       }
       function chEnForm(head, kind) {
@@ -14488,19 +14692,21 @@
       }
       // One entry per way of saying the form in English. Several when the same Spanish form serves several
       // pronouns ("He has" / "She has" / "You have").
-      //   main   the sentence, with the first meaning of the verb ("I make")
-      //   also   the verb in its other meanings ("do")
-      //   tiles  the same as word tiles, once per meaning: ['I', 'make'], ['I', 'do']. The verb and what
-      //          belongs to it is one tile ("looks for", "to speak").
+      //   main   the sentence, with both meanings of the verb if it has two ("I do/make")
+      //   tiles  the same as word tiles, then each meaning alone: ['I', 'do/make'], ['I', 'do'], ['I', 'make'].
+      //          The verb and what belongs to it is one tile ("looks for", "to speak").
       //   who    the tile that says who ("I", "me"), if there is one
       function chEnglish(track, row, index) {
         const parts = chEnParts(row), qual = parts.qual;
-        const alts = parts.alts.filter((a) => !a.modal || track === 'presente');
+        const modal = ['presente', 'preterito', 'imperfecto'].includes(track), able = parts.alts.some((a) => a.modal);
+        const alts = able ? parts.alts.filter((a) => a.modal === modal) : parts.alts;
         const q = qual === 'auxiliary' || CH_AUX[track] ? 'auxiliary' : ''; // other notes in the list are for the learner's own use, not for a question
         const entry = ({ pre, verb = (h) => h, to }, tags, pron, end = '') => {
-          const said = alts.map((a) => [verb(a.head), a.rest].filter(Boolean).join(' '));
+          if (able && track === 'imperfecto') (pre = pre.slice(0, -1)), (to = false), (verb = () => 'could'); // "I could", not "I used to can"
+          const each = chOnce(alts.map((a) => [verb(a.head), a.rest].filter(Boolean).join(' ')));
+          const said = [chTogether(each), ...(each.length > 1 ? each : [])]; // as it is asked and answered; then every meaning alone, which is right too
           const main = [...pre, (to ? 'to ' : '') + said[0]].join(' ');
-          return { main: main.charAt(0).toUpperCase() + main.slice(1) + end, also: chOnce(said).slice(1), tags: [...tags, q].filter(Boolean), pron, tiles: said.map((v) => [...pre, (to ? 'to ' : '') + v]) };
+          return { main: main.charAt(0).toUpperCase() + main.slice(1) + end, tags: [...tags, q].filter(Boolean), pron, tiles: said.map((v) => [...pre, (to ? 'to ' : '') + v]) };
         };
         if (track === 'participio') return [entry(chEnSaid(track), [], [])];
         if (track === 'imperativo_aff' || track === 'imperativo_neg') {
@@ -14526,28 +14732,32 @@
       function chGloss(row) {
         const gloss = chMeaning(row);
         const note = /\(([^)]*)\)/.exec(gloss);
-        const alts = gloss.replace(/\(.*?\)/g, '').split(' / ').map((a) => a.trim().replace(/\s+/g, ' ')).filter(Boolean).map((a) => (/^to /.test(a) || a === 'can' ? a : `to ${a}`));
+        const alts = gloss.replace(/\(.*?\)/g, '').split(' / ').map((a) => a.trim().replace(/\s+/g, ' ')).filter((a) => a && a !== 'can').map((a) => (/^to /.test(a) ? a : `to ${a}`)).map((a) => (a === 'to be able to' ? 'to be able' : a));
         return { alts, tag: row[0] === 'haber' ? 'auxiliary' : '' };
       }
       // Two verbs that share an English meaning can never be each other's wrong answer.
       const chGlossCache = {};
       const chMeanings = (row) => chGlossCache[row[0]] || (chGlossCache[row[0]] = new Set(chGloss(row).alts));
       const chSameMeaning = (a, b) => [...chMeanings(a)].some((m) => chMeanings(b).has(m));
+      // Verbs that English doesn't tell apart. They never stand side by side (CH_RIVALS); what sets them apart is
+      // explained once, after an answer.
+      const chVerbNote = (inf) => (/^(ser|estar)$/.test(inf) ? { key: 'say_serEstar', args: [], once: true } : /^(saber|conocer)$/.test(inf) ? { key: 'say_saberConocer', args: [], once: true } : null);
       // `upto`: every verb met so far (wrong answers come from these).
       function chInfItems(rows, upto) {
         return rows.map((r) => {
           const { alts, tag } = chGloss(r);
-          const item = { id: `inf:${r[0]}`, inf: r[0], en: alts[0], alts, es: r[0], groups: ['verbs'], kind: 'infinitive' };
+          const both = chTogether(alts);
+          const item = { id: `inf:${r[0]}`, inf: r[0], en: alts[0], alts, both, es: r[0], groups: ['verbs'], kind: 'infinitive' };
           if (upto)
             item.build = (dir) => {
               const others = CH.shuffle(upto.filter((o) => o[0] !== r[0] && !chSameMeaning(o, r))).slice(0, 3);
-              if (dir === 'en2es') return { prompt: item.en, also: alts.slice(1), tags: [tag].filter(Boolean), correct: r[0], wrong: others.map((o) => o[0]) };
-              const pick = chPick(alts);
-              // Each infinitive is one tile. Beside the other infinitives stand another form of this verb
-              // ("sees", "seeing") and a pronoun.
-              const [head, ...rest] = (pick === 'can' ? 'be able' : pick).replace(/^to /, '').split(' ');
-              const form = [chEnForm(head, chPick(['3', 'ger', 'past'])), ...rest].join(' ');
-              return { whole: true, prompt: r[0], tags: [tag].filter(Boolean), correct: pick, variants: alts.concat(alts.map((x) => x.replace(/^to /, ''))).filter((x) => x !== pick), note: alts.length > 1 ? { key: 'noteAlso', args: [alts.filter((x) => x !== pick)] } : null, wrong: others.map((o) => chPick(chGloss(o).alts)), more: [form, chPick(['I', 'you', 'he', 'she', 'we', 'they'])] };
+              if (dir === 'en2es') return { prompt: both, note: chVerbNote(r[0]), tags: [tag].filter(Boolean), correct: r[0], wrong: others.map((o) => o[0]) };
+              // Each infinitive is one tile, with both its meanings ("to do/make"). Beside the other infinitives stand
+              // another form of this verb ("sees", "seeing") and a pronoun.
+              const [head, ...rest] = alts[0].replace(/^to /, '').split(' ');
+              const form = r[0] === 'poder' ? 'can' : [chEnForm(head, chPick(['3', 'ger', 'past'])), ...rest].join(' ');
+              const alone = alts.concat(alts.map((x) => x.replace(/^to /, ''))).filter((x) => x !== both);
+              return { whole: true, prompt: r[0], tags: [tag].filter(Boolean), correct: both, variants: alone, note: chVerbNote(r[0]) || (alts.length > 2 ? { key: 'noteAlso', args: [alts.slice(1)] } : null), wrong: others.map((o) => chTogether(chGloss(o).alts)), more: [form, chPick(['I', 'you', 'he', 'she', 'we', 'they'])] };
             };
           return item;
         });
@@ -14666,8 +14876,7 @@
             const toEnglish = (v) => {
               const pron = chPick(v.pron) || '';
               const prompt = commands ? `\u00a1${CH.cap(text)}!` : chClause({ lead, subject: pron, verb: text }).correct;
-              const at = Math.floor(Math.random() * v.tiles.length);
-              const rest = (e, k = 0) => (e.who ? e.tiles[k].filter((w) => w !== e.who) : e.tiles[k]);
+              const rest = (e) => (e.who ? e.tiles[0].filter((w) => w !== e.who) : e.tiles[0]);
               const same = (tr, src) => chEnglish(tr, src, i).find((e) => e.who === v.who) || chEnglish(tr, src, i)[0];
               // People of the same number, each with the form that goes with them ("she" with "speaks").
               const company = [];
@@ -14675,7 +14884,7 @@
               if (pron) CH.shuffle(CH_WHO.filter((w) => w.many === chWho(pron).many && forms[w.person])).forEach((w) => {
                 const e = chEnglish(track, row, w.person).find((x) => x.pron.includes(w.word));
                 if (!e) return;
-                if (company.length < want && e.who !== v.who && !company.some((c) => c.word === e.who)) company.push({ word: e.who, form: rest(e, at) }); // in the same meaning as the answer
+                if (company.length < want && e.who !== v.who && !company.some((c) => c.word === e.who)) company.push({ word: e.who, form: rest(e) });
               });
               // Another tense only where English keeps them apart: "hablaba" can also be "I spoke".
               // And "hablamos" is "we speak" as well as "we spoke", so "speak" may not be among its tiles.
@@ -14685,11 +14894,11 @@
               const fair = new Set(peerForms.filter((e) => e.row !== row[0] && e.forms[i] && e.forms[i][0] === text).flatMap((e) => same(track, e.src).tiles.map((ts) => ts[ts.length - 1])));
               const fill = others().filter((e) => e.forms[i]).map((e) => rest(same(track, e.src))).filter((ts) => !fair.has(ts[ts.length - 1]));
               if (commands) {
-                const { head, rest: tail } = chEnParts(row).alts.filter((a) => !a.modal)[at];
+                const { head, rest: tail } = chEnParts(row).alts.filter((a) => !a.modal)[0];
                 fill.splice(1, 0, ...CH.shuffle(['3', 'ger']).map((k) => [[chEnForm(head, k), tail].filter(Boolean).join(' ')]));
               }
               const wrong = [...company.map((c) => [c.word, ...c.form]), ...must, ...fill];
-              return { verbs: true, prompt, tags: v.tags.filter((t) => CH_MARKS[t]), correct: v.tiles[at], variants: v.tiles.filter((_, k) => k !== at), note: v.tiles.length > 1 ? { key: 'noteAlso', args: [chOnce(v.tiles.filter((_, k) => k !== at).map((t) => t.join(' ')))] } : null, must, wrong: wrong.slice(0, 3), bank: { prons: company, fill } };
+              return { verbs: true, prompt, tags: v.tags.filter((t) => CH_MARKS[t]), correct: v.tiles[0], variants: v.tiles.slice(1).concat(row[0] === 'poder' && track === 'condicional' ? [[v.who, 'could']] : []), note: chVerbNote(row[0]), must, wrong: wrong.slice(0, 3), bank: { prons: company, fill } };
             };
             if (personTrack || commands) {
               item.build = (dir) => {
@@ -14719,7 +14928,7 @@
                 }
                 const say = (p, f) => [p, f].filter(Boolean).join(' ');
                 const wrong = [...prons.map((c) => say(c.word, c.form)), ...must.map((f) => say(pron, f)), ...fill.map((f) => say(pron, f))].filter((x) => x !== correct);
-                return { verbs: true, prompt: v.main, also: v.also, tags: v.tags, correct, variants: also, must, wrong: wrong.slice(0, 3), bank: { prons, fill } };
+                return { verbs: true, prompt: v.main, note: chVerbNote(row[0]), tags: v.tags, correct, variants: also, must, wrong: wrong.slice(0, 3), bank: { prons, fill } };
               };
             } else {
               // Bare past participle ("Spoken" -> hablado): wrong answers are participles of the
@@ -14944,6 +15153,8 @@
       //           out too, but is shown, because the verb alone could be someone else
       //   options t: tense, you: 'i' or 'f' (who "you" is), note: what to remember afterwards, late: uses the
       //           lesson that stands after the two roads meet, so it is not for the shortcut
+      //           said: the same question with the words of a statement. That is English too, so it counts, but the
+      //           usual form is pointed out
       // A list instead of a text gives whole other ways to say it.
       const CH_SENTENCES = {
         'mix:1a': [
@@ -14960,7 +15171,7 @@
           [2, 'I have a {N} and a {M}', '[yo] tengo {un N} y {un M}', 'N,M=el hermano,la hermana|el hijo,la hija|la hija,el hijo|la hermana,el hermano'],
           [2, 'The {N} sees the {M}', '{el N} ve a {el M}', 'N,M=la madre,el niño|el padre,la hija|la niña,el padre|el niño,la madre', { note: 'personalA' }],
           [2, 'I can see the {N}', '[yo] puedo ver a {el N}', 'N=la niña|el niño|los padres|la familia', { note: 'personalA' }],
-          [2, 'Are you the {N} or the {M}?', '¿[tú] eres {el N} o {el M}?', 'N,M=la madre,la hermana|el padre,el hermano|la hija,la esposa', { you: 'i' }],
+          [2, 'Are you the {N} or the {M}?', '¿[tú] eres {el N} o {el M}?', 'N,M=la madre,la hermana|el padre,el hermano|la hija,la esposa', { said: 'You are the {N} or the {M}?', you: 'i' }],
           [2, 'It is {A} but it is {B}', 'es {A} pero es {B}', 'A,B=difícil,importante|fácil,importante|difícil,posible'],
           [2, 'They say <that> it is {A}', '<(ellos|ellas)> dicen que es {A}', 'A=falso|fácil|importante|posible'],
           [3, 'I have a {N} but I do not have a {M}', '[yo] tengo {un N} pero no tengo ({un M}|{M})', 'N,M=el hermano,la hermana|la hija,el hijo|la hermana,el hermano'],
@@ -14973,7 +15184,7 @@
         'mix:1b': [
           [1, 'I want a {N}', '[yo] quiero {un N}', 'N=la manzana|la naranja|la pera|el tomate|el huevo|el pastel|el helado'],
           [1, 'I want {N}', '[yo] quiero {N}', 'N=el queso|el pan|la carne|la leche|la fruta'],
-          [1, 'Do you want {N}?', '¿[tú] quieres {N}?', 'N=el queso|el pan|la leche|la fruta|el pastel', { you: 'i' }],
+          [1, 'Do you want {N}?', '¿[tú] quieres {N}?', 'N=el queso|el pan|la leche|la fruta|el pastel', { said: 'You want {N}?', you: 'i' }],
           [1, 'I want {Q} {Ns}', '[yo] quiero {Q} {Ns}', 'Q=dos|tres|cuatro|seis; N=la manzana|el huevo|el tomate'],
           [2, 'I want {N} and {M}', '[yo] quiero {N} y {M}', 'N,M=el pan,el queso|la fruta,la leche|la carne,el pan|el queso,la fruta'],
           [2, 'She wants a {N} and a {M}', '<ella> quiere {un N} y {un M}', 'N,M=la manzana,la naranja|el tomate,el huevo|la pera,el helado'],
@@ -15002,7 +15213,7 @@
           [2, 'He went to the {N}', '<él> fue a {el N}', 'N=el baño|el dormitorio|la sala|el comedor', { t: 'preterito' }],
           [2, 'She saw my {N}', '<ella> vio {mi N}', 'N=la casa|la alfombra|el escritorio|la lámpara', { t: 'preterito' }],
           [2, 'They live in our house', '<(ellos|ellas)> viven en nuestra casa'],
-          [2, 'Is your {N} {A}?', ['¿{tu N} es {A~N}?', '¿es {A~N} {tu N}?'], 'N=la casa|el dormitorio|la cama; A=grande|pequeño', { you: 'i' }],
+          [2, 'Is your {N} {A}?', ['¿{tu N} es {A~N}?', '¿es {A~N} {tu N}?'], 'N=la casa|el dormitorio|la cama; A=grande|pequeño', { said: 'Your {N} is {A}?', you: 'i' }],
           [2, 'My parents live in a {A} {N}', 'mis padres viven en {un N} {A~N}', 'N=la casa; A=grande|pequeño|enorme', { note: 'adjAfter' }],
           [2, 'I met your {N}', '[yo] conocí a {tu N}', 'N=la hermana|el hermano|los padres|la familia', { t: 'preterito', you: 'i', note: 'personalA' }],
           [3, 'I saw the {N} but I did not see the {M}', '[yo] vi {el N} pero no vi {el M}', 'N,M=la cama,la mesa|la llave,la puerta|la lámpara,la silla', { t: 'preterito' }],
@@ -15087,7 +15298,7 @@
           [2, 'I have never run in the {N}', ['[yo] nunca he corrido en {el N}', '[yo] no he corrido nunca en {el N}'], 'N=el parque|la ciudad', { t: 'perfecto', note: 'doubleNeg' }],
           [2, ['Yesterday we went to the {N}', 'We went to the {N} yesterday'], ['ayer [(nosotros|nosotras)] fuimos a {el N}', '[(nosotros|nosotras)] fuimos ayer a {el N}', '[(nosotros|nosotras)] fuimos a {el N} ayer'], 'N=la ciudad|el cine|el castillo', { t: 'preterito' }],
           [2, 'We have not opened the {N}', '[(nosotros|nosotras)] no hemos abierto {el N}', 'N=la tienda|la puerta|el restaurante|la ventana', { t: 'perfecto' }],
-          [2, 'Have you seen my {N}?', '¿[tú] has visto [a] {mi N}?', 'N=la llave|el perro|la escoba', { t: 'perfecto', you: 'i' }],
+          [2, 'Have you seen my {N}?', '¿[tú] has visto [a] {mi N}?', 'N=la llave|el perro|la escoba', { said: 'You have seen my {N}?', t: 'perfecto', you: 'i' }],
           [2, ['Now I am (at|in) the {N}', 'I am (at|in) the {N} now'], ['ahora [yo] estoy en {el N}', '[yo] estoy ahora en {el N}', '[yo] estoy en {el N} ahora'], 'N=la tienda|la escuela|la iglesia'],
           [3, 'He has already paid but he has not (gone out|left) yet', '<él> ya ha pagado pero [él] (todavía no ha salido|no ha salido todavía)', '', { t: 'perfecto' }],
           [3, 'I have helped my {N} in the {M}', '[yo] he ayudado a {mi N} en {el M}', 'N,M=el padre,la tienda|la madre,el restaurante|la hermana,la biblioteca', { t: 'perfecto', note: 'personalA' }],
@@ -15106,7 +15317,7 @@
           [2, ['On {D} I will go to the city by {N}', 'I will go to the city by {N} on {D}'], ['{el D} [yo] iré a la ciudad en {N}', '[yo] iré a la ciudad en {N} {el D}', '[yo] iré {el D} a la ciudad en {N}'], 'D=el sábado|el domingo; N=el tren|el autobús|la bicicleta', { t: 'futuro', note: 'onDay' }],
           [2, 'They have decided to work on {D}', '<(ellos|ellas)> han decidido trabajar {el D}', 'D=el sábado|el domingo|el lunes', { t: 'perfecto', note: 'onDay' }],
           [2, 'I forgot the {N} (on|in) the {M}', '[yo] olvidé {el N} en {el M}', 'N,M=la llave,el autobús|la comida,el tren|la lámpara,el barco', { t: 'preterito' }],
-          [2, 'Do you like this {N}?', '¿te gusta {este N}?', 'N=el coche|la ciudad|el barco|la bicicleta', { you: 'i', note: 'gustar' }],
+          [2, 'Do you like this {N}?', '¿te gusta {este N}?', 'N=el coche|la ciudad|el barco|la bicicleta', { said: 'You like this {N}?', you: 'i', note: 'gustar' }],
           [3, 'On {D} the {N} worked but on {E} he did not work', '{el D} {el N} trabajó pero {el E} [él] no trabajó', 'D,N,E=el lunes,el camarero,el martes|el viernes,el panadero,el domingo|el jueves,el granjero,el sábado', { t: 'preterito', note: 'onDay' }],
           [3, 'I have tried to use that {N} but I (could not|was not able to)', '[yo] he intentado usar {ese N} pero no pude', 'N=la bicicleta|el coche|el barco', { t: 'perfecto' }],
           [3, 'My brother has gone to the city by {N} with (his|her|their) {M}', 'mi hermano ha ido a la ciudad en {N} con {su M}', 'N,M=el coche,la familia|el tren,el hijo|el autobús,la esposa', { t: 'perfecto' }],
@@ -15140,7 +15351,7 @@
           [1, 'My {N} (used to sing|was singing|sang) in the kitchen', '{mi N} cantaba en la cocina', 'N=la madre|el padre|la hermana|el hermano', { t: 'imperfecto' }],
           [2, 'I was preparing the food and he arrived', '<yo> (preparaba|estaba preparando) la comida y él llegó', '', { t: 'imperfecto' }],
           [2, 'She cleaned the {N} and I cleaned the {M}', '<ella> limpió {el N} y yo limpié {el M}', 'N,M=el plato,el vaso|la mesa,el suelo:floor|el tenedor,el cuchillo', { t: 'preterito' }],
-          [2, 'Do you prefer {A} or {B} food?', '¿[tú] prefieres (la comida|comida) {A~f} o {B~f}?', 'A,B=dulce,salado|picante,dulce', { you: 'i', note: 'adjAfter' }],
+          [2, 'Do you prefer {A} or {B} food?', '¿[tú] prefieres (la comida|comida) {A~f} o {B~f}?', 'A,B=dulce,salado|picante,dulce', { said: 'You prefer {A} or {B} food?', you: 'i', note: 'adjAfter' }],
           [2, 'I visited my {N} and we danced', '[yo] visité a {mi N} y [(nosotros|nosotras)] bailamos', 'N=la hermana|los padres|la familia', { t: 'preterito', note: 'personalA' }],
           [2, 'They bought {Q} {Ns} and a {M}', '<(ellos|ellas)> compraron {Q} {Ns} y {un M}', 'Q,N,M=dos,la taza,el plato|seis,el huevo,el pastel|tres,el vaso,la bandeja', { t: 'preterito' }],
           [3, 'While my father was preparing the {N}, we were cleaning the {M}', 'mientras mi padre (preparaba|estaba preparando) {el N}, [(nosotros|nosotras)] (limpiábamos|estábamos limpiando) {el M}', 'N,M=la comida,la cocina|la carne,la mesa|el pastel,el comedor', { t: 'imperfecto' }],
@@ -15165,7 +15376,7 @@
           [3, 'The {N} says <that> the {M} (would be able to|could) swim', '{el N} dice que {el M} podría nadar', 'N,M=el doctor,la niña|el enfermero,el niño|la madre,el hermano', { t: 'condicional' }],
           [3, 'I feel {A} but I would not go to the hospital', '[yo] me siento ({A}|{A~f}) pero no iría a el hospital', 'A=débil|enfermo|cansado', { t: 'condicional', note: 'feel' }],
           [3, 'They would share the food with that {A} family', '<(ellos|ellas)> compartirían la comida con esa familia {A~f}', 'A=amigable|elegante|feliz', { t: 'condicional', note: 'adjAfter' }],
-          [3, 'Would you swim in that {A} river?', '¿[tú] nadarías en ese río {A}?', 'A=peligroso|enorme|ancho', { t: 'condicional', you: 'i', note: 'adjAfter' }],
+          [3, 'Would you swim in that {A} river?', '¿[tú] nadarías en ese río {A}?', 'A=peligroso|enorme|ancho', { said: 'You would swim in that {A} river?', t: 'condicional', you: 'i', note: 'adjAfter' }],
         ],
         'mix:6b': [
           [1, 'Bring the {N}!', '¡trae {el N}!', 'N=la maleta|el pasaporte|el mapa|la bolsa', { you: 'i', t: 'imperativo_aff' }],
@@ -16039,7 +16250,8 @@
             item.build = (dir) => {
               const toEs = dir === 'en2es', text = toEs ? S : E, first = chTilesOf(text[0]);
               // "you" in English: the Spanish shows who is meant; "su" is his, her, their or your
-              return { prompt: toEs ? E[0] : S[0], tags: toEs ? tags : [], correct: first, show: text[0], variants: text.slice(1).map(chTilesOf), wrong: CH.shuffle(chSentenceWrong(first, row, toEs, o.you)).map((w) => [w]), note: o.note ? { key: 'say_' + o.note, args: [], once: true } : null };
+              const said = !toEs && o.said ? read(o.said, false).map((t) => ({ words: chTilesOf(t), note: { key: 'say_asQuestion', args: [E[0]] } })) : [];
+              return { prompt: toEs ? E[0] : S[0], tags: toEs ? tags : [], correct: first, show: text[0], asides: said, variants: text.slice(1).map(chTilesOf).concat(said.map((a) => a.words)), wrong: CH.shuffle(chSentenceWrong(first, row, toEs, o.you)).map((w) => [w]), note: o.note ? { key: 'say_' + o.note, args: [], once: true } : null };
             };
             out.push(item);
           });
@@ -16263,7 +16475,7 @@
             const id = `${cfg.kind}:${e[0]}|${e[1]}`;
             if (seen.has(id)) return;
             seen.add(id);
-            items.push(Object.assign({ id, cat: [deck, c.key], es: chBothArticles(e[1])[0], esAlts: chBothArticles(e[1]), groups: [c.key], kind: cfg.kind }, CH.plain(e[0])));
+            items.push(Object.assign(chWordItem(id, cfg.kind, e, [c.key]), { cat: [deck, c.key] }));
           });
           return { key: c.key, title: c.title, emoji: c.emoji, items };
         });

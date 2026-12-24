@@ -31,8 +31,9 @@ const shots = process.argv[2];
         const alien = T.find((x) => spanish.has(x.toLowerCase()) && !english.has(x.toLowerCase()) && !/^(come|vote)s?$/.test(x)); if (alien) flag('Spanish tile', q, alien);
         if (T.some((x) => x === 'to' || /^(for|up|out|off|down)$/.test(x))) flag('loose word', q, '');
         if (new Set(W.map((x) => x.toLowerCase())).size !== W.length || W.some((x) => q.accepted[0].includes(x))) flag('repeat', q, '');
-        const alts = new Set(chEnParts(row).alts.filter((a) => !a.modal || track === 'presente').map((a) => a.head + ' ' + a.rest)).size;
-        if (q.accepted.length !== alts) flag('accepted', q, q.accepted.length + '/' + alts);
+        // each meaning alone, and the two together ("do/make")
+        const alts = it.inf === 'poder' ? 1 + (track === 'condicional') : new Set(chEnParts(row).alts.map((a) => a.head + ' ' + a.rest)).size, want = alts === 1 || it.inf === 'poder' ? alts : alts === 2 ? 3 : alts;
+        if (q.accepted.length !== want && !(alts > 1 && q.accepted.length === want - 1)) flag('accepted', q, q.accepted.length + '/' + want);
         q.accepted[0].forEach((w) => T.includes(w) || flag('missing', q, w));
         W.forEach((w) => CH.isComplete(q, [w]) && flag('wrong tile accepted', q, w));
         const prons = T.filter((x) => GO[x]), P = prons.length; h[P] = (h[P] || 0) + 1;

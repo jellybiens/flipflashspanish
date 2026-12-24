@@ -26,7 +26,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
     const look = (q, item) => {
       n++;
       const words = [...q.tiles.map((t) => t.text), ...q.accepted.flat(), q.correctText, q.prompt];
-      const odd = words.find((w) => /[()\/]/.test(w)); if (odd) flag('bracket or slash', q, odd);
+      const odd = words.find((w) => /[()]|\/.*\/| \/|\/ /.test(w)); if (odd) flag('bracket or loose slash', q, odd);
       const label = q.tiles.find((t) => /^(m|f|m\.|f\.|sing\.|pl\.?|plural|singular|informal)$/i.test(t.text) && item.en !== 'formal'); if (label) flag('label as a tile', q, label.text);
       const T = q.tiles.map((t) => t.text);
       q.accepted[0].forEach((w) => T.includes(w) || flag('missing word', q, w));
@@ -40,7 +40,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
     }
     return JSON.stringify({ n, bad: Object.fromEntries(Object.entries(bad).map(([k, v]) => [k, [v.length, ...v.slice(0, 4)]])) });
   }));
-  ok('every question in both directions: no brackets, slashes, labels or competing forms', !Object.keys(sweep.bad).length, Object.keys(sweep.bad).length ? sweep : `${sweep.n} questions`);
+  ok('every question in both directions: no brackets, loose slashes, labels or competing forms', !Object.keys(sweep.bad).length, Object.keys(sweep.bad).length ? sweep : `${sweep.n} questions`);
 
   // the table of the specification
   for (const [es, en] of [['la', 'the'], ['el', 'the'], ['los', 'the'], ['las', 'the'], ['ese', 'that'], ['esa', 'that'], ['este', 'this'], ['esta', 'this'], ['nuestro', 'our'], ['nuestra', 'our']]) {
@@ -59,7 +59,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
   await acc('de: of, or from', "askWord('grammar','de','es2en')", ['of', 'from'], ['of from', 'of / from']);
   await acc('su: any one of its meanings', "askWord('grammar','su','es2en')", ['his', 'her', 'their', 'your'], ['his her', 'my']);
   await acc('"for": para and por are both right', "askWord('grammar','para','en2es')", ['para', 'por'], ['de']);
-  await acc('poder: can, or to be able', "askInf('poder','es2en')", ['can', 'to be able'], ['can to be able', 'to can']);
+  await acc('poder: to be able', "askInf('poder','es2en')", ['to be able'], ['can', 'to can']);
   await acc('oír: to hear, or hear', "askInf('oír','es2en')", ['to hear', 'hear']);
   await acc('decir: to say, say, or to tell', "askInf('decir','es2en')", ['to say', 'say', 'to tell'], ['to say to tell']);
   await acc('puedo: I can, or I am able', "askForm('presente','poder',0,'es2en')", ['I can', 'I am able'].slice(0, 1));

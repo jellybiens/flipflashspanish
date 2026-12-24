@@ -54,7 +54,7 @@ const shots = process.argv[2];
     const ids = (kind) => p.evaluate((k) => { const q = chState.session.q, free = (w) => (t) => t.text.toLowerCase() === w.toLowerCase(); if (k === 'wrong') return [q.tiles.find((t) => !t.correct).id]; const used = []; q.accepted.find((a) => { used.length = 0; return a.every((w) => { const t = q.tiles.find((x) => free(w)(x) && !used.includes(x.id)); if (t) used.push(t.id); return t; }); }); return used; }, kind);
     const pick = (id) => tap(`#ch-tiles button[data-id="${id}"]`);
     const put = async (kind) => { for (const id of await ids(kind)) { await pick(id); await p.waitForTimeout(280); } };
-    const next = async () => { await p.waitForFunction(() => !chState.locked || chEl.play.hidden, null, { timeout: 5000 }); };
+    const next = async () => { await p.waitForFunction(() => (chEl.tip.hidden || chCloseTip(), !chState.locked || chEl.play.hidden), null, { timeout: 5000 }); };
     const w = (await ids('wrong'))[0], g = await ids('right');
     await pick(w); await is(T('choosing a word'), say('select'), 350);
     await tap('#ch-built button'); await is(T('taking it back'), say('select'), 350);
