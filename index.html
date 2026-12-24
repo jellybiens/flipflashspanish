@@ -11158,7 +11158,7 @@
       // Every sound is worked out here as samples, so there are no files to load and they play offline.
       const Sounds = (() => {
         const RATE = 44100, TAU = Math.PI * 2;
-        const pitch = (n) => 440 * Math.pow(2, { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }[n[0]] / 12 + (+n[1] - 4));
+        const pitch = (n) => 440 * Math.pow(2, ({ C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }[n[0]] - (n[1] === 'b' ? 1 : 0)) / 12 + (+n.slice(-1) - 4)); // C5, Eb4
         // The instruments, writing into `out`. at and dur are in seconds, v is how loud.
         const band = (out) => {
           let seed = 7;
@@ -11189,14 +11189,15 @@
                 for (let h = 1; h < 12 && h * f < 14000; h += 2) x += (Math.sin(h * TAU * f * (t + 1 / RATE)) / h) * Math.exp(-h / 7);
                 return v * 0.5 * x * Math.min(1, t / 0.003) * Math.exp(-t / ring) * Math.min(1, (dur - t) / end);
               }),
-            // a low, round "boo" that sags a little; the last one slides further down
-            boo: (at, dur, f, v, fall) => {
+            // one voice whose pitch follows hz(t); `soft`: the higher, the brighter
+            voice: (at, dur, hz, v, soft, a, r, fade) => {
               let ph = 0;
               add(at, dur, (t) => {
-                ph += (TAU * f * Math.pow(2, (-fall * Math.min(1, t / dur)) / 12)) / RATE;
+                const f0 = hz(t);
+                ph += (TAU * f0) / RATE;
                 let x = 0;
-                for (let h = 1; h < 12; h++) x += (Math.sin(h * ph) / h) * Math.exp(-h / 2.6);
-                return v * x * Math.min(1, t / 0.014) * Math.exp(-t / (dur * 1.5)) * Math.min(1, (dur - t) / 0.05);
+                for (let h = 1; h < 14 && h * f0 < 12000; h += 2) x += (Math.sin(h * ph) / h) * Math.exp(-h / soft);
+                return v * x * Math.exp(-t / fade) * Math.min(1, t / a) * Math.min(1, (dur - t) / r);
               });
             },
             // a small bell, for treasure
@@ -11252,8 +11253,29 @@
             b.hits('shaker', 0.075, 0.9, '0 2 4 6 8 10 12 14 16 18 19.2 20.4');
             b.hits('drum', 0.075, 0.5, '0 4 6 10 12 16 18 19.2 20.4');
           }],
-          // a lost session: boo, boo, boo, booo
-          fail: [57330, 0.8, false, (b) => [392, 370, 349.2, 311.1].forEach((f, i) => b.boo(i * 0.2, i < 3 ? 0.17 : 0.62, f, 0.6, i < 3 ? 0.5 : 2.5))],
+          // a lost lesson: four even steps in two voices, each half a step lower, then a low chord with a drum
+          fail: [41895, 0.835, true, (b) => {
+            ['E4+G4', 'Eb4+Gb4', 'D4+F4', 'Db4+E4', 'A3+C4+E4'].forEach((names, i) => {
+              const all = names.split('+'), last = i === 4;
+              all.forEach((n) => b.arcade(i * 0.1, pitch(n), 0.75 / Math.sqrt(all.length), last ? 0.5 : 0.085, last ? 0.3 : 0.11, last ? 0.06 : 0.02));
+            });
+            b.voice(0.4, 0.48, () => pitch('A2'), 0.34, 3, 0.008, 0.1, 0.336);
+            [[0, 0.5], [0.2, 0.5], [0.4, 0.8]].forEach(([at, v]) => b.drum(at, v));
+          }],
+          // beaten by a boss: a short sad tune, soft and slow
+          failBoss: [77175, 1.26, false, (b) => {
+            [[0, 659.3, 0.2], [0.2, 523.3, 0.2], [0.4, 440, 0.34], [0.8, 493.9, 0.2], [1, 415.3, 0.7]].forEach(([at, f, d]) => b.arcade(at, f, 0.5, d, d * 1.5, 0.04));
+            [[0, 220, 0.38], [0.4, 174.6, 0.38], [0.8, 164.8, 0.85]].forEach(([at, f, d]) => b.voice(at, d, () => f, 0.3, 2, 0.015, 0.12, d * 1.3));
+          }],
+          // beaten by the boss of a world: a slow march down in two voices, with a drum
+          failWorld: [83790, 0.85, false, (b) => {
+            [[0, 440, 523.3], [0.24, 392, 493.9], [0.48, 349.2, 440], [0.72, 329.6, 392], [0.98, 293.7, 349.2], [1.22, 220, 329.6]].forEach(([at, low, high], i) => {
+              const d = i < 5 ? 0.2 : 0.62;
+              [low, high].forEach((f) => b.arcade(at, f, 0.42, d, d * 1.6, 0.03));
+              if (i % 2 === 0 || i === 5) b.drum(at, 0.6);
+            });
+            b.voice(1.22, 0.62, () => 110, 0.32, 3, 0.01, 0.2, 9);
+          }],
           // a chest opens: a run up a scale of its own, little bells above it, and a chord to rest on
           treasure: [63945, 0.92, true, (b) => {
             b.tune(0.062, 0.6, '0/.9:F5 1/.9:A5 2/.9:B5 3/.9:C6 4/.9:E6 5/.9:G6 6.6/1.5:A6+D6 8.4/1.5:B6+E6 10.4/7:C7+G6+E6+C6');
@@ -11314,7 +11336,8 @@
           right: () => play('right'),
           wrong: () => play('wrong'),
           lesson: () => play('lesson'), // in place of the last answer's sound
-          fail: () => play('fail'), // the summary of a session that was lost
+          // The summary of a session that was lost: against the boss of a world, any other boss, or in a lesson.
+          fail: (boss) => play(boss === 'final' ? 'failWorld' : boss ? 'failBoss' : 'fail'),
           // Something was opened and holds a reward: once, however much is in it. It waits for a fanfare to end.
           treasure() {
             clearTimeout(later);
@@ -14599,7 +14622,7 @@
           if (skipped) Sounds.lesson(); // otherwise the last answer started it
         } else {
           if (timeout) Haptics.warning();
-          Sounds.fail();
+          Sounds.fail(meta.bossId && (chBossById(meta.bossId) || { kind: 'gone' }).kind);
         }
         const line = (label, value, half) => `<p class="ch-reward${half ? ' is-half' : ''}"><span>${label}</span><strong>${value}</strong></p>`;
         const rewards = [];

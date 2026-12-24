@@ -17,7 +17,7 @@ const shots = process.argv[2];
       window.pitch = [];
       if (!a) return void (window.AudioContext = window.webkitAudioContext = undefined);
       const start = AudioBufferSourceNode.prototype.start;
-      AudioBufferSourceNode.prototype.start = function (at) { heard.push({ 19812: 'right', 13651: 'wrong', 23337: 'streak5', 40829: 'streak10', 58790: 'streak15', 95918: 'lesson', 57330: 'fail', 63945: 'treasure' }[this.buffer.length] || '?'); pitch.push(Math.round(12 * Math.log2(this.playbackRate.value) * 100) / 100); return start.call(this, at); };
+      AudioBufferSourceNode.prototype.start = function (at) { heard.push({ 19812: 'right', 13651: 'wrong', 23337: 'streak5', 40829: 'streak10', 58790: 'streak15', 95918: 'lesson', 41895: 'fail', 77175: 'failBoss', 83790: 'failWorld', 63945: 'treasure' }[this.buffer.length] || '?'); pitch.push(Math.round(12 * Math.log2(this.playbackRate.value) * 100) / 100); return start.call(this, at); };
     }, audio);
     await p.goto(URL);
     await p.evaluate(() => setInterval(() => chState.waiting && !chEl.tip.hidden && chCloseTip(), 50)); // reads every explanation at once
@@ -34,14 +34,19 @@ const shots = process.argv[2];
   ok('answers under a second, never distorted, no click at the end', wave[0].s < 0.8 && wave[1].s < 0.8 && wave.every((w) => w.peak > 0.15 && w.peak < 0.95 && !w.bad && w.end < 0.01), wave);
 
   ok('each streak step is longer than the last, the lesson longest', wave.slice(1, 6).every((w, i, a) => !i || w.s > a[i - 1].s) && wave[5].s < 2.5, wave);
-  ok('treasure: longer than an answer, shorter than a lesson; failing takes about as long', wave[7].s > 2 * wave[1].s && wave[7].s < wave[5].s * 0.8 && wave[6].s > 1 && wave[6].s < 1.6, wave);
+  ok('treasure: longer than an answer, shorter than a lesson; failing takes under a second', wave[7].s > 2 * wave[1].s && wave[7].s < wave[5].s * 0.8 && wave[6].s > wave[1].s && wave[6].s < 1, wave);
   // the notes really go down when a session is lost, and up for treasure
   const tone = await p.evaluate(() => {
     const at = (x, from, lo, hi) => { let best = 0, f = 0; const n = 1500, i0 = Math.round(from * 44100); for (let lag = Math.floor(44100 / hi); lag <= 44100 / lo; lag++) { let s = 0, e = 0; for (let i = 0; i < n; i++) { s += x[i0 + i] * x[i0 + i + lag]; e += x[i0 + i + lag] ** 2; } const r = s / Math.sqrt(e || 1); if (r > best * 1.02) { best = r; f = 44100 / lag; } } return Math.round(f); };
     const x = Sounds.samples('fail'), y = Sounds.samples('treasure');
-    return { fail: [0.03, 0.23, 0.43, 0.63, 0.95].map((t) => at(x, t, 200, 480)), treasure: [0, 1, 2, 3, 4, 5].map((k) => { const N = [698.5, 880, 987.8, 1046.5, 1318.5, 1568], i0 = Math.round((k * 0.062 + 0.006) * 44100), p = N.map((f) => { let a = 0, b = 0; for (let i = 0; i < 2000; i++) { a += y[i0 + i] * Math.cos(2 * Math.PI * f * i / 44100); b += y[i0 + i] * Math.sin(2 * Math.PI * f * i / 44100); } return a * a + b * b; }); return p.indexOf(Math.max(...p)); }) };
+    const lead = (x, k) => { const N = [392, 370, 349.2, 329.6], i0 = Math.round((k * 0.1 + 0.006) * 44100), p = N.map((f) => { let a = 0, b = 0; for (let i = 0; i < 3400; i++) { a += x[i0 + i] * Math.cos(2 * Math.PI * f * i / 44100); b += x[i0 + i] * Math.sin(2 * Math.PI * f * i / 44100); } return a * a + b * b; }); return p; };
+    // the upper voice: each step is stronger on its own note than any other step is
+    const steps = [0, 1, 2, 3].map((k) => lead(x, k)), own = [0, 1, 2].map((n) => steps.map((q) => q[n])).map((q) => q.indexOf(Math.max(...q)));
+    return { fail: own, treasure: [0, 1, 2, 3, 4, 5].map((k) => { const N = [698.5, 880, 987.8, 1046.5, 1318.5, 1568], i0 = Math.round((k * 0.062 + 0.006) * 44100), p = N.map((f) => { let a = 0, b = 0; for (let i = 0; i < 2000; i++) { a += y[i0 + i] * Math.cos(2 * Math.PI * f * i / 44100); b += y[i0 + i] * Math.sin(2 * Math.PI * f * i / 44100); } return a * a + b * b; }); return p.indexOf(Math.max(...p)); }) };
   });
-  ok('failing goes down step by step, treasure runs up', tone.fail.every((f, i, a) => !i || f < a[i - 1]) && tone.treasure.join() === '0,1,2,3,4,5', tone);
+  const lost = await p.evaluate(() => ['fail', 'failBoss', 'failWorld'].map((n) => { const x = Sounds.samples(n); let peak = 0, loud = 0; for (let k = 0; k + 8820 < x.length; k += 1000) { let s = 0; for (let j = k; j < k + 8820; j++) { s += x[j] * x[j]; peak = Math.max(peak, Math.abs(x[j])); } loud = Math.max(loud, Math.sqrt(s / 8820)); } return [n, Math.round(peak * 100) / 100, Math.round(loud * 100) / 100]; }));
+  ok('the three sounds for losing are equally loud', lost.every((x) => x[1] < 0.95 && Math.abs(x[2] - 0.22) < 0.03), lost);
+  ok('failing goes down step by step, treasure runs up', tone.fail.join() === '0,1,2' && tone.treasure.join() === '0,1,2,3,4,5', tone);
 
   await lesson('build'); await put(false); await is('choosing words', '');
   await p.locator('#ch-check').tap(); await is('a wrong answer', 'wrong');
@@ -76,6 +81,14 @@ const shots = process.argv[2];
   await p.locator('[data-act="retry"]').tap(); await is('trying again is silent', '', 600);
   await p.evaluate(() => { chData.tips.tipTime = true; chStart(chOpenLesson('ta-pret')); chState.deadline = Date.now() - 1; }); await p.waitForFunction(() => chEl.play.hidden, null, { timeout: 6000 }); await is('out of time', 'fail', 1500);
   await p.locator('[data-act="exit"]').tap(); await is('back to the map', '', 600);
+  // each kind of boss, by hearts and by the clock
+  for (const [id, want] of [['cp3:w1', 'failBoss'], ['wb3:w1', 'failWorld'], ['regional', 'failBoss'], ['roaming', 'failBoss']]) for (const how of ['hearts', 'time']) {
+    const kind = await p.evaluate(([id, how]) => { const x = chBossById(id) || chBossesAvailable().find((o) => o.kind === id); chStart(chOpenBoss(x)); if (how === 'time') chState.deadline = Date.now() - 1; else chState.session.lives = 1; return x.kind; }, [id, how]);
+    if (how === 'hearts') { await put(false); await p.evaluate(() => chState.session.q.answered || chCheck()); }
+    await p.waitForFunction(() => chEl.play.hidden, null, { timeout: 6000 });
+    await is(`beaten by a ${kind} boss (${how})`, how === 'hearts' ? 'wrong ' + want : want, 2100);
+    await p.locator('[data-act="exit"]').tap(); await is('  and silence', '', 200);
+  }
   // treasure
   const chest = async (id) => { await p.evaluate((id) => { const at = chAtlas().at[id]; chCentreOn(at, 0.8, { instant: true }); chMapSelect(document.querySelector(`[data-chest="${id}"]`)); }, id); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('[data-open-chest]').click()); };
   await chest('chest:1a'); await is('a chest', 'treasure', 1700);
