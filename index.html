@@ -3470,16 +3470,17 @@
       .ch-play .ch-feedback { margin: 0; min-height: 1.4em; line-height: 1.4; }
       .ch-play .ch-tile-actions { flex-wrap: nowrap; margin: 0; }
       .ch-play .ch-tile-actions button { flex: 0 1 320px; width: auto; margin: 0; padding: 8px 20px; white-space: nowrap; }
-      .ch-tip { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(20, 26, 34, 0.45); }
+      .ch-tip { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; box-sizing: border-box; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); background: rgba(20, 26, 34, 0.45); }
       .ch-tip-card { box-sizing: border-box; width: min(100%, 420px); max-height: 100%; overflow-y: auto; padding: 18px; border-radius: 20px; border: 2px solid var(--accent-blue); background: var(--card-bg); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); }
       .ch-tip-card p { margin: 0 0 14px; line-height: 1.45; }
-      .ch-tip.is-note { place-items: end center; background: rgba(20, 26, 34, 0.3); }
       .ch-tip-card h3 { margin: 0 0 8px; font-size: 1.25rem; }
       .ch-tip-card h3.is-good { color: var(--good-text, var(--accent-green)); }
       .ch-tip-card h3.is-bad { color: var(--bad-text, var(--accent-red)); }
       .ch-tip-card.is-note p { font-size: 1.05rem; }
       .ch-tip-card .ch-tip-answer { font-weight: 700; }
       .ch-tip-card .primary-button { width: 100%; }
+      .ch-tip-off { display: block; width: 100%; min-height: 44px; margin: 8px 0 0; padding: 6px 10px; border: 0; border-radius: 12px; background: none; color: var(--muted); font: inherit; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+      .ch-tip-off:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: 2px; }
       /* small phones: less air, no repeated instructions, same readable words */
       @media (max-height: 700px) {
         .ch-play { gap: 6px; }
@@ -3834,6 +3835,12 @@
           <section class="theme-section">
             <h2 id="opt-theme-heading">Theme</h2>
             <div class="theme-grid" id="opt-theme" role="radiogroup" aria-labelledby="opt-theme-heading"></div>
+          </section>
+          <section>
+            <h2>Reminders in lessons</h2>
+            <p class="opt-status">Explanations after an answer, such as another gender or translation. Your progress is not affected.</p>
+            <button type="button" class="secondary-button" id="reminders-reset" style="margin-top: 12px">Show hidden reminders again</button>
+            <p class="opt-status" id="reminders-status" role="status" aria-live="polite"></p>
           </section>
           <section class="data-section">
             <h2>Data</h2>
@@ -11107,6 +11114,7 @@
           lang: saved.lang === 'es' ? 'es' : 'en',
           haptics: saved.haptics !== false,
           sounds: saved.sounds !== false,
+          remindersOff: Array.isArray(saved.remindersOff) ? saved.remindersOff.filter((x) => typeof x === 'string') : [], // see chReminderId
         };
       })();
 
@@ -13485,6 +13493,11 @@
         s.noted = s.noted || new Set();
         return s.noted.has(id) ? null : (s.noted.add(id), note);
       }
+      // One name for each thing that is explained, for "Don't show this reminder again": it stands for the point that is
+      // made, not for the word or the wording. These names are stored in the settings, so they never change.
+      const CH_REMINDERS = { noteFem: 'gender-forms', noteMasc: 'gender-forms', noteWomen: 'gender-groups', noteMixed: 'gender-groups', noteBoth: 'gender-article', noteMany: 'number-forms', noteOne: 'number-forms', noteThe: 'articles-the', noteNoName: 'neuter-forms', noteAlso: 'other-translations', say_asQuestion: 'question-form' };
+      const chReminderId = (note) => CH_REMINDERS[note.key] || note.key.replace(/^say_/, 'rule-');
+      const chReminderOff = (note) => settings.remindersOff.includes(chReminderId(note));
       const CH_WORD_NOTE = { mi: ['noteMany', 'mis', 'mis padres'], tu: ['noteMany', 'tus', 'tus padres'], su: ['noteMany', 'sus', 'sus padres'], mis: ['noteOne', 'mi', 'mi padre'], tus: ['noteOne', 'tu', 'tu padre'], sus: ['noteOne', 'su', 'su padre'], esto: ['noteNoName', 'esto'], eso: ['noteNoName', 'eso'] };
       function chLearnNote(item, dir, given, variants, s) {
         if (item.kind === 'grammar') {
@@ -13693,6 +13706,7 @@
 
       // ---- Bilingual text for the Challenge UI: chs('key', ...args) ----
       const CH_S = {
+        tipOff: ['Don\u2019t show this reminder again', 'No volver a mostrar este aviso'],
         gotIt: ['Got it', 'Entendido'],
         instrBuild: ['Tap the words in order, then press Check.', 'Toca las palabras en orden y pulsa Comprobar.'],
         instrImmediate: ['Tap the next word. A wrong one costs a heart.', 'Palabra a palabra: cada error cuesta un corazón.'],
@@ -14047,13 +14061,29 @@
       function chShowTip(what) {
         const note = what.note ? what : null;
         chEl.tip.innerHTML = note
-          ? `<div class="ch-tip-card is-note"><h3 class="${note.good ? 'is-good' : 'is-bad'}">${escapeHtml(note.title)}</h3>${note.answer ? `<p class="ch-tip-answer">${escapeHtml(note.answer)}</p>` : ''}<p id="ch-tip-text">${escapeHtml(note.note)}</p><button type="button" class="primary-button" data-tip-close>${escapeHtml(chs('next'))}</button></div>`
+          ? `<div class="ch-tip-card is-note"><h3 class="${note.good ? 'is-good' : 'is-bad'}">${escapeHtml(note.title)}</h3>${note.answer ? `<p class="ch-tip-answer">${escapeHtml(note.answer)}</p>` : ''}<p id="ch-tip-text">${escapeHtml(note.note)}</p><button type="button" class="primary-button" data-tip-close>${escapeHtml(chs('next'))}</button><button type="button" class="ch-tip-off" data-tip-off="${note.id}">${escapeHtml(chs('tipOff'))}</button></div>`
           : `<div class="ch-tip-card"><p id="ch-tip-text">${escapeHtml(chs(what))}</p><button type="button" class="primary-button" data-tip-close>${escapeHtml(chs('gotIt'))}</button></div>`;
         chEl.tip.classList.toggle('is-note', !!note);
         chEl.tip.hidden = false;
         chState.tipSince = Date.now();
         chEl.tip.querySelector('button').focus({ preventScroll: true });
       }
+      // Reminders that were switched off stay off, in every lesson, until they are switched on again in the settings.
+      // They are a setting, not progress: Developer Mode and "Clear score data" leave them alone.
+      function chSetReminder(id) {
+        settings.remindersOff = id ? [...new Set(settings.remindersOff.concat(id))] : [];
+        for (let i = chTipQueue.length - 1; i >= 0; i--) if (id && chTipQueue[i].id === id) chTipQueue.splice(i, 1);
+        saveSettings();
+        chShowReminders();
+      }
+      function chShowReminders() {
+        document.getElementById('reminders-reset').disabled = !settings.remindersOff.length;
+      }
+      chShowReminders();
+      document.getElementById('reminders-reset').addEventListener('click', () => {
+        chSetReminder(null);
+        document.getElementById('reminders-status').textContent = 'All reminders are shown again.';
+      });
       function chCloseTip() {
         if (chEl.tip.hidden) return;
         if (chEl.tip.classList.contains('is-note') && Date.now() - chState.tipSince < 250) return; // a tap that was meant for the answer
@@ -14293,12 +14323,13 @@
         }
       }
       // What there is to learn from this answer. Against the clock nothing is explained.
-      const chNoteText = (res) => (res.q && res.q.note && !res.late && !chTimed() ? chs(res.q.note.key, ...res.q.note.args) : '');
+      // Nor after the last right answer, which leads straight to the summary, or once the learner has asked not to.
+      const chNoteText = (res) => (res.q && res.q.note && !res.late && !chTimed() && chState.session.status !== 'won' && !chReminderOff(res.q.note) ? chs(res.q.note.key, ...res.q.note.args) : '');
       const chHoldMs = (res) => (res.correct ? CH.FEEDBACK_MS.correct : res.late ? 1500 : CH.FEEDBACK_MS.wrong);
       // The explanation comes in a window, once the answer has been seen and cheered. The next question waits for it.
       function chShowNote(res) {
         chHushCheer();
-        const card = { note: chNoteText(res), good: res.correct, title: res.correct ? chEl.feedback.textContent : chs('wrongAnswer'), answer: res.correct ? '' : `${chs('correctAnswer')}: ${CH.cap(res.correctText)}` };
+        const card = { id: chReminderId(res.q.note), note: chNoteText(res), good: res.correct, title: res.correct ? chEl.feedback.textContent : chs('wrongAnswer'), answer: res.correct ? '' : `${chs('correctAnswer')}: ${CH.cap(res.correctText)}` };
         if (chEl.tip.hidden) chShowTip(card);
         else chTipQueue.push(card);
       }
@@ -14327,9 +14358,10 @@
           Sounds.wrong();
         }
         if (res.milestone && s.status === 'playing') chCelebrate(res.milestone); // after the last question the summary comes, and says the best streak itself
-        if (!res.correct && !res.late) chTip('tipLives');
+        if (s.status === 'won') chShutTips(); // nothing stands between the last answer and the summary
+        else if (!res.correct && !res.late) chTip('tipLives');
         else if (s.done.size === 3) chTip('tipProgress');
-        if (s.streak === 3) chTip('tipStreak');
+        if (s.streak === 3 && s.status !== 'won') chTip('tipStreak');
         const token = chState.token;
         clearTimeout(chState.timer);
         const go = () => token === chState.token && chState.session === s && chMoveOn(); // not if the session was left or restarted
@@ -14609,6 +14641,12 @@
         if (b && !b.disabled) chUseItem(b.dataset.item);
       });
       chEl.tip.addEventListener('click', (e) => {
+        const off = e.target.closest('[data-tip-off]');
+        if (off) {
+          if (Date.now() - chState.tipSince < 250) return;
+          chSetReminder(off.dataset.tipOff);
+          return chCloseTip();
+        }
         if (e.target.closest('[data-tip-close]') || (e.target === chEl.tip && !chEl.tip.classList.contains('is-note'))) chCloseTip(); // an explanation waits for its button
       });
       chEl.end.addEventListener('click', (e) => {
@@ -19096,6 +19134,10 @@
         'Haptic feedback': 'Respuesta h\u00e1ptica',
         'Sound': 'Sonido',
         'Sounds for answers and fanfares': 'Sonidos de respuestas y fanfarrias',
+        'Reminders in lessons': 'Avisos en las lecciones',
+        'Explanations after an answer, such as another gender or translation. Your progress is not affected.': 'Explicaciones tras una respuesta, como otro género u otra traducción. Tu progreso no cambia.',
+        'Show hidden reminders again': 'Volver a mostrar los avisos ocultos',
+        'All reminders are shown again.': 'Se vuelven a mostrar todos los avisos.',
         'They follow your media volume.': 'Siguen el volumen multimedia.',
         'Vibrate on words and results': 'Vibrar con palabras y resultados',
         'A light touch for words, stronger for answers and wins.': 'Suave con las palabras, m\u00e1s fuerte con las respuestas y los logros.',

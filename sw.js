@@ -1,6 +1,6 @@
 // Offline support: the app page and icons are cached; fonts are cached as
 // they are used; search APIs always go to the network.
-const CACHE = 'flashcards-v47';
+const CACHE = 'flashcards-v48';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
