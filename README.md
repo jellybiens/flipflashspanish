@@ -20,4 +20,4 @@ With [Playwright](https://playwright.dev) installed:
     node tests/flashcards.js # Flashcards are unchanged and share nothing with the adventure
     node tests/offline.js   # the installed app without a network
     node tests/map.js       # world map: overview, zoom limits, double tap, dragging
-    node tests/lands.js     # every area has its own country and landmarks; add a folder for pictures
+    node tests/lands.js     # every world has its own shape, nothing stands in the way; add a folder for pictures

@@ -52,32 +52,44 @@ to download and keep for offline use. They could not show progress (walked roads
 discovered so far, and would have to be made again after each change. Painted on the device, the pictures cost no
 download, fit every screen exactly, and take about a quarter of a second to appear the first time.
 
-## Adventure overhaul: lands with their own country
+## The lands: planned by hand, drawn by one engine
 
-The graph of lessons (`CH_WORLD_DEFS`) decides what is open and what follows what. `chAtlas` only works out where that
-graph lies: a way in, two forks with two roads and a shortcut each, side trips to whichever side has room, and the boss
-where everything meets. It always climbs northward.
+The graph of lessons (`CH_WORLD_DEFS`) decides what is open and what follows what. `CH_LANDS` is the plan of each world:
+where its places lie, the bends in the roads between them, the coast on both sides, and what the land is made of.
+Everything is written as `x, n`: `x` from the middle of the land, `n` northward from its entrance. A lesson the plan
+doesn't know yet is put on the road by itself, and `node tests/lands.js` reports it.
 
-`CH_LANDS` says what each of the three areas of a world looks like: colours of the ground, small and large scenery and how
-dense it is, a stream (water, lava or a railway), other country along one road of a fork, landmarks and where they stand,
-and the building behind the boss, through whose gate the road runs on. At sea (`sea: true`) the land is only a strip along
-the roads and round the places, so the roads between the islands are boardwalks and the shortcut a row of stones.
+| World | Its shape |
+|---|---|
+| Medieval Kingdom | A river valley: village, castle in a lake, forest on a western cape, mountain passes |
+| Pirate Archipelago | Only islands: a crescent harbour, a broken ring round a lagoon, a claw with the fortress |
+| Prehistoric Wilderness | A winding river, the road round the rim of a crater, plains with a waterhole |
+| Steampunk Empire | Streets with corners, docks like a comb, the road round a giant cogwheel |
+| Sci-Fi Frontier | Land floating in space, split by a canyon; the station on an island of its own |
+| Enchanted Forest | A curling path, a heart-shaped lake, two dense woods, the roots of the elder tree |
+| Desert Kingdom | Oases, a town in the bend of a river, table mountains |
+| Underwater World | A reef that drops away on all sides, a kelp forest with a current, deep trenches |
 
-All of it is painted onto the same image tiles as before, so it costs nothing while the map moves. Measured together on a
-test phone (3x screen, processor four times slower), everything open:
+How it is worked out:
 
-| ms | Before the new lands | With them |
+- `chAtlas`: places and roads only (points and curves), for all worlds at once.
+- `chContinent`, `chGeo`: the shapes of one land, when it is first drawn. Lands that follow each other share one coast.
+  `chIsWet` answers whether a point is dry; places, props, wandering bosses and bridges all ask it.
+- `chScatter`: landmarks, then mountain ranges, woods, small things in uneven patches, and what floats round the land.
+- `chArtLayers`, `chRegionArt`, `chFormArt`: sea, shoals, cliffs, ground, beaches, then water and heights, roads,
+  bridges (wherever a road runs over something wet) and scenery. All of it is painted onto the image tiles above, so it
+  costs nothing while the map moves.
+
+Measured side by side with the version before (3x screen, processor four times slower, everything open; two runs each):
+
+| ms | Before | Reshaped |
 |---|---|---|
-| Zooming out, a frame | 27 | 24 |
-| Zooming in, a frame | 34 | 28 |
-| Moving, normal view, a frame | 19 | 15 |
-| Moving, overview, a frame | 20 | 17 |
-| Opening the map, new player | 981 | 301 |
-| Opening it again | 39 | 24 |
+| Zooming out, a frame | 17, 21 | 23, 16 |
+| Zooming in, a frame | 30, 31 | 36, 26 |
+| Moving, normal view, a frame | 18, 26 | 26, 19 |
+| Moving, overview, a frame | 25, 15 | 18, 15 |
+| Opening the map cold, new player (median of six) | 788 | 706 |
 
-(The test machine was about twice as slow that day as for the tables above, so compare only within one table.)
-Opening got faster because scenery is worked out only for the worlds that can be seen, road points are looked up by height,
-and the map is prepared piece by piece while the main menu is open. Tile memory: 47 to 66 MB on phones, 95 MB on a large
-desktop window.
+So there is no measurable difference. In the app the map is prepared while the main menu is open.
 
 To look at all lands: `node tests/lands.js some-folder`.
