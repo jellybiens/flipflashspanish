@@ -55,6 +55,30 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   r = await p.evaluate(() => { const R = chAtlas().regions; const c = (k, w) => chArrowCells(w, k).map((q) => q.join()).sort().join(' '); return { kinds: new Set(['road', 'cut', 'trip'].map((k) => c(k, 0))).size, ways: new Set([0, 1, 2, 3, 4, 5, 6, 7].map((w) => c('road', w))).size, others: R.slice(1).filter((q) => chRegionArt(q, chWorld.state).some((i) => i.road)).length, smooth: chRegionArt(R[1], chWorld.state).flatMap((i) => i.ops || []).filter((o) => o.stroke === R[1].theme.path).length }; });
   ok('the three kinds of road differ in shape, and there are eight directions', r.kinds === 3 && r.ways === 8, r);
   ok('the other worlds keep their roads', r.others === 0 && r.smooth > 5, r);
+
+  // the dragon
+  const see = (x, y, k) => p.evaluate(async ([x, y, k]) => { chCentreOn({ x, y }, k, { instant: true }); for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame); }, [x, y, k]);
+  await see(900, -2300, 0.62);
+  r = await p.evaluate(async () => {
+    const q = CH_ART.w1.sprites[0], e = document.querySelector('[data-sprite="dragon"]'), i = new Image(); i.src = q.src; await i.decode();
+    const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+    const solid = (f, x0, y0, x1, y1) => { const d = g.getImageData(f * q.w + x0, y0, x1 - x0, y1 - y0).data; let n = 0; for (let k = 3; k < d.length; k += 4) if (d[k] > 128) n++; return n / (d.length / 4); };
+    const frames = i.width / q.w, b = e.getBoundingClientRect(), v = chMapView, W = q.w * q.s, H = q.h * q.s;
+    const box = { x0: q.at[0] - q.foot[0] * W, y0: q.at[1] - q.foot[1] * H }; box.x1 = box.x0 + W; box.y1 = box.y0 + H;
+    const R = chAtlas().regions[0], hit = R.stops.concat(R.sides).filter((s) => s.id && s.x > box.x0 - 60 && s.x < box.x1 + 60 && s.y > box.y0 - 90 && s.y < box.y1 + 60).map((s) => s.id);
+    return { size: [i.width % q.w, i.height - q.h], frames, uses: Math.max(...q.show.map((x) => x[0])), corners: [0, 1, 2, 3, 4, 5].map((f) => solid(f, 0, 0, 3, 3)), feet: [0, 1, 2, 3, 4, 5].map((f) => solid(f, 40, q.h - 12, 90, q.h - 2)), off: Math.hypot(b.left - (box.x0 * v.k + v.x), b.top - (box.y0 * v.k + v.y)), ratio: b.width / b.height - q.w / q.h, hit, finger: getComputedStyle(e.parentNode).pointerEvents, sharp: getComputedStyle(e).imageRendering, state: chLife.state() };
+  });
+  ok('the dragon is a clean strip of six frames that stands still on its rock', r.size.join() === '0,0' && r.frames === 6 && r.uses < 6 && r.corners.every((x) => x === 0) && Math.max(...r.feet) - Math.min(...r.feet) < 0.12, r);
+  ok('it lies where the plan says, unstretched and sharp', r.off < 1 && Math.abs(r.ratio) < 0.02 && r.sharp === 'pixelated', r);
+  ok('it covers no place and no name, and lets fingers through', !r.hit.length && r.finger === 'none', r);
+  ok('it moves while it can be seen', r.state.running && r.state.on === 1, r.state);
+  const where = []; for (const [x, y, k] of [[900, -2300, 0.4], [700, -2100, 0.9], [900, -2300, 2.2]]) { await see(x, y, k); where.push(await p.evaluate(() => { const q = CH_ART.w1.sprites[0], b = document.querySelector('[data-sprite="dragon"]').getBoundingClientRect(), v = chMapView; return Math.hypot(b.left + b.width * q.foot[0] - (q.at[0] * v.k + v.x), b.top + b.height * q.foot[1] - (q.at[1] * v.k + v.y)); })); }
+  ok('and stays on its spot at every zoom', where.every((d) => d < 1), where);
+  await see(500, 0, 0.62); await p.waitForTimeout(6500);
+  r = await p.evaluate(() => chLife.state()); ok('out of view it is not drawn and its clock stops', r.on === 0 && !r.running, r);
+  await see(500, -1200, 0.1); await p.waitForTimeout(100);
+  r = await p.evaluate(() => chLife.state()); ok('from afar it keeps still', r.on === 1 && !r.running, r);
+
   if (shots) for (const [n, x, y, k] of [['whole', 500, -1000, 0.1], ['village', 500, -200, 0.62], ['lake', 760, -800, 0.62], ['keep', 590, -2200, 0.62]]) { await p.evaluate(async ([x, y, k]) => { chCentreOn({ x, y }, k, { instant: true }); do await new Promise(requestAnimationFrame); while (chArt.stats().open); }, [x, y, k]); await p.waitForTimeout(300); await p.screenshot({ path: `${shots}/medieval_${n}.png` }); }
   await p.context().close();
 
@@ -72,6 +96,12 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   ok('a shortcut that is passed leads on', A('c', 'words:articles>cut:1a') === 'done' && A('c', 'cut:1a>mix:1a') === 'done' && A('c', 'words:articles>words:family') === 'open', r.c);
   await p.context().close();
 
+  // reduced motion
+  p = await open({ reducedMotion: 'reduce' });
+  await see(900, -2300, 0.62); await p.waitForTimeout(400);
+  r = await p.evaluate(() => chLife.state()); ok('with reduced motion it sits still', r.on === 1 && !r.running && r.frames[0] === 0, r);
+  await p.context().close();
+
   // without the picture the drawn land stands in, and everything still works
   hide = /\.webp$/;
   p = await open();
@@ -84,8 +114,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   const ctx = await b.newContext({ viewport: { width: 390, height: 800 } });
   p = await ctx.newPage();
   await p.goto(url);
-  r = await p.evaluate(async () => { await navigator.serviceWorker.ready; const t = performance.now(), src = CH_ART.w1.src; while (!(await caches.match(src)) && performance.now() - t < 8000) await new Promise((f) => setTimeout(f, 100)); const have = await caches.match(src); return { have: !!have, caches: (await caches.keys()).length }; });
-  ok('the picture is kept for offline use, once', r.have && r.caches === 1, r);
+  r = await p.evaluate(async () => { await navigator.serviceWorker.ready; const t = performance.now(), all = [CH_ART.w1.src, ...CH_ART.w1.sprites.map((q) => q.src)], have = async () => (await Promise.all(all.map((u) => caches.match(u)))).every(Boolean); while (!(await have()) && performance.now() - t < 8000) await new Promise((f) => setTimeout(f, 100)); return { have: await have(), caches: (await caches.keys()).length }; });
+  ok('the picture and what moves on it are kept for offline use, once', r.have && r.caches === 1, r);
   await ctx.setOffline(true); server.closeAllConnections && server.closeAllConnections(); hide = /./;
   await p.reload();
   r = await p.evaluate(async () => { chOpenMap(); const t = performance.now(); do await new Promise(requestAnimationFrame); while ((chArtState.w1 !== 'ready' || chArt.stats().open) && performance.now() - t < 9000); return chArtState.w1; });

@@ -3535,6 +3535,10 @@
       .ch-map-art canvas[hidden] { display: none; }
       /* The world keeps its own coordinates and is moved and scaled as one piece. */
       #ch-map-svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; transform-origin: 0 0; }
+      /* What moves in a painted world: small pictures on the land, below the places, never in the way of a finger. */
+      .ch-map-life { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
+      .ch-sprite { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; }
+      .ch-sprite[hidden] { display: none; }
       .ch-map-veil { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
       .ch-map-veil canvas, .ch-mist-fade, .ch-mist-full { position: absolute; }
       .ch-mist-full { background: #e4ecf1; }
@@ -3766,7 +3770,7 @@
 
         <div class="setup-step ch-map-step" id="step-ch-map" hidden>
           <div class="ch-map-vp" id="ch-map-vp">
-            <div class="ch-map-scene" id="ch-map-scene"><div class="ch-map-art" id="ch-map-art" aria-hidden="true"></div><svg id="ch-map-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Adventure map"><g id="ch-map-world"></g></svg><div class="ch-map-veil" id="ch-map-veil" aria-hidden="true"></div><svg id="ch-map-names" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div>
+            <div class="ch-map-scene" id="ch-map-scene"><div class="ch-map-art" id="ch-map-art" aria-hidden="true"></div><div class="ch-map-life" id="ch-map-life" aria-hidden="true"></div><svg id="ch-map-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Adventure map"><g id="ch-map-world"></g></svg><div class="ch-map-veil" id="ch-map-veil" aria-hidden="true"></div><svg id="ch-map-names" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div>
             <div class="ch-map-ui ch-map-bar">
               <button type="button" id="ch-map-back" data-no-i18n></button>
               <button type="button" id="ch-map-title" data-no-i18n></button>
@@ -17438,6 +17442,10 @@
       //   sea            the sea round it, from south to north             foot      where the clouds close it at the bottom
       //   north          where its land ends and the sea begins            signs     where the names of the areas stand
       //   rest           open spots where a wandering boss can stand
+      //   sprites        what moves on it: src, a strip of frames side by side; w, h of one frame and s, map units per pixel;
+      //                  at, the spot it stands on, which is the point foot of the frame (0 to 1 across and down); show, the
+      //                  frames in order with how long each stays, in ms; still, the one for reduced motion; from, the zoom
+      //                  below which it keeps still. A later one stands in front.
       //   routes         where its painted paths run between the places, as x, y, x, y …; only for the arrows, the
       //                  curriculum alone says which roads there are. An empty one has nothing to show.
       const CH_ART = {
@@ -17477,6 +17485,10 @@
             'mix:1b>wb3:w1': [310, -2030, 353, -2087, 415, -2124, 478, -2159, 530, -2208, 561, -2274, 590, -2340],
             'wb3:w1>pass': [],
           },
+          sprites: [
+            { id: 'dragon', src: 'assets/maps/medieval/animations/dragon.webp', w: 121, h: 94, s: 3.1, at: [1010, -2205], foot: [0.45, 0.97], still: 0, from: 0.15,
+              show: [[0, 5200], [1, 260], [0, 3800], [5, 220], [1, 220], [2, 420], [3, 700], [4, 420], [1, 240], [5, 240]] },
+          ],
           rest: [[865, -42], [827, -223], [1112, -187], [1725, -640], [1515, -1475], [-252, -1760]],
         },
       };
@@ -18218,6 +18230,63 @@
         };
       })();
 
+      // ---- What moves in a painted world ----
+      // One clock for all of it: it sleeps until the next picture is due, and stops while nothing that moves can be seen
+      // (another screen, far away, out of view, the app in the background, reduced motion).
+      const chLife = (() => {
+        let list = [], timer = 0;
+        const awake = () => !document.hidden && !chMapEls.step.hidden && !chReduced();
+        const frame = (q, n) => {
+          if (q.n === n) return;
+          q.n = n;
+          q.el.style.backgroundPositionX = `${-n * q.w * q.s}px`;
+        };
+        function tick() {
+          clearTimeout(timer);
+          timer = 0;
+          const run = awake() ? list.filter((q) => q.on && chMapView.k >= q.from) : [], now = performance.now();
+          let next = Infinity;
+          run.forEach((q) => {
+            let t = (now + q.phase) % q.long, i = 0;
+            while (t >= q.show[i][1]) t -= q.show[i++][1];
+            frame(q, q.show[i][0]);
+            next = Math.min(next, q.show[i][1] - t);
+          });
+          if (next < Infinity) timer = setTimeout(tick, next + 4);
+        }
+        document.addEventListener('visibilitychange', tick);
+        return {
+          tick,
+          state: () => ({ all: list.length, on: list.filter((q) => q.on).length, running: !!timer, frames: list.map((q) => q.n) }),
+          // the ones on the lands that can be seen
+          set(regions) {
+            const want = regions.flatMap((R) => ((chArtOf(R) || {}).sprites || []));
+            if (want.length === list.length && want.every((w, i) => w.id === list[i].id)) return;
+            chMapEls.life.innerHTML = '';
+            list = want.map((w, i) => {
+              const el = document.createElement('div'), W = w.w * w.s, H = w.h * w.s, x = w.at[0] - w.foot[0] * W, y = w.at[1] - w.foot[1] * H, frames = Math.max(w.still, ...w.show.map((q) => q[0])) + 1;
+              el.className = 'ch-sprite';
+              el.dataset.sprite = w.id;
+              el.style.cssText = `left:${chN(x)}px;top:${chN(y)}px;width:${chN(W)}px;height:${chN(H)}px;background-image:url("${w.src}");background-size:${chN(W * frames)}px ${chN(H)}px`;
+              chMapEls.life.appendChild(el);
+              const long = w.show.reduce((n, q) => n + q[1], 0), q = Object.assign({}, w, { el, x, y, W, H, long, on: true, n: -1, phase: (i * 0.37 * long) % long }); // they don't move in step
+              frame(q, w.still);
+              return q;
+            });
+          },
+          // called with every movement of the map: only what is in view is there at all
+          view(left, top, right, bottom) {
+            let woken = false;
+            list.forEach((q) => {
+              const on = q.x < right && q.x + q.W > left && q.y < bottom && q.y + q.H > top;
+              if (on !== q.on) (q.on = on), (q.el.hidden = !on);
+              woken = woken || (on && chMapView.k >= q.from);
+            });
+            if (woken && !timer) tick();
+          },
+        };
+      })();
+
       // ---- Camera ----
       const chWorld = { bounds: { x0: 0, y0: 0, x1: 1000, y1: 1000 }, anim: 0, current: null, currentId: null, spots: {}, before: null, state: null, drawn: {}, here: null };
       const chMapEls = {
@@ -18225,6 +18294,7 @@
         vp: document.getElementById('ch-map-vp'),
         scene: document.getElementById('ch-map-scene'),
         art: document.getElementById('ch-map-art'),
+        life: document.getElementById('ch-map-life'),
         svg: document.getElementById('ch-map-svg'),
         veil: document.getElementById('ch-map-veil'),
         names: document.getElementById('ch-map-names'),
@@ -18270,7 +18340,7 @@
         v.y = chHoldY(v.y, r.height, v.k);
         document.getElementById('ch-zoom-out').classList.toggle('is-limit', v.k <= chMinK() * 1.001);
         const g = chMapEls.world;
-        chMapEls.art.style.transform = chMapEls.svg.style.transform = chMapEls.veil.style.transform = `translate(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px) scale(${v.k.toFixed(5)})`;
+        chMapEls.art.style.transform = chMapEls.life.style.transform = chMapEls.svg.style.transform = chMapEls.veil.style.transform = `translate(${v.x.toFixed(2)}px, ${v.y.toFixed(2)}px) scale(${v.k.toFixed(5)})`;
         chArt.show(v);
         const far = v.k < CH_MAP.far;
         if (far !== chWorld.far) [g, chMapEls.names].forEach((e) => e.classList.toggle('is-far', (chWorld.far = far)));
@@ -18287,6 +18357,7 @@
         const grow = Math.round(Math.min(2, Math.max(1, 0.17 / v.k)) * 4) - 4; // 0 to 4 quarters bigger
         if (grow !== chWorld.grow) g.dataset.grow = chWorld.grow = grow;
         const top = -v.y / v.k, bottom = (r.height - v.y) / v.k;
+        chLife.view(-v.x / v.k, top, (r.width - v.x) / v.k, bottom);
         if (chWorld.state)
           chAtlas().regions.forEach((R) => {
             if (R.i > chWorld.state.shown) return;
@@ -18385,6 +18456,7 @@
       // Has the land painted, unless it is painted just so already.
       function chDrawLand() {
         const A = chAtlas(), S = chWorld.state;
+        chLife.set(A.regions.slice(0, S.shown + 1));
         chLoadArt();
         // The picture depends on how far the learner is: walked roads, open side paths, land discovered.
         const at = (x) => (x.state || '-')[0];
