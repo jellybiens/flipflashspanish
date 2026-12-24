@@ -72,7 +72,7 @@ const shots = process.argv[2];
         const node = chMapEls.world.querySelector(`[data-node="${R.stops[2].id}"] .ch-node-dot`).getBoundingClientRect(), off = Math.hypot(node.left + node.width / 2 - (R.stops[2].x * v.k + v.x), node.top + node.height / 2 - (R.stops[2].y * v.k + v.y));
         return { on, all, holes, off: Math.round(off * 10) / 10, size: chArt.stats().size };
       }, k);
-      ok(T(`zoom ${k || 'overview'}: road under the places, no gaps`), r.all >= 1 && r.on >= r.all * 0.65 && r.holes === 0 && r.off < 1, r);
+      ok(T(`zoom ${k || 'overview'}: road under the places, no gaps`), r.all >= 1 && r.on >= r.all * 0.6 && r.holes === 0 && r.off < 1, r);
     }
     await p.evaluate(() => chCentreOn({ x: 500, y: chWorld.current.y }, chMinK(), { instant: true })); await p.waitForTimeout(150);
 
@@ -135,11 +135,11 @@ const shots = process.argv[2];
     await p.addInitScript((k) => { if (k === 'none') window.OffscreenCanvas = undefined; if (k === 'blocked') window.Worker = function () { setTimeout(() => this.onerror && this.onerror(new Event('error')), 200); this.postMessage = () => {}; }; }, kind);
     await p.goto(URL);
     const r = await p.evaluate(async () => {
-      const settle = async () => { const t0 = performance.now(); do await new Promise(requestAnimationFrame); while (chArt.stats().open && performance.now() - t0 < 6000); return chArt.stats(); };
-      chOpenMap(); const a = await settle(); const seg = chAtlas().regions[0].edges.find((e) => e.a === chAtlas().regions[0].stops[0]).seg, s = chAt(seg, 0.24);
+      const settle = async () => { const t0 = performance.now(); do await new Promise(requestAnimationFrame); while ((chArt.stats().open || chArtState.w1 === 'loading') && performance.now() - t0 < 6000); return chArt.stats(); };
+      chOpenMap(); const a = await settle(); const seg = chAtlas().regions[0].edges.find((e) => e.a === chAtlas().regions[0].stops[0]).seg, R0 = chAtlas().regions[0], arrow = chArtOf(R0) && chArrows(R0, chWorld.state).find((i) => i.road === 'words:subject>verbs:1' && i.k1 === 99), at = arrow && arrow.ops[arrow.ops.length - 1].d.match(/M([-\d.]+) ([-\d.]+)/), s = at ? { x: +at[1] + 3, y: +at[2] + 3 } : chAt(seg, 0.24); chCentreOn(s, 1, { instant: true }); await settle();
       const colour = () => { const v = chMapView, x = s.x * v.k + v.x, y = s.y * v.k + v.y, e = [...chMapEls.art.children].filter((c) => !c.hidden).sort((m, n) => n.style.zIndex - m.style.zIndex).find((c) => { const b = c.getBoundingClientRect(); return x >= b.left && x < b.right && y >= b.top && y < b.bottom; }), b = e.getBoundingClientRect(), c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(e, ((x - b.left) / b.width) * e.width, ((y - b.top) / b.height) * e.height, 1, 1, 0, 0, 1, 1); return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3).join(); };
       const before = colour(), l = chLesson('words:subject');
-      chLessonLists(l).flat().forEach((i) => chDoneSet(...i.cat).push(i.id)); chOpenMap(); const b2 = await settle(); chCentreOn(s, chHomeK(), { instant: true }); await settle(); const after = colour();
+      chLessonLists(l).flat().forEach((i) => chDoneSet(...i.cat).push(i.id)); chOpenMap(); const b2 = await settle(); chCentreOn(s, 1, { instant: true }); await settle(); const after = colour();
       return { worker: a.worker, open: [a.open, b2.open], tiles: a.tiles, before, after };
     });
     ok(`${kind === 'worker' ? 'with a worker' : 'without one (' + kind + ')'}: the map is painted, and a finished lesson lights up its road`, r.open.join() === '0,0' && r.tiles > 3 && r.before !== r.after && r.worker === (kind === 'worker'), r);

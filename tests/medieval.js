@@ -39,7 +39,37 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
   await pixels();
   r = await p.evaluate(() => { const R = chAtlas().regions[0]; return R.stops.concat(R.sides).map((s) => [s.id, sandAt(s.x, s.y)]).filter((x) => x[1] < 0.6); });
   ok('and stands on a painted path', !r.length, r);
+
+  // the arrows: on the painted paths, along every road, and no smooth road left
+  r = await p.evaluate(() => {
+    const R = chAtlas().regions[0], S = chWorld.state, items = chRegionArt(R, S).filter((i) => i.road), roads = (k) => new Set(items.filter((i) => i.k0 <= k && i.k1 > k).map((i) => i.road));
+    const name = (e) => `${e.a.id || e.a.type}>${e.b.id || e.b.type}`, plan = CH_ART.w1.routes, all = R.edges.map(name);
+    const off = [], ends = [];
+    R.edges.forEach((e) => { const seg = chRoute(R, e); if (!seg) return; const p = chAlong({ seg }, 20) /* stone bridges are grey */, on = p.filter((q) => sandAt(q.x, q.y, 2) > 0.3).length; if (on / p.length < 0.6) off.push([name(e), Math.round((on / p.length) * 100)]); [[p[0], e.a], [p[p.length - 1], e.b]].forEach(([q, s]) => s.id && Math.hypot(q.x - s.x, q.y - s.y) > 40 && ends.push([name(e), s.id])); });
+    return { strokes: items.flatMap((i) => i.ops).filter((o) => o.stroke).length, missing: all.filter((n) => !plan[n]), extra: Object.keys(plan).filter((n) => !all.includes(n)), near: all.filter((n) => plan[n].length && !roads(1).has(n)), wide: [roads(1).size, items.filter((i) => i.k1 > 1 && i.k0 <= 1).reduce((n, i) => n + i.n, 0), items.filter((i) => i.k0 <= 0.1).reduce((n, i) => n + i.n, 0)], off, ends };
+  });
+  ok('every road of the curriculum has its painted path, and only those', !r.missing.length && !r.extra.length && !r.ends.length, r);
+  ok('the arrows follow the painted paths', !r.off.length, r.off);
+  ok('each road shows arrows, made of squares, with no smooth road over the picture', !r.near.length && r.strokes === 0, r);
+  ok('there are far fewer of them from afar', r.wide[1] > 60 && r.wide[2] < r.wide[1] / 2, r.wide);
+  r = await p.evaluate(() => { const R = chAtlas().regions; const c = (k, w) => chArrowCells(w, k).map((q) => q.join()).sort().join(' '); return { kinds: new Set(['road', 'cut', 'trip'].map((k) => c(k, 0))).size, ways: new Set([0, 1, 2, 3, 4, 5, 6, 7].map((w) => c('road', w))).size, others: R.slice(1).filter((q) => chRegionArt(q, chWorld.state).some((i) => i.road)).length, smooth: chRegionArt(R[1], chWorld.state).flatMap((i) => i.ops || []).filter((o) => o.stroke === R[1].theme.path).length }; });
+  ok('the three kinds of road differ in shape, and there are eight directions', r.kinds === 3 && r.ways === 8, r);
+  ok('the other worlds keep their roads', r.others === 0 && r.smooth > 5, r);
   if (shots) for (const [n, x, y, k] of [['whole', 500, -1000, 0.1], ['village', 500, -200, 0.62], ['lake', 760, -800, 0.62], ['keep', 590, -2200, 0.62]]) { await p.evaluate(async ([x, y, k]) => { chCentreOn({ x, y }, k, { instant: true }); do await new Promise(requestAnimationFrame); while (chArt.stats().open); }, [x, y, k]); await p.waitForTimeout(300); await p.screenshot({ path: `${shots}/medieval_${n}.png` }); }
+  await p.context().close();
+
+  // the arrows tell how far the learner is
+  p = await open();
+  r = await p.evaluate(() => {
+    const R = chAtlas().regions[0], look = () => { chOpenMap(); return Object.fromEntries(chArrows(R, chWorld.state).map((i) => [i.road, i.state])); };
+    const win = (id) => { for (let k = 0; k < 8 && !chLessonDone(id); k++) { const m = chOpenLesson(id), x = m.makeSession(), s = CH.createSession(x.items, x.pool, { onCorrect: m.onCorrect, onWrong: m.onWrong }, {}); while (s.status === 'playing') { const q = CH.nextQuestion(s); if (!q) break; CH._resolve(s, q, true); } m.onFinish(s, true, {}); } };
+    const a = look(); ['words:subject', 'verbs:1', 'words:articles'].forEach(win); const b = look(); win('cut:1a'); const c = look();
+    return { a, b, c };
+  });
+  const A = (x, k) => r[x][k];
+  ok('at first only the way in is lit', A('a', 'start>words:subject') === 'open' && A('a', 'words:subject>verbs:1') === 'shut' && A('a', 'words:articles>cut:1a') === 'shut', r.a);
+  ok('at the fork both roads and the shortcut are lit, and the way there is quiet', A('b', 'words:subject>verbs:1') === 'done' && A('b', 'words:articles>words:family') === 'open' && A('b', 'words:articles>verbs:2') === 'open' && A('b', 'words:articles>cut:1a') === 'open' && A('b', 'cut:1a>mix:1a') === 'shut', r.b);
+  ok('a shortcut that is passed leads on', A('c', 'words:articles>cut:1a') === 'done' && A('c', 'cut:1a>mix:1a') === 'done' && A('c', 'words:articles>words:family') === 'open', r.c);
   await p.context().close();
 
   // without the picture the drawn land stands in, and everything still works

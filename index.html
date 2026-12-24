@@ -17881,7 +17881,7 @@
       // The painter. It runs in the worker (and in the page where workers can't draw), so it may use
       // nothing from outside itself.
       function chPainter(newCanvas) {
-        let layers = [], symbols = {}, zoom = 1;
+        let layers = [], symbols = {}, zoom = 1, near = 1;
         const pictures = {};
         const paths = new WeakMap();
         const cloud = new Path2D();
@@ -17945,6 +17945,7 @@
         };
         const item = (g, i) => {
           if (i.pic) return picture(g, i);
+          if (i.k1 && (near < i.k0 || near >= i.k1)) return; // for another size on screen
           if (i.clip) {
             g.save();
             g.clip(pathOf(i, i.clip));
@@ -17979,10 +17980,11 @@
           picture: (id, b) => (pictures[id] = b),
           items: (g, list) => list.forEach((i) => item(g, i)),
           clouds,
-          // px: side of the tile. x, y: its corner in the world. s: px per unit
-          bake({ px, x, y, s }) {
+          // px: side of the tile. x, y: its corner in the world. s: px per unit. k: the zoom it is for
+          bake({ px, x, y, s, k }) {
             const c = newCanvas(px), g = c.getContext('2d', { alpha: false }), u = px / s;
             zoom = s;
+            near = k;
             g.fillStyle = '#e4ecf1';
             g.fillRect(0, 0, px, px);
             g.setTransform(s, 0, 0, s, -x * s, -y * s);
@@ -18082,7 +18084,7 @@
         }
 
         // ---- Tiles ----
-        let world = null, made = '', base = 0, reach = [0, 0], clock = 0, due = 0, floor = [], size = 1;
+        let world = null, made = '', base = 0, reach = [0, 0], clock = 0, due = 0, floor = [], size = 1, dense = 1;
         let sizeAt = 0; // when the view came to need this size
         let lastK = 0, outAt = -1e9; // when it last zoomed out
         const tiles = new Map(), asked = new Set(), arrived = [];
@@ -18100,7 +18102,7 @@
         };
         function ask(key) {
           const [z, col, row] = key.split(':').map(Number), u = span(z), pad = (PAD * u) / TILE;
-          const tile = { px: TILE + 2 * PAD, x: X0 + col * u - pad, y: row * u - pad, s: TILE / u };
+          const tile = { px: TILE + 2 * PAD, x: X0 + col * u - pad, y: row * u - pad, s: TILE / u, k: TILE / u / dense };
           if (!worker) return add(key, here.bake(tile));
           asked.add(key);
           busy++;
@@ -18119,6 +18121,7 @@
           const now = (chMinK() * d) / 2;
           if (Math.abs(now - base) < 1e-6) return;
           base = now;
+          dense = d;
           version++;
           asked.clear();
           arrived.splice(0).forEach((a) => a.b.close());
@@ -18211,7 +18214,7 @@
           },
           items: (g, list) => (allSymbols(), here.set(world), here.items(g, list)),
           clouds: here.clouds,
-          stats: () => ({ worker: !!worker, tiles: tiles.size, floor: floor.length, mb: Math.round((tiles.size * Math.pow(TILE + 2 * PAD, 2) * 4) / 1048576), size, shown: [...tiles.values()].filter((t) => !t.c.hidden).length, open: needed(size, chMapView, chRect().width, chRect().height).filter((k) => !tiles.has(k)).length }),
+          stats: () => ({ worker: !!worker, tiles: tiles.size, floor: floor.length, mb: Math.round((tiles.size * Math.pow(TILE + 2 * PAD, 2) * 4) / 1048576), size, shown: [...tiles.values()].filter((t) => !t.c.hidden).length, open: base ? needed(size, chMapView, chRect().width, chRect().height).filter((k) => !tiles.has(k)).length : world ? 1 : 0 }),
         };
       })();
 
@@ -18382,6 +18385,7 @@
       // Has the land painted, unless it is painted just so already.
       function chDrawLand() {
         const A = chAtlas(), S = chWorld.state;
+        chLoadArt();
         // The picture depends on how far the learner is: walked roads, open side paths, land discovered.
         const at = (x) => (x.state || '-')[0];
         const key = JSON.stringify([S.shown, S.open, A.regions.map((R) => (chArtOf(R) ? 1 : 0)).join(''), chCurriculum().order.map((id) => at(S.st[id])).join(''), Object.values(S.bosses).map((b) => (b.defeated ? 'd' : b.appears ? 'a' : '-')).join(''), A.regions.map((R) => (R.w && S.info[R.id].unlocked ? 1 : 0)).join(''), Object.keys(chData.chests).join()]);
@@ -18759,10 +18763,92 @@
         }
         if (f.is === 'line') lines([{ stroke: '#000', w: f.w, a: 0.15, m: chDown(12, 5) }, { stroke: f.c[0], w: f.w }, { stroke: f.c[1], w: f.w * 0.6, m: chDown(-f.w * 0.12) }], f.w + 20);
       }
-      // A painted world: its picture.
+      const chPlaceKnown = (R, S, q) => q.type === 'pass' || q.type === 'way' || q.type === 'start' || (q.type === 'lesson' ? chLessonShown(R, q.id, S) : chIsOpenLand(R, S));
+      const chWalkedTo = (R, S, q) => (q.type === 'start' ? true : q.type === 'lesson' ? S.st[q.id].state === 'complete' : q.type === 'boss' ? S.bosses[q.id].defeated : q.type === 'pass' ? chGatewayOpen(R, S) && !!R.w : false);
+
+      // ---- The routes of a painted world ----
+      // Its paths are part of the picture, so nothing is laid over them but small arrows of square pixels, in the
+      // direction of travel. The kind of road shows in their shape, how far the learner is in their colour:
+      //   road   one arrow            cut   two arrows, a shortcut            trip   an arrow behind a gem, a side trip
+      //   open   lit                  done  a quiet white                     shut   dim, without an edge
+      const CH_ARROWS = {
+        look: {
+          road: { open: ['#ffe94d', '#4d2a06', '#fffbd6'], done: ['#fffdf4', '#8a7348'] },
+          cut: { open: ['#6fe6ff', '#0a3350', '#dcfaff'], done: ['#d3e9ee', '#4f6f7c'] },
+          trip: { open: ['#ff9d1f', '#5c2604', '#ffe9b8'], done: ['#f0dcb8', '#7a6846'] },
+          shut: ['#6d675b'],
+        },
+        // closer in there are more and finer ones. cell: a square in picture pixels; gap: map units between two;
+        // k0, k1: for which sizes on screen
+        sizes: [{ cell: 4, gap: 250, k0: 0, k1: 0.15 }, { cell: 3, gap: 180, k0: 0.15, k1: 0.3 }, { cell: 2, gap: 110, k0: 0.3, k1: 0.6 }, { cell: 2, gap: 74, k0: 0.6, k1: 99 }],
+      };
+      // The squares of an arrow that points one of eight ways (0 east, 1 south-east …), round its middle.
+      const chArrowCells = (() => {
+        const read = (rows, ox, oy) => rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === '1' ? [[x - ox, y - oy]] : [])));
+        const east = read(['1100', '0110', '0011', '0110', '1100'], 2, 2), south = read(['00011', '00011', '00011', '11111', '11111'], 3, 3), gem = read(['010', '111', '010'], 1, 1);
+        const memo = {};
+        return (way, kind) => {
+          if (memo[way + kind]) return memo[way + kind];
+          const d = way % 2, one = d ? south : east, at = (list, n) => list.map(([x, y]) => [x + n, d ? y + n : y]);
+          let c = kind === 'cut' ? at(one, d ? -1 : -2).concat(at(one, 2)) : kind === 'trip' ? at(one, d ? 1 : 2).concat(at(gem, d ? -3 : -3)) : one;
+          for (let i = 0; i < way >> 1; i++) c = c.map(([x, y]) => [-y, x]);
+          return (memo[way + kind] = c);
+        };
+      })();
+      // Each square as four, for an edge half as wide; the same squares and all those touching them.
+      const chHalves = (cells) => cells.flatMap(([x, y]) => [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [x * 2 + i, y * 2 + j]));
+      const chGrowCells = (cells) => [...new Set(cells.flatMap(([x, y]) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => `${x + i},${y + j}`))))].map((s) => s.split(',').map(Number));
+      const chCellPath = (cells, x, y, u) => {
+        const have = new Set(cells.map((c) => c.join()));
+        return cells.filter(([i, j]) => !have.has(`${i - 1},${j}`)).map(([i, j]) => { let n = 1; while (have.has(`${i + n},${j}`)) n++; return `M${chN(x + i * u)} ${chN(y + j * u)}h${chN(n * u)}v${chN(u)}h${chN(-n * u)}Z`; }).join('');
+      };
+      // How far the learner is on a stretch of road.
+      function chRouteState(R, S, e) {
+        const b = e.b, done = chWalkedTo(R, S, e.a) && (b.type === 'chest' ? chChest(b.id).opened : chWalkedTo(R, S, b));
+        if (e.kind === 'cut') return (e.a.cut ? chWalkedTo(R, S, e.a) : chWalkedTo(R, S, b)) ? 'done' : !e.a.cut && S.st[b.id].state !== 'locked' ? 'open' : 'shut';
+        if (done) return 'done';
+        return (b.type === 'lesson' ? S.st[b.id].state !== 'locked' : b.type === 'chest' ? chChest(b.id).open : b.type === 'boss' ? S.bosses[b.id].appears : false) ? 'open' : 'shut';
+      }
+      function chArrows(R, S) {
+        const art = chArtOf(R), out = [], order = { road: 0, lane: 0, cut: 1, trip: 2, back: 2 };
+        const places = R.stops.concat(R.sides).filter((q) => q.id), edges = R.edges.filter((e) => chPlaceKnown(R, S, e.a) && chPlaceKnown(R, S, e.b)).sort((a, b) => order[a.kind] - order[b.kind]);
+        // places, their names and other arrows keep their room
+        const free = (x, y, room) => !places.some((q) => Math.hypot(q.x - x, q.y - y) < (q.type === 'boss' ? 62 : 40) + room || (Math.abs(q.x - x) < 62 && y > q.y && y < q.y + 74 + room));
+        CH_ARROWS.sizes.forEach(({ cell, gap, k0, k1 }) => {
+          const u = cell * art.s, taken = [];
+          edges.forEach((e) => {
+            const seg = chRoute(R, e);
+            if (!seg) return;
+            const kind = e.kind === 'cut' ? 'cut' : e.kind === 'trip' || e.kind === 'back' ? 'trip' : 'road', state = chRouteState(R, S, e);
+            const [fill, edge, glow] = state === 'shut' ? CH_ARROWS.look.shut : CH_ARROWS.look[kind][state];
+            const pts = chAlong({ seg }, 8), run = [0];
+            pts.forEach((p, i) => i && run.push(run[i - 1] + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y)));
+            const long = run[run.length - 1], n = Math.max(1, Math.round(long / gap)), inner = [], halo = [], rim = [];
+            for (let i = 0; i < n; i++) {
+              const at = run.findIndex((l) => l >= ((i + 0.5) * long) / n), p = pts[at], a = pts[Math.max(0, at - 2)], b = pts[Math.min(pts.length - 1, at + 2)];
+              // on the picture's own pixels
+              const x = art.x + Math.round((p.x - art.x) / art.s) * art.s, y = art.y + Math.round((p.y - art.y) / art.s) * art.s;
+              if (!free(x, y, u * 2.5) || taken.some((q) => Math.hypot(q.x - x, q.y - y) < Math.min(gap * 0.6, u * 9))) continue;
+              taken.push({ x, y });
+              const cells = chArrowCells((Math.round(Math.atan2(b.y - a.y, b.x - a.x) / (Math.PI / 4)) + 8) % 8, kind), wide = chGrowCells(chHalves(cells));
+              inner.push(chCellPath(cells, x, y, u));
+              if (edge) rim.push(chCellPath(wide, x, y, u / 2));
+              if (glow) halo.push(chCellPath(chGrowCells(chGrowCells(wide)), x, y, u / 2));
+            }
+            if (!inner.length) return;
+            const ops = [];
+            if (glow) ops.push(chOp(halo.join(''), { fill: glow, a: 0.42 }));
+            if (edge) ops.push(chOp(rim.join(''), { fill: edge, a: state === 'open' ? 0.95 : 0.5 }));
+            ops.push(chOp(inner.join(''), { fill, a: state === 'open' ? 1 : state === 'done' ? 0.85 : 0.6 }));
+            out.push(Object.assign(chBoxOf(pts, u * 8), { ops, k0, k1, road: `${e.a.id || e.a.type}>${e.b.id || e.b.type}`, kind, state, n: inner.length }));
+          });
+        });
+        return out;
+      }
+      // A painted world: its picture, and the arrows on its paths.
       function chPictureArt(R, S) {
         const art = chArtOf(R), w = art.w * art.s, h = art.h * art.s;
-        return [{ pic: R.id, x: art.x, y: art.y, w, h, x0: art.x, x1: art.x + w, y0: art.y, y1: art.y + h }];
+        return [{ pic: R.id, x: art.x, y: art.y, w, h, x0: art.x, x1: art.x + w, y0: art.y, y1: art.y + h }, ...chArrows(R, S)];
       }
       // What a region looks like, as parts for the picture. Each says where it lies, so a tile draws only its own.
       function chRegionArt(R, S) {
@@ -18780,8 +18866,7 @@
         geo.forms.filter(flat).concat(geo.forms.filter((f) => !flat(f) && f.is !== 'rail')).forEach((f) => chFormArt(R, f, add));
         // roads: the trips first, then the shortcuts, the roads of the forks and the main road on top
         const box = (seg, m) => chBoxOf(seg, m);
-        const known = (q) => q.type === 'pass' || q.type === 'way' || q.type === 'start' || (q.type === 'lesson' ? chLessonShown(R, q.id, S) : chIsOpenLand(R, S));
-        const walked = (q) => (q.type === 'start' ? true : q.type === 'lesson' ? S.st[q.id].state === 'complete' : q.type === 'boss' ? S.bosses[q.id].defeated : q.type === 'pass' ? chGatewayOpen(R, S) && !!R.w : false);
+        const known = (q) => chPlaceKnown(R, S, q), walked = (q) => chWalkedTo(R, S, q);
         const seen = R.edges.filter((e) => known(e.a) && known(e.b));
         const draw = (e, svg, m) => { const b = box(e.seg, m); part(svg, b.y0, b.y1, b.x0, b.x1); };
         // where a road runs over water, over lava or over nothing at all, it needs a bridge
