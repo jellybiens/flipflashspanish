@@ -3461,6 +3461,7 @@
       .ch-play .ch-prompt { flex: none; font-size: var(--ask-text); }
       .ch-play .ch-notes { flex: 1 0 auto; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: var(--badge-gap); padding-top: 4px; }
       .ch-play .ch-instruction { margin: 0; }
+      .ch-play .ch-instruction[hidden] { display: none; }
       .ch-play.has-long-ask .ch-instruction { display: none; }
       /* Always room for two rows of words, filled from the top, so nothing moves when the answer needs the
          second one. A longer answer makes it grow; only the bank below gives way. */
@@ -4406,8 +4407,8 @@
               <p class="ch-mark-tip" id="ch-mark-tip" role="status" hidden data-no-i18n></p>
             </div>
           </div>
-          <p class="ch-instruction" id="ch-instruction"></p>
           <div class="ch-built" id="ch-built" role="group" aria-live="polite"></div>
+          <p class="ch-instruction" id="ch-instruction"></p>
           <div class="ch-tiles" id="ch-tiles" role="group"></div>
           <p class="ch-feedback" id="ch-feedback" aria-live="polite"></p>
           <div class="ch-tile-actions">
@@ -14065,6 +14066,7 @@
         const made = meta.makeSession();
         chState.session = CH.createSession(made.items, made.pool, { fallback: made.fallback, onCorrect: meta.onCorrect, onWrong: meta.onWrong }, { mode: meta.mode || 'normal', answerMode: chTimed() ? 'immediate' : meta.answerMode || 'build' });
         chState.startedAt = Date.now();
+        chEl.instruction.hidden = chData.firstDone;
         if (chTimed()) {
           chState.deadline = Date.now() + meta.seconds * 1000;
           chState.tick = setInterval(chTick, 250);
@@ -14573,6 +14575,8 @@
       function chFinish(skipped) {
         chHushCheer(true);
         chSlideTiles(null); // no word is left flying over the summary
+        chData.firstDone = true;
+        chSave();
         chShutTips();
         const s = chState.session;
         const meta = chState.meta;
@@ -15845,6 +15849,8 @@
         // A shortcut left after a mistake, or cut off by closing the app, counts as a failed try.
         Object.values(data.cuts).forEach((c) => c && c.risk && ((c.fails = (c.fails | 0) + 1), delete c.risk));
         Object.keys(data.decks).forEach((k) => (!data.decks[k] || typeof data.decks[k] !== 'object') && delete data.decks[k]);
+        // What to do with the words is written on the screen until the first session has been finished (chFinish).
+        if (typeof data.firstDone !== 'boolean') data.firstDone = [data.lessons, data.bosses].some((x) => Object.keys(x).length > 0) || Object.values(data.decks).some((d) => d && d.done && Object.values(d.done).some((l) => Array.isArray(l) && l.length > 0));
         if (typeof data.coins !== 'number' || !isFinite(data.coins) || data.coins < 0) data.coins = 0;
         // 1 -> 2: stars are gone, the gerund branch is "progresivo".
         if (!(data.version >= 2)) {
