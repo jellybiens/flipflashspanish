@@ -3303,7 +3303,6 @@
       .ch-answer.is-correct { background: color-mix(in srgb, var(--accent-green) 28%, var(--card-bg)); border-color: var(--accent-green); }
       .ch-answer.is-wrong { background: color-mix(in srgb, var(--accent-red, #e0525a) 26%, var(--card-bg)); border-color: var(--accent-red, #e0525a); animation: ch-shake 0.35s; }
       .ch-feedback { min-height: 1.6em; text-align: center; font-weight: 700; margin: 14px 0 0; }
-      .ch-learn { display: block; font-size: 0.82em; font-weight: 600; line-height: 1.3; color: var(--ink); }
       .ch-feedback.is-good { color: var(--good-text, var(--accent-green)); }
       .ch-feedback.is-bad { color: var(--bad-text, var(--accent-red)); }
       /* The summary fills the screen: the way on is always in reach at the bottom, and only the middle
@@ -3337,8 +3336,6 @@
       .ch-stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: auto; font-size: 1.35rem; line-height: 1; }
       .ch-star { color: var(--muted); opacity: 0.6; }
       .ch-star.is-on { color: #f2b01e; opacity: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.12); }
-      .ch-sub { margin: 0; font-size: 0.85rem; line-height: 1.3; color: var(--muted); }
-      .ch-sub[hidden] { display: none; }
       /* Formality is a solid badge, number a light one. Fixed colours, the same in every theme. */
       .ch-marks { display: contents; } /* every badge sits directly in .ch-notes, which spaces them all */
       .ch-marks[hidden] { display: none; }
@@ -3349,11 +3346,13 @@
       .ch-mark.is-formal { background: #5b37a8; border-color: #5b37a8; color: #fff; }
       .ch-mark.is-singular { background: #d3e8ff; border-color: #4f97dc; color: #0d3f73; }
       .ch-mark.is-plural { background: #e0f2c2; border-color: #7dab3c; color: #35560c; }
+      .ch-mark.is-auxiliary { background: #1f3b73; border-color: #1f3b73; color: #fff; }
+      .ch-mark.is-finished { background: #e8defc; border-color: #9a7bd8; color: #43267f; }
       .ch-mark:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
       .is-tight .ch-mark { padding: 0 7px; }
       .is-tight .ch-mark span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       .ch-ask { position: relative; }
-      .ch-mark-tip { position: absolute; z-index: 5; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(100%, 320px); margin: 0; padding: 9px 13px; border-radius: 12px; background: #1f2a33; color: #fff; font-size: 0.9rem; line-height: 1.35; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
+      .ch-mark-tip { position: absolute; z-index: 5; bottom: 34px; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(100%, 320px); margin: 0; padding: 9px 13px; border-radius: 12px; white-space: pre-line; text-align: center; background: #1f2a33; color: #fff; font-size: 0.9rem; line-height: 1.35; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
       .ch-mark-tip[hidden] { display: none; }
       .ch-prompt.is-long { font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
     
@@ -3474,6 +3473,13 @@
       .ch-tip { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(20, 26, 34, 0.45); }
       .ch-tip-card { box-sizing: border-box; width: min(100%, 420px); max-height: 100%; overflow-y: auto; padding: 18px; border-radius: 20px; border: 2px solid var(--accent-blue); background: var(--card-bg); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); }
       .ch-tip-card p { margin: 0 0 14px; line-height: 1.45; }
+      .ch-tip.is-note { place-items: end center; background: rgba(20, 26, 34, 0.3); }
+      .ch-tip-card h3 { margin: 0 0 8px; font-size: 1.25rem; }
+      .ch-tip-card h3.is-good { color: var(--good-text, var(--accent-green)); }
+      .ch-tip-card h3.is-bad { color: var(--bad-text, var(--accent-red)); }
+      .ch-tip-card.is-note p { font-size: 1.05rem; }
+      .ch-tip-card .ch-tip-answer { font-weight: 700; }
+      .ch-tip-card .primary-button { width: 100%; }
       /* small phones: less air, no repeated instructions, same readable words */
       @media (max-height: 700px) {
         .ch-play { gap: 6px; }
@@ -3504,7 +3510,6 @@
         .ch-play .ch-tiles { grid-area: tiles; min-height: 0; }
         .ch-play .ch-feedback { grid-area: say; }
         .ch-play .ch-feedback { line-height: 1.2; font-size: 0.85rem; }
-        .ch-play .ch-learn { display: inline; }
         .ch-play .ch-tile-actions { grid-area: act; }
       }
       @media (max-height: 480px) and (min-width: 560px) and (max-width: 640px) { .ch-play .ch-coins { display: none; } .ch-play .back-button { padding-left: 2px; padding-right: 2px; } .ch-play .ch-top { gap: 5px; } .ch-play .ch-streak, .ch-play .ch-timer { font-size: 0.85rem; padding-left: 6px; padding-right: 6px; } .ch-play .ch-streak { padding: 0; } .ch-play .ch-heart { width: 20px; } .ch-play .ch-heart svg { width: 20px; height: 20px; } }
@@ -4382,7 +4387,6 @@
               <h2 class="ch-prompt" id="ch-prompt" data-no-i18n></h2>
               <div class="ch-notes" id="ch-notes">
                 <div class="ch-marks" id="ch-marks" hidden data-no-i18n></div>
-                <p class="ch-sub" id="ch-sub" data-no-i18n></p>
                 <p class="ch-irr" id="ch-badge" hidden data-no-i18n></p>
               </div>
               <p class="ch-mark-tip" id="ch-mark-tip" role="status" hidden data-no-i18n></p>
@@ -12910,7 +12914,7 @@
       // The word lists explain themselves in brackets ("our (f.)") and list meanings with slashes ("of / from").
       // Flashcards show them like that. In the adventure an answer is only ever one plain meaning:
       //   en    the meaning that is asked, and `alts` every meaning that is right, each on its own
-      //   tags  who or what is meant, shown as badges or as a note beside the question, never in an answer
+      //   tags  who is meant, shown as badges (CH_MARKS). What else there is to say is said after the answer (chLearnNote)
       // Saved progress uses the original wording, so the lists themselves stay as they are.
       const CH_PLAIN = {
         'you (informal)': ['you', 'informal', 'singular'],
@@ -12921,23 +12925,25 @@
         'yourselves (Spain)': ['yourselves', 'informal', 'plural'],
         'himself / herself / yourself (formal)': ['himself / herself / yourself'],
         'to them / to you all': ['to them / to you'],
-        'my (plural)': ['my', 'several things'],
+        'my (plural)': ['my'],
         'your (informal)': ['your', 'informal', 'singular'],
-        'your (informal, plural)': ['your', 'informal', 'singular', 'several things'],
+        'your (informal, plural)': ['your', 'informal', 'singular'],
         'your (Spain, plural)': ['your', 'informal', 'plural'],
         'his / her / their / your (formal)': ['his / her / their / your'],
-        'his / her / their (plural)': ['his / her / their', 'several things'],
+        'his / her / their (plural)': ['his / her / their'],
         'yours (informal)': ['yours', 'informal', 'singular'],
         'how are you? (formal)': ['how are you?', 'formal', 'singular'],
         'how are you?': ['how are you?', 'informal', 'singular'],
-        'the (m. pl.)': ['the', 'several things'],
-        'the (f. pl.)': ['the', 'several things'],
-        'this (thing)': ['this', 'thing without a name'],
-        'that (thing)': ['that', 'thing without a name'],
+        'the (m. pl.)': ['the'],
+        'the (f. pl.)': ['the'],
+        'this (thing)': ['this'],
+        'that (thing)': ['that'],
         "what's up? (how are things)": ["what's up? / how are things?"],
         'so / then': ['so / then'],
         'opposite / across': ['opposite / across the street'],
         'teacher (female)': ['teacher'],
+        'letter (of the alphabet)': ['letter'],
+        'American (US)': ['American'],
         bigote: ['moustache'], // the list has the Spanish word on both sides
         Korea: ['South Korea'],
       };
@@ -12992,7 +12998,8 @@
         // "la" and "los" are articles here, but also object pronouns ("her", "them"), which stay in their number.
         if (p.groups && p.groups[0] === 'object') set = ['los', 'las'].includes(p.es) ? ['', '', 'los', 'las'] : [p.es];
         const at = set.indexOf(p.es);
-        const many = p.tags && p.tags.includes('several things') || /^(these|those)\b/.test(p.en) || at > 1;
+        if (set.length === 4 && set.every(Boolean) && CH_KIN[0].includes(p.es)) return set.filter((w) => w !== p.es).map((w) => [w, 'm']); // "the" is any of the four
+        const many = /^(these|those)\b/.test(p.en) || at > 1;
         const one = /^(a|this|that)\b/.test(p.en);
         const out = set.map((w, i) => [w, i % 2 ? 'f' : 'm', i > 1]).filter(([w, , pl], i) => w && i !== at && w !== p.es && (many ? pl : one ? !pl : true));
         const list = out.filter(([w], i) => out.findIndex((o) => o[0] === w) === i);
@@ -13072,7 +13079,7 @@
               if (chosen.length >= 3) return;
               const n = CH.norm(p[side]);
               if (strict && (valid.has(n) || CH.asked(p, prompt) === promptNorm)) return;
-              if (used.has(n) || !n || (strict && clash(p))) return;
+              if (used.has(n) || !n || (strict && clash(p)) || chSameKin(p, item) || chosen.some((c) => chSameKin(c, p))) return;
               used.add(n);
               chosen.push(p);
             });
@@ -13179,7 +13186,6 @@
           label: item.label || '',
           prompt: built ? built.prompt : item.enVariants && dir === 'en2es' ? item.enVariants[0].main : dir === 'es2en' && item.esAlts ? chPick(item.esAlts) : item[prompt],
           tags: (built ? built.tags : item.enVariants ? item.enVariants[0].tags : dir === 'en2es' && item.tags) || [],
-          also: (built ? built.also : dir === 'en2es' && !item.enVariants && chAltsOf(item).slice(1)) || [], // other meanings, shown beside the question
           options,
           correctIndex: options.findIndex((o) => o.correct),
           tiles: tileSet.tiles,
@@ -13274,15 +13280,22 @@
         return { tiles, accepted };
       };
       // ---- What to remember, said after the answer ----
+      // Shown in a window that waits to be closed (chShowNote), and never against the clock.
       // Returns { key, args } (see CH_S) or null: another meaning that is right as well, or the form that goes
       // with the other gender. For adjectives only once per session; the rule is the same for all of them.
+      // Never the same thing twice in a session; a rule (`once`) only one time, whatever word it comes with.
       function chOnceNote(s, note) {
-        if (!note || !note.once) return note;
+        if (!note) return null;
+        const id = note.once ? note.key : note.key + JSON.stringify(note.args);
         s.noted = s.noted || new Set();
-        return s.noted.has(note.key) ? null : (s.noted.add(note.key), note);
+        return s.noted.has(id) ? null : (s.noted.add(id), note);
       }
+      const CH_WORD_NOTE = { mi: ['noteMany', 'mis', 'mis padres'], tu: ['noteMany', 'tus', 'tus padres'], su: ['noteMany', 'sus', 'sus padres'], mis: ['noteOne', 'mi', 'mi padre'], tus: ['noteOne', 'tu', 'tu padre'], sus: ['noteOne', 'su', 'su padre'], esto: ['noteNoName', 'esto'], eso: ['noteNoName', 'eso'] };
       function chLearnNote(item, dir, given, variants, s) {
         if (item.kind === 'grammar') {
+          if (item.groups[0] === 'articles' && CH_KIN[0].includes(item.es)) return { key: 'noteThe', args: [], once: true };
+          const [key, ...args] = (['possessives', 'demonstratives'].includes(item.groups[0]) && CH_WORD_NOTE[item.es]) || [];
+          if (key) return { key, args };
           const kin = chKin(item), set = CH_KIN.find((k) => k.includes(item.es));
           if (kin.length && set) {
             const at = set.indexOf(item.es), other = set[at % 2 ? at - 1 : at + 1];
@@ -13493,13 +13506,14 @@
         mark_formal: ['Formal', 'Formal'],
         mark_singular: ['Singular', 'Singular'],
         mark_plural: ['Plural', 'Plural'],
+        mark_auxiliary: ['Auxiliary', 'Auxiliar'],
+        mark_finished: ['Finished', 'Terminado'],
         why_informal: ['Informal: you know them well, like a friend or family.', 'Informal: alguien de confianza, como un amigo o la familia.'],
         why_formal: ['Formal: you are being polite, as with a stranger or an older person.', 'Formal: hablas con respeto, como a un desconocido o a una persona mayor.'],
         why_singular: ['Singular: you are talking to one person.', 'Singular: hablas con una sola persona.'],
         why_plural: ['Plural: you are talking to more than one person.', 'Plural: hablas con varias personas.'],
-        severalThings: ['several things', 'varias cosas'],
-        noName: ['something without a name', 'algo sin nombre'],
-        orElse: [(l) => `or: ${l.join(', ')}`, (l) => `o: ${l.join(', ')}`],
+        why_auxiliary: ['An auxiliary verb helps another verb form a tense.\nFor example: he has done, he has gone, she has eaten.', 'Un verbo auxiliar ayuda a otro verbo a formar un tiempo.\nPor ejemplo: ha hecho, ha ido, ha comido.'],
+        why_finished: ['Finished: it happened and it is over, so it is not “used to”.', 'Terminado: ocurrió y se acabó, no era una costumbre.'],
         // rules that a sentence shows, said once per lesson
         say_personalA: ['Spanish puts “a” before a person you see, call or help: “veo a la niña”.', 'Delante de una persona se pone «a»: «veo a la niña».'],
         say_adjAfter: ['Most adjectives stand after the noun and agree with it: “una casa pequeña”.', 'Casi todos los adjetivos van detrás del sustantivo y concuerdan: «una casa pequeña».'],
@@ -13523,6 +13537,11 @@
         noteWomen: [(w) => `Remember: it is “${w}” when they are all women or girls.`, (w) => `Recuerda: es «${w}» si todas son mujeres o chicas.`],
         noteMixed: [(w) => `Remember: it is “${w}” for men or a mixed group.`, (w) => `Recuerda: es «${w}» para hombres o un grupo mixto.`],
         noteBoth: [(m, f) => `“${m}” for a man or boy, “${f}” for a woman or girl.`, (m, f) => `«${m}» para un hombre o chico, «${f}» para una mujer o chica.`],
+        noteThe: ['“The” is “el” or “la” for one thing, and “los” or “las” for several: el libro, la casa, los libros, las casas.', '«The» es «el» o «la» para una cosa, y «los» o «las» para varias: el libro, la casa, los libros, las casas.'],
+        noteMany: [(w, x) => `Remember: it is “${w}” with several people or things, as in “${x}”.`, (w, x) => `Recuerda: es «${w}» con varias personas o cosas, como «${x}».`],
+        noteOne: [(w, x) => `Remember: it is “${w}” with one person or thing, as in “${x}”.`, (w, x) => `Recuerda: es «${w}» con una sola persona o cosa, como «${x}».`],
+        noteNoName: [(w) => `“${w}” stands for something you can’t or don’t name. Before a noun it changes with the noun.`, (w) => `«${w}» se usa para algo que no se nombra. Delante de un sustantivo cambia con él.`],
+        next: ['Continue', 'Continuar'],
         noteAlso: [(l) => `Also right: ${l.join(', ')}.`, (l) => `También vale: ${l.join(', ')}.`],
         statRight: ['Right', 'Aciertos'],
         statWrong: ['Mistakes', 'Fallos'],
@@ -13700,7 +13719,6 @@
         prompt: document.getElementById('ch-prompt'),
         marks: document.getElementById('ch-marks'),
         markTip: document.getElementById('ch-mark-tip'),
-        sub: document.getElementById('ch-sub'),
         badge: document.getElementById('ch-badge'),
         instruction: document.getElementById('ch-instruction'),
         built: document.getElementById('ch-built'),
@@ -13723,7 +13741,7 @@
         clearTimeout(chState.timer);
         clearInterval(chState.tick);
         chState.token++;
-        chState.next = null;
+        chShutTips();
         chState.meta = meta;
         meta.result = null;
         Sounds.prepare();
@@ -13736,7 +13754,6 @@
         }
         chEl.end.hidden = true;
         chEl.play.hidden = false;
-        chEl.tip.hidden = true;
         showScreen('challenge');
         chRenderHud();
         chAsk();
@@ -13803,18 +13820,32 @@
         if (!chEl.tip.hidden) return void chTipQueue.push(id); // one at a time
         chShowTip(id);
       }
-      const chTipQueue = [];
-      function chShowTip(id) {
-        chEl.tip.innerHTML = `<div class="ch-tip-card"><p id="ch-tip-text">${escapeHtml(chs(id))}</p><button type="button" class="primary-button" data-tip-close>${escapeHtml(chs('gotIt'))}</button></div>`;
+      // One window for tips and for what there is to learn from an answer; they wait for each other.
+      const chTipQueue = []; // ids of tips, or { title, good, note }
+      function chShowTip(what) {
+        const note = what.note ? what : null;
+        chEl.tip.innerHTML = note
+          ? `<div class="ch-tip-card is-note"><h3 class="${note.good ? 'is-good' : 'is-bad'}">${escapeHtml(note.title)}</h3>${note.answer ? `<p class="ch-tip-answer">${escapeHtml(note.answer)}</p>` : ''}<p id="ch-tip-text">${escapeHtml(note.note)}</p><button type="button" class="primary-button" data-tip-close>${escapeHtml(chs('next'))}</button></div>`
+          : `<div class="ch-tip-card"><p id="ch-tip-text">${escapeHtml(chs(what))}</p><button type="button" class="primary-button" data-tip-close>${escapeHtml(chs('gotIt'))}</button></div>`;
+        chEl.tip.classList.toggle('is-note', !!note);
         chEl.tip.hidden = false;
         chState.tipSince = Date.now();
         chEl.tip.querySelector('button').focus({ preventScroll: true });
       }
       function chCloseTip() {
         if (chEl.tip.hidden) return;
+        if (chEl.tip.classList.contains('is-note') && Date.now() - chState.tipSince < 250) return; // a tap that was meant for the answer
         chEl.tip.hidden = true;
         if (chTimed()) chState.deadline += Date.now() - chState.tipSince; // reading a tip costs no time
-        if (chTipQueue.length) chShowTip(chTipQueue.shift());
+        if (chTipQueue.length) return chShowTip(chTipQueue.shift());
+        const go = chState.waiting;
+        chState.waiting = null;
+        if (go) go();
+      }
+      function chShutTips() {
+        chTipQueue.length = 0;
+        chState.waiting = null;
+        chEl.tip.hidden = true;
       }
       // ---- Who is being spoken to: four badges, with the same colour and picture everywhere ----
       const CH_FACE = '<circle cx="10" cy="10" r="7.6"/><path d="M6.4 11.6c.8 1.9 2.1 2.8 3.6 2.8s2.8-.9 3.6-2.8"/><path d="M7.4 7.6v.9M12.6 7.6v.9"/>';
@@ -13826,16 +13857,15 @@
         formal: { icon: CH_TIE, box: '0 0 20 20' },
         singular: { icon: CH_ONE, box: '0 0 20 20' },
         plural: { icon: CH_MANY, box: '0 0 24 20' },
+        auxiliary: { icon: '<path d="M8.300 11.700l3.400-3.400"/><path d="M9 6l2-2a3.500 3.500 0 0 1 5 5l-2 2M11 14l-2 2a3.500 3.500 0 0 1-5-5l2-2"/>', box: '0 0 20 20' }, // a link: it holds on to another verb
+        finished: { icon: '<circle cx="10" cy="10" r="7.400"/><path d="M6.600 10.300l2.400 2.400 4.500-5"/>', box: '0 0 20 20' },
       };
       const chMark = (k) => `<button type="button" class="ch-mark is-${k}" data-mark="${k}" aria-describedby="ch-mark-tip"><svg viewBox="${CH_MARKS[k].box}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CH_MARKS[k].icon}</svg><span>${escapeHtml(chs('mark_' + k))}</span></button>`;
-      const CH_TAG_TEXT = { 'several things': 'severalThings', 'thing without a name': 'noName' };
-      function chShowMarks(tags, also) {
-        const marks = tags.filter((t) => CH_MARKS[t]), rest = tags.filter((t) => !CH_MARKS[t]).map((t) => (CH_TAG_TEXT[t] ? chs(CH_TAG_TEXT[t]) : t));
-        if (also && also.length) rest.unshift(chs('orElse', also));
+      // Badges are all there is beside a question: no loose words.
+      function chShowMarks(tags) {
+        const marks = chOnce(tags.filter((t) => CH_MARKS[t]));
         chEl.marks.innerHTML = marks.map(chMark).join('');
         chEl.marks.hidden = !marks.length;
-        chEl.sub.textContent = rest.join(' \u00b7 ');
-        chEl.sub.hidden = !rest.length;
         chHideMarkTip();
       }
       // A long question with many notes on a narrow phone: the badges drop their words and keep their
@@ -13855,6 +13885,9 @@
         if (!b || same) return chHideMarkTip();
         chEl.markTip.dataset.mark = b.dataset.mark;
         chEl.markTip.textContent = chs('why_' + b.dataset.mark);
+        // above the badges, over the question: the answer and the words stay in sight
+        const ask = chEl.marks.parentNode.parentNode;
+        chEl.markTip.style.bottom = `${Math.max(0, ask.getBoundingClientRect().bottom - b.getBoundingClientRect().top + 6)}px`;
         chEl.markTip.hidden = false;
       });
       function chAsk() {
@@ -13866,7 +13899,7 @@
         chEl.feedback.className = 'ch-feedback';
         chEl.dir.textContent = q.label || (q.dir === 'en2es' ? 'Translate to Spanish' : 'Translate to English');
         chEl.prompt.textContent = CH.cap(q.prompt);
-        chShowMarks(q.tags || [], q.also);
+        chShowMarks(q.tags || []);
         const cls = q.cls && q.cls !== 'regular' ? q.cls : '';
         chEl.badge.hidden = !cls;
         chEl.badge.textContent = cls ? '\u26A0\uFE0E ' + chs('cls_' + cls) : '';
@@ -13971,7 +14004,6 @@
         t.classList.toggle('has-more', t.scrollTop + t.clientHeight < t.scrollHeight - 4);
       }
       function chFeedbackFor(res) {
-        const note = chNoteText(res);
         if (res.correct) {
           chEl.feedback.textContent = CH_PRAISE[Math.floor(Math.random() * CH_PRAISE.length)];
           chEl.feedback.className = 'ch-feedback is-good';
@@ -13985,24 +14017,20 @@
           chEl.feedback.className = 'ch-feedback is-bad';
           chEl.built.classList.add('is-wrong');
         }
-        if (note) {
-          const more = document.createElement('small');
-          more.className = 'ch-learn';
-          more.textContent = note;
-          chEl.feedback.append(' ', more);
-        }
       }
-      const chNoteText = (res) => (res.q && res.q.note && !res.late ? chs(res.q.note.key, ...res.q.note.args) : '');
-      // How long an answer stays on screen: longer when there is something to read. A tap moves on sooner.
-      const chHoldMs = (res) => {
-        const base = res.correct ? CH.FEEDBACK_MS.correct : res.late ? 1500 : CH.FEEDBACK_MS.wrong;
-        const n = chNoteText(res).length;
-        return n && base > 100 ? Math.max(base, (res.correct ? 1300 : 2200) + n * 28) : base;
-      };
+      // What there is to learn from this answer. Against the clock nothing is explained.
+      const chNoteText = (res) => (res.q && res.q.note && !res.late && !chTimed() ? chs(res.q.note.key, ...res.q.note.args) : '');
+      const chHoldMs = (res) => (res.correct ? CH.FEEDBACK_MS.correct : res.late ? 1500 : CH.FEEDBACK_MS.wrong);
+      // The explanation comes in a window, once the answer has been seen and cheered. The next question waits for it.
+      function chShowNote(res) {
+        const card = { note: chNoteText(res), good: res.correct, title: res.correct ? chEl.feedback.textContent : chs('wrongAnswer'), answer: res.correct ? '' : `${chs('correctAnswer')}: ${CH.cap(res.correctText)}` };
+        if (chEl.tip.hidden) chShowTip(card);
+        else chTipQueue.push(card);
+      }
       function chMoveOn() {
         const s = chState.session;
         clearTimeout(chState.timer);
-        chState.next = null;
+        chState.waiting = null;
         if (s.status === 'playing') chAsk();
         else chFinish();
       }
@@ -14030,8 +14058,14 @@
         const token = chState.token;
         clearTimeout(chState.timer);
         const go = () => token === chState.token && chState.session === s && chMoveOn(); // not if the session was left or restarted
-        chState.timer = setTimeout(go, chHoldMs(res));
-        chState.next = chNoteText(res) ? { go, from: performance.now() + 450 } : null; // the tap that answered can't also skip the note
+        const read = chNoteText(res) && CH.FEEDBACK_MS.correct > 100; // (tests that play whole lessons turn the waiting off)
+        const wait = () => {
+          if (token !== chState.token || chState.session !== s) return;
+          if (read) chShowNote(res);
+          if (chEl.tip.hidden) go();
+          else chState.waiting = go; // the next question comes when the window is closed
+        };
+        chState.timer = setTimeout(wait, read ? (res.milestone ? 1500 : 550) : chHoldMs(res));
       }
       function chPickTile(id) {
         if (chState.locked) return;
@@ -14146,8 +14180,7 @@
         lost: [['\u00a1\u00c1nimo!', 'Chin up!'], ['\u00a1No pasa nada!', 'No worries!'], ['\u00a1Seguimos!', 'We carry on!']],
       };
       function chFinish(skipped) {
-        chTipQueue.length = 0;
-        chEl.tip.hidden = true;
+        chShutTips();
         const s = chState.session;
         const meta = chState.meta;
         chState.locked = true;
@@ -14215,8 +14248,7 @@
       // Existing interface strings (translated by the page-wide dictionary) used in generated text.
       const tr = (s) => (settings.lang === 'es' && typeof UI_ES !== 'undefined' && UI_ES[s]) || (settings.lang === 'es' && typeof uiTranslate === 'function' && uiTranslate(s)) || s;
       function chExit() {
-        chTipQueue.length = 0;
-        chEl.tip.hidden = true;
+        chShutTips();
         clearTimeout(chState.timer);
         clearInterval(chState.tick);
         chState.token++;
@@ -14226,10 +14258,6 @@
         showScreen('setup');
         chOpenMap(chState.meta && (chState.meta.lesson || chState.meta.bossId));
       }
-      chEl.play.addEventListener('click', (e) => {
-        const n = chState.next;
-        if (n && performance.now() > n.from && !e.target.closest('.ch-mark, #ch-back, .ch-item, .ch-tip')) n.go();
-      });
       chEl.back.addEventListener('click', chExit);
       chEl.tiles.addEventListener('click', (e) => {
         const b = e.target.closest('button.ch-tile');
@@ -14300,7 +14328,7 @@
         if (b && !b.disabled) chUseItem(b.dataset.item);
       });
       chEl.tip.addEventListener('click', (e) => {
-        if (e.target.closest('[data-tip-close]') || e.target === chEl.tip) chCloseTip();
+        if (e.target.closest('[data-tip-close]') || (e.target === chEl.tip && !chEl.tip.classList.contains('is-note'))) chCloseTip(); // an explanation waits for its button
       });
       chEl.end.addEventListener('click', (e) => {
         const b = e.target.closest('button[data-act]');
@@ -14312,6 +14340,7 @@
           if (e.key === 'Escape') chCloseTip();
           return;
         }
+        if (e.key === 'Escape' && !chEl.markTip.hidden) return chHideMarkTip();
         if (/^[1-9]$/.test(e.key)) {
           const b = chEl.tiles.querySelector(`button[data-n="${e.key}"]`);
           if (b && !b.disabled) {
@@ -14385,7 +14414,7 @@
         const gloss = chMeaning(row);
         const qualMatch = /\(([^)]*)\)/.exec(gloss);
         let qual = qualMatch ? qualMatch[1] : '';
-        if (row[0] === 'haber') qual = 'done';
+        if (row[0] === 'haber') qual = 'auxiliary';
         if (row[0] === 'gustar') qual = 'gustar';
         // Every meaning is kept ("to make / to do"): one entry per meaning.
         let alts = gloss
@@ -14467,7 +14496,7 @@
       function chEnglish(track, row, index) {
         const parts = chEnParts(row), qual = parts.qual;
         const alts = parts.alts.filter((a) => !a.modal || track === 'presente');
-        const q = qual === 'temporal' ? 'temporary' : qual;
+        const q = qual === 'auxiliary' || CH_AUX[track] ? 'auxiliary' : ''; // other notes in the list are for the learner's own use, not for a question
         const entry = ({ pre, verb = (h) => h, to }, tags, pron, end = '') => {
           const said = alts.map((a) => [verb(a.head), a.rest].filter(Boolean).join(' '));
           const main = [...pre, (to ? 'to ' : '') + said[0]].join(' ');
@@ -14498,7 +14527,7 @@
         const gloss = chMeaning(row);
         const note = /\(([^)]*)\)/.exec(gloss);
         const alts = gloss.replace(/\(.*?\)/g, '').split(' / ').map((a) => a.trim().replace(/\s+/g, ' ')).filter(Boolean).map((a) => (/^to /.test(a) || a === 'can' ? a : `to ${a}`));
-        return { alts, tag: note ? (note[1] === 'temporal' ? 'temporary' : note[1]) : '' };
+        return { alts, tag: row[0] === 'haber' ? 'auxiliary' : '' };
       }
       // Two verbs that share an English meaning can never be each other's wrong answer.
       const chGlossCache = {};
@@ -14518,7 +14547,7 @@
               // ("sees", "seeing") and a pronoun.
               const [head, ...rest] = (pick === 'can' ? 'be able' : pick).replace(/^to /, '').split(' ');
               const form = [chEnForm(head, chPick(['3', 'ger', 'past'])), ...rest].join(' ');
-              return { whole: true, prompt: r[0], tags: [], correct: pick, variants: alts.concat(alts.map((x) => x.replace(/^to /, ''))).filter((x) => x !== pick), note: alts.length > 1 ? { key: 'noteAlso', args: [alts.filter((x) => x !== pick)] } : null, wrong: others.map((o) => chPick(chGloss(o).alts)), more: [form, chPick(['I', 'you', 'he', 'she', 'we', 'they'])] };
+              return { whole: true, prompt: r[0], tags: [tag].filter(Boolean), correct: pick, variants: alts.concat(alts.map((x) => x.replace(/^to /, ''))).filter((x) => x !== pick), note: alts.length > 1 ? { key: 'noteAlso', args: [alts.filter((x) => x !== pick)] } : null, wrong: others.map((o) => chPick(chGloss(o).alts)), more: [form, chPick(['I', 'you', 'he', 'she', 'we', 'they'])] };
             };
           return item;
         });
@@ -14629,7 +14658,7 @@
           forms.forEach(([text], i) => {
             const variants = chEnglish(track, row, i);
             // "I spoke" can be either past in Spanish, so a comparison says which one is meant.
-            if (track === 'preterito' && (rivals || []).includes('imperfecto')) variants.forEach((v) => v.tags.push('finished action'));
+            if (track === 'preterito' && (rivals || []).includes('imperfecto')) variants.forEach((v) => v.tags.push('finished'));
             const item = { id: `${track}:${row[0]}:${i}`, en: variants[0].main, enVariants: variants, inf: row[0], es: text, dir: track === 'participio' ? 'en2es' : undefined, label: '', kind: 'conj', groups: [track], cls: tense ? chFormClass(tense, row, i) : '' };
             const peers = () => CH.shuffle(peerForms).filter((e) => allowed.has(e.row));
             const others = () => peers().filter((e) => e.row !== row[0] && !chSameMeaning(e.src, row));

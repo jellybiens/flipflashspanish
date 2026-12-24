@@ -72,18 +72,18 @@ const shots = process.argv[2];
     await p.evaluate(() => { chState.session.streak = CH.MILESTONES[0] - 1; }); await put('right'); await got(); await tap('#ch-check'); await is(T('right, with a streak and confetti: still one'), say('success'), 700);
     // finishing it: the engine plays on, the last answer is given by hand
     const toLast = () => p.evaluate(() => { const s = chState.session; s.queue.slice(1).forEach((id) => { if (id !== s.q.id) s.done.add(id); }); s.queue.splice(0, s.queue.length, s.q.id); });
-    await next(); await toLast(); await put('right'); await got(); await tap('#ch-check'); await is(T('the last answer'), say('success'), 200); await p.waitForFunction(() => chEl.play.hidden); await is(T('lesson complete'), say('complete'), 500);
+    await next(); await toLast(); await put('right'); await got(); await tap('#ch-check'); await is(T('the last answer'), say('success'), 200); await p.waitForFunction(() => (chEl.tip.hidden || chCloseTip(), chEl.play.hidden)); await is(T('lesson complete'), say('complete'), 500);
     await tap('[data-act="exit"]'); await is(T('leaving the summary'), '', 1500);
     // out of hearts: the last wrong answer, and nothing more
-    await p.evaluate(() => { chStart(chOpenLesson('verbs:3')); chState.session.lives = 1; }); await put('wrong'); await got(); await tap('#ch-check'); await p.waitForFunction(() => chEl.play.hidden, null, { timeout: 6000 }); await is(T('the last heart, then game over: one'), say('warning'), 300);
+    await p.evaluate(() => { chStart(chOpenLesson('verbs:3')); chState.session.lives = 1; }); await put('wrong'); await got(); await tap('#ch-check'); await p.waitForFunction(() => (chEl.tip.hidden || chCloseTip(), chEl.play.hidden), null, { timeout: 6000 }); await is(T('the last heart, then game over: one'), say('warning'), 300);
     // Immediate Feedback
     await p.evaluate(() => { chStart(chOpenLesson('verbs:3')); chState.session.answerMode = 'immediate'; }); await got();
     await pick((await ids('wrong'))[0]); await is(T('immediate: a wrong word'), say('warning'), 500);
     { const r = await ids('right'); for (const id of r) { await pick(id); await p.waitForTimeout(280); } await is(T('immediate: then the right words, no heart lost'), say(r.map(() => 'select').join(' '))); }
     // out of time
-    await p.evaluate(() => { chStart(chOpenLesson('ta-pret')); chState.deadline = Date.now() - 1; }); await p.waitForFunction(() => chEl.play.hidden, null, { timeout: 6000 }); await is(T('out of time'), say('warning'), 300);
+    await p.evaluate(() => { chStart(chOpenLesson('ta-pret')); chState.deadline = Date.now() - 1; }); await p.waitForFunction(() => (chEl.tip.hidden || chCloseTip(), chEl.play.hidden), null, { timeout: 6000 }); await is(T('out of time'), say('warning'), 300);
     // a key and a world boss: everything before them is done
-    const play = async (finish) => { await toLast(); await got(); for (const id of await ids('right')) { await pick(id); await p.waitForTimeout(280); } if (finish) await tap('#ch-check'); await p.waitForFunction(() => chEl.play.hidden, null, { timeout: 6000 }); return got(400); };
+    const play = async (finish) => { await toLast(); await got(); for (const id of await ids('right')) { await pick(id); await p.waitForTimeout(280); } if (finish) await tap('#ch-check'); await p.waitForFunction(() => (chEl.tip.hidden || chCloseTip(), chEl.play.hidden), null, { timeout: 6000 }); return got(400); };
     const keyLesson = await p.evaluate(() => { const has = () => Object.keys(CH_PROG.keys).filter(chKeyEarned).length, before = has(); for (const id of chCurriculum().order) { if (chLesson(id).kind === 'vocab') { chOpenLesson(id); chLessonSession(chLesson(id)); continue; } const old = chData.lessons[id]; chData.lessons[id] = { done: true, count: 1 }; if (has() > before) { if (old) chData.lessons[id] = old; else delete chData.lessons[id]; return id; } } return null; });
     await p.evaluate((id) => chStart(chOpenLesson(id)), keyLesson);
     { const x = await play(true), keys = await p.evaluate(() => chState.meta.result.keys); ok(T(`a lesson that earns a key (${keys})`), keys.length === 1 && (h ? /^(select )+success celebrate$/.test(x) : x === ''), [keyLesson, keys, x]); }

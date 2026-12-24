@@ -59,7 +59,7 @@ const WANT = {
   ok(`all ${all.n} forms: a regular verb never gets a label`, !all.bad.length, all.bad);
   // badges: one spacing, no red
   const css = await p.evaluate(() => {
-    const gaps = [], show = (tags, w) => { chShowMarks(tags); chEl.badge.hidden = !w; chEl.badge.textContent = w; chFitNotes(); const e = [...chEl.marks.children, chEl.sub, chEl.badge].filter((x) => !x.hidden).map((x) => x.getBoundingClientRect()); for (let i = 1; i < e.length; i++) if (Math.abs(e[i].top + e[i].height / 2 - e[i - 1].top - e[i - 1].height / 2) < 3) gaps.push(Math.round((e[i].left - e[i - 1].right) * 10) / 10); else gaps.push('row ' + Math.round((e[i].top - e[i - 1].bottom) * 10) / 10); return e.map((r) => Math.round(r.height)); };
+    const gaps = [], show = (tags, w) => { chShowMarks(tags); chEl.badge.hidden = !w; chEl.badge.textContent = w; chFitNotes(); const e = [...chEl.marks.children, chEl.badge].filter((x) => !x.hidden).map((x) => x.getBoundingClientRect()); for (let i = 1; i < e.length; i++) if (Math.abs(e[i].top + e[i].height / 2 - e[i - 1].top - e[i - 1].height / 2) < 3) gaps.push(Math.round((e[i].left - e[i - 1].right) * 10) / 10); else gaps.push('row ' + Math.round((e[i].top - e[i - 1].bottom) * 10) / 10); return e.map((r) => Math.round(r.height)); };
     const h = [], W = '\u26A0\uFE0E Irregular verb';
     for (const f of ['formal', 'informal']) for (const k of ['singular', 'plural']) for (const w of ['', W]) h.push(show([f, k], w));
     h.push(show(['temporary'], W));

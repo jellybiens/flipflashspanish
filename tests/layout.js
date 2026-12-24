@@ -46,18 +46,16 @@ for(const lang of ['en','es'])for(const [w,h] of [[320,568],[390,800],[740,360],
  const r=await p.evaluate(lang=>{settings.lang=lang;Object.assign(chData.tips,{tipAnswer:true,tipImmediate:true});chSetDev(true);const top=()=>Math.round(chEl.built.getBoundingClientRect().top*2)/2;
   // every mix of notes on one- and two-line questions
   chStart(chOpenLesson('verbs:1'));const show=(prompt,tags,badge)=>{chEl.prompt.textContent=prompt;chEl.prompt.classList.toggle('is-long',prompt.length>22);chShowMarks(tags);chEl.badge.textContent=badge;chEl.badge.hidden=!badge;chFitNotes();const n=document.getElementById('ch-notes').getBoundingClientRect(),q=chEl.prompt.getBoundingClientRect(),a=chEl.built.getBoundingClientRect();
-    const inside=[...chEl.marks.children,chEl.sub,chEl.badge].filter(e=>!e.hidden).every(e=>{const r=e.getBoundingClientRect();return r.top>=q.bottom-1&&r.bottom<=n.bottom+1&&r.right<=innerWidth&&r.left>=0&&e.scrollWidth<=e.clientWidth+4});return{y:top(),inside:inside&&n.bottom<=a.top+1,marks:chEl.marks.children.length}};
-  const warn='\u26A0\uFE0E '+chs('cls_irregular'),P=['informal','plural'],F=['formal','singular'],mix=[];for(const q of ['She goes','Ana wants you to return / come back'])for(const tags of [[],P,F,['temporary'],[...P,'temporary']])for(const w of ['',warn]){const r=show(q,tags,w);r.over=q.length>22&&tags.length===3&&!!w;mix.push(r)}
-  const huge=show('Ana wants you to return / come back',[...P,'finished action','a much longer note than any the game has today, long enough to wrap over lines'],warn);chExit();
+    const inside=[...chEl.marks.children,chEl.badge].filter(e=>!e.hidden).every(e=>{const r=e.getBoundingClientRect();return r.top>=q.bottom-1&&r.bottom<=n.bottom+1&&r.right<=innerWidth&&r.left>=0&&e.scrollWidth<=e.clientWidth+4});return{y:top(),inside:inside&&n.bottom<=a.top+1,marks:chEl.marks.children.length}};
+  const warn='\u26A0\uFE0E '+chs('cls_irregular'),P=['informal','plural'],F=['formal','singular'],mix=[];for(const q of ['She goes','Ana wants you to return / come back'])for(const tags of [[],P,F,['auxiliary'],[...P,'auxiliary'],['finished']])for(const w of ['',warn]){const r=show(q,tags,w);r.over=q.length>22&&tags.length===3&&!!w;mix.push(r)}
+  const huge=show('Ana wants you to return / come back',[...P,'auxiliary','finished'],warn);chExit();
   // real questions from every lesson
   const ys={},r0=mix[0].y;const ids=chCurriculum().order.filter(i=>chLesson(i).kind!=='throwback');for(let k=0;k<260;k++){chStart(chOpenLesson(ids[(k*7)%ids.length]));const y=top();
-    // a two-line question whose notes also need two rows is the one case allowed to push the answer down
-    const wraps=!chEl.sub.hidden&&chEl.sub.offsetHeight>1.5*parseFloat(getComputedStyle(chEl.sub).lineHeight),two=wraps||(!chEl.sub.hidden&&!chEl.badge.hidden&&chEl.badge.offsetTop>=chEl.sub.offsetTop+chEl.sub.offsetHeight),long=chEl.prompt.offsetHeight>1.5*parseFloat(getComputedStyle(chEl.prompt).lineHeight);
-    const key=two&&long&&y>=r0?'long':y;ys[key]=(ys[key]||0)+1;chExit()}
+    const key=y;ys[key]=(ys[key]||0)+1;chExit()}
   return{mix,huge,ys}},lang);
  const base=r.mix[0].y;ok(`${lang} ${w}x${h}: same start for every mix of notes`,r.mix.every(m=>m.inside&&(m.y===base||m.over&&m.y>base)),r.mix);
- ok(`${lang} ${w}x${h}: an unusually long note is shown in full`,r.huge.inside&&r.huge.y>=base,r.huge);
- const same=(r.ys[base]||0)+(r.ys.long||0);ok(`${lang} ${w}x${h}: same start for real questions`,same===260&&(r.ys.long||0)<=8,r.ys);await p.close()}
+ ok(`${lang} ${w}x${h}: an unusual number of badges is shown in full`,r.huge.inside&&r.huge.y>=base,r.huge);
+ const same=(r.ys[base]||0)+(r.ys.long||0);ok(`${lang} ${w}x${h}: same start for real questions`,same===260,r.ys);await p.close()}
 // The summary: title and button in view, nothing cramped or cut off, one way on.
 for(const lang of ['en','es'])for(const [w,h] of [[320,568],[360,650],[390,800],[740,360],[1280,800]]){const p=await b.newPage({viewport:{width:w,height:h},hasTouch:true});p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);
  const end=(kind,extra)=>p.evaluate(([lang,kind,extra])=>{settings.lang=lang;Object.keys(CH_S).filter(k=>/^tip/.test(k)).forEach(k=>chData.tips[k]=true);chSetDev(false);scrollTo(0,0);

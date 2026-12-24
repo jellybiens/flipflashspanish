@@ -17,7 +17,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
     for (const t of CH_PROG.order.filter((t) => t !== 'inf')) for (const row of chVerbRows()) for (const it of chSelItems(t, [row], [row], [])) for (let k = 0; k < 4; k++) {
       it.dir = 'en2es';
       const q = CH.nextQuestion(CH.createSession([it], [], {})); n++;
-      const marks = q.tags.filter((x) => CH_MARKS[x]).join(' '), subj = q.accepted[0].find((w) => CH_SUBJECTS.includes(w));
+      const marks = q.tags.filter((x) => /formal|singular|plural/.test(x)).join(' '), subj = q.accepted[0].find((w) => CH_SUBJECTS.includes(w));
       const want = t === 'imperativo_aff' ? imp[+it.id.split(':')[2] % 5] : who[subj] || '';
       if (marks !== want) bad.push([it.id, q.prompt, q.tags, subj]);
       if (/\ball\b|\((in)?formal|\(singular|\(plural/i.test(q.prompt) || q.tags.some((x) => / · /.test(x))) bad.push(['wording', q.prompt, q.tags]);
@@ -67,7 +67,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
   await p.locator('.ch-mark.is-formal').tap(); ok('a tap explains the badge', /^Formal: .*polite/.test(await tip()) && (await at()) === y0, await tip());
   await p.locator('.ch-mark.is-plural').tap(); ok('the next badge replaces it', /^Plural/.test(await tip()), await tip());
   await p.locator('.ch-mark.is-plural').tap(); ok('a second tap closes it', (await tip()) === '');
-  await p.locator('.ch-mark.is-plural').tap(); await p.locator('#ch-prompt').tap(); ok('so does a tap elsewhere', (await tip()) === '');
+  await p.locator('.ch-mark.is-plural').tap(); await p.locator('#ch-built').tap(); ok('so does a tap elsewhere', (await tip()) === '');
   ok('the irregular warning stands beside them', await p.evaluate(() => !chEl.badge.hidden && getComputedStyle(chEl.badge).backgroundColor === 'rgb(255, 210, 63)'));
   await p.locator('.ch-mark.is-plural').tap(); await p.evaluate(() => { clearTimeout(chState.timer); chAsk(); }); ok('a new question starts without it', (await tip()) === '');
   console.log('errors', errs, 'FAILS', fails);

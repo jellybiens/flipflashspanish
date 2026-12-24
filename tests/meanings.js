@@ -25,7 +25,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
     const flag = (k, q, x) => (bad[k] = bad[k] || []).push(`${q.prompt}: ${q.tiles.map((t) => (t.correct ? '*' : '') + t.text).join(' | ')} <${x || ''}>`);
     const look = (q, item) => {
       n++;
-      const words = [...q.tiles.map((t) => t.text), ...q.accepted.flat(), q.correctText, q.prompt, ...q.also];
+      const words = [...q.tiles.map((t) => t.text), ...q.accepted.flat(), q.correctText, q.prompt];
       const odd = words.find((w) => /[()\/]/.test(w)); if (odd) flag('bracket or slash', q, odd);
       const label = q.tiles.find((t) => /^(m|f|m\.|f\.|sing\.|pl\.?|plural|singular|informal)$/i.test(t.text) && item.en !== 'formal'); if (label) flag('label as a tile', q, label.text);
       const T = q.tiles.map((t) => t.text);
@@ -49,8 +49,9 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
   }
   const acc = async (n, f, yes, no) => { const r = await p.evaluate(([f, yes, no]) => { const q = eval(f); return { miss: yes.filter((t) => !takes(q, t)), extra: no.filter((t) => takes(q, t)), a: q.accepted }; }, [f, yes, no || []]); ok(n, !r.miss.length && !r.extra.length, r); };
   await acc('"our" on its own: any form, nothing else', "askWord('grammar','nuestro','en2es')", ['nuestro', 'nuestra', 'nuestros', 'nuestras'], ['vuestro', 'mi']);
-  await acc('"the" for several things: only the plural forms', "askWord('grammar','los','en2es','the')", ['los', 'las'], ['el', 'la', 'unos']);
-  await acc('"this": este or esta, not estos', "askWord('grammar','este','en2es')", ['este', 'esta'], ['estos', 'ese', 'esto']);
+  await acc('"the" on its own: any of the four', "askWord('grammar','los','en2es','the')", ['los', 'las', 'el', 'la'], ['unos', 'un']);
+  await acc('"my": mi or mis', "askWord('grammar','mi','en2es')", ['mi', 'mis'], ['tu', 'su']);
+  await acc('"this": este or esta, not estos', "askWord('grammar','este','en2es')", ['este', 'esta', 'esto'], ['estos', 'ese']);
   await acc('"those": esos or esas', "askWord('grammar','esas','en2es')", ['esos', 'esas'], ['ese', 'estos']);
   await acc('"they": ellos or ellas', "askWord('grammar','ellas','en2es')", ['ellos', 'ellas'], ['ustedes', 'ella']);
   await acc('object "them": los or las, not lo', "askWord('grammar','los','en2es','them')", ['los', 'las'], ['lo', 'el']);
@@ -70,27 +71,12 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
   await acc('tall on its own: alto or alta', "askWord('adjectives','alto','en2es')", ['alto', 'alta'], ['bajo']);
   await acc('a teacher may be a man or a woman', "askWord('nouns','la profesora','en2es')", ['el profesor', 'la profesora'], ['el profesora']);
 
-  // the other meanings are shown beside the question
-  const beside = await p.evaluate(() => { const show = (it, all) => { chStart({ makeSession: () => ({ items: [it], pool: all, fallback: [] }), title: '', deck: 'grammar', returnTo: 'map' }); return [chEl.prompt.textContent, chEl.sub.textContent]; }; const all = wordItems('grammar'); const g = show(Object.assign({}, all.find((i) => i.es === 'de'), { dir: 'en2es' }), all); const row = chVerbRows().find((r) => r[0] === 'hacer'), v = show(Object.assign(chSelItems('presente', [row], chVerbRows(), [])[0], { dir: 'en2es' }), []); return [g, v]; });
-  ok('other meanings stand beside the question, not in it', beside[0].join() === 'Of,or: from' && beside[1].join() === 'I make,or: do', beside);
-
-  // what to remember, after the answer, in both answer modes
-  for (const mode of ['build', 'immediate']) for (const [es, dir, want] of [['nuestro', 'en2es', /nuestra.*feminine/], ['nuestra', 'es2en', /nuestro.*masculine/], ['ellos', 'en2es', /ellas.*women/], ['de', 'es2en', /Also right: (of|from)/], ['muy', 'en2es', null]]) {
-    const r = await p.evaluate(async ([mode, es, dir]) => {
-      const all = wordItems('grammar'), it = Object.assign({}, all.find((i) => i.es === es), { dir }), more = Object.assign({}, all.find((i) => i.es === 'y'), { dir });
-      chStart({ makeSession: () => ({ items: [it, more], pool: all, fallback: [] }), title: '', deck: 'grammar', returnTo: 'map', answerMode: mode });
-      const s = chState.session; if (s.q.id !== it.id) { s.queue = [it.id, more.id]; s.lastId = null; chAsk(); }
-      const q = s.q; q.accepted[0].forEach((w) => chPickTile(q.tiles.find((t) => t.text === w && !q.built.includes(t.id)).id)); if (!q.answered) chCheck();
-      const text = chEl.feedback.textContent, good = chEl.feedback.classList.contains('is-good');
-      await new Promise((f) => setTimeout(f, 950)); const still = s.q === q; chEl.prompt.click(); return { text, good, still, next: s.q !== q, dialogs: !chEl.tip.hidden };
-    }, [mode, es, dir]);
-    ok(`${mode}: after "${es}"${want ? ' a note, and a tap moves on' : ' no note, no wait'}`, r.good && !r.dialogs && (want ? want.test(r.text) && r.still && r.next : !/Remember|Also/.test(r.text) && !r.still), r);
-  }
-  const wrong = await p.evaluate(() => { const all = wordItems('grammar'), it = Object.assign({}, all.find((i) => i.es === 'este'), { dir: 'en2es' }); chStart({ makeSession: () => ({ items: [it], pool: all, fallback: [] }), title: '', deck: 'grammar', returnTo: 'map' }); chPickTile(chState.session.q.tiles.find((t) => !t.correct).id); chCheck(); return chEl.feedback.textContent; });
-  ok('a mistake explains it too', /Answer: Este/.test(wrong) && /esta/.test(wrong), wrong);
+  // nothing stands beside a question but badges
+  const beside = await p.evaluate(() => { const out = []; for (const deck of ['nouns', 'adjectives', 'grammar']) for (const it of wordItems(deck)) if (it.tags.some((t) => !CH_MARKS[t])) out.push(it.id); for (const it of chInfItems(chVerbRows(), chVerbRows())) for (const d of ['en2es', 'es2en']) if (it.build(d).tags.some((t) => !CH_MARKS[t])) out.push(it.id); for (const t of CH_PROG.order.slice(1)) for (const it of chSelItems(t, chVerbRows(), chVerbRows(), [])) if (it.enVariants.some((v) => v.tags.some((x) => !CH_MARKS[x]))) out.push(it.id); return out; });
+  ok('only badges beside a question, no loose words', !beside.length && !(await p.$('#ch-sub')), beside.slice(0, 5));
+  ok('standalone "the": never two articles in the bank', await p.evaluate(() => { for (const es of CH_KIN[0]) for (let k = 0; k < 60; k++) for (const pool of [wordItems('grammar'), wordItems('grammar').filter((i) => i.groups[0] === 'articles').slice(0, 5)]) { const it = wordItems('grammar').find((i) => i.es === es && i.groups[0] === 'articles'), q = CH.nextQuestion(CH.createSession([Object.assign({}, it, { dir: 'en2es' })], pool, {})); if (q.tiles.filter((t) => CH_KIN[0].includes(t.text)).length !== 1) return false; } return true; }));
   // the word lists, and so Flashcards and saved progress, are untouched
   ok('Flashcards keep the original wording', await p.evaluate(() => { const g = (k) => grammarCategories.find((c) => c.key === k).words.map((w) => w[0]); return g('possessives').includes('our (f.)') && g('prepositions').includes('of / from') && chCategories('grammar').find((c) => c.key === 'possessives').items.some((i) => i.id === 'grammar:our (f.)|nuestra') && DEFAULT_VERBS.find((v) => v[0] === 'poder')[1] === 'to be able'; }));
-  if (process.argv[2]) { await p.evaluate(() => { const all = wordItems('grammar'), it = Object.assign({}, all.find((i) => i.es === 'nuestro'), { dir: 'en2es' }); chStart({ makeSession: () => ({ items: [it], pool: all, fallback: [] }), title: '', deck: 'grammar', returnTo: 'map' }); CH.FEEDBACK_MS.correct = 9000; const q = chState.session.q; chPickTile(q.tiles.find((t) => t.correct).id); chCheck(); }); await p.waitForTimeout(400); await p.screenshot({ path: process.argv[2] + '/note.png' }); }
   console.log('errors', errs, 'FAILS', fails);
   await b.close();
   process.exitCode = fails || errs.length ? 1 : 0;

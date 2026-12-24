@@ -98,7 +98,7 @@ const shots = process.argv[2];
   }
   // a wrong answer shows the English solution
   const w = await p.evaluate(() => { const row = chVerbRows().find((r) => r[0] === 'hacer'), it = Object.assign({}, chSelItems('presente', [row], chVerbRows().slice(0, 20), [])[3], { dir: 'es2en' }); chStart({ makeSession: () => ({ items: [it], pool: [], fallback: [] }), title: '', deck: 'verbs', returnTo: 'map' }); const q = chState.session.q; chPickTile(q.tiles.find((t) => !t.correct).id); chCheck(); return [q.prompt, chEl.feedback.textContent]; });
-  ok('a mistake shows the English answer', /Answer: We (make|do)\b/.test(w[1]) && /Also right: we (make|do)/.test(w[1]), w);
+  ok('a mistake shows the English answer', /Answer: We (make|do)\b/.test(w[1]), w);
   await p.evaluate(() => document.querySelectorAll('.ch-celebrate').forEach((e) => e.remove()));
   if (shots) for (const [i, [t, v, k]] of [['presente', 'ser', 3], ['progresivo', 'buscar', 5], ['subjuntivo', 'venir', 4], ['imperativo_aff', 'decir', 0]].entries()) { await p.evaluate(([t, v, k]) => { const row = chVerbRows().find((r) => r[0] === v), it = Object.assign({}, chSelItems(t, [row], chVerbRows().slice(0, 40), [])[k], { dir: 'es2en' }); chStart({ makeSession: () => ({ items: [it], pool: [], fallback: [] }), title: '', deck: 'verbs', returnTo: 'map' }); }, [t, v, k]); await p.waitForTimeout(100); await p.screenshot({ path: `${shots}/dir_${i}.png` }); }
   console.log('errors', errs, 'FAILS', fails);
