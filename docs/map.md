@@ -39,7 +39,7 @@ Three ways of drawing the scenery were built and measured in the same set-up:
   sharper is ready; size 1 is exactly the overview and is prepared in advance; closer sizes are painted for what is in
   view. Sizes that are only passed through while zooming are skipped.
 - **Memory**: about 45 to 65 MB on phones, just under 100 MB on a large desktop window; old tiles are dropped.
-- **Elements**: places, bosses, gates, signs and gateways stay real, focusable elements on top, about 150 for a new
+- **Elements**: places, bosses, gates, names of areas and gateways stay real, focusable elements on top, about 150 for a new
   player instead of 1,770. Regions out of view are left out of the drawing. The mist is a few pictures that drift by
   themselves.
 - **One source**: the scenery is still described by the same shapes in `index.html`, in the same coordinates.
@@ -93,3 +93,22 @@ Measured side by side with the version before (3x screen, processor four times s
 So there is no measurable difference. In the app the map is prepared while the main menu is open.
 
 To look at all lands: `node tests/lands.js some-folder`.
+
+## The view belongs to the player
+
+- The first time the map opens after starting the app it shows where to go on. After that it stays exactly where it was
+  left (`chOpenMap`, `chWorld.placed`), also when a lesson, boss or chest has opened something new. The next place is
+  still marked.
+- Tapping a place never changes the zoom. The map moves only as far as it must so that the panel doesn't cover the
+  place, and goes back when the panel is closed or the lesson starts (`chPlacePanel`, `chLeaveMap`).
+- Only the player moves the view: dragging, pinching, the buttons, "Go there" and the list of worlds.
+
+## Names, chests and doors
+
+- Names of areas are lettering on open ground (`.ch-area`), without a sign. They fade out at zoom 0.34, where the names
+  of the worlds fade in.
+- An opened chest is grey, open, ticked and labelled "Opened". It is read from `chData.chests`, so it stays that way.
+- The first world has no key doors. Both its roads teach everything the Foundation Key asks for, so a door where they
+  meet could never be shut in front of anyone. The key is still earned, and the later worlds keep their doors.
+
+Checked by `tests/camera.js`.
