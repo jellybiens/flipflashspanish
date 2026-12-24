@@ -14,7 +14,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
     chSetDev(true);
     window.wordItems = (deck) => CH.itemsFrom(CH_DECKS[deck].kind, CH_DECKS[deck].cats(), CH_DECKS[deck].field);
     // one question about a word: askWord('grammar', 'nuestra', 'en2es')
-    window.askWord = (deck, es, dir, en) => { const all = wordItems(deck), it = all.find((i) => (i.es === es || (i.esAlts || []).includes(es)) && (!en || i.en === en)); return CH.nextQuestion(CH.createSession([Object.assign({}, it, { dir })], all, {})); };
+    window.askWord = (deck, es, dir, en) => { const all = wordItems(deck), it = all.find((i) => (i.es === es || (i.esAlts || []).includes(es)) && (!en || i.en === en)); return CH.nextQuestion(CH.createSession([Object.assign({}, it, { way: 'the', dir })], all, {})); };
     window.askInf = (inf, dir) => { const row = chVerbRows().find((r) => r[0] === inf), it = chInfItems([row], chVerbRows())[0]; it.dir = dir; return CH.nextQuestion(CH.createSession([it], [], {})); };
     window.askForm = (tense, inf, i, dir) => { const row = chVerbRows().find((r) => r[0] === inf), it = chSelItems(tense, [row], chVerbRows().slice(0, 40), [])[i]; it.dir = dir; return CH.nextQuestion(CH.createSession([it], [], {})); };
     window.takes = (q, text) => CH.isComplete(q, CH.words(text)) || CH.isComplete(q, [text]);

@@ -12941,7 +12941,7 @@
           .replace(/[\u00bf?\u00a1!.,]/g, '')
           .replace(/\s+/g, ' ')
           .trim()
-          .replace(/^(the|a|an|to|el|la|los|las|un|una|unos|unas)\s+/, '');
+          .replace(/^(the|a|an|some|to|el|la|los|las|un|una|unos|unas)\s+/, '');
       CH.article = (s) => {
         const m = /^(el|un)\s|^(la|una)\s|^(los|unos)\s|^(las|unas)\s/i.exec(s);
         return m ? (m[1] ? 'm' : m[2] ? 'f' : m[3] ? 'mp' : 'fp') : '';
@@ -13015,6 +13015,7 @@
         'wife|la esposa': { also: ['la mujer'] },
         'people|las personas': { en: 'people' },
         // food
+        'orange|la naranja': { the: true }, // the fruit; the colour has no article in English
         'banana|la banana': { also: ['el plátano', 'el banano'] },
         'cake|el pastel': { also: ['la torta', 'la tarta', 'el bizcocho'] },
         'candy|el caramelo': { en: 'candy / sweet', also: ['el dulce'] },
@@ -13143,7 +13144,7 @@
         let forms = fix.es || chBothArticles(es);
         let silent = []; // right as well, but not worth a word: "el lunes" for "Monday"
         if (kind === 'noun' && !fix.asIs && /^(el|la|los|las) /.test(forms[0])) {
-          if (CH_BARE.test(p.en) || fix.bare) (silent = forms), (forms = chOnce(forms.map((x) => x.replace(/^(el|la|los|las) /, ''))));
+          if ((CH_BARE.test(p.en) && !fix.the) || fix.bare) (silent = forms), (forms = chOnce(forms.map((x) => x.replace(/^(el|la|los|las) /, ''))));
           else p.alts = p.alts.map((x) => `the ${x}`);
           p.en = p.alts[0];
         }
@@ -13151,6 +13152,45 @@
       }
       // "el/la bebé" is two answers: "el bebé" and "la bebé".
       const chBothArticles = (es) => (/^el\/la /.test(es) ? ['el', 'la'].map((a) => es.replace('el/la', a)) : [es]);
+      // ---- A noun with another article ----
+      // Besides "el perro, the dog" a noun may be asked as "un perro, a dog", "unos zapatos, some shoes" or, where it
+      // can't be counted, as "agua, (some) water". The article is part of the question: "the" is only right for el, la,
+      // los, las; "a" and "an" for un, una; "some" for unos, unas and for what can't be counted.
+      const CH_UNCOUNTED = ['el queso', 'la comida', 'la fruta', 'la carne', 'el pan', 'el jugo', 'la leche', 'la comida tradicional', 'la arena', 'la nieve', 'el agua', 'el hielo', 'el humo', 'el heno', 'la ropa', 'el papel', 'el dinero', 'la música', 'la medicina', 'el equipaje'];
+      // There is only one of it, or it is not a thing one has "a" of.
+      const CH_ONLY_THE = ['la gente', 'la mayoría', 'el cuerpo', 'el pecho', 'la barbilla', 'los pies', 'la frente', 'las manos', 'las piernas', 'el cuello', 'la piel', 'la lengua', 'los dedos de los pies', 'la muñeca', 'la espalda', 'los vasos sanguíneos', 'la escalera', 'el pantalón', 'las fresas con crema', 'el aire', 'el cielo', 'el sol', 'la lluvia', 'el suelo', 'la tierra', 'el verano', 'el invierno', 'la primavera', 'el otoño', 'la Luna', 'el pasado', 'el amanecer', 'el atardecer', 'la verdad', 'el miedo', 'el dolor', 'el conocimiento', 'el internet', 'la educación', 'la gramática', 'el vocabulario', 'el Este', 'la India', 'el mundo', 'las montañas de los Andes', 'la policía', 'el habla', 'las fuerzas armadas', 'la escucha', 'la parte superior', 'el fondo'];
+      const CH_A_FOR = { el: 'un', la: 'una', los: 'unos', las: 'unas' };
+      const chAn = (w) => (/^(?:hour|honest|heir)/i.test(w) || (/^[aeiou]/i.test(w) && !/^(?:uni(?!n|m)|use|euro|one\b)/i.test(w)) ? 'an' : 'a');
+      // The ways to ask an item: 'the', and perhaps 'a' or 'some' (an uncounted noun).
+      function chWaysOf(p) {
+        if (p.kind !== 'noun' || !p.alts || !p.alts.every((x) => /^the /.test(x)) || !p.esAlts.every((x) => /^(el|la|los|las) /.test(x)) || CH_ONLY_THE.includes(p.es)) return [];
+        return ['the', chUncounted(p) ? 'some' : 'a'];
+      }
+      const chUncounted = (p) => CH_UNCOUNTED.includes(p.es) || p.alts[0] === 'the grass'; // "la hierba" is also a herb
+      const chWayCache = new WeakMap();
+      function chInWay(p, way) {
+        if (way === 'the' || !chWaysOf(p).includes(way)) return p;
+        const made = chWayCache.get(p);
+        if (made) return made;
+        const many = /^l[oa]s /.test(p.es) && p.es !== 'los grandes almacenes', bare = p.alts.map((x) => x.slice(4));
+        const put = (es) => es.replace(/^(el|la|los|las) /, (_, a) => (way === 'some' ? '' : CH_A_FOR[a] + ' '));
+        const out = Object.assign({}, p, { way, es: put(p.es), esAlts: p.esAlts.map(put), esAlso: (p.esAlso || []).map(put), alts: way === 'some' ? bare.flatMap((x) => [x, `some ${x}`]) : bare.map((x) => `${many ? 'some' : chAn(x)} ${x}`) });
+        out.en = out.alts[0];
+        out.both = way === 'some' || new Set(out.alts.map((x) => x.split(' ')[0])).size > 1 ? out.en : chTogether(out.alts);
+        chWayCache.set(p, out);
+        return out;
+      }
+      // "water" or "some water", in turn; each is right for the other.
+      function chSomeOf(p) {
+        const it = chInWay(p, 'some'), alts = Math.random() < 0.5 ? it.alts : it.alts.slice().reverse();
+        return Object.assign({}, it, { alts, en: alts[0], both: alts[0] });
+      }
+      // The article that would be wrong here, so that the choice between "the" and "a" is a real one.
+      function chOtherArticle(p, way, side) {
+        const def = /^(el|la|los|las) /.exec(p.es);
+        if (side === 'es') return way === 'the' ? CH_A_FOR[def[1]] : def[1];
+        return way !== 'the' ? 'the' : chUncounted(p) || (def[1].length === 3 && p.es !== 'los grandes almacenes') ? 'some' : chAn(p.alts[0].slice(4));
+      }
       const chAltsOf = (p) => p.alts || chMeaningsOf(p.en);
       // Two meanings as one: "to say/tell", "the test/quiz", "of/from the". What they share is said once. Of three
       // or more, or when it would get long, only the first.
@@ -13343,8 +13383,12 @@
         let at = 0;
         if (s.queue.length > 1 && s.queue[0] === s.lastId) at = 1;
         const id = s.queue[at];
-        const item = s.items.get(id);
-        const dir = item.dir || CH.pickDirection(s);
+        const own = s.items.get(id);
+        // a noun comes with "the" or, two times in five, with "a" or "some"; the words around it follow
+        const ways = chWaysOf(own), way = own.way || (ways.length > 1 && Math.random() < 0.4 ? ways[1] : 'the');
+        const item = way === 'some' ? chSomeOf(own) : chInWay(own, way), inWay = (list) => (way === 'the' ? list : (list || []).map((p) => chInWay(p, chWaysOf(p)[1] || 'the')));
+        const pool = inWay(s.pool), fallback = inWay(s.fallback);
+        const dir = own.dir || CH.pickDirection(s);
         const side = dir === 'en2es' ? 'es' : 'en';
         const prompt = dir === 'en2es' ? 'en' : 'es';
         // Conjugation questions bring their own wrong answers (tiers, best first); exact
@@ -13370,7 +13414,7 @@
                 }
               }
             });
-        } else wrongTexts = CH.distractors(item, side, s.pool, s.fallback).map((p) => (side === 'en' ? chTogetherTiles(p) : p.es));
+        } else wrongTexts = CH.distractors(item, side, pool, fallback).map((p) => (side === 'en' ? chTogetherTiles(p) : p.es));
         const flat = (t) => (Array.isArray(t) ? t.join(' ') : t);
         // A word with several meanings asks for one of them and accepts the others.
         const right = side === 'en' ? (item.wrongTiers ? [item.en] : chAltsOf(item)) : item.esAlts || [item.es];
@@ -13382,17 +13426,18 @@
         const variants = [];
         if (!built && !item.wrongTiers) {
           const pn = CH.asked(item, prompt);
-          s.pool.concat(s.fallback || []).forEach((p) => {
-            const bare = (x) => !/^(el|la|los|las) /.test(x.es); // "the glass" is "el vaso", not "vidrio"
-            if (p.id !== item.id && p[side] && p[prompt] && !(item.kind === 'noun' && p.kind === 'noun' && bare(p) !== bare(item)) && (CH.asked(p, prompt) === pn || CH.alsoRight(p, item, side))) variants.push(...(side === 'en' ? chAltsOf(p) : p.esAlts || [p.es]));
+          pool.concat(fallback || []).forEach((p) => {
+            const bare = (x) => !/^(el|la|los|las|un|una|unos|unas) /.test(x.es); // "the glass" is "el vaso", not "vidrio"
+            if (p.id !== item.id && p[side] && p[prompt] && (way === 'the' || p.way === way) && !(item.kind === 'noun' && p.kind === 'noun' && bare(p) !== bare(item)) && (CH.asked(p, prompt) === pn || CH.alsoRight(p, item, side))) variants.push(...(side === 'en' ? chAltsOf(p) : p.esAlts || [p.es]));
           });
           variants.push(...right, ...(side === 'es' ? chKin(item).map((k) => k[0]).concat(item.esAlso || []) : []));
         }
         if (built && built.variants) variants.push(...built.variants);
-        const tileSet = CH.makeTiles(built ? built.correct : both || correctText, wrongTexts, variants, built && built.must, built || {});
+        const tileSet = CH.makeTiles(built ? built.correct : both || correctText, wrongTexts, variants, built ? built.must : ways.length ? [chOtherArticle(own, way, side)] : null, built || {});
         s.q = {
           id,
-          item,
+          item: own,
+          way,
           dir,
           label: item.label || '',
           prompt: built ? built.prompt : item.enVariants && dir === 'en2es' ? item.enVariants[0].main : dir === 'es2en' && item.esAlts ? chPick(item.esAlts) : prompt === 'en' && item.both ? item.both : item[prompt],
@@ -13552,7 +13597,8 @@
           s.adjNoted = true;
           return { key: 'noteFem', args: [fem] };
         }
-        if (item.esAlts && item.esAlts.length > 1 && /^el .*\|la /.test(item.esAlts.join('|'))) return { key: 'noteBoth', args: item.esAlts };
+        if (item.esAlts && item.esAlts.length > 1 && /^(el .*\|la|un .*\|una) /.test(item.esAlts.join('|'))) return { key: 'noteBoth', args: item.esAlts };
+        if (item.way === 'some') return null; // "water" and "some water" are the same thing
         if (dir === 'es2en') {
           // two meanings stand in the answer itself; more than two are told
           const alts = chAltsOf(item), more = alts.length > 2 || item.both === alts[0] ? alts.filter((x) => x !== given) : [];
@@ -15175,15 +15221,14 @@
           command: { en: 'Command Key', es: 'Llave de las órdenes', earnedBy: ['cmd-mix'], how: { en: 'Finish "Imperative: mixed"', es: 'Completa "Imperativo: mezcla"' } },
         },
       };
+      // "haber" is a helper: it is met inside the compound tenses ("he comido", see CH_AUX) and never asked, offered or
+      // counted as a verb of its own. It keeps its place in CH_VERB_RANK, so no other verb changes its group.
+      const CH_HELPER_VERB = 'haber';
+      const chTaught = (rows) => rows.filter((r) => r[0] !== CH_HELPER_VERB);
       // Verbs that make unnatural questions in a given tense ("I am knowing", "Be able!").
       const CH_THIRD_ONLY = ['gustar', 'costar', 'suceder', 'significar'];
       const CH_SKIP = {
-        progresivo: ['ser', 'estar', 'haber', 'tener', 'poder', 'saber', 'querer', 'parecer', 'creer', 'conocer', 'necesitar', 'preferir', 'entender', 'desear', 'requerir'],
-        preterito: ['haber'],
-        perfecto: ['haber'],
-        pluscuamperfecto: ['haber'],
-        futuro_perfecto: ['haber'],
-        condicional_compuesto: ['haber'],
+        progresivo: ['ser', 'estar', 'tener', 'poder', 'saber', 'querer', 'parecer', 'creer', 'conocer', 'necesitar', 'preferir', 'entender', 'desear', 'requerir'],
         imperativo_aff: ['poder', 'querer', 'necesitar', 'nacer', 'caer', 'perder', 'preferir', 'desear', 'parecer', 'morir', 'requerir'],
         imperativo_neg: ['poder', 'querer', 'necesitar', 'nacer', 'preferir', 'desear', 'parecer', 'requerir'],
         subjuntivo: ['nacer'],
@@ -15378,10 +15423,10 @@
         ],
         'mix:1b': [
           [1, 'I want a {N}', '[yo] quiero {un N}', 'N=la manzana|la naranja|la pera|el tomate|el huevo|el pastel|el helado'],
-          [1, 'I want {N}', '[yo] quiero {N}', 'N=el queso|el pan|la carne|la leche|la fruta'],
-          [1, 'Do you want {N}?', '¿[tú] quieres {N}?', 'N=el queso|el pan|la leche|la fruta|el pastel', { said: 'You want {N}?', you: 'i' }],
+          [1, 'I want [some] {N}', '[yo] quiero {N}', 'N=el queso|el pan|la carne|la leche|la fruta'],
+          [1, 'Do you want [some] {N}?', '¿[tú] quieres {N}?', 'N=el queso|el pan|la leche|la fruta|el pastel', { said: 'You want [some] {N}?', you: 'i' }],
           [1, 'I want {Q} {Ns}', '[yo] quiero {Q} {Ns}', 'Q=dos|tres|cuatro|seis; N=la manzana|el huevo|el tomate'],
-          [2, 'I want {N} and {M}', '[yo] quiero {N} y {M}', 'N,M=el pan,el queso|la fruta,la leche|la carne,el pan|el queso,la fruta'],
+          [2, 'I want [some] {N} and [some] {M}', '[yo] quiero {N} y {M}', 'N,M=el pan,el queso|la fruta,la leche|la carne,el pan|el queso,la fruta'],
           [2, 'She wants a {N} and a {M}', '<ella> quiere {un N} y {un M}', 'N,M=la manzana,la naranja|el tomate,el huevo|la pera,el helado'],
           [2, 'Good afternoon, I want a {N}, please', 'buenas tardes, [yo] quiero {un N}, por favor', 'N=la pizza|el helado|la manzana'],
           [2, 'Hello, I am the {N}', 'hola, [yo] soy {el N}', 'N=la hermana|el padre|la madre|el hermano'],
@@ -15391,8 +15436,8 @@
           [2, 'Thank you, but I (do not|don’t) want {N}', 'gracias, pero [yo] no quiero {N}', 'N=el pastel|el pan|la carne'],
           [1, 'I am (speaking|talking) with the {N}', '[yo] estoy hablando con {el N}', 'N=la madre|el padre|la familia', { late: true, t: 'progresivo' }],
           [2, 'They are arriving', '<(ellos|ellas)> están llegando', '', { late: true, t: 'progresivo' }],
-          [3, 'I (do not|don’t) want {N} but I want {M}', '[yo] no quiero {N} pero quiero {M}', 'N,M=el pastel,la fruta|la leche,el jugo|la carne,el queso'],
-          [3, 'The girl wants {N} but the (boy|child) wants {M}', 'la niña quiere {N} pero el niño quiere {M}', 'N,M=la leche,el jugo|la fruta,el pastel|el pan,el queso'],
+          [3, 'I (do not|don’t) want {N} but I want [some] {M}', '[yo] no quiero {N} pero quiero {M}', 'N,M=el pastel,la fruta|la leche,el jugo|la carne,el queso'],
+          [3, 'The girl wants [some] {N} but the (boy|child) wants [some] {M}', 'la niña quiere {N} pero el niño quiere {M}', 'N,M=la leche,el jugo|la fruta,el pastel|el pan,el queso'],
           [3, 'I know <that> you want a {N}', '[yo] sé que [tú] quieres {un N}', 'N=la manzana|el helado|la pizza', { you: 'i' }],
           [3, 'We want to (speak|talk) with the {N}', '[(nosotros|nosotras)] queremos hablar con {el N}', 'N=la madre|los padres|la familia|el hermano'],
           [3, 'She believes <that> the {N} has {Q} {Ms}', '<ella> cree que {el N} tiene {Q} {Ms}', 'N,Q,M=la familia,tres,la pizza|el niño,cinco,el caramelo|la madre,dos,el pastel'],
@@ -16057,7 +16102,7 @@
       const CH_STATE_VERBS = ['ser', 'estar', 'haber', 'tener', 'poder', 'saber', 'querer', 'creer', 'conocer', 'parecer', 'necesitar', 'entender', 'preferir', 'sentir', 'pensar', 'considerar', 'desear', 'amar'];
       function chVerbFits(tense, sel, row) {
         const inf = row[0];
-        if (CH_THIRD_ONLY.includes(inf) || (CH_SKIP[tense] || []).includes(inf)) return false;
+        if (inf === CH_HELPER_VERB || CH_THIRD_ONLY.includes(inf) || (CH_SKIP[tense] || []).includes(inf)) return false;
         if (!chVerbForms(CH_PROG.tenses[tense].track, row).length) return false;
         if (sel === 'all') return true;
         if (Array.isArray(sel)) return sel.includes(inf);
@@ -16072,7 +16117,7 @@
 
       // ---- Lessons, built once from the tables above ----
       const chGroupCount = () => Math.ceil(chVerbRows().length / CH_PROG.groupSize);
-      const chGroupRows = (g) => chVerbRows().slice((g - 1) * CH_PROG.groupSize, g * CH_PROG.groupSize);
+      const chGroupRows = (g) => chTaught(chVerbRows().slice((g - 1) * CH_PROG.groupSize, g * CH_PROG.groupSize));
       let chCurCache = null;
       function chCurriculum() {
         if (chCurCache) return chCurCache;
@@ -16144,7 +16189,7 @@
       const chSelCache = {};
       function chLessonSel(l) {
         if (chSelCache[l.id]) return chSelCache[l.id];
-        const rows = chVerbRows().slice(0, l.upto * CH_PROG.groupSize);
+        const rows = chTaught(chVerbRows().slice(0, l.upto * CH_PROG.groupSize));
         return (chSelCache[l.id] = l.sel.map(([tense, sel]) => ({ tense, rows: rows.filter((r) => chVerbFits(tense, sel, r)) })));
       }
       const chFormCount = (tense) => (/^imperativo/.test(tense) ? 5 : 6);
@@ -16474,7 +16519,7 @@
         // first another person of the verb, then the wrong gender or number, or a word from the same list
         const best = fresh([...CH.shuffle(forms).slice(0, 1), ...CH.shuffle([...CH.shuffle(out).slice(0, 1), ...near.map((o) => o.es).slice(0, 1)]), ...forms, ...out, ...near.map((o) => o.es)]);
         // a short sentence: its verb in the infinitive, and little words it doesn't need
-        return best.length > 3 ? best : fresh([...best, ...tiles.map((w) => chVerbOf(w.toLowerCase())[0]).filter(Boolean).slice(0, 1).map((v) => v.p.row), ...CH.shuffle(['un', 'de', 'y']).slice(0, 2)]);
+        return best.length > 3 ? best : fresh([...best, ...tiles.map((w) => chVerbOf(w.toLowerCase())[0]).filter((v) => v && v.p.row !== CH_HELPER_VERB).slice(0, 1).map((v) => v.p.row), ...CH.shuffle(['un', 'de', 'y']).slice(0, 2)]);
       }
       // All sentences of an integrated lesson, once each.
       const chSentCache = {};
@@ -16501,7 +16546,7 @@
       // One list of questions per part of the lesson, so mixed lessons can balance their parts.
       function chLessonLists(l) {
         if (chItemCache[l.id]) return chItemCache[l.id];
-        const upto = chVerbRows().slice(0, l.upto * CH_PROG.groupSize);
+        const upto = chTaught(chVerbRows().slice(0, l.upto * CH_PROG.groupSize));
         let lists;
         if (l.kind === 'verbs') lists = [chInfItems(chGroupRows(l.group), upto), chSelItems('presente', chGroupRows(l.group), upto).filter((i) => chPersonsOf(i.inf).includes(+i.id.split(':')[2]))];
         else if (l.kind === 'cut') lists = chReviewLists(l.covers, () => true);

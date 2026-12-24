@@ -15,7 +15,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
     Object.keys(CH_S).filter((k) => /^tip/.test(k)).forEach((k) => (chData.tips[k] = true));
     const all = (d) => CH.itemsFrom(CH_DECKS[d].kind, CH_DECKS[d].cats(), CH_DECKS[d].field);
     window.ask = (it, dir, pool = []) => CH.nextQuestion(CH.createSession([Object.assign({}, it, { dir })], pool, {}));
-    window.word = (deck, es, dir) => ask(all(deck).find((i) => i.es === es || i.esAlts.includes(es)), dir, all(deck));
+    window.word = (deck, es, dir) => ask(Object.assign({}, all(deck).find((i) => i.es === es || i.esAlts.includes(es)), { way: 'the' }), dir, all(deck));
     window.verb = (inf, dir) => { const V = chVerbRows(); return ask(chInfItems([V.find((r) => r[0] === inf)], V)[0], dir); };
     window.form = (t, inf, i, dir) => { const V = chVerbRows(); return ask(chSelItems(t, [V.find((r) => r[0] === inf)], V, [])[i], dir); };
     window.takes = (q, text) => CH.isComplete(q, CH.words(text));
@@ -41,7 +41,7 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
       if (item.kind === 'sentence' && [q.prompt, ...T].some((t) => /\//.test(t))) flag('two meanings in a sentence', [q.prompt, T]);
       if (item.kind === 'noun' && q.prompt !== 'India' && q.correctText !== 'India') {
         const [en, es] = q.dir === 'en2es' ? [q.prompt, q.correctText] : [q.correctText, q.prompt];
-        if (EN.test(en) !== ES.test(es)) flag('an article on one side only', [en, es]);
+        if (EN.test(en) !== ES.test(es) && !(q.way === 'some' && !ES.test(es))) flag('an article on one side only', [en, es]);
       }
     };
     for (const d of ['nouns', 'adjectives', 'grammar']) for (const c of chCategories(d)) for (const it of c.items) for (const dir of ['en2es', 'es2en']) for (let k = 0; k < 2; k++) look(ask(it, dir, all(d)), it);

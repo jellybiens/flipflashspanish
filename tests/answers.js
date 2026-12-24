@@ -38,7 +38,7 @@ const bank=JSON.parse(await p.evaluate(()=>{const N={yo:0,'tú':1,'él':2,ella:2
  const h={},bad={},seen={};let n=0,verbs=0,prons=0;const flag=(k,q,x)=>{(bad[k]=bad[k]||[]).push(q.prompt+' ['+q.tags+']: '+q.tiles.map(t=>(t.correct?'*':'')+t.text).join(' | ')+' <'+x+'>')};
  for(let k=0;k<2;k++)for(const t of CH_PROG.order.filter(t=>t!=='inf')){const track=CH_PROG.tenses[t].track,cmd=/^imperativo/.test(track),rows=chVerbRows().filter(r=>chVerbForms(track,r).length);
   for(const upto of [5,20,rows.length])for(const it of chSelItems(t,rows.slice(0,upto),rows.slice(0,upto),[])){it.dir='en2es';const q=CH.nextQuestion(CH.createSession([it],[],{}));n++;const T=q.tiles.map(x=>x.text),L=T.map(x=>x.toLowerCase()),W=q.tiles.filter(x=>!x.correct).map(x=>x.text);
-   const pro=x=>CH.isPronoun(x.text)&&x.text!=='he'/* he is a form of haber here */,P=q.tiles.filter(pro).length,need=q.tiles.filter(x=>x.correct&&pro(x)).length;h[P]=(h[P]||0)+1;prons+=P;verbs+=T.length-P;
+   const pro=x=>CH.isPronoun(x.text)&&x.text!=='he'/* he: a form of haber */,P=q.tiles.filter(pro).length,need=q.tiles.filter(x=>x.correct&&pro(x)).length;h[P]=(h[P]||0)+1;prons+=P;verbs+=T.length-P;
    if(P>Math.max(3,need)||P>=T.length-P)flag('balance',q,P);
    for(const a of q.accepted.filter(a=>!a.some(w=>w in N&&!q.accepted[0].includes(w)))){const b=[...T];for(const w of a){const i=b.indexOf(w);if(i<0)flag('missing',q,w);else b.splice(i,1)}}
    for(const w of W)if(CH.isComplete(q,[w]))flag('wrong tile accepted',q,w);

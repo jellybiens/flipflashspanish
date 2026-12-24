@@ -25,6 +25,11 @@ The result was compared with two published rankings: the best-known frequency di
 top 100 from the same kind of data [6]. All three agree on the first
 eight (ser, estar, haber, tener, ir, hacer, poder, decir) and on saber, querer and ver close behind.
 
+## haber
+
+"haber" stands in group 1 of the list but is not asked there: it is only met as the helper of the compound tenses. It
+keeps its place so that the other groups stay as they are.
+
 ## Limits
 
 - The counts are of forms, not of meanings, and subtitles are partly translations from English.

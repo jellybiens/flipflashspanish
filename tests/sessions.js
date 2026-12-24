@@ -60,11 +60,11 @@ const KEY = 'spanish-flashcards:challenge';
   });
   ok('session 1: ten questions, also with two mistakes, and the lesson is not done', v[0].status === 'won' && v[0].asked === 10 && v[0].done === 10 && v[0].sessions === 1 && !v[0].complete && !v[0].newly, v[0]);
   ok('session 2: ten new questions, and the lesson is done with its bonus', v[1].status === 'won' && v[1].asked === 10 && v[1].done === 20 && v[1].complete && v[1].newly && v[1].coins > v[0].coins, v[1]);
-  ok('all five verbs were met, each with its meaning', v[2] === 5 && v[3] === 5, v);
-  const more = await p.evaluate(async () => { const a = await playAll('verbs:1'), b = await playAll('verbs:1'); return { a: a.p, again: a.result.newlyComplete, star: b.p.mastered, b: b.p.done, total: b.p.total }; });
+  ok('all four verbs were met, each with its meaning (haber is only a helper)', v[2] === 4 && v[3] === 4, v);
+  const more = await p.evaluate(async () => { await playAll('verbs:4'); await playAll('verbs:4'); const a = await playAll('verbs:4'), b = await playAll('verbs:4'); return { a: a.p, again: a.result.newlyComplete, star: b.p.mastered, b: b.p.done, total: b.p.total }; });
   ok('played again, it asks what is left, pays no second bonus, and gives the star when everything is known', more.a.complete && !more.again && !more.a.mastered && more.star && more.b === more.total, more);
   await p.reload();
-  ok('kept after a restart', await p.evaluate(() => { const x = chLessonProgress(chLesson('verbs:1')); return x.complete && x.mastered && chData.lessons['verbs:1'].done; }));
+  ok('kept after a restart', await p.evaluate(() => { const x = chLessonProgress(chLesson('verbs:4')); return x.complete && x.mastered && chData.lessons['verbs:4'].done && chLessonDone('verbs:1'); }));
   const w = await p.evaluate(() => {
     const id = chCurriculum().order.find((x) => chLesson(x).kind === 'words' && chLessonProgress(chLesson(x)).need === 2), l = chLesson(id), at = () => chLessonSession(l);
     const one = at(); one.forEach((i) => i.cats.forEach((c) => chDoneSet(c[0], c[1]).push(i.id)));
@@ -85,7 +85,7 @@ const KEY = 'spanish-flashcards:challenge';
   // ---- the verbs ----
   const ord = await p.evaluate(() => ({ rank: CH_VERB_RANK, all: verbs.map((r) => r[0]), groups: Array.from({ length: 30 }, (_, i) => chGroupRows(i + 1).map((r) => r[0])), lessons: chCurriculum().order.filter((id) => /^verbs:/.test(id)).map((id) => [chLesson(id).group, chLesson(id).obj.en]) }));
   ok('the same 150 verbs, each once', ord.rank.length === 150 && new Set(ord.rank).size === 150 && [...ord.rank].sort().join() === [...ord.all].sort().join());
-  ok('thirty groups of five, taken from the one list', ord.groups.every((g, i) => g.join() === ord.rank.slice(i * 5, i * 5 + 5).join()));
+  ok('thirty groups of five, taken from the one list', ord.groups.every((g, i) => g.join() === ord.rank.slice(i * 5, i * 5 + 5).filter((v) => v !== 'haber').join()));
   ok('the lessons name the verbs that they teach', ord.lessons.every(([g, t]) => t === ord.groups[g - 1].join(', ')));
   const sel = await p.evaluate(() => chCurriculum().order.map(chLesson).filter((l) => l.sel.length).map((l) => [l.id, l.upto, chLessonSel(l).map((x) => x.rows.length)]));
   ok('every tense lesson has verbs of its kind to ask, from groups already taught', sel.every((x) => x[2].every((n) => n >= 3)), sel);
@@ -105,7 +105,7 @@ const KEY = 'spanish-flashcards:challenge';
     version: chData.version, coins: chCoins(), xp: chData.xp.presente, potion: chInv('potion'), chest: !!chData.chests['chest:1a'], boss: chBossDone('wb3:w1'), last: chData.last,
     done: [1, 2, 3, 4, 5, 6, 7].map((g) => chLessonProgress(chLesson('verbs:' + g))), star: chLessonProgress(chLesson('verbs:1')).mastered, others: o.every(chLessonDone),
     food: chLessonProgress(chLesson(food)), known: chKnown().size, flag: chData.reorder, backup: JSON.parse(localStorage.getItem('spanish-flashcards:challenge-backup-v5')).version,
-    group: chGroupRows(1).map((r) => r[0]).join() === CH_VERB_RANK.slice(0, 5).join(), next: chLessonSession(chLesson('verbs:4')).filter((i) => !chItemKnown(i)).length, stored: JSON.parse(localStorage.getItem('spanish-flashcards:challenge')).version,
+    group: chGroupRows(1).map((r) => r[0]).join() === CH_VERB_RANK.slice(0, 5).filter((v) => v !== 'haber').join(), next: chLessonSession(chLesson('verbs:4')).filter((i) => !chItemKnown(i)).length, stored: JSON.parse(localStorage.getItem('spanish-flashcards:challenge')).version,
   }), [food[0], others1]);
   ok('coins, XP, bag, chests, bosses and every answer are still there', m.version === 6 && m.stored === 6 && m.coins === 432 && m.xp === 777 && m.potion === 2 && m.chest && m.boss && m.last === 'verbs:5' && m.known === save.decks.verbs.done.inf.length + save.decks.verbs.done.presente.length, m);
   ok('lessons that were complete stay complete, with their star', m.done.slice(0, 5).every((x) => x.complete) && m.star && m.others, m.done.map((x) => [x.complete, x.done, x.total]));

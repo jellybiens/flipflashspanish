@@ -22,6 +22,15 @@ left when the lesson is done comes first when it is played again. Bosses and rev
 
 Which five verbs a group holds is decided in one place, `CH_VERB_RANK`; see [verb-order.md](verb-order.md).
 
+"haber" is only a helper (`CH_HELPER_VERB`): it is met inside the compound tenses ("he comido", "había salido"), never
+asked, offered or counted as a verb of its own. It keeps its place in the list, so group 1 has four verbs (28
+questions, still two sessions) and no other group has changed. Flashcards still have it.
+
+Nouns come with their article, and the article counts: "el perro" is only "the dog", "un perro" only "a dog", "unos
+zapatos" "some shoes". Two questions in five use the second way (`chWaysOf`, `chInWay`). What can't be counted is asked
+as "agua": "water" or "some water" (`CH_UNCOUNTED`). Some nouns only make sense with "the" (`CH_ONLY_THE`). All of it
+is one word for the saved progress. Another article is always among the tiles, so the choice is a real one.
+
 `CH_WORLD_DEFS` holds the graph: `intro` (the way in), two `forks` (`lanes`, then the places where they meet) and `offs`
 (side trips, which may end at a treasure `chest:3a` or the checkpoint boss `cp3:w3`).
 
