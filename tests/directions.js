@@ -95,7 +95,7 @@ const shots = process.argv[2];
       for (let i = 0; i < 3000 && s.status === 'playing'; i++) { if (!chState.locked && !s.q.answered) { out.n++; s.q.accepted[0].forEach((w) => chPickTile(s.q.tiles.find((t) => t.text === w && !s.q.built.includes(t.id)).id)); if (!s.q.answered) chCheck(); } await new Promise((f) => setTimeout(f, 1)); }
       return Object.assign(out, { won: s.status === 'won', wrong: s.wrong, saved: chDoneSet('verbs', 'presente').length >= 0 });
     }, [mode, dir]);
-    ok(`${mode}, ${dir}: a whole lesson, right labels and languages`, r.won && r.wrong === 0 && r.n >= 17 && r.label === (dir === 'es2en' ? 'Translate to English' : 'Translate to Spanish') && r.lang.join() === (dir === 'es2en' ? 'es,en' : 'en,es'), r);
+    ok(`${mode}, ${dir}: a whole lesson, right labels and languages`, r.won && r.wrong === 0 && r.n === 10 && r.label === (dir === 'es2en' ? 'Translate to English' : 'Translate to Spanish') && r.lang.join() === (dir === 'es2en' ? 'es,en' : 'en,es'), r);
   }
   // a wrong answer shows the English solution
   const w = await p.evaluate(() => { const row = chVerbRows().find((r) => r[0] === 'hacer'), it = Object.assign({}, chSelItems('presente', [row], chVerbRows().slice(0, 20), [])[3], { dir: 'es2en' }); chStart({ makeSession: () => ({ items: [it], pool: [], fallback: [] }), title: '', deck: 'verbs', returnTo: 'map' }); const q = chState.session.q; chPickTile(q.tiles.find((t) => !t.correct).id); chCheck(); return [q.prompt, chEl.feedback.textContent]; });

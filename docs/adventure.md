@@ -7,12 +7,20 @@ only draws it.
 
 | Kind | Id | Teaches | Done when |
 |---|---|---|---|
-| Verbs | `verbs:5` | five verbs: meaning and Present, 35 questions in two sessions | every question was right once |
-| Words | `words:family` | one or two word lists | every word was right once |
+| Verbs | `verbs:5` | five verbs: meaning and Present, 35 questions | two sessions of ten questions are won |
+| Words | `words:family` | one or two word lists | its sessions are won: one up to 20 words, two sessions of ten up to 40, three above |
 | Tenses | `pret-reg`, `cmp-pret-imp`... | a tense, or the difference between two | one session is won |
 | Integrated | `mix:3a` | 20 sentences, 5 of them from earlier | one session is won |
 | Shortcut | `cut:3a` | 13 long sentences, 12 words and forms, all from the roads beside it | one session is won |
 | Review, Time Attack | `tb-2`, `ta-fut` | optional | one session is won |
+
+A verb or word lesson is also done as soon as everything in it was right once. Its star needs that, and a session
+without a mistake. Sessions won are counted in `chData.lessons[id].count` (`chLessonProgress`, `chSessionsNeeded`); a
+lost session doesn't count, but its right answers are kept. A session asks what is new first: the meanings of the five
+verbs, then one form of every verb before a second of any; for words, those that a sentence on the road uses. What is
+left when the lesson is done comes first when it is played again. Bosses and reviews only ask what has been shown.
+
+Which five verbs a group holds is decided in one place, `CH_VERB_RANK`; see [verb-order.md](verb-order.md).
 
 `CH_WORLD_DEFS` holds the graph: `intro` (the way in), two `forks` (`lanes`, then the places where they meet) and `offs`
 (side trips, which may end at a treasure `chest:3a` or the checkpoint boss `cp3:w3`).
@@ -44,9 +52,26 @@ the lessons beside it.
 sentence only uses what was taught before its lesson (and, for shortcuts, on the roads it replaces). To read them all:
 `node tests/sentences.js all.txt`.
 
-## Saved data, version 5
+## Saved data, version 6
 
-`spanish-flashcards:challenge`. The change from version 4 happens once, in `chCarryOver`; the old save is kept in
+`spanish-flashcards:challenge`. Two changes, each made once, oldest first.
+
+### From version 5: new verb order, sessions of ten
+
+`chReorder`; the old save is kept in `spanish-flashcards:challenge-backup-v5`.
+
+| Before | Now |
+|---|---|
+| an answer to a verb or word | the same answer: they are saved per verb and word, not per lesson |
+| a finished lesson, a star | still finished, still a star, also if its group now holds other verbs |
+| one session of a longer lesson | one session of ten counted |
+| keys, open roads, worlds, coins, XP, items, bosses, chests | unchanged |
+
+What was finished is worked out with the old order (`CH_VERB_RANK_V5`) before the new one takes over.
+
+### From version 4: one road that divides
+
+The change happens once, in `chCarryOver`; the old save is kept in
 `spanish-flashcards:challenge-backup-v4`.
 
 | Before | Now |

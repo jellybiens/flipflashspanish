@@ -13767,7 +13767,7 @@
         newlyUnlocked: ['Newly unlocked', 'Recién desbloqueado'],
         newEncounter: ['New encounter', 'Nuevo encuentro'],
         groupComplete: ['Lesson complete!', '¡Lección completada!'],
-        groupProgress: [(a, b) => `Lesson progress: ${a} / ${b} questions answered correctly.`, (a, b) => `Progreso de la lección: ${a} / ${b} preguntas acertadas.`],
+        groupProgress: [(a, b) => `Session ${a} of ${b} done. Play it again to finish the lesson.`, (a, b) => `Sesión ${a} de ${b} hecha. Juega otra vez para terminar la lección.`],
         backToMap: ['Back to the world map', 'Volver al mapa del mundo'],
         replay: ['Replay', 'Repetir'],
         bossVictory: ['Boss defeated!', '¡Jefe derrotado!'],
@@ -13791,6 +13791,8 @@
         stComplete: ['Completed', 'Completado'],
         stMastered: ['Mastered', 'Dominado'],
         stInProgress: ['In progress', 'En curso'],
+        sessionLabel: [(a, b) => `Session ${a} of ${b}`, (a, b) => `Sesión ${a} de ${b}`],
+        restLabel: [(a, b) => `${a} / ${b} questions answered correctly. Play again to meet the rest.`, (a, b) => `${a} / ${b} preguntas acertadas. Juega otra vez para ver las demás.`],
         progressLabel: [(a, b) => `${a} / ${b} questions answered correctly`, (a, b) => `${a} / ${b} preguntas acertadas`],
         needsTitle: ['To unlock this you need:', 'Para desbloquear esto necesitas:'],
         needKey: [(k, g, list) => `the ${k} ${g}: complete ${list}.`, (k, g, list) => `la ${k} ${g}: completa ${list}.`],
@@ -14464,7 +14466,7 @@
         const notes = chDev() ? [chs('devNote')] : [];
         if (!boss && r.progress) {
           if (r.newlyComplete) notes.push(chs('groupComplete'));
-          else if (won && !r.complete) notes.push(chs('groupProgress', r.progress.done, r.progress.total));
+          else if (won && !r.complete) notes.push(chs('groupProgress', r.progress.sessions, r.progress.need));
           if (r.mastered) notes.push(chs('mastered'));
         }
         (r.notes || []).forEach((n) => notes.push(n));
@@ -14625,8 +14627,29 @@
 
       // ---- Verbs: frequency order, English prompts, conjugation questions ----
       const CH_VERB_GROUP = 5;
-      // Most frequent first (Spain Spanish, everyday use). Verbs not listed follow in app order.
-      const CH_VERB_RANK = ['ser', 'estar', 'haber', 'tener', 'hacer', 'poder', 'decir', 'ir', 'ver', 'dar', 'saber', 'querer', 'llegar', 'pasar', 'poner', 'parecer', 'creer', 'hablar', 'llevar', 'dejar', 'seguir', 'encontrar', 'llamar', 'venir', 'pensar', 'salir', 'volver', 'tomar', 'conocer', 'vivir', 'sentir', 'mirar', 'empezar', 'esperar', 'buscar', 'entrar', 'trabajar', 'escribir', 'perder', 'entender', 'pedir', 'recibir', 'recordar', 'terminar', 'permitir', 'aparecer', 'conseguir', 'servir', 'sacar', 'necesitar', 'mantener', 'leer', 'caer', 'cambiar', 'abrir', 'considerar', 'oír', 'convertirse', 'ganar', 'traer', 'morir', 'explicar', 'preguntar', 'tocar', 'estudiar', 'alcanzar', 'nacer', 'correr', 'pagar', 'ayudar', 'gustar', 'jugar', 'escuchar', 'ofrecer', 'levantar', 'intentar', 'usar', 'decidir', 'repetir', 'olvidar', 'comer', 'mostrar', 'enseñar', 'aprender', 'cortar', 'beber', 'vivir', 'cerrar', 'continuar', 'preferir', 'significar', 'responder', 'viajar', 'comprar', 'visitar', 'caminar', 'bailar', 'cantar', 'practicar', 'preparar', 'limpiar', 'compartir', 'descansar', 'dormir', 'andar', 'cocinar', 'romper'];
+      // The one place that decides which verbs a group holds, in every tense: five a line, ten to a row.
+      // By how often each verb is said (film and television subtitles), with everyday beginner verbs moved up.
+      // How the order was made: docs/verb-order.md.
+      const CH_VERB_RANK = [
+        'ser', 'estar', 'tener', 'ir', 'haber', 'hacer', 'saber', 'poder', 'ver', 'decir',
+        'creer', 'hablar', 'querer', 'venir', 'llamar', 'sentir', 'volver', 'necesitar', 'pasar', 'llegar',
+        'salir', 'entender', 'vivir', 'dar', 'escuchar', 'dejar', 'trabajar', 'pensar', 'encontrar', 'conocer',
+        'esperar', 'tomar', 'seguir', 'entrar', 'empezar', 'mirar', 'gustar', 'llevar', 'escribir', 'perder',
+        'parecer', 'comer', 'terminar', 'oír', 'cambiar', 'buscar', 'jugar', 'quedar', 'pagar', 'poner',
+        'abrir', 'leer', 'correr', 'beber', 'morir', 'recordar', 'cerrar', 'comprar', 'ganar', 'caer',
+        'pedir', 'traer', 'vender', 'aprender', 'preguntar', 'usar', 'conseguir', 'intentar', 'ayudar', 'estudiar',
+        'bailar', 'significar', 'dormir', 'cantar', 'tocar', 'andar', 'recibir', 'subir', 'olvidar', 'decidir',
+        'levantar', 'cenar', 'enviar', 'preparar', 'sacar', 'suceder', 'costar', 'preferir', 'enseñar', 'mostrar',
+        'bajar', 'mantener', 'caminar', 'viajar', 'probar', 'parar', 'mover', 'limpiar', 'responder', 'visitar',
+        'repetir', 'quitar', 'cortar', 'despertar', 'romper', 'compartir', 'conducir', 'nadar', 'descansar', 'cocinar',
+        'permitir', 'crecer', 'servir', 'desear', 'tirar', 'amar', 'matar', 'continuar', 'practicar', 'desayunar',
+        'explicar', 'considerar', 'disfrutar', 'aparecer', 'oler', 'obtener', 'nacer', 'ofrecer', 'construir', 'sugerir',
+        'permanecer', 'convertirse', 'girar', 'incluir', 'alcanzar', 'besar', 'informar', 'gastar', 'requerir', 'sostener',
+        'establecer', 'almorzar', 'añadir', 'conversar', 'abrazar', 'liderar', 'escalar', 'proveer', 'excluir', 'cepillar',
+      ];
+      // The order up to saved data version 5; only used to read older progress (chReorder).
+      const CH_VERB_RANK_V5 = ['ser', 'estar', 'haber', 'tener', 'hacer', 'poder', 'decir', 'ir', 'ver', 'dar', 'saber', 'querer', 'llegar', 'pasar', 'poner', 'parecer', 'creer', 'hablar', 'llevar', 'dejar', 'seguir', 'encontrar', 'llamar', 'venir', 'pensar', 'salir', 'volver', 'tomar', 'conocer', 'vivir', 'sentir', 'mirar', 'empezar', 'esperar', 'buscar', 'entrar', 'trabajar', 'escribir', 'perder', 'entender', 'pedir', 'recibir', 'recordar', 'terminar', 'permitir', 'aparecer', 'conseguir', 'servir', 'sacar', 'necesitar', 'mantener', 'leer', 'caer', 'cambiar', 'abrir', 'considerar', 'oír', 'convertirse', 'ganar', 'traer', 'morir', 'explicar', 'preguntar', 'tocar', 'estudiar', 'alcanzar', 'nacer', 'correr', 'pagar', 'ayudar', 'gustar', 'jugar', 'escuchar', 'ofrecer', 'levantar', 'intentar', 'usar', 'decidir', 'repetir', 'olvidar', 'comer', 'mostrar', 'enseñar', 'aprender', 'cortar', 'beber', 'vivir', 'cerrar', 'continuar', 'preferir', 'significar', 'responder', 'viajar', 'comprar', 'visitar', 'caminar', 'bailar', 'cantar', 'practicar', 'preparar', 'limpiar', 'compartir', 'descansar', 'dormir', 'andar', 'cocinar', 'romper'];
+      let chVerbOrder = CH_VERB_RANK;
       const CH_PERSONS = ['yo (I)', 't\u00fa (you, informal)', '\u00e9l / ella / usted (he / she / you, formal)', 'nosotros / nosotras (we)', 'vosotros / vosotras (you all, informal)', 'ellos / ellas / ustedes (they / you all, formal)'];
       const CH_IMP_PERSONS = ['t\u00fa (you, informal)', 'usted (you, formal)', 'nosotros / nosotras (let\u2019s)', 'vosotros / vosotras (you all, informal)', 'ustedes (you all, formal)'];
       const chForm = (f) => String(f).replace(/^\*/, '').replace(/-/g, '');
@@ -14778,7 +14801,7 @@
       }
       function chVerbRows() {
         const rank = new Map();
-        CH_VERB_RANK.forEach((v, i) => rank.has(v) || rank.set(v, i));
+        chVerbOrder.forEach((v, i) => rank.has(v) || rank.set(v, i));
         return verbs
           .map((r, i) => [r, rank.has(r[0]) ? rank.get(r[0]) : 1000 + i])
           .sort((a, b) => a[1] - b[1])
@@ -15641,9 +15664,11 @@
       // ---- Saved Challenge data (own key, versioned; never touches Flashcards data) ----
       const CH_STORE = 'spanish-flashcards:challenge';
       const CH_BACKUP = 'spanish-flashcards:challenge-backup-v2';
-      const CH_VERSION = 5;
+      const CH_VERSION = 6;
       const CH_BACKUP_5 = 'spanish-flashcards:challenge-backup-v4';
-      const CH_SESSION_MAX = 20;
+      const CH_BACKUP_6 = 'spanish-flashcards:challenge-backup-v5';
+      const CH_SESSION_MAX = 20; // a lesson with more questions than this takes several sessions
+      const CH_SESSION_LONG = 10; // ... of ten questions each
       function chLoad() {
         let data = null;
         let raw = null;
@@ -15704,6 +15729,13 @@
           data.carryOver = true;
           try {
             if (!localStorage.getItem(CH_BACKUP_5)) localStorage.setItem(CH_BACKUP_5, raw);
+          } catch (e) {}
+        }
+        // 5 -> 6: the verbs stand in a new order, and long lessons are done in sessions of ten. See chReorder.
+        if (!(data.version >= 6) && raw) {
+          data.reorder = true;
+          try {
+            if (!localStorage.getItem(CH_BACKUP_6)) localStorage.setItem(CH_BACKUP_6, raw);
           } catch (e) {}
         }
         data.version = CH_VERSION;
@@ -16014,22 +16046,26 @@
         const t = id.split(':')[0];
         return t === 'gerundio' ? 'progresivo' : t;
       };
-      // Verb and word lessons are complete when every question has been answered correctly (that takes
-      // one or two sessions). Every other lesson is complete after one finished session.
+      // A lesson is complete after its number of finished sessions, or as soon as everything in it is known.
+      // Most lessons take one session. Verb and word lessons with more than twenty questions take two (one of
+      // them three), of ten questions each; what is left over comes first when the lesson is played again.
+      const chSessionsNeeded = (l, total) => (chTeaches(l) ? Math.max(1, Math.ceil(total / CH_SESSION_MAX)) : 1);
       function chLessonProgress(l) {
         if (l.kind === 'words') {
           const parts = chLessonCats(l).map((c) => chCatProgress(c.deck, c.cat));
           const done = parts.reduce((a, x) => a + x.done, 0), total = parts.reduce((a, x) => a + x.total, 0);
-          return { done, total, complete: done >= total && !chBypassed(l.id), mastered: done >= total && !!chData.mastered[l.id] };
+          const rec = chData.lessons[l.id], need = chSessionsNeeded(l, total), complete = (done >= total || !!(rec && rec.done)) && !chBypassed(l.id);
+          return { done, total, need, sessions: complete ? need : Math.min(need - 1, (rec && rec.count) | 0), complete, mastered: complete && !!chData.mastered[l.id] };
         }
         const ids = chLessonIds(l);
         const known = chKnown();
         const n = ids.filter((i) => known.has(i)).length;
         const all = ids.length > 0 && n >= ids.length;
         const rec = chData.lessons[l.id];
-        const complete = l.kind === 'verbs' ? all : !!(rec && rec.done) || (all && chIsMastery(l) && l.tenses[0] !== 'presente'); // Present forms are already covered by the verb groups, so those lessons must be played
-        if (chBypassed(l.id)) return { done: n, total: ids.length, complete: false, mastered: false };
-        return { done: n, total: ids.length, complete, mastered: complete && all && (l.kind === 'verbs' ? !!chData.mastered[l.id] : chIsMastery(l)) };
+        const need = chSessionsNeeded(l, ids.length), sessions = Math.min(need - 1, (rec && rec.count) | 0);
+        const complete = !!(rec && rec.done) || (all && l.kind === 'verbs') || (all && chIsMastery(l) && l.tenses[0] !== 'presente'); // Present forms are already covered by the verb groups, so those lessons must be played
+        if (chBypassed(l.id)) return { done: n, total: ids.length, need, sessions, complete: false, mastered: false };
+        return { done: n, total: ids.length, need, sessions: complete ? need : sessions, complete, mastered: complete && (!!chData.mastered[l.id] || (all && chIsMastery(l))) };
       }
       const chLessonDone = (id) => !!chLesson(id) && chLessonProgress(chLesson(id)).complete;
       // A shortcut opens the road beyond it. The lessons beside it that were not done are then marked as bypassed
@@ -16086,6 +16122,34 @@
         ['nouns', 'adjectives', 'grammar'].forEach((d) => chCategories(d).forEach((c) => chCatProgress(d, c).complete && count++));
         chData.titleFloor = Math.max(chData.titleFloor | 0, CH_ECON.titles.filter((x) => count >= x.min).length - 1);
         if (count || chData.coins || known.size) chData.greet = true; // the map explains itself once (chGreet)
+        chSave();
+      }
+      // ---- A new verb order (saved data version 5 -> 6) ----
+      // Answers are saved per verb, so none of them moves. What was finished under the old order is worked out
+      // with the old order and written down, so every lesson, star, key and open road stays as it was; half-done
+      // lessons keep the sessions already played. Then the new order takes over.
+      function chReorder() {
+        const go = chData.reorder;
+        delete chData.reorder;
+        const use = (rank) => {
+          chVerbOrder = rank;
+          chCurCache = null;
+          [chSelCache, chIdsCache, chItemCache].forEach((c) => Object.keys(c).forEach((k) => delete c[k]));
+        };
+        if (go) use(CH_VERB_RANK_V5);
+        chCarryOver();
+        if (!go) return;
+        chCurriculum().order.forEach((id) => {
+          const l = chLesson(id), p = chLessonProgress(l), rec = chData.lessons[id];
+          if (p.mastered) chData.mastered[id] = true;
+          if (p.complete) {
+            if (!rec || !rec.done) chData.lessons[id] = { done: true, count: Math.max(p.need, (rec && rec.count) | 0) };
+          } else if (p.need > 1) {
+            const played = Math.min(p.need - 1, Math.floor(p.done / Math.ceil(p.total / p.need)));
+            if (played) chData.lessons[id] = { done: false, count: played };
+          }
+        });
+        use(CH_VERB_RANK);
         chSave();
       }
       // What a lesson needs, as data.
@@ -16379,12 +16443,17 @@
       }
       // Throwbacks, bosses and integrated lessons draw on lessons already finished: one list for each tense, one
       // for infinitives and one for words, so every part has its share. `also`: a lesson that counts as finished.
+      // Of a verb or word lesson only what was answered there: a long lesson is done before everything in it was asked.
       function chReviewLists(ids, also) {
         const by = {};
+        const met = (l, list) => {
+          const known = chDev() || !chTeaches(l) || (also && also(l)) ? [] : list.filter(chItemKnown);
+          return known.length ? known : list;
+        };
         ids.map(chLesson).filter((l) => l && !['throwback', 'time', 'cut'].includes(l.kind) && (chDev() || chLessonDone(l.id) || (also && also(l)))).forEach((l) => {
           const put = (k, list) => (by[k] = by[k] || []).push(...list);
-          if (l.kind === 'verbs') chLessonLists(l).forEach((list, i) => put(l.tenses[i], list));
-          else put(l.kind === 'words' ? 'words' : l.kind === 'mix' ? 'sentences' : l.tenses.join('+'), chLessonLists(l).flat());
+          if (l.kind === 'verbs') chLessonLists(l).forEach((list, i) => put(l.tenses[i], met(l, list)));
+          else put(l.kind === 'words' ? 'words' : l.kind === 'mix' ? 'sentences' : l.tenses.join('+'), met(l, chLessonLists(l).flat()));
         });
         return Object.values(by);
       }
@@ -16402,18 +16471,17 @@
       const chWordPool = () => ['nouns', 'adjectives', 'grammar'].flatMap((d) => CH.itemsFrom(CH_DECKS[d].kind, CH_DECKS[d].cats(), CH_DECKS[d].field));
       function chLessonSession(l) {
         if (l.kind === 'verbs') {
-          // two sessions: what the verbs mean comes first, their forms fill up the rest
+          // what the verbs mean comes first, then their forms: one of every verb before a second of any
           const [inf, forms] = chLessonLists(l), size = chQuestionCount(l);
           const fresh = (list) => list.filter((i) => !chItemKnown(i));
-          const news = [...fresh(inf), ...chSample([fresh(forms)], size)].slice(0, size);
-          return news.length ? news : chSample([inf, forms], size);
+          return chTopUp([...fresh(inf), ...chSample([fresh(forms)], size)].slice(0, size), [inf, forms], size);
         }
         if (l.kind === 'words') {
-          const items = chLessonLists(l).flat(), size = chQuestionCount(l);
-          const chunks = [];
-          for (let i = 0; i < items.length; i += size) chunks.push(items.slice(i, i + size));
-          const chunk = chunks.find((c) => c.some((i) => !chItemKnown(i)));
-          return chunk ? chunk.filter((i) => !chItemKnown(i)) : chSample([items], size);
+          const items = chLessonLists(l).flat(), size = chQuestionCount(l), fresh = items.filter((i) => !chItemKnown(i));
+          if (items.length <= size) return fresh.length ? fresh : chSample([items], size);
+          // words that a sentence on the road ahead uses come first
+          const met = chSentenceWords(), used = (i) => (i.esAlts || []).some((w) => met.has(w.toLowerCase().replace(/^(el|la|los|las) /, '')));
+          return chTopUp([...fresh.filter(used), ...fresh.filter((i) => !used(i))].slice(0, size), [items], size);
         }
         if (l.kind === 'mix') {
           // mostly its own sentences, and a few from earlier on the way so that nothing is forgotten
@@ -16432,9 +16500,12 @@
         }
         return chSample(chLessonLists(l), l.kind === 'time' ? CH_ECON.questions.time : CH_ECON.questions.lesson);
       }
-      const chShareOut = (n) => Math.ceil(n / Math.max(1, Math.ceil(n / CH_SESSION_MAX))); // sessions of equal length, none over the limit
+      // Fills a session up with questions already answered, so that it always has its full length.
+      const chTopUp = (news, lists, size) => (news.length >= size ? news : news.concat(chSample(lists.map((list) => list.filter((i) => !news.includes(i))), size - news.length)));
+      let chSentWords = null;
+      const chSentenceWords = () => chSentWords || (chSentWords = new Set(Object.keys(CH_SENTENCES).flatMap(chSentences).flatMap((i) => i.all.es.join(' ').toLowerCase().replace(/[¿?¡!.,]/g, '').split(' '))));
       const chQuestionCount = (l) =>
-        chTeaches(l) ? chShareOut(chLessonProgress(l).total) : l.kind === 'mix' ? CH_ECON.questions.lesson : l.kind === 'cut' ? CH_ECON.shortcut.questions : l.kind === 'throwback' ? CH_ECON.questions.throwback : Math.min(l.kind === 'time' ? CH_ECON.questions.time : CH_ECON.questions.lesson, chLessonIds(l).length);
+        chTeaches(l) ? (chLessonProgress(l).need > 1 ? CH_SESSION_LONG : chLessonProgress(l).total) : l.kind === 'mix' ? CH_ECON.questions.lesson : l.kind === 'cut' ? CH_ECON.shortcut.questions : l.kind === 'throwback' ? CH_ECON.questions.throwback : Math.min(l.kind === 'time' ? CH_ECON.questions.time : CH_ECON.questions.lesson, chLessonIds(l).length);
       const chLessonMode = (l) => (l.kind === 'time' || CH_IMMEDIATE.includes(l.id) || (l.kind === 'words' && l.cats.every((c) => chAnswerMode(c[0], c[1]) === 'immediate')) ? 'immediate' : 'build');
 
       // ---- Bosses. Four kinds; none gives keys. Only the world boss opens something: the way into the next world. ----
@@ -16643,12 +16714,13 @@
             }
             if (won) delete chData.skipped[id]; // played after all
             if (won && !l.optional) chData.last = id; // the road being walked, so the map can suggest where it goes on
-            if (won && chTeaches(l) && s.wrong === 0 && chLessonProgress(l).complete) chData.mastered[l.id] = true;
-            if (won && !chTeaches(l)) {
+            if (won) {
               const rec = chData.lessons[l.id] || (chData.lessons[l.id] = { done: false, count: 0 });
-              rec.done = true;
               rec.count = (rec.count | 0) + 1;
+              rec.done = rec.done || rec.count >= was.need;
             }
+            // the star: everything in it answered correctly, and a session without a mistake
+            if (won && chTeaches(l) && s.wrong === 0 && chLessonProgress(l).complete && chLessonProgress(l).done >= chLessonProgress(l).total) chData.mastered[l.id] = true;
             const p = chLessonProgress(l);
             const newly = p.complete && !was.complete;
             if (newly && cut) fresh = run.asked;
@@ -17161,7 +17233,7 @@
         return chCurve(loop).slice(1, n + 1).map((s, i) => (i ? chSeg(s).replace(/^M[^C]*/, '') : chSeg(s))).join('') + 'Z';
       }
 
-      chCarryOver();
+      chReorder();
 
       // ---- One continuous map. Every world is a region on the same coordinate system. ----
       // Positions are worked out from the lesson list; nothing here decides what is open or finished.
@@ -18308,7 +18380,7 @@
         const w = R.w, x = S.st[s.id], l = x.l, pr = x.progress, r = 38;
         const last = l.tenses[l.tenses.length - 1];
         const hue = last ? CH_PROG.tenses[last].hue : l.kind === 'words' ? { nouns: 200, adjectives: 145, grammar: 265 }[l.cats[0][0]] : l.kind === 'mix' ? 345 : l.kind === 'cut' ? 8 : 50;
-        const part = chTeaches(l) && !pr.complete && pr.done > 0 ? pr.done / pr.total : 0;
+        const part = chTeaches(l) && !pr.complete && (pr.done > 0 || pr.sessions) ? Math.max(pr.sessions / pr.need, pr.done / pr.total) : 0;
         const C = 2 * Math.PI * (r + 7);
         const state = x.mastered ? 'mastered' : x.state, shut = l.kind === 'cut' && state === 'available' && chCutState(l.id).price > 0;
         const icon = chLessonEmoji(l);
@@ -18751,16 +18823,17 @@
       function chLessonPanel(id) {
         const st = chLessonStatus(id), l = st.l, p = st.progress;
         const n = chQuestionCount(l);
-        const badge = st.mastered ? chBadge('mastered', 'stMastered') : st.state === 'complete' ? chBadge('complete', 'stComplete') : st.state === 'locked' ? chBadge('locked', 'stLocked') : st.bypassed ? chBadge('optional', 'stBypassed') : chTeaches(l) && p.done ? chBadge('available', 'stInProgress') : chBadge('available', 'stAvailable');
+        const badge = st.mastered ? chBadge('mastered', 'stMastered') : st.state === 'complete' ? chBadge('complete', 'stComplete') : st.state === 'locked' ? chBadge('locked', 'stLocked') : st.bypassed ? chBadge('optional', 'stBypassed') : chTeaches(l) && (p.done || p.sessions) ? chBadge('available', 'stInProgress') : chBadge('available', 'stAvailable');
         let h = `<h3 data-no-i18n>${escapeHtml(chName(l))}</h3><p class="ch-panel-obj" data-no-i18n>${escapeHtml(chName(l.obj))}</p>`;
         h += `<p class="ch-panel-tags">${badge}${l.kind === 'irregular' ? chBadge('irregular', 'kind_irregular') : `<span class="ch-badge">${escapeHtml(chs('kind_' + l.kind))}</span>`}${l.optional || st.bypassed ? chBadge('optional', 'optionalBoss') : ''}</p>`;
         const time = l.kind === 'time' ? chs('questionsTime', n, chClock(CH_ECON.timeAttackSeconds * 1000)) : chs('about', n);
         if (l.kind === 'cut') h += `<p class="ch-note" data-no-i18n>${escapeHtml(chs('cutCovers', l.covers.map((x) => chName(chLesson(x))).join(', ')))}</p>`;
         if (st.state === 'locked') return h + chChips([chs('diff' + l.difficulty), time]) + chNeedList(l.orCut && chLessonStatus(l.orCut).state === 'available' ? [...st.needs, chs('orCut', chName(chLesson(l.orCut)))] : st.needs);
         const f = p.complete ? CH_ECON.coins.replayFactor : 1;
-        const coins = Math.round((l.kind === 'time' ? CH_ECON.coins.timeAttack : CH_ECON.coins.session) * f) + (p.complete ? 0 : CH_ECON.coins.lessonBonus);
-        const xp = n * (p.complete ? CH_ECON.xp.repeat : CH_ECON.xp.firstCorrect) + (p.complete ? 0 : CH_ECON.xp.lessonBonus);
-        h += chChips([chs('diff' + l.difficulty), time, l.kind === 'words' ? chs('upToCoins', coins + (p.complete ? 0 : n)) : chs('upTo', xp, coins + (p.complete ? 0 : n))]);
+        const bonus = !p.complete && p.sessions + 1 >= p.need; // paid with the last session of a lesson
+        const coins = Math.round((l.kind === 'time' ? CH_ECON.coins.timeAttack : CH_ECON.coins.session) * f) + (bonus ? CH_ECON.coins.lessonBonus : 0);
+        const xp = n * (p.complete ? CH_ECON.xp.repeat : CH_ECON.xp.firstCorrect) + (bonus ? CH_ECON.xp.lessonBonus : 0);
+        h += chChips([chs('diff' + l.difficulty), p.need > 1 && !p.complete && chs('sessionLabel', p.sessions + 1, p.need), time, l.kind === 'words' ? chs('upToCoins', coins + (p.complete ? 0 : n)) : chs('upTo', xp, coins + (p.complete ? 0 : n))]);
         if (st.bypassed) h += `<p class="ch-note">${escapeHtml(chs('bypassedNote'))}</p>`;
         if (l.kind === 'cut') {
           const c = chCutState(id);
@@ -18768,6 +18841,7 @@
           if (c.price) return h + `<button type="button" class="primary-button ch-go" data-start-lesson="${id}"${chCoins() < c.price ? ' disabled' : ''}>\uD83E\uDE99 ${escapeHtml(chs('cutPay', c.price))}</button>`;
         }
         if (chIsMastery(l)) h += `<p class="ch-note">${escapeHtml(chs('masteryLabel', p.done, p.total))}</p>`;
+        else if (chTeaches(l) && p.complete && p.done < p.total) h += `<p class="ch-note">${escapeHtml(chs('restLabel', p.done, p.total))}</p>`;
         else if (chTeaches(l) && !p.complete && p.done) h += `<p class="ch-note">${escapeHtml(chs('progressLabel', p.done, p.total))}</p>`;
         return h + `<button type="button" class="primary-button ch-go" data-start-lesson="${id}">${escapeHtml(chs(p.complete ? 'replay' : 'start'))}</button>`;
       }

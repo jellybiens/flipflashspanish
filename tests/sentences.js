@@ -39,7 +39,7 @@ const LITTLE = 'no a al de del en con muy me te por favor afuera ella él quisie
       const W = knows(before), C = knows(forCut);
       for (const it of list) {
         n++; if (ids.has(it.id)) flag('same id twice', it.id); ids.add(it.id);
-        const missing = [...new Set(it.all.es.flatMap(strip))].filter((w) => !W.has(w)); if (missing.length) flag('word not met yet', `${mix}: ${it.es} <${missing}>`);
+        const missing = [...new Set(it.all.es.flatMap(strip))].filter((w) => !W.has(w) && !(w === 'se' && it.all.es.some((e) => !/\bse\b/.test(e)))); if (missing.length) flag('word not met yet', `${mix}: ${it.es} <${missing}>`);
         if (it.level > 1 && !it.late) { const m2 = strip(it.es).filter((w) => !C.has(w)); if (m2.length) flag('not taught on the roads the shortcut replaces', `${mix}: ${it.es} <${m2}>`); }
         if (/[{}\[\]()<>|_]|undefined|null|  /.test(it.all.es.concat(it.all.en).join('#'))) flag('leftover signs', it.es + ' / ' + it.en);
         if (/\b(a|de) el\b/.test(it.all.es.join(' # '))) flag('a el / de el', it.es);

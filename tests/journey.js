@@ -68,14 +68,16 @@ const KEY = 'spanish-flashcards:challenge';
   }));
   ok('every lesson can be finished', !run.bad.length, run.bad.length ? run : `questions until complete ${JSON.stringify(run.len)}`);
   const v = await p.evaluate(() => { const l = chLesson('verbs:2'); chSetDev(true); const x = chOpenLesson('verbs:2').makeSession().items; chSetDev(false); return [x.length, x.filter((i) => i.kind === 'infinitive').length, chLessonIds(l).length]; });
-  ok('a combined lesson starts with all five infinitives and goes on with their forms', v[0] === 18 && v[1] === 5 && v[2] === 35, v);
-  const it = await p.evaluate(() => { const row = chVerbRows().find((r) => r[0] === 'costar'), x = chSelItems('presente', [row], chVerbRows(), [])[2]; x.dir = 'es2en'; const q = CH.nextQuestion(CH.createSession([x], [], {})); return [q.prompt, q.accepted[0].join(' '), chLessonIds(chLesson('verbs:22')).filter((i) => /costar/.test(i)).length]; });
+  ok('a combined lesson starts with all five infinitives and goes on with their forms', v[0] === 10 && v[1] === 5 && v[2] === 35, v);
+  const it = await p.evaluate(() => { const row = chVerbRows().find((r) => r[0] === 'costar'), x = chSelItems('presente', [row], chVerbRows(), [])[2]; x.dir = 'es2en'; const q = CH.nextQuestion(CH.createSession([x], [], {})); return [q.prompt, q.accepted[0].join(' '), chCurriculum().order.filter((id) => /^verbs:/.test(id)).flatMap((id) => chLessonIds(chLesson(id))).filter((i) => /costar/.test(i)).length]; });
   ok('"cuesta" is "it costs", and nobody has to say "yo cuesto"', it.join() === 'cuesta,it costs,3', it);
   await p.context().close();
 
   // saves from before the road divided (version 4)
   p = await open();
   const base = await p.evaluate(() => {
+    // the groups as they were then
+    const old = [...new Set(CH_VERB_RANK_V5.concat(verbs.map((r) => r[0])))], chGroupRows = (g) => old.slice((g - 1) * 5, g * 5).map((v) => verbs.find((r) => r[0] === v));
     const ids = (g, inf, pres) => ({ [`inf:${g}`]: inf ? chGroupRows(g).map((r) => `inf:${r[0]}`) : [], [`presente:${g}`]: pres ? chGroupRows(g).flatMap((r) => [0, 1, 2, 3, 4, 5].map((i) => `presente:${r[0]}:${i}`)).slice(0, pres) : [] });
     const cat = (d, k, n) => chCategories(d).find((x) => x.key === k).items.slice(0, n).map((i) => i.id);
     const start = { version: 4, coins: 210, xp: { presente: 900, inf: 40 }, inv: { potion: 1, skip: 2 }, bosses: {}, mastered: {}, tips: {}, lessons: {}, best: { verbs: 12 }, keys: {}, decks: { verbs: { done: {} }, nouns: { done: { family: cat('nouns', 'family', 99), food: cat('nouns', 'food', 5) } } } };
@@ -88,15 +90,15 @@ const KEY = 'spanish-flashcards:challenge';
   });
   await p.context().close();
   p = await open(base.mid);
-  const look = () => p.evaluate((key) => { chOpenMap(); const st = (i) => chLessonStatus(i).state, d = JSON.parse(localStorage.getItem(key)); return {
+  const look = () => p.evaluate((key) => { chOpenMap(); const st = (i) => chLessonStatus(i).state, d = JSON.parse(localStorage.getItem(key)); return { answers: chKnown().size,
     verbs: [1, 2, 3, 4, 5, 6, 7].map((g) => st(`verbs:${g}`)).join(), six: chLessonProgress(chLesson('verbs:6')).done, family: st('words:family'), food: chLessonProgress(chLesson('words:food')).done, tenses: ['pres-reg', 'prog-reg', 'pret-reg'].map(st).join(),
     keys: Object.keys(CH_PROG.keys).filter(chKeyEarned).join(), coins: chCoins(), xp: chXp('presente'), inv: [chInv('potion'), chInv('skip')].join(), w2: chWorldOpen(chWorldById('w2')), w3: chWorldOpen(chWorldById('w3')), next: chWorld.currentId, mastered: ['verbs:2', 'verbs:3'].map((i) => chLessonStatus(i).mastered).join(), version: d.version, backup: JSON.parse(localStorage.getItem('spanish-flashcards:challenge-backup-v4')).version, best: chData.best.verbs }; }, KEY);
   const m = await look();
-  ok('finished pairs become finished lessons; half a pair keeps its answers but is not made up', m.verbs === 'complete,complete,complete,complete,complete,available,locked' && m.six === 16, m);
+  ok('finished pairs become finished lessons; half a pair keeps its answers but is not made up', m.verbs === 'complete,complete,complete,complete,complete,available,locked' && m.six > 4 && m.answers === 191, m);
   ok('word categories count, whole and in part', m.family === 'complete' && m.food === 5, m);
   ok('tense lessons, keys, coins, XP, items, streak and mastery stay', m.tenses === 'complete,complete,locked' && m.keys === 'foundation' && m.coins === 210 && m.xp === 900 && m.inv === '1,2' && m.mastered === 'true,false' && m.best === 12, m);
   ok('the world that was open is where the journey goes on', m.w2 && !m.w3 && /^(words:possessives|verbs:6|pret-reg)$/.test(m.next), m.next);
-  ok('the old save is kept aside', m.version === 5 && m.backup === 4, m);
+  ok('the old save is kept aside', m.version === 6 && m.backup === 4, m);
   await p.evaluate(() => { chMapEls.step.hidden = true; }); await p.reload(); await p.click('#step-home [data-mode=challenge]'); await p.waitForSelector('#ch-sheet:not([hidden]) h3', { timeout: 4000 }); const hello = await p.innerText('#ch-sheet');
   ok('the map greets them once and says what was kept', /has grown/.test(hello) && /\b\d+ finished lessons, 210 coins/.test(hello) && /Pirate/.test(hello), hello);
   await p.click('#ch-sheet .primary-button'); await p.reload(); await p.click('#step-home [data-mode=challenge]'); await p.waitForTimeout(1200); { const t = await p.evaluate(() => (chMapEls.sheet.hidden ? '' : chMapEls.sheet.innerText)); ok('and not again', !t, t); }
