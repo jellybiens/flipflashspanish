@@ -39,7 +39,8 @@ const URL = 'file://' + require('path').resolve(__dirname, '../index.html');
         chStart({ makeSession: () => ({ items: [Object.assign({}, it, { dir })], pool: [], fallback: [] }), title: '', returnTo: 'map' });
         const q = chState.session.q, zero = at();
         if (base.built === undefined) Object.assign(base, zero);
-        if (Math.abs(zero.built - base.built) > 1 || Math.abs(zero.bank - base.bank) > 1 || Math.abs(zero.act - base.act) > 1) bad.push(['another question, another place', q.prompt, zero, base]);
+        const tall = chEl.prompt.offsetHeight > parseFloat(getComputedStyle(chEl.prompt).lineHeight) * 2.5; // three lines or more push the answer down
+        if (tall ? zero.built < base.built - 1 || Math.abs(zero.act - base.act) > 1 : Math.abs(zero.built - base.built) > 1 || Math.abs(zero.bank - base.bank) > 1 || Math.abs(zero.act - base.act) > 1) bad.push(['another question, another place', q.prompt, zero, base]);
         const h0 = chEl.built.getBoundingClientRect().height;
         for (const w of q.accepted[0]) {
           q.built.push(q.tiles.find((t) => t.text === w && !q.built.includes(t.id)).id);

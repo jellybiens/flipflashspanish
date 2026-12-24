@@ -3354,7 +3354,6 @@
       .ch-ask { position: relative; }
       .ch-mark-tip { position: absolute; z-index: 5; bottom: 34px; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(100%, 320px); margin: 0; padding: 9px 13px; border-radius: 12px; white-space: pre-line; text-align: center; background: #1f2a33; color: #fff; font-size: 0.9rem; line-height: 1.35; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
       .ch-mark-tip[hidden] { display: none; }
-      .ch-prompt.is-long { font-size: clamp(1.3rem, 5.5vw, 1.8rem); }
     
       /* ---- Challenge: items, timer, tips, celebration ---- */
       .ch-subbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
@@ -3419,14 +3418,19 @@
       .ch-built.is-correct { border-style: solid; border-color: var(--accent-green); background: color-mix(in srgb, var(--accent-green) 18%, var(--card-bg)); }
       .ch-built.is-wrong { border-style: solid; border-color: var(--accent-red, #e0525a); background: color-mix(in srgb, var(--accent-red, #e0525a) 14%, var(--card-bg)); }
       .ch-tiles { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 8px; margin: 14px 0 6px; }
-      .ch-tile { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; min-height: 46px; max-width: 100%; padding: 5px 11px; font: inherit; font-size: 1.2rem; line-height: 1.2; overflow-wrap: anywhere; color: inherit; background: var(--card-bg); border: 2px solid var(--card-border); border-radius: 12px; box-shadow: var(--shadow-card); cursor: pointer; transition: transform 0.12s, border-color 0.15s; }
+      /* One size for a word wherever it is: in the bank, in the answer, as the pale mark it leaves behind, and as the
+         copy that travels between them (which hangs outside .ch-play, so the sizes are set on the whole screen).
+         States may change its colours, never its size. */
+      .challenge-screen { --tile: 44px; --tile-gap: 6px; --tile-pad-y: 3px; --tile-pad-x: 10px; --tile-border: 2px; --tile-radius: 12px; --tile-text: 1.2rem; }
+      .ch-tile { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tile); min-height: var(--tile); max-width: 100%; padding: var(--tile-pad-y) var(--tile-pad-x); box-sizing: border-box; font: inherit; font-size: var(--tile-text); line-height: 1.2; white-space: nowrap; text-align: center; color: inherit; background: var(--card-bg); border: var(--tile-border) solid var(--card-border); border-radius: var(--tile-radius); box-shadow: var(--shadow-card); cursor: pointer; transition: transform 0.12s, border-color 0.15s; }
+      .ch-tile.is-wide { max-width: var(--tile-max, 100%); white-space: normal; overflow-wrap: anywhere; } /* wider than the area: breaks between words, the same way in both areas */
       .ch-tile:hover:not(:disabled) { border-color: var(--accent-purple); transform: translateY(-1px); }
       .ch-tile:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
       .ch-tile:disabled { cursor: default; color: inherit; }
-      .ch-tile.is-placed { border-color: var(--accent-purple); background: color-mix(in srgb, var(--accent-purple) 16%, var(--card-bg)); }
+      .ch-tile.is-placed { border-color: color-mix(in srgb, var(--accent-purple) 62%, var(--card-border)); background: color-mix(in srgb, var(--accent-purple) 16%, var(--card-bg)); }
       .ch-built .ch-tile { touch-action: none; }
       .ch-tile.is-dragging { position: relative; z-index: 5; opacity: 0.9; transition: none; cursor: grabbing; }
-      .ch-flyer { position: fixed; z-index: 45; box-sizing: border-box; margin: 0; pointer-events: none; transition: none; }
+      .ch-flyer { position: fixed; z-index: 45; margin: 0; pointer-events: none; transition: none; }
       .ch-tile.is-ghost { opacity: 0.25; box-shadow: none; border-style: dashed; cursor: default; }
       .ch-tile.is-removed { visibility: hidden; padding: 0; min-width: 0; width: 0; border: 0; margin: 0 -5px; }
       .ch-tile.is-wrong { border-color: var(--accent-red, #e0525a); background: color-mix(in srgb, var(--accent-red, #e0525a) 26%, var(--card-bg)); animation: ch-shake 0.35s; }
@@ -3447,20 +3451,18 @@
       .ch-play .ch-question { padding: 20px 4px 0; } /* clear space under the progress bar */
       /* The question and its notes share one block of a set height, so the answer always starts in the
          same place. It holds a one-line question with two rows of notes, or a two-line question with
-         one row; only something longer than that makes it grow. */
-      .ch-play { --ask-text: clamp(1.7rem, 7vw, 2.4rem); --ask-long: clamp(1.3rem, 5.5vw, 1.8rem); --note-row: 1.7rem; --badge-gap: 6px; }
-      .ch-play .ch-ask { display: flex; flex-direction: column; min-height: max(calc(var(--ask-text) * 1.2 + var(--note-row) * 2 + 4px), calc(var(--ask-long) * 2.4 + var(--note-row) + 4px)); }
+         one row; only something longer than that makes it grow, and the bank gives way. The text has one
+         size, however long the question is. */
+      .ch-play { --ask-text: clamp(1.7rem, 7vw, 2.4rem); --note-row: 1.7rem; --badge-gap: 6px; }
+      .ch-play .ch-ask { display: flex; flex-direction: column; min-height: max(calc(var(--ask-text) * 1.2 + var(--note-row) * 2 + 4px), calc(var(--ask-text) * 2.4 + var(--note-row) + 4px)); }
       .ch-play .ch-prompt { flex: none; font-size: var(--ask-text); }
-      .ch-play .ch-prompt.is-long { font-size: var(--ask-long); }
-      .ch-play .ch-prompt.is-longer { font-size: calc(var(--ask-long) * 0.81); }
       .ch-play .ch-notes { flex: 1 0 auto; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: var(--badge-gap); padding-top: 4px; }
       .ch-play .ch-instruction { margin: 0; }
+      .ch-play.has-long-ask .ch-instruction { display: none; }
       /* Always room for two rows of words, filled from the top, so nothing moves when the answer needs the
          second one. A longer answer makes it grow; only the bank below gives way. */
-      .ch-play { --tile: 44px; --tile-gap: 6px; }
       .ch-play .ch-built { --pad: 6px; position: relative; flex: 0 1 auto; min-height: calc(var(--tile) * 2 + var(--tile-gap) + var(--pad) * 2 + 4px); max-height: calc(var(--tile) * 4 + var(--tile-gap) * 3 + var(--pad) * 2 + 4px); overflow-y: auto; box-sizing: border-box; padding: var(--pad); gap: var(--tile-gap); align-content: flex-start; }
       .ch-play .ch-tiles { flex: 1 1 0; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px 8px; gap: var(--tile-gap); }
-      .ch-play .ch-tile { min-height: var(--tile); min-width: var(--tile); padding: 3px 10px; }
       .ch-play .ch-tiles.has-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), #0003); mask-image: linear-gradient(#000 calc(100% - 30px), #0003); }
       /* once judged, the answer keeps its room and the leftover tiles give way to the note */
       .ch-play .ch-built.is-correct, .ch-play .ch-built.is-wrong { flex-shrink: 0; }
@@ -3483,12 +3485,12 @@
         .ch-play { gap: 6px; }
         .ch-play .ch-dir, .ch-play .ch-instruction { display: none; }
         .ch-play .ch-question { padding: clamp(2px, calc(2px + (100dvh - 568px) * 0.42), 36px) 4px 2px; } /* gives the space to the words on the shortest phones */
-        .ch-play { --ask-text: clamp(1.35rem, 6vw, 1.7rem); --ask-long: var(--ask-text); }
+        .ch-play { --ask-text: clamp(1.35rem, 6vw, 1.7rem); }
         .ch-play .ch-subbar { margin: 0; }
         .ch-play .ch-item { width: 42px; height: 42px; }
         .ch-play .ch-built { --pad: 4px; }
       }
-      @media (min-width: 720px) and (min-height: 640px) { .ch-play { max-height: 620px; } }
+      @media (min-width: 720px) and (min-height: 640px) { .ch-play { max-height: 660px; } }
       /* phones held sideways: question on the left, tiles on the right */
       @media (max-height: 480px) and (min-width: 560px) {
         .ch-play { display: grid; width: min(100%, 940px); max-height: none; height: 100%; gap: 6px 10px; grid-template: 'top top sub' auto 'bar bar bar' auto 'ask tiles tiles' minmax(0, 1fr) 'built tiles tiles' auto 'built say say' auto 'built act act' auto / minmax(0, 1fr) minmax(0, 0.35fr) minmax(182px, auto); }
@@ -3510,7 +3512,7 @@
         .ch-play .ch-feedback { line-height: 1.2; font-size: 0.85rem; }
         .ch-play .ch-tile-actions { grid-area: act; }
       }
-      @media (max-height: 340px) and (min-width: 560px) { .ch-play { --tile-gap: 4px; row-gap: 4px; } .ch-play .ch-built { --pad: 0px; max-height: 96px; } .ch-play .ch-question { padding: 0 4px; } }
+      @media (max-height: 340px) and (min-width: 560px) { .challenge-screen { --tile-gap: 4px; } .ch-play { row-gap: 4px; } .ch-play .ch-built { --pad: 0px; max-height: 96px; } .ch-play .ch-question { padding: 0 4px; } }
       @media (max-height: 480px) and (min-width: 560px) and (max-width: 640px) { .ch-play .ch-coins { display: none; } .ch-play .back-button { padding-left: 2px; padding-right: 2px; } .ch-play .ch-top { gap: 5px; } .ch-play .ch-streak, .ch-play .ch-timer { font-size: 0.85rem; padding-left: 6px; padding-right: 6px; } .ch-play .ch-streak { padding: 0; } .ch-play .ch-heart { width: 20px; } .ch-play .ch-heart svg { width: 20px; height: 20px; } }
       @media (prefers-reduced-motion: reduce) { .ch-tile.is-wrong { animation: none; } .ch-tile { transition: none; } }
     
@@ -14088,12 +14090,15 @@
         chEl.marks.hidden = !marks.length;
         chHideMarkTip();
       }
-      // A long question with many notes on a narrow phone: the badges drop their words and keep their
-      // colour and picture, so the answer doesn't move down.
+      // A long question with more than one row of notes on a narrow phone: the badges drop their words and keep
+      // their colour and picture, so the answer moves down as little as possible.
       function chFitNotes() {
         const ask = chEl.marks.parentNode.parentNode;
         ask.classList.remove('is-tight');
-        if (!chEl.marks.hidden && ask.offsetHeight > parseFloat(getComputedStyle(ask).minHeight) + 1) ask.classList.add('is-tight');
+        // four lines or more: the reminder of what to do makes room for the words
+        chEl.play.classList.toggle('has-long-ask', chEl.prompt.offsetHeight > parseFloat(getComputedStyle(chEl.prompt).lineHeight) * 3.5);
+        const rows = new Set([...chEl.marks.children, chEl.badge].filter((e) => e.offsetWidth).map((e) => Math.round(e.getBoundingClientRect().top / 8))).size;
+        if (!chEl.marks.hidden && rows > 1 && ask.offsetHeight > parseFloat(getComputedStyle(ask).minHeight) + 1) ask.classList.add('is-tight');
       }
       function chHideMarkTip() {
         chEl.markTip.hidden = true;
@@ -14124,8 +14129,6 @@
         chEl.badge.hidden = !cls;
         chEl.badge.textContent = cls ? '\u26A0\uFE0E ' + chs('cls_' + cls) : '';
         chEl.prompt.lang = q.dir === 'en2es' ? 'en' : 'es';
-        chEl.prompt.classList.toggle('is-long', q.prompt.length > 22);
-        chEl.prompt.classList.toggle('is-longer', q.prompt.length > 42); // a sentence: three smaller lines take the room of two
         chFitNotes();
         chEl.instruction.textContent = chs(s.mode === 'time' ? 'instrTime' : q.answerMode === 'immediate' ? 'instrImmediate' : 'instrBuild');
         chEl.built.classList.remove('is-correct', 'is-wrong');
@@ -14135,6 +14138,7 @@
         chEl.tiles.lang = chEl.built.lang;
         chEl.tiles.scrollTop = 0;
         chRenderTiles();
+        chFitTiles();
         chRenderItems();
         // Drop focus on a new question so a stray key press can't re-trigger the last button.
         if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
@@ -14145,7 +14149,8 @@
         const q = s && s.q;
         if (!q) return;
         const before = chSlide.q === q && !chReduced() ? chTileSpots() : null;
-        const tile = (t, cls, extra) => `<button type="button" class="ch-tile ${cls}" data-id="${t.id}"${extra || ''} data-no-i18n>${escapeHtml(t.text)}</button>`;
+        const wide = (t) => (t.wide ? ' is-wide' : '');
+        const tile = (t, cls, extra) => `<button type="button" class="ch-tile ${cls}${wide(t)}" data-id="${t.id}"${extra || ''} data-no-i18n>${escapeHtml(t.text)}</button>`;
         chEl.built.innerHTML = q.built.length
           ? q.built.map((id) => tile(q.tiles.find((t) => t.id === id), 'is-placed', chState.locked ? ' disabled' : '')).join('')
           : '';
@@ -14153,7 +14158,7 @@
         chEl.tiles.innerHTML = q.tiles
           .map((t) => {
             if (t.removed) return `<span class="ch-tile is-removed" aria-hidden="true"></span>`;
-            if (q.built.includes(t.id)) return `<span class="ch-tile is-ghost" aria-hidden="true">${escapeHtml(t.text)}</span>`;
+            if (q.built.includes(t.id)) return `<span class="ch-tile is-ghost${wide(t)}" aria-hidden="true">${escapeHtml(t.text)}</span>`;
             if (t.out) return tile(t, 'is-out', ` disabled aria-label="${escapeHtml(t.text)}: ${escapeHtml(chs('notInIt'))}"`);
             n++;
             return tile(t, '', `${chState.locked ? ' disabled' : ''} data-n="${n}"`); // data-n: keys 1 to 9 pick the tiles in order
@@ -14168,6 +14173,25 @@
         chMoreBelow();
         chSlideTiles(before);
         chSlide.q = q;
+      }
+      // Words stay on one line. Only a word that is wider than the narrower of the two areas ("opposite/across the
+      // street" on a small phone held sideways) may break, between its words and in the same way in both.
+      function chFitTiles() {
+        const q = chState.session && chState.session.q;
+        if (!q) return;
+        const inner = (e) => { const c = getComputedStyle(e); return e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); };
+        const max = Math.floor(Math.min(inner(chEl.built), inner(chEl.tiles))), was = q.tiles.map((t) => !!t.wide).join();
+        chEl.screen.style.setProperty('--tile-max', `${max}px`);
+        const probe = document.createElement('span');
+        probe.className = 'ch-tile';
+        probe.style.cssText = 'position:absolute;visibility:hidden;max-width:none';
+        chEl.screen.appendChild(probe);
+        q.tiles.forEach((t) => {
+          probe.textContent = t.text;
+          t.wide = probe.offsetWidth > max;
+        });
+        probe.remove();
+        if (q.tiles.map((t) => !!t.wide).join() !== was) chRenderTiles();
       }
       // Words slide between the tiles and the answer. A word that changes area travels as a copy above
       // both (each area scrolls, so it would be cut off inside them); its neighbours close the gap.
@@ -14232,7 +14256,7 @@
           return void setTimeout(() => b.classList.remove('is-wrong'), 450);
         }
         const copy = document.createElement('span'), at = (dx) => `translate(${x - from.left + dx}px, ${y - from.top}px)`;
-        copy.className = 'ch-tile is-wrong ch-flyer';
+        copy.className = `${b.className.replace('is-out', '')} is-wrong ch-flyer`;
         copy.setAttribute('aria-hidden', 'true');
         copy.textContent = b.textContent;
         copy.style.cssText = `left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px;animation:none`;
@@ -14577,6 +14601,7 @@
       window.addEventListener('resize', () => {
         if (chEl.play.hidden || chEl.screen.hidden) return;
         chFitNotes();
+        chFitTiles();
         chMoreBelow();
       });
       chEl.items.addEventListener('click', (e) => {
