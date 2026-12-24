@@ -50,8 +50,8 @@ const LITTLE = 'no a al de del en con muy me te por favor afuera ella él quisie
           const q = CH.nextQuestion(CH.createSession([Object.assign({}, it, { dir })], [], {})), T = q.tiles.map((x) => x.text), wrong = q.tiles.filter((x) => !x.correct).map((x) => x.text);
           sizes.push(T.length);
           const bag = T.slice(); q.accepted[0].forEach((w) => { const i = bag.indexOf(w); if (i < 0) flag('tile missing', `${it.es} <${w}>`); else bag.splice(i, 1); });
-          if (wrong.length < 2) flag('too few wrong tiles', `${dir} ${q.prompt}: ${T.join(' | ')}`);
-          if (wrong.length > 5) flag('too many wrong tiles', q.prompt);
+          if (wrong.length < (q.accepted[0].length > 5 ? 1 : 2)) flag('too few wrong tiles', `${dir} ${q.prompt}: ${T.join(' | ')}`);
+          if (wrong.length > (q.accepted[0].length > 3 ? 2 : 3)) flag('too many wrong tiles', q.prompt);
           if (new Set(wrong.map((w) => w.toLowerCase())).size !== wrong.length) flag('wrong tile twice', q.prompt);
           if (T.some((w) => /[¿?¡!.,\/()]/.test(w))) flag('signs on a tile', T.join(' | '));
           if (wrong.some((w) => q.accepted.some((a) => a.map((x) => x.toLowerCase()).includes(w.toLowerCase())))) flag('a wrong tile is a right word', q.prompt);

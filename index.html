@@ -3444,13 +3444,13 @@
       .challenge-screen:has(> .ch-play:not([hidden])) { position: fixed; inset: 0; box-sizing: border-box; overflow: hidden; justify-content: flex-start; padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
       body:has(.challenge-screen:not([hidden]) > .ch-play:not([hidden])) { overflow: hidden; }
       .is-dev .challenge-screen:has(> .ch-play:not([hidden])) { padding-top: calc(22px + env(safe-area-inset-top)); }
-      .ch-play { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; max-height: 740px; gap: 8px; }
+      .ch-play { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; max-height: 740px; gap: 6px; }
       .ch-play > * { flex: none; margin: 0; }
       .ch-play .back-button { position: static; }
       .ch-play .ch-top { height: 44px; } /* the same with or without a clock */
       .ch-play .ch-streak { line-height: 1.2; }
       .ch-play .ch-progress { margin: 0; }
-      .ch-play .ch-question { padding: 36px 4px 4px; } /* clear space under the progress bar */
+      .ch-play .ch-question { padding: 20px 4px 0; } /* clear space under the progress bar */
       /* The question and its notes share one block of a set height, so the answer always starts in the
          same place. It holds a one-line question with two rows of notes, or a two-line question with
          one row; only something longer than that makes it grow. */
@@ -3461,8 +3461,12 @@
       .ch-play .ch-prompt.is-longer { font-size: calc(var(--ask-long) * 0.81); }
       .ch-play .ch-notes { flex: 1 0 auto; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: var(--badge-gap); padding-top: 4px; }
       .ch-play .ch-instruction { margin: 0; }
-      .ch-play .ch-built { flex: 0 1 auto; min-height: 70px; max-height: 176px; overflow-y: auto; box-sizing: border-box; padding: 9px; gap: 6px; }
-      .ch-play .ch-tiles { flex: 1 1 0; min-height: 100px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 4px 10px; }
+      /* Always room for two rows of words, filled from the top, so nothing moves when the answer needs the
+         second one. A longer answer makes it grow; only the bank below gives way. */
+      .ch-play { --tile: 44px; --tile-gap: 6px; }
+      .ch-play .ch-built { --pad: 6px; position: relative; flex: 0 1 auto; min-height: calc(var(--tile) * 2 + var(--tile-gap) + var(--pad) * 2 + 4px); max-height: calc(var(--tile) * 4 + var(--tile-gap) * 3 + var(--pad) * 2 + 4px); overflow-y: auto; box-sizing: border-box; padding: var(--pad); gap: var(--tile-gap); align-content: flex-start; }
+      .ch-play .ch-tiles { flex: 1 1 0; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px 8px; gap: var(--tile-gap); }
+      .ch-play .ch-tile { min-height: var(--tile); min-width: var(--tile); padding: 3px 10px; }
       .ch-play .ch-tiles.has-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), #0003); mask-image: linear-gradient(#000 calc(100% - 30px), #0003); }
       /* once judged, the answer keeps its room and the leftover tiles give way to the note */
       .ch-play .ch-built.is-correct, .ch-play .ch-built.is-wrong { flex-shrink: 0; }
@@ -3488,7 +3492,7 @@
         .ch-play { --ask-text: clamp(1.35rem, 6vw, 1.7rem); --ask-long: var(--ask-text); }
         .ch-play .ch-subbar { margin: 0; }
         .ch-play .ch-item { width: 42px; height: 42px; }
-        .ch-play .ch-built { min-height: 62px; padding: 6px; }
+        .ch-play .ch-built { --pad: 4px; }
       }
       @media (min-width: 720px) and (min-height: 640px) { .ch-play { max-height: 620px; } }
       /* phones held sideways: question on the left, tiles on the right */
@@ -3506,12 +3510,13 @@
         .ch-play .ch-subbar { grid-area: sub; }
         .ch-play .ch-progress { grid-area: bar; }
         .ch-play .ch-question { grid-area: ask; align-self: center; min-height: 0; max-height: 100%; overflow-y: auto; }
-        .ch-play .ch-built { grid-area: built; max-height: 112px; align-self: end; }
+        .ch-play .ch-built { grid-area: built; max-height: 154px; align-self: end; }
         .ch-play .ch-tiles { grid-area: tiles; min-height: 0; }
         .ch-play .ch-feedback { grid-area: say; }
         .ch-play .ch-feedback { line-height: 1.2; font-size: 0.85rem; }
         .ch-play .ch-tile-actions { grid-area: act; }
       }
+      @media (max-height: 340px) and (min-width: 560px) { .ch-play { --tile-gap: 4px; row-gap: 4px; } .ch-play .ch-built { --pad: 0px; max-height: 96px; } .ch-play .ch-question { padding: 0 4px; } }
       @media (max-height: 480px) and (min-width: 560px) and (max-width: 640px) { .ch-play .ch-coins { display: none; } .ch-play .back-button { padding-left: 2px; padding-right: 2px; } .ch-play .ch-top { gap: 5px; } .ch-play .ch-streak, .ch-play .ch-timer { font-size: 0.85rem; padding-left: 6px; padding-right: 6px; } .ch-play .ch-streak { padding: 0; } .ch-play .ch-heart { width: 20px; } .ch-play .ch-heart svg { width: 20px; height: 20px; } }
       @media (prefers-reduced-motion: reduce) { .ch-tile.is-wrong { animation: none; } .ch-tile { transition: none; } }
     
@@ -13463,7 +13468,7 @@
           // The rest are verb forms only: they come from the same people, so a stray pronoun would add nothing.
           const rest = fresh([musts, ...bank.fill.map(split)]).slice(musts.length).filter(isForm);
           wrong = musts.concat(rest.slice(0, target - musts.filter(isForm).length));
-        } else wrong = cand.slice(0, n === 1 ? 3 : n === 2 ? 2 + (Math.random() < 0.5 ? 1 : 0) : n === 3 ? 3 : 4);
+        } else wrong = cand.slice(0, n === 1 ? 3 : n < 4 ? 2 + (Math.random() < 0.5 ? 1 : 0) : n < 6 ? 2 : 1 + (Math.random() < 0.6 ? 1 : 0)); // a long answer is hard enough by its words and their order
         const base = words.map((w) => ({ text: w, correct: true })).concat(wrong.map((w) => ({ text: w, correct: false })));
         let tiles = CH.shuffle(base);
         for (let tries = 0; tries < 6 && n > 1 && tiles.slice(0, n).every((t, i) => t.text === words[i]); tries++) tiles = CH.shuffle(base);
@@ -16196,7 +16201,8 @@
         return chFormIndex.get(word) || [];
       }
       const CH_EN_SWAP = { have: ['has'], has: ['have'], is: ['are'], are: ['is'], am: ['is'], was: ['is'], were: ['was'], will: ['would'], would: ['will'], had: ['have'], my: ['your'], your: ['my'], our: ['your'], his: ['my'], her: ['my'], their: ['my'], this: ['those'], that: ['these'], these: ['that'], those: ['this'], in: ['with'], on: ['with'], with: ['without'], without: ['with'], and: ['or'], or: ['and'], but: ['or'], because: ['but'], a: ['the'], an: ['the'], i: ['she'], he: ['we'], she: ['they'], we: ['I'], they: ['he'], me: ['them'], him: ['us'], us: ['me'], it: ['me'], them: ['me'], who: ['where'], where: ['who'], when: ['why'], what: ['who'], to: ['for'], from: ['to'], not: ['never'], very: ['more'], want: ['wants'], wants: ['want'], go: ['goes'], went: ['goes'], see: ['sees'], sees: ['see'], do: ['does'], does: ['do'], says: ['say'], saw: ['sees'], there: ['here'], here: ['there'] };
-      // Wrong words for a sentence: the other gender or number, another person of the verb, another word of the
+      const CH_EN_VERBISH = /^(have|has|is|are|am|was|were|will|would|had|wants?|goe?s?|went|sees?|saw|do|does|says)$/i;
+      // Wrong words for a sentence, the most telling first (only one or two are used): the other gender or number, another person of the verb, another word of the
       // same kind. Words that would also be right are taken out by CH.makeTiles.
       function chSentenceWrong(tiles, row, es, you) {
         const out = [], lex = Object.keys(row).filter((k) => k !== 'W').map((k) => chLex(row[k])).filter(Boolean);
@@ -16207,10 +16213,12 @@
           const pool = others(x).filter((o) => cat && cat.some((e) => e[1].replace(/^(el|la|los|las) /, '') === o.es));
           return pool.length ? chPick(pool) : null;
         }).filter(Boolean);
+        const has = tiles.map((w) => w.toLowerCase()), fresh = (list) => chOnce(list).filter((w) => w && !has.includes(w.toLowerCase()));
         if (!es) {
-          tiles.forEach((w) => (CH_EN_SWAP[w.toLowerCase()] || []).forEach((x) => out.push(x)));
-          const words = near.map((o) => o.en[0]), best = CH.shuffle(out).slice(0, 3).concat(CH.shuffle(words).slice(0, 2));
-          return best.concat(CH.shuffle(['I', 'we', 'they', 'he']).slice(0, 4 - best.length > 0 ? 3 : 0));
+          // first another form of the verb, then a word from the same list, then little words
+          const verbs = [], small = [];
+          tiles.forEach((w) => (CH_EN_SWAP[w.toLowerCase()] || []).forEach((x) => (CH_EN_VERBISH.test(w) ? verbs : small).push(x)));
+          return fresh([...CH.shuffle(verbs).slice(0, 1), ...CH.shuffle([...near.map((o) => o.en[0]).slice(0, 1), ...CH.shuffle(small).slice(0, 1)]), ...CH.shuffle(small.concat(verbs)), ...CH.shuffle(['I', 'we', 'they', 'he'])]);
         }
         const forms = [];
         tiles.forEach((w) => {
@@ -16232,9 +16240,10 @@
             if (people.length) forms.push(v.p.forms[chPick(people)][0]);
           }
         });
-        const has = tiles.map((w) => w.toLowerCase()), best = chOnce(CH.shuffle(forms).slice(0, 2).concat(CH.shuffle(out).slice(0, 2), near.map((o) => o.es).slice(0, 2))).filter((w) => !has.includes(w));
+        // first another person of the verb, then the wrong gender or number, or a word from the same list
+        const best = fresh([...CH.shuffle(forms).slice(0, 1), ...CH.shuffle([...CH.shuffle(out).slice(0, 1), ...near.map((o) => o.es).slice(0, 1)]), ...forms, ...out, ...near.map((o) => o.es)]);
         // a short sentence: its verb in the infinitive, and little words it doesn't need
-        return best.length > 3 ? best : best.concat(...tiles.map((w) => chVerbOf(w.toLowerCase())[0]).filter(Boolean).slice(0, 1).map((v) => v.p.row), CH.shuffle(['un', 'de', 'y']).slice(0, 2));
+        return best.length > 3 ? best : fresh([...best, ...tiles.map((w) => chVerbOf(w.toLowerCase())[0]).filter(Boolean).slice(0, 1).map((v) => v.p.row), ...CH.shuffle(['un', 'de', 'y']).slice(0, 2)]);
       }
       // All sentences of an integrated lesson, once each.
       const chSentCache = {};
@@ -16251,7 +16260,7 @@
               const toEs = dir === 'en2es', text = toEs ? S : E, first = chTilesOf(text[0]);
               // "you" in English: the Spanish shows who is meant; "su" is his, her, their or your
               const said = !toEs && o.said ? read(o.said, false).map((t) => ({ words: chTilesOf(t), note: { key: 'say_asQuestion', args: [E[0]] } })) : [];
-              return { prompt: toEs ? E[0] : S[0], tags: toEs ? tags : [], correct: first, show: text[0], asides: said, variants: text.slice(1).map(chTilesOf).concat(said.map((a) => a.words)), wrong: CH.shuffle(chSentenceWrong(first, row, toEs, o.you)).map((w) => [w]), note: o.note ? { key: 'say_' + o.note, args: [], once: true } : null };
+              return { prompt: toEs ? E[0] : S[0], tags: toEs ? tags : [], correct: first, show: text[0], asides: said, variants: text.slice(1).map(chTilesOf).concat(said.map((a) => a.words)), must: chSentenceWrong(first, row, toEs, o.you).map((w) => [w]), wrong: [], note: o.note ? { key: 'say_' + o.note, args: [], once: true } : null };
             };
             out.push(item);
           });
