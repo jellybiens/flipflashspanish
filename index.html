@@ -3323,7 +3323,9 @@
       .ch-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md, 14px); }
       .ch-stat-value { font-size: 1.5rem; font-weight: 800; }
       .ch-stat-label { font-size: 0.8rem; color: var(--muted); }
-      .ch-end-actions { flex: none; display: grid; justify-items: center; padding-top: 14px; }
+      .ch-end-actions { flex: none; display: grid; justify-items: center; gap: 10px; padding-top: 14px; }
+      .ch-end-actions .secondary-button { width: min(100%, 360px); min-height: 52px; margin: 0; }
+      .ch-end-actions .primary-button:disabled { opacity: 0.5; }
       .ch-end-actions .primary-button { width: min(100%, 360px); min-height: 62px; padding-block: 8px; display: grid; place-content: center; gap: 1px; font-size: 1.3rem; line-height: 1.15; }
       .ch-end-actions small { font-size: 0.85rem; font-weight: 500; opacity: 0.9; }
       @keyframes ch-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
@@ -3386,6 +3388,7 @@
         .ch-end .ch-stats { margin-top: 0; }
         .ch-end-actions { padding-top: 8px; }
         .ch-end-actions .primary-button { min-height: 52px; }
+        .ch-end-actions:has(.secondary-button) { grid-auto-flow: column; grid-auto-columns: minmax(0, 260px); justify-content: center; } /* side by side */
       }
       .ch-celebrate { position: fixed; display: grid; place-items: center; pointer-events: none; z-index: 46; overflow: hidden; border-radius: var(--radius-md, 14px); transition: opacity 0.18s, transform 0.18s; }
       .ch-celebrate.is-leaving { opacity: 0; transform: scale(0.92); }
@@ -11185,6 +11188,18 @@
                 for (let h = 1; h < 12 && h * f < 14000; h += 2) x += (Math.sin(h * TAU * f * (t + 1 / RATE)) / h) * Math.exp(-h / 7);
                 return v * 0.5 * x * Math.min(1, t / 0.003) * Math.exp(-t / ring) * Math.min(1, (dur - t) / end);
               }),
+            // a low, round "boo" that sags a little; the last one slides further down
+            boo: (at, dur, f, v, fall) => {
+              let ph = 0;
+              add(at, dur, (t) => {
+                ph += (TAU * f * Math.pow(2, (-fall * Math.min(1, t / dur)) / 12)) / RATE;
+                let x = 0;
+                for (let h = 1; h < 12; h++) x += (Math.sin(h * ph) / h) * Math.exp(-h / 2.6);
+                return v * x * Math.min(1, t / 0.014) * Math.exp(-t / (dur * 1.5)) * Math.min(1, (dur - t) / 0.05);
+              });
+            },
+            // a small bell, for treasure
+            bell: (at, f, v, ring) => add(at, ring * 4, (t) => v * (Math.sin(TAU * f * t) + 0.35 * Math.sin(TAU * f * 2.756 * t) * Math.exp(-t / (ring * 0.35))) * Math.min(1, t / 0.002) * Math.exp(-t / ring)),
             shaker: (at, v) => hiss(at, 0.07, v * 0.16, 6000, 0.018),
             drum: (at, v) => {
               let ph = 0;
@@ -11236,6 +11251,14 @@
             b.hits('shaker', 0.075, 0.9, '0 2 4 6 8 10 12 14 16 18 19.2 20.4');
             b.hits('drum', 0.075, 0.5, '0 4 6 10 12 16 18 19.2 20.4');
           }],
+          // a lost session: boo, boo, boo, booo
+          fail: [57330, 0.8, false, (b) => [392, 370, 349.2, 311.1].forEach((f, i) => b.boo(i * 0.2, i < 3 ? 0.17 : 0.62, f, 0.6, i < 3 ? 0.5 : 2.5))],
+          // a chest opens: a run up a scale of its own, little bells above it, and a chord to rest on
+          treasure: [63945, 0.92, true, (b) => {
+            b.tune(0.062, 0.6, '0/.9:F5 1/.9:A5 2/.9:B5 3/.9:C6 4/.9:E6 5/.9:G6 6.6/1.5:A6+D6 8.4/1.5:B6+E6 10.4/7:C7+G6+E6+C6');
+            [[0.5, 'E7'], [2.5, 'G7'], [4.5, 'B7'], [10.4, 'G7'], [11.6, 'C8'], [12.8, 'E8']].forEach(([at, n]) => b.bell(at * 0.062, pitch(n), 0.16, 0.12));
+            b.hits('shaker', 0.062, 0.7, '0 2 4 6.6 8.4 10.4');
+          }],
         };
         const made = {};
         const samples = (name) => {
@@ -11248,17 +11271,19 @@
           return (made[name] = out);
         };
         const buffers = {};
-        let ctx = null, playing = null;
+        let ctx = null, playing = null, until = 0, later = 0; // until: when a lesson's fanfare is over
         const start = (name, level) => {
           if (!buffers[name]) {
             const data = samples(name);
             buffers[name] = ctx.createBuffer(1, data.length, RATE);
             buffers[name].getChannelData(0).set(data);
           }
+          clearTimeout(later);
           if (playing) playing.stop(); // a new result cuts off the last one
+          until = name === 'lesson' ? Date.now() + (recipes[name][0] / RATE) * 1000 : 0;
           playing = ctx.createBufferSource();
           playing.buffer = buffers[name];
-          playing.playbackRate.value = Math.pow(2, level / 12); // the same sound, a semitone higher per level
+          playing.playbackRate.value = Math.pow(2, level / 12); // the same sound, `level` semitones higher
           playing.connect(ctx.destination);
           playing.start();
         };
@@ -11277,16 +11302,25 @@
         };
         return {
           samples,
-          // Pitch follows the streak: answers 1 to 5 in a row are level 0, 6 to 10 level 1, and so on. Every
-          // fifth is a fanfare at its level. A wrong answer empties the streak, so it starts again at the bottom.
+          // Pitch follows the streak: every right answer in a row sounds a little higher than the last, by about a third
+          // of a semitone, up to half an octave after twenty. Every fifth is a fanfare, at the height the streak has
+          // reached, and the climb goes on after it. A wrong answer empties the streak, so it starts again at the bottom.
           correct(streak) {
-            const level = Math.min(4, Math.floor((Math.max(1, streak) - 1) / 5));
+            const level = Math.min(6, (Math.max(1, streak) - 1) * 0.3);
             if (streak && streak % 5 === 0) play('streak' + Math.min(streak, 15), level); // 20 repeats the grandest, higher
             else play('right', level);
           },
           right: () => play('right'),
           wrong: () => play('wrong'),
           lesson: () => play('lesson'), // in place of the last answer's sound
+          fail: () => play('fail'), // the summary of a session that was lost
+          // Something was opened and holds a reward: once, however much is in it. It waits for a fanfare to end.
+          treasure() {
+            clearTimeout(later);
+            const wait = until - Date.now();
+            if (wait > 0 && playing) later = setTimeout(() => play('treasure'), wait);
+            else play('treasure');
+          },
           // Works the sounds out one at a time while a lesson opens, so the first one isn't late.
           prepare() {
             const todo = settings.sounds ? Object.keys(recipes).filter((name) => !made[name]) : [];
@@ -13712,6 +13746,8 @@
         instrImmediate: ['Tap the next word. A wrong one costs a heart.', 'Palabra a palabra: cada error cuesta un corazón.'],
         instrTime: ['Tap the next word. A wrong one only costs time.', 'Palabra a palabra: un error solo cuesta tiempo.'],
         answerHere: ['Your answer', 'Tu respuesta'], // for screen readers only
+        retry: ['Retry', 'Reintentar'],
+        return: ['Return', 'Volver'],
         checkAnswer: ['Check', 'Comprobar'],
         wrongAnswer: ['Not quite.', 'Casi.'],
         correctAnswer: ['Answer', 'Respuesta'],
@@ -14487,10 +14523,10 @@
       }
       const CH_SENDOFF = {
         won: [['\u00a1V\u00e1monos!', 'Let\u2019s go!'], ['\u00a1A por m\u00e1s!', 'On to the next one!'], ['\u00a1A la aventura!', 'Off on an adventure!'], ['\u00a1All\u00e1 vamos!', 'Here we go!']],
-        lost: [['\u00a1\u00c1nimo!', 'Chin up!'], ['\u00a1No pasa nada!', 'No worries!'], ['\u00a1Seguimos!', 'We carry on!']],
       };
       function chFinish(skipped) {
         chHushCheer(true);
+        chSlideTiles(null); // no word is left flying over the summary
         chShutTips();
         const s = chState.session;
         const meta = chState.meta;
@@ -14511,7 +14547,10 @@
         if (won) {
           (boss || (r.keys && r.keys.length) ? Haptics.celebrate : Haptics.complete)();
           if (skipped) Sounds.lesson(); // otherwise the last answer started it
-        } else if (timeout) Haptics.warning();
+        } else {
+          if (timeout) Haptics.warning();
+          Sounds.fail();
+        }
         const line = (label, value, half) => `<p class="ch-reward${half ? ' is-half' : ''}"><span>${label}</span><strong>${value}</strong></p>`;
         const rewards = [];
         if (r.xp) rewards.push(line(chs('xpEarned'), `+${r.xp}`, r.coins));
@@ -14539,8 +14578,8 @@
           chStat(tr('Best streak'), s.best),
           timed ? chStat(won ? chs('timeLeft') : chs('timeTaken'), chClock((won ? left : elapsed) * 1000)) : chStat(chs('statHearts'), `${s.lives}/${CH.LIVES}`),
         ];
-        // One way on, back to the map or path: a Spanish send-off, a different one each time.
-        const lines = won ? CH_SENDOFF.won : CH_SENDOFF.lost;
+        // Won: one way on, back to the map: a Spanish send-off, a different one each time. Lost: Retry and Return.
+        const lines = CH_SENDOFF.won;
         const at = (chState.sendoff = (chState.sendoff === undefined ? Math.floor(Math.random() * 12) : chState.sendoff + 1) % 12) % lines.length;
         const [es, en] = lines[at];
         chEl.end.innerHTML =
@@ -14552,9 +14591,23 @@
           (rewards.length ? `<div class="ch-rewards">${rewards.join('')}</div>` : '') +
           notes.map((t) => `<p class="ch-note">${escapeHtml(tr(t))}</p>`).join('') +
           `</div></div><div class="ch-end-actions" data-no-i18n>` +
-          `<button type="button" class="primary-button" data-act="exit" aria-label="${escapeHtml(`${es} ${chs('backToMap')}`)}"><span lang="es">${escapeHtml(es)}</span>${settings.lang === 'es' ? '' : `<small>${escapeHtml(en)}</small>`}</button>` +
+          (won
+            ? `<button type="button" class="primary-button" data-act="exit" aria-label="${escapeHtml(`${es} ${chs('backToMap')}`)}"><span lang="es">${escapeHtml(es)}</span>${settings.lang === 'es' ? '' : `<small>${escapeHtml(en)}</small>`}</button>`
+            : chRetryButtons(meta)) +
           `</div>`;
-        chEl.end.querySelector('button').focus({ preventScroll: true });
+        chEl.end.querySelector('button:not(:disabled)').focus({ preventScroll: true });
+      }
+      // After a lost session: the same one again, on the terms the map would give (a shortcut may cost coins by now),
+      // or back to the map.
+      function chRetryButtons(meta) {
+        const l = meta.lesson && chLesson(meta.lesson), price = l && l.kind === 'cut' ? chCutState(l.id).price : 0;
+        return `<button type="button" class="primary-button" data-act="retry"${chCoins() < price ? ' disabled' : ''}>${escapeHtml(chs('retry'))}${price ? `<small>\uD83E\uDE99 ${price}</small>` : ''}</button><button type="button" class="secondary-button" data-act="exit">${escapeHtml(chs('return'))}</button>`;
+      }
+      function chRetry() {
+        const m = chState.meta, boss = m.bossId && chBossById(m.bossId);
+        const again = m.lesson ? chOpenLesson(m.lesson) : boss ? chOpenBoss(boss) : m;
+        if (again) chStart(again);
+        else chExit();
       }
       // Existing interface strings (translated by the page-wide dictionary) used in generated text.
       const tr = (s) => (settings.lang === 'es' && typeof UI_ES !== 'undefined' && UI_ES[s]) || (settings.lang === 'es' && typeof uiTranslate === 'function' && uiTranslate(s)) || s;
@@ -14651,7 +14704,7 @@
       });
       chEl.end.addEventListener('click', (e) => {
         const b = e.target.closest('button[data-act]');
-        if (b) chExit();
+        if (b && !b.disabled) (b.dataset.act === 'retry' ? chRetry : chExit)();
       });
       document.addEventListener('keydown', (e) => {
         if (chEl.screen.hidden || chEl.play.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -18992,7 +19045,7 @@
           const c = chOpenChest(b.dataset.openChest);
           if (!c) return;
           Haptics.celebrate();
-          Sounds.lesson();
+          Sounds.treasure();
           const view = Object.assign({}, chMapView), spot = chPanelSpot;
           renderChMap();
           Object.assign(chMapView, view);
