@@ -63,7 +63,7 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
 /* roads and places */
 .ch-area { pointer-events: none; transition: opacity 0.35s; }
 .ch-area text { font-size: 31px; font-weight: 800; font-style: italic; letter-spacing: 0.5px; fill: #3b2a12; stroke: #fffaf0; stroke-width: 7px; stroke-linejoin: round; paint-order: stroke; }
-.is-far .ch-area { opacity: 0; } /* further out the names of the worlds take over */
+.is-far .ch-area { opacity: 0; }
 .ch-node, .ch-boss, .ch-gate, .ch-gateway { cursor: pointer; outline: none; }
 .ch-node-hit { fill: transparent; }
 .ch-node-dot { fill: hsl(var(--h) 62% 45%); stroke: #fff; stroke-width: 6; }
@@ -118,9 +118,6 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
 .ch-drift-2 { animation-duration: 42s; }
 @keyframes ch-drift { from { transform: translateX(-70px); } to { transform: translateX(70px); } }
 /* zoomed out: names of lands instead of names of lessons */
-.ch-region-name { pointer-events: none; }
-.ch-region-name text { font-size: 17px; font-weight: 800; fill: #1f2a33; paint-order: stroke; stroke: rgba(255, 255, 255, 0.95); stroke-width: 5px; stroke-linejoin: round; }
-.ch-region-name .ch-region-sub { font-size: 13px; }
 .is-far .ch-node-label { display: none; }
 [data-grow='1'] .ch-grow { transform: scale(1.25); }
 [data-grow='2'] .ch-grow { transform: scale(1.5); }

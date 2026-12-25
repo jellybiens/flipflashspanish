@@ -39,7 +39,8 @@ function chHold(pos, size, k, lo, hi, edgeLo, edgeHi) {
 }
 export const chHoldX = (pos, size, k) => chHold(pos, size, k, chWorld.bounds.x0, chWorld.bounds.x1, 500 - CH_MAP.land / 2, 500 + CH_MAP.land / 2);
 export const chHoldY = (pos, size, k) => chHold(pos, size, k, chWorld.bounds.y0, chWorld.bounds.y1, chWorld.bounds.y0 - 500, CH_MAP.foot);
-export const chHomeK = () => Math.max(0.62, Math.min(1.05, chRect().width / 640));
+// How close the map opens: near enough to read the names, far enough to see what lies ahead.
+export const chHomeK = () => Math.max(0.42, Math.min(0.72, chRect().width / 930));
 // Discovery: everything up to the furthest open world, plus the entrance of the one after it.
 // Beyond that the land is under mist. Returns indexes into chAtlas().regions.
 export function chDiscovered() {

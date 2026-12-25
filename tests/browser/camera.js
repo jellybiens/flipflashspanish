@@ -43,6 +43,9 @@ const URL = require('../support/app.cjs').url;
     await back();
     ok(at + ' a finished lesson opens the next place, and the map stands where it was', won && same(await view(), mine), [won, mine, await view()]);
     ok(at + ' the next place is marked all the same', await p.evaluate(() => chWorld.currentId === 'verbs:1' && !!document.querySelector('[data-node="verbs:1"]')));
+    r = await p.evaluate(async () => { const was = { ...chMapView }, out = { words: [] }; for (const k of [chHomeK(), 0.3, chMinK()]) { chCentreOn(chWorld.current, k, { instant: true }); await new Promise(requestAnimationFrame); out.words.push(document.getElementById('ch-map-names').textContent.trim()); } Object.assign(chMapView, was); chApplyView(); out.home = chHomeK(); return out; });
+    ok(at + ' no name of a world lies over the map, at any distance', r.words.every((t) => !/Kingdom|Archipelago|land/i.test(t)), r);
+    ok(at + ' the map opens at a distance that shows what lies ahead', r.home < 0.75 && r.home > 0.34, r.home);
     // left halfway
     await p.evaluate(() => { chStart(chOpenLesson('verbs:1')); });
     await back();

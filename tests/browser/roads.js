@@ -41,8 +41,11 @@ const KEY = 'spanish-flashcards:challenge';
   // at the first fork
   let r = await p.evaluate(() => { const a = st('words:family'); intro(); return [a, st('words:family'), st('verbs:2'), st('cut:1a'), st('mix:1a'), chCutState('cut:1a')]; });
   ok('after the way in, both roads and the shortcut are open, the meeting point is not', r[0] === 'locked' && r[1] === 'available' && r[2] === 'available' && r[3] === 'available' && r[4] === 'locked' && r[5].left === 2 && r[5].price === 0, r);
-  r = await p.evaluate(() => { play('words:family'); play('words:connectors'); const one = st('mix:1a'); play('verbs:2'); play('words:basic'); return [one, st('mix:1a'), chCutState('cut:1a')]; });
-  ok('one road is not enough; both lead on', r[0] === 'locked' && r[1] === 'available', r);
+  r = await p.evaluate(() => { const next = () => { chOpenMap(); return chWorld.currentId; }; play('verbs:2'); const half = [st('mix:1a'), next()]; play('words:basic'); return [half, st('mix:1a'), next(), st('words:family'), st('words:connectors'), chCutState('cut:1a')]; });
+  ok('half a road is not enough, and the way goes on along it', r[0].join() === 'locked,words:basic', r);
+  ok('one road is enough, whatever is left on the other', r[1] === 'available' && r[3] === 'available' && r[4] === 'locked', r);
+  ok('and what comes next is the lesson furthest on, not the other road', r[2] === 'mix:1a', r);
+  r[2] = r[5];
   ok('then the shortcut is free revision', r[2].revision && r[2].price === 0, r[2]);
   await p.context().close();
 
@@ -66,6 +69,28 @@ const KEY = 'spanish-flashcards:challenge';
   ok('the world boss waits at the end of the road, with a full set of questions', r.boss && r.done < r.required && r.n === 20 && !r.w2, r);
   r = await p.evaluate(() => { const m = chOpenBoss(chBossById('wb3:w1')), x = m.makeSession(), s = CH.createSession(x.items, x.pool, { onCorrect: m.onCorrect }, { mode: 'boss' }); while (s.status === 'playing') { const q = CH.nextQuestion(s); if (!q) break; CH._resolve(s, q, true); } m.onFinish(s, true, { secondsLeft: 60 }); return { res: m.result, w2: chWorldOpen(chWorldById('w2')), first: st('verbs:5'), pret: chLessonNeeds(chLesson('pret-reg')).map((x) => x.type + (chReqMet(x) ? '+' : '-')).join() }; });
   ok('beating it opens the next world', r.w2 && r.first === 'available' && /key\+/.test(r.pret), r);
+  await p.context().close();
+
+  // one road at each fork, to the end of the world: words only, then verbs only
+  for (const k of [0, 1]) {
+    p = await open();
+    r = await p.evaluate((k) => {
+      intro(); const w = chWorldById('w1'), next = () => { chOpenMap(); return chWorld.currentId; }, steps = [];
+      w.forks.forEach((f) => { f.lanes[k].forEach((i) => play(i)); f.then.forEach((i) => { steps.push([i, next()]); play(i); }); });
+      const boss = chBossById('wb3:w1'), at = next(), m = chOpenBoss(boss), x = m.makeSession(), s = CH.createSession(x.items, x.pool, { onCorrect: m.onCorrect }, { mode: 'boss' });
+      while (s.status === 'playing') { const q = CH.nextQuestion(s); if (!q) break; CH._resolve(s, q, true); } m.onFinish(s, true, {});
+      ['verbs:5', 'words:possessives'].forEach((i) => play(i));
+      return { steps, appears: boss.appears, at, n: x.items.length, w2: chWorldOpen(chWorldById('w2')), gate: st('pret-reg') };
+    }, k);
+    ok(`${k ? 'verbs' : 'words'} only: always the next lesson on the road, then the boss`, r.steps.every(([a, c]) => a === c) && r.appears && r.at === 'wb3:w1' && r.n === 20, r);
+    ok('and no key gate shuts them out of the next world', r.w2 && r.gate === 'available', r);
+    await p.context().close();
+  }
+  // what is asked then: first what their own road taught
+  p = await open();
+  r = await p.evaluate(() => { intro(); play('words:family'); play('words:connectors'); play('mix:1a'); ['words:food', 'words:greetings', 'words:numbers'].forEach((i) => play(i)); const later = new Set([2, 3, 4].flatMap((g) => chGroupRows(g).map((v) => v[0]))); const forms = new Set([...later].flatMap((v) => chVerbForms('presente', chVerbRows().find((x) => x[0] === v)).map((f) => f[0])));
+    const x = chLessonSession(chLesson('mix:1a')); return [x.length, x.filter((i) => i.es.toLowerCase().replace(/[¿?¡!.,]/g, '').split(' ').some((t) => forms.has(t) || later.has(t))).length]; });
+  ok('sentences keep to the verbs of the road that was taken, as long as there are enough', r[0] === 20 && r[1] === 0, r);
   await p.context().close();
 
   // a shortcut taken half-way leaves finished lessons finished
@@ -98,7 +123,7 @@ const KEY = 'spanish-flashcards:challenge';
 
   // round a locked shortcut
   p = await open();
-  r = await p.evaluate(() => { intro(); play('cut:1a', false); play('cut:1a', false); const locked = chCutState('cut:1a').price; ['words:family', 'words:connectors', 'verbs:2'].forEach((i) => play(i)); const almost = chCutState('cut:1a').price; play('words:basic'); const c = chCoins(), free = chCutState('cut:1a'); const res = play('cut:1a', false); return { locked, almost, free, cost: c - chCoins(), after: chCutState('cut:1a'), join: st('mix:1a'), res }; });
+  r = await p.evaluate(() => { intro(); play('cut:1a', false); play('cut:1a', false); const locked = chCutState('cut:1a').price; play('words:family'); const almost = chCutState('cut:1a').price; play('words:connectors'); const c = chCoins(), free = chCutState('cut:1a'); const res = play('cut:1a', false); return { locked, almost, free, cost: c - chCoins(), after: chCutState('cut:1a'), join: st('mix:1a'), res }; });
   ok('the long way round makes a locked shortcut free again', r.locked === 30 && r.almost === 30 && r.free.price === 0 && r.free.revision && r.cost === 0 && r.join === 'available', r);
   ok('and failing it as revision costs nothing later', r.after.price === 0, r.after);
   await p.context().close();
@@ -109,7 +134,7 @@ const KEY = 'spanish-flashcards:challenge';
   const tapNode = async (sel) => { await p.evaluate((q) => chMapSelect(chMapEls.world.querySelector(q)), sel); await p.waitForTimeout(150); return p.innerText('#ch-sheet'); };
   let text = await tapNode('[data-node="cut:1a"]');
   ok('the panel says what it leads past and how many tries are free', /Shortcut/.test(text) && /Family, Connectors/.test(text) && /2 free tries/.test(text) && /Start/.test(text), text);
-  text = await tapNode('[data-node="mix:1a"]'); ok('the meeting point names both roads and the shortcut', /Finish "Connectors"/.test(text) && /Finish "First adjectives"/.test(text) && /shortcut "Woodcutter/.test(text), text);
+  text = await tapNode('[data-node="mix:1a"]'); ok('the meeting point names both roads and the shortcut', /Finish "Connectors" or "First adjectives"/.test(text) && /shortcut "Woodcutter/.test(text), text);
   const wrong = () => p.evaluate(() => { const q = chState.session.q; chPickTile(q.tiles.find((t) => !t.correct).id); chCheck(); });
   await tapNode('[data-node="cut:1a"]'); await p.click('[data-start-lesson="cut:1a"]'); await p.waitForTimeout(100); await p.evaluate(() => chExit());
   ok('looking in and leaving at once is not a failure', await p.evaluate(() => chCutState('cut:1a').fails === 0));

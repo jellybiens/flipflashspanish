@@ -37,11 +37,17 @@ The first world also has two bonuses, `bonus:castle` and `bonus:mine`, which fol
 
 ## What opens what
 
-- A lesson opens when the lessons before it are **passed**: done, or bypassed by a shortcut. Where two roads meet, both.
+- A lesson opens when the lesson before it is **passed**: done, or bypassed by a shortcut. **Where two roads meet, one of
+  them is enough**, whichever it is.
+- The lessons of the other road are then **left aside** (`chLeft`). They stay as they were: open one after the other, worth
+  their full reward, counted as not done. Nothing waits for them: not the world boss, not a key gate further on.
+- "Start" stands at the furthest open lesson of the road (`S.next`), never at one that was left aside.
+- Questions after a meeting point ask first about what the learner's own road taught (`questions/met.js`). Only when that is
+  not enough does the rest come in. "Imperative: mixed", say, has nothing else to ask of someone who took the words road.
 - Passing a shortcut marks the unfinished lessons beside it in `chData.skipped`. They are open and optional, count as not
   done, and give nothing until they are played. A key gate opens for whoever came by shortcut, the key itself is only
   earned by its lessons.
-- The world boss waits when every required lesson of the world is passed. It opens the next world, and everything left
+- The world boss waits when the end of the road is passed, by either road at each fork. It opens the next world, and everything left
   behind in its own.
 
 ## Shortcuts: tries and price

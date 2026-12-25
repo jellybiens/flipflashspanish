@@ -7,7 +7,9 @@ import { chName, chs } from '../../../shared/language/text.js';
 import { showSetupStep } from '../../../shared/navigation.js';
 import { chStart, chWhenLeft } from '../lessons/play.js';
 import { chBossById, chBosses, chBossesAvailable, chWorldInfo } from '../rules/bosses.js';
-import { chCurriculum, chLesson, chLessonDone, chLessonProgress, chLessonStatus, chWorldById, chWorlds } from '../rules/lessons.js';
+import {
+  chCurriculum, chLeft, chLesson, chLessonDone, chLessonProgress, chLessonStatus, chWorldById, chWorlds,
+} from '../rules/lessons.js';
 import { chOpenBoss, chOpenLesson } from '../rules/sessions.js';
 import { chOpenChest } from '../rules/treasure.js';
 import { chCoins } from '../rules/wallet.js';
@@ -34,7 +36,9 @@ function renderChMap() {
   // where to go next: an open lesson, or else the boss that is waiting
   // the first world that isn't won yet; lessons left behind in a finished world are extra practice
   const ahead = order.filter((id) => !lessons[id].optional && S.st[id].state === 'available' && !S.st[id].bypassed && !S.info[lessons[id].world].complete);
-  S.next = ahead.find((id) => lessons[id].after.includes(chData.last)) || ahead[0] || null; // on along the same road, if there is one
+  // the furthest of them; of two as far, the one after the lesson played last. Never back to a road that was left aside.
+  const on = ahead.filter((id) => !chLeft(id)), far = (id) => lessons[id].step + (lessons[id].after.includes(chData.last) ? 0.5 : 0);
+  S.next = on.filter((id) => lessons[id].world === lessons[on[0]].world).reduce((a, id) => (a && far(a) >= far(id) ? a : id), null);
   const waiting = Object.values(S.bosses).find((b) => b.kind === 'final' && b.appears && !b.defeated);
   const lastOpen = chWorlds().filter((w) => S.info[w.id].unlocked).pop();
   chWorld.currentId = S.next || (waiting ? waiting.id : `wb3:${lastOpen.id}`);
@@ -53,15 +57,9 @@ function renderChMap() {
     // from the top of the map down, so nearer things stand in front
     A.regions.slice(0, S.shown + 1).reverse().map((R) => `<g data-region="${R.id}"></g>`).join('');
   chVeil(S);
-  const names = A.regions.slice(0, S.shown + 1).map((R) => ({
-    x: R.ox + 500,
-    y: R.i > S.open ? R.stops[0].y - 330 : (R.stops[0].y + R.stops[R.stops.length - 1].y) / 2,
-    ...(R.w && R.i <= S.open ? { from: R.stops[R.stops.length - 1].y + 200, to: R.stops[0].y - 100 } : {}),
-    svg: `<g class="ch-region-name"><text y="-4" text-anchor="middle" data-no-i18n>${R.theme.emoji} ${escapeHtml(chName(R.theme))}</text><text class="ch-region-sub" y="16" text-anchor="middle" data-no-i18n>${R.w ? `${S.info[R.id].requiredDone} / ${S.info[R.id].required}` : escapeHtml(chs('plannedLand'))}</text></g>`,
-  }));
-  names.push({ x: chWorld.current.x, y: chWorld.current.y, svg: `<g class="ch-here-top">${chHereFlag(-6)}</g>` });
+  const names = [{ x: chWorld.current.x, y: chWorld.current.y, svg: `<g class="ch-here-top">${chHereFlag(-6)}</g>` }];
   chMapEls.names.innerHTML = names.map((n) => n.svg).join('');
-  chWorld.names = names.map((n, i) => ({ x: n.x, y: n.y, from: n.from, to: n.to, el: chMapEls.names.children[i] }));
+  chWorld.names = names.map((n, i) => ({ x: n.x, y: n.y, el: chMapEls.names.children[i] }));
   chWorld.grow = undefined;
   chWorld.drawn = {};
   chWorld.here = null;

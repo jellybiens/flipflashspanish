@@ -50,6 +50,8 @@ export function chCurriculum() {
       // the shortcut knows every verb its roads would have taught
       Object.assign(lessons[add(id, [from], true)], { covers, beyond: f.then[0], upto: reach(ends), obj: { en: 'Everything these roads teach, in one go', es: 'Todo lo que enseñan estos caminos, de una vez' } });
       covers.forEach((x) => (lessons[x].cut = id));
+      // beside: the last lessons of the other roads. Whoever finished one of those is past this lesson.
+      f.lanes.forEach((lane, i) => lane.forEach((x) => (lessons[x].beside = ends.filter((_, j) => j !== i))));
       lessons[f.then[0]].orCut = id;
       w.forks.push({ from, lanes: f.lanes, cut: id, then: f.then });
       last = f.then[0];
@@ -131,8 +133,12 @@ export const chLessonDone = (id) => !!chLesson(id) && chLessonProgress(chLesson(
 // paid out for them before that.
 export const chBypassed = (id) => !!chData.skipped[id];
 export const chPassed = (id) => chLessonDone(id) || chBypassed(id);
+// Where the road divides one of the roads is enough. The lessons of the other are then left aside: open, worth as much
+// as ever, and never needed to go on.
+export const chLeft = (id) => !chPassed(id) && (chLesson(id).beside || []).some(chPassed);
+export const chBehind = (id) => chPassed(id) || chLeft(id);
 export const chKeyEarned = (key) => CH_PROG.keys[key].earnedBy.every(chLessonDone);
-export const chKeyOpens = (key) => CH_PROG.keys[key].earnedBy.every(chPassed); // the gate also opens for whoever came by a shortcut
+export const chKeyOpens = (key) => CH_PROG.keys[key].earnedBy.every(chBehind); // the gate also opens for whoever came by a shortcut or by another road
 export function chWorldOpen(w) {
   if (chDev() || w.n === 1 || (chData.openToGroup | 0) >= w.from) return true;
   return chBossDone(`wb3:${chWorlds()[w.n - 2].id}`);
@@ -143,11 +149,11 @@ function chLessonNeeds(l) {
   const req = [];
   if (chData.opened[l.id] || chBossDone(`wb3:${w.id}`)) return req; // open before, or in a world already won
   if (!chWorldOpen(w)) req.push({ type: 'world', world: chWorlds()[w.n - 2] });
-  l.after.forEach((id) => req.push({ type: 'lesson', id }));
+  if (l.after.length) req.push({ type: 'lesson', ids: l.after }); // any one of them: where roads meet, each leads on
   if (w.n > 1) [...new Set(l.tenses.flatMap((t) => CH_PROG.tenses[t].keys))].forEach((key) => req.push({ type: 'key', key })); // no doors in the first world (see gateFor)
   return req;
 }
-const chReqMet = (r) => chDev() || (r.type === 'lesson' ? chPassed(r.id) : r.type === 'key' ? chKeyOpens(r.key) : false);
+const chReqMet = (r) => chDev() || (r.type === 'lesson' ? r.ids.some(chPassed) : r.type === 'key' ? chKeyOpens(r.key) : false);
 export function chLessonStatus(id) {
   const l = chLesson(id);
   const progress = chLessonProgress(l);
@@ -161,7 +167,7 @@ export function chCompletedCount() {
 export function chNeedText(r) {
   if (r.type === 'key') return `\uD83D\uDD11 ${chName(CH_PROG.keys[r.key])}: ${chName(CH_PROG.keys[r.key].how)}.`;
   if (r.type === 'world') return chs('needWorld', chName(r.world.name));
-  return chs('needGroup', chName(chLesson(r.id)));
+  return chs(r.ids.length > 1 ? 'needEither' : 'needGroup', ...r.ids.map((id) => chName(chLesson(id))));
 }
 
 // After the order of the verbs has changed, everything worked out from it starts again.

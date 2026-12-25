@@ -5,7 +5,7 @@ import { CH_PROG } from '../../../data/tense-progression.js';
 import { chName, chs } from '../../../shared/language/text.js';
 import { chBossDone, chData, chDev } from '../save.js';
 import {
-  chBypassed, chCurriculum, chGroupCount, chKeyEarned, chLesson, chLessonDone, chLessonStatus, chPassed, chWorldById,
+  chBehind, chBypassed, chCurriculum, chGroupCount, chKeyEarned, chLesson, chLessonDone, chLessonStatus, chWorldById,
   chWorldOpen, chWorlds,
 } from './lessons.js';
 
@@ -15,7 +15,7 @@ export function chWorldInfo(w) {
   // The checkpoint boss waits at the end of a side trip: an optional encounter about this world so far.
   const after = w.ends.find((e) => e.id === `cp3:${w.id}`).after;
   const mini = { id: `cp3:${w.id}`, kind: 'mini', world: w.id, lessons: w.route.concat(w.side), after, appears: chDev() || !!chData.opened[`cp3:${w.id}`] || done(after), defeated: chBossDone(`cp3:${w.id}`) };
-  const reqDone = w.route.every(chPassed); // by the roads or by the shortcuts
+  const reqDone = w.route.every(chBehind); // by either road, or by the shortcuts
   const final = { id: `wb3:${w.id}`, kind: 'final', world: w.id, lessons: w.route, appears: chDev() || reqDone || !!chData.opened[`wb3:${w.id}`], defeated: chBossDone(`wb3:${w.id}`) };
   return { w, unlocked: chWorldOpen(w), required: w.route.length, requiredDone, bypassed: w.route.filter(chBypassed).length, optional: w.side.length, optionalDone: w.side.filter(done).length, mini, final, reqDone, complete: final.defeated };
 }

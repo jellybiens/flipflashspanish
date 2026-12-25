@@ -108,11 +108,18 @@ const KEY = 'spanish-flashcards:challenge';
     let steps = 0, stuck = null; const seen = [];
     const play = (m) => { const x = m.makeSession(), s = CH.createSession(x.items, x.pool, { onCorrect: m.onCorrect }, { mode: m.mode }); s.fallback = x.fallback; while (s.status === 'playing') { const q = CH.nextQuestion(s); if (!q) break; CH._resolve(s, q, true); } m.onFinish(s, true, { secondsLeft: 30 }); };
     while (steps++ < 900) { renderChMap(); const id = chWorld.currentId, b = chBossById(id); if (b && b.defeated) break; const m = b ? (b.appears ? chOpenBoss(b) : null) : chOpenLesson(id); if (!m) { stuck = id; break; } play(m); if (seen[seen.length - 1] !== id) seen.push(id); }
-    const w = chWorlds().map(chWorldInfo); return { steps, stuck, won: w.filter((x) => x.final.defeated).length, done: w.every((x) => x.requiredDone === x.required), first: seen.slice(0, 3), keys: Object.keys(CH_PROG.keys).every(chKeyEarned), optional: w.reduce((n, x) => n + x.optionalDone, 0) };
+    const w = chWorlds().map(chWorldInfo); return { steps, stuck, won: w.filter((x) => x.final.defeated).length, done: w.every((x) => x.reqDone), first: seen.slice(0, 3), keys: Object.keys(CH_PROG.keys).every(chKeyEarned), optional: w.reduce((n, x) => n + x.optionalDone, 0) };
   });
-  let far = await walk(); ok('an older save can be played to the last boss, one step after the other', !far.stuck && far.won === 8 && far.keys, far);
+  let far = await walk(); ok('an older save can be played to the last boss, one step after the other', !far.stuck && far.won === 8, far);
   await p.context().close();
-  p = await open(); far = await walk(); ok('so can a new game, without a single side trip', !far.stuck && far.won === 8 && far.done && far.keys && far.optional === 0, far); await p.context().close();
+  p = await open(); far = await walk(); ok('so can a new game, without a single side trip', !far.stuck && far.won === 8 && far.done && !far.keys && far.optional === 0, far);
+  // one road at every fork was enough; the lessons of the others are still there, and with them come all the keys
+  far = await p.evaluate(() => {
+    const left = chWorlds().flatMap((w) => w.route).filter((i) => !chLessonDone(i)), shut = left.filter((i) => chLessonStatus(i).state !== 'available');
+    left.forEach((id) => { for (let n = 0; n < 6 && !chLessonDone(id); n++) { const m = chOpenLesson(id), x = m.makeSession(), s = CH.createSession(x.items, x.pool, { onCorrect: m.onCorrect }, { mode: m.mode }); s.fallback = x.fallback; while (s.status === 'playing') { const q = CH.nextQuestion(s); if (!q) break; CH._resolve(s, q, true); } m.onFinish(s, true, {}); } });
+    return { left: left.length, shut, open: left.filter((i) => !chLessonDone(i)), keys: Object.keys(CH_PROG.keys).every(chKeyEarned) };
+  });
+  ok('the roads left aside can all be played afterwards, and complete the keys', far.left > 30 && !far.shut.length && !far.open.length && far.keys, far); await p.context().close();
   p = await open(); ok('a new player has no backup and starts at the first lesson', await p.evaluate(() => { chOpenMap(); return !localStorage.getItem('spanish-flashcards:challenge-backup-v4') && chWorld.currentId === chCurriculum().order[0] && chCurriculum().order.filter((i) => chLessonStatus(i).state !== 'locked').length === 1; }));
   for (const [n, raw] of [['broken', '{"version":4,"decks":'], ['odd', '{"version":4,"decks":{"verbs":{"done":{"inf:1":"x"}},"nouns":7},"coins":-4,"bosses":[]}']]) { const ctx = await b.newContext(); await ctx.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, raw]); const q = await ctx.newPage(); const e = []; q.on('pageerror', (x) => e.push(x.message)); await q.goto(URL); ok(`${n} data: the adventure still opens`, await q.evaluate(() => { chOpenMap(); return !!chWorld.currentId && chCoins() === 0; }) && !e.length, e); await ctx.close(); }
   console.log('errors', errs, 'FAILS', fails);

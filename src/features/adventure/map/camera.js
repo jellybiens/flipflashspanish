@@ -29,11 +29,9 @@ export function chApplyView() {
   const far = v.k < CH_MAP.far;
   if (far !== chWorld.far) [g, chMapEls.names].forEach((e) => e.classList.toggle('is-far', (chWorld.far = far)));
   if (far) {
-    // Names and the flag live on the screen, not on the land, so they keep their size by themselves.
-    // The name of a long land stays in view while any good part of the land is.
+    // The flag lives on the screen, not on the land, so it keeps its size by itself.
     chWorld.names.forEach((n) => {
-      let y = n.y * v.k + v.y;
-      if (n.from !== undefined) y = Math.max(n.from * v.k + v.y, Math.min(n.to * v.k + v.y, Math.max(120, Math.min(r.height - 70, y))));
+      const y = n.y * v.k + v.y;
       n.el.setAttribute('transform', `translate(${(n.x * v.k + v.x).toFixed(1)} ${y.toFixed(1)})`);
     });
   }

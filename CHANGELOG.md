@@ -260,3 +260,10 @@
 - The game paints the paths and lays the bridges itself, so a path can move without a new picture. "People" and its treasure now have a path.
 - Chests are pixel art: shut, opening with gold, then open and empty.
 - New to find: a treasure in the old keep (40 coins), a bonus in the moated castle, whose door opens (40 coins and a skip), and one in the mine behind the checkpoint boss (40 coins and an elimination item). Whoever has passed the levels before them can open them at once. Lessons, order and saved progress did not change.
+
+## One road is enough (December 2026)
+- Where two roads meet, the next lesson opens as soon as one of them is finished. World bosses and key gates follow the same rule, in all worlds.
+- "Start" marks the furthest open lesson and no longer leads back to the road that was left aside.
+- Questions after a meeting point prefer the words and verbs of the road that was taken.
+- The name of the world no longer lies over the map, and the map opens further out.
+- Saved data is unchanged.

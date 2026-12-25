@@ -99,7 +99,8 @@ The Medieval Kingdom is a painted picture on the same tiles instead: see `docs/m
 
 ## The view belongs to the player
 
-- The first time the map opens after starting the app it shows where to go on. After that it stays exactly where it was
+- The first time the map opens after starting the app it shows where to go on, from far enough to see what lies ahead
+  (`chHomeK`). After that it stays exactly where it was
   left (`chOpenMap`, `chWorld.placed`), also when a lesson, boss or chest has opened something new. The next place is
   still marked.
 - Tapping a place never changes the zoom. The map moves only as far as it must so that the panel doesn't cover the
@@ -111,8 +112,8 @@ The Medieval Kingdom is a painted picture on the same tiles instead: see `docs/m
 
 ## Names, chests and doors
 
-- Names of areas are lettering on open ground (`.ch-area`), without a sign. They fade out at zoom 0.34, where the names
-  of the worlds fade in.
+- Names of areas are lettering on open ground (`.ch-area`), without a sign. They fade out at zoom 0.34. The name of the
+  world stands in the bar at the top only, not on the map.
 - An opened chest is grey, open, ticked and labelled "Opened". It is read from `chData.chests`, so it stays that way.
   In the Medieval Kingdom chests are pixel art with a lid that opens: see `docs/medieval.md`.
 - The first world has no key doors. Both its roads teach everything the Foundation Key asks for, so a door where they

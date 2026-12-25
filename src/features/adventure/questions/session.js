@@ -15,6 +15,7 @@ import {
   chLessonSel, chPersonsOf, chTeaches, chWorldById,
 } from '../rules/lessons.js';
 import { chDev, chItemKnown } from '../save.js';
+import { chMetTest } from './met.js';
 import { chSentences } from './sentences.js';
 import { chAnswerMode } from './word-boards.js';
 import { chItemCache, chSelItems } from './words.js';
@@ -42,9 +43,16 @@ export function chLessonLists(l) {
   }
   return (chItemCache[l.id] = lists);
 }
+// n questions. Whoever left a road aside is asked first about what the other roads taught; only when that is not
+// enough does the rest come in.
+function chSample(lists, n, met = chMetTest()) {
+  if (!met) return chDraw(lists, n);
+  const out = chDraw(lists.map((list) => list.filter(met)), n);
+  return out.length < n ? out.concat(chDraw(lists.map((list) => list.filter((i) => !out.includes(i))), n - out.length)) : out;
+}
 // n questions: takes turns between the parts, uses every verb before repeating one, and
 // prefers forms not answered correctly yet.
-function chSample(lists, n) {
+function chDraw(lists, n) {
   const known = { has: (id) => seenBefore.has(id) };
   const seenBefore = new Set(lists.flat().filter(chItemKnown).map((i) => i.id));
   const queues = lists.map((items) => {
