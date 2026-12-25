@@ -45,6 +45,25 @@ test('own verbs and removed verbs stay as they were', () => {
   assert.ok(!JSON.parse(now.stored[`${P}words`]).verbs.some((r) => r[0] === 'nacer'));
 });
 
+test('wrong forms of verbs that people added are written again, once, and nothing else changes', () => {
+  const was = JSON.parse(start({}).stored[`${P}words`]);
+  const forms = (last) => ['describo', 'describes', 'describe', 'describimos', 'describís', 'describen', 'describiendo', last];
+  const past = ['describ-í', 'describ-iste', 'describ-ió', 'describ-imos', 'describ-isteis', 'describ-ieron'];
+  const right = JSON.parse(JSON.stringify(was.verbs.find((r) => r[0] === 'hablar')));
+  was.verbs.push(['describir', 'to portray', ...forms('*desscrito')], ['zumbar', 'to buzz', ...right.slice(2).map((f) => f.replace('habl', 'zumb'))]);
+  was.verbTenses.describir = { preterito: past, futuro: past, imperfecto: past, condicional: past, imperativo: { afirmativo: [], negativo: [] } };
+  was.removedVerbs = [{ row: ['inscribir', 'to enrol', ...forms('*insscrito')], tenses: null }];
+  const progress = JSON.stringify({ version: 1, decks: { 'spanish-verbs': { confident: ['describir'], needsPractice: [] } } });
+  const once = start({ storage: { [`${P}words`]: JSON.stringify(was), [`${P}progress`]: progress } }), now = JSON.parse(once.stored[`${P}words`]);
+  assert.deepEqual(now.verbs.at(-2), ['describir', 'to portray', ...forms('*descrito')]);
+  assert.equal(now.verbTenses.describir.futuro[0], 'describir-é');
+  assert.equal(now.removedVerbs[0].row[9], '*inscrito');
+  assert.equal(now.removedVerbs[0].row[1], 'to enrol');
+  assert.deepEqual(now.verbs.slice(0, -2), was.verbs.slice(0, -2), 'built-in verbs');
+  assert.equal(once.stored[`${P}progress`], progress);
+  assert.equal(start({ storage: once.stored }).stored[`${P}words`], once.stored[`${P}words`], 'nothing left to correct');
+});
+
 test('new word categories take the place of older ones, and known words stay known', () => {
   const was = JSON.parse(start({}).stored[`${P}words`]);
   const word = was.nounCategories[0].nouns[0], id = `noun:${word[0]}|${word[1]}`;

@@ -54,4 +54,10 @@ function reaccent(word, stress) {
   return need ? writeAccent(bare, groups[stress]) : bare;
 }
 
-export const withClitic = (word, clitic) => reaccent(word + clitic, stressedIndex(word));
+export function withClitic(word, clitic) {
+  const apart = /[aeoáéó][íú]|[íú][aeoáéó]/.test(word); // the accent that keeps two vowels apart is always written: actúate
+  return apart ? word + clitic : reaccent(word + clitic, stressedIndex(word));
+}
+
+// Words of one syllable carry no accent: hui, guio, rio, fiais.
+export const oneSyllable = (word) => (/[iu][áéó]|u[í]/.test(word) && nuclei(strip(word)).length === 1 ? strip(word) : word);

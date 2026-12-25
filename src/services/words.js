@@ -1,5 +1,6 @@
 // The saved word lists: loading them, bringing older ones up to date, adding and removing verbs.
 
+import { conjugateVerb } from '../core/conjugator.js';
 import { adjectiveCategories, nounCategories, useWords, verbs, verbTenses, wordDataIsValid } from '../core/words.js';
 import { DEFAULT_ADJECTIVE_CATEGORIES } from '../data/adjectives.js';
 import { DEFAULT_NOUN_CATEGORIES } from '../data/nouns.js';
@@ -9,6 +10,30 @@ import { KEYS, readSaved, writeSaved } from './storage.js';
 
 const NOUN_DATA_VERSION = 3; // bump when DEFAULT_NOUN_CATEGORIES is reorganised
 const ADJECTIVE_DATA_VERSION = 2; // same for DEFAULT_ADJECTIVE_CATEGORIES
+
+// Verbs that people added keep the forms that were worked out on that day. Those that came out wrong ("desscrito") are
+// written again; their English, their place in the list and everything that is known about them stay as they are.
+// Gives true when something was corrected.
+function correctVerbs(data) {
+  let any = false;
+  const builtIn = new Set(DEFAULT_VERBS.map((row) => row[0])), word = (form) => form.replace(/[*-]/g, '');
+  const words = (row, tenses) => JSON.stringify([row.slice(2).map(word), tenses], (key, value) => (typeof value === 'string' ? word(value) : value));
+  const correct = (row, tenses) => {
+    const now = builtIn.has(row[0]) ? null : conjugateVerb(row[0], row[1]);
+    if (!now || words(row, tenses) === words(now.row, now.tenses)) return null;
+    any = true;
+    return now;
+  };
+  data.verbs.forEach((row, i) => {
+    const now = correct(row, data.verbTenses[row[0]]);
+    if (now) (data.verbs[i] = now.row), (data.verbTenses[row[0]] = now.tenses);
+  });
+  if (Array.isArray(data.removedVerbs)) data.removedVerbs.forEach((r) => {
+    const now = r && Array.isArray(r.row) && correct(r.row, r.tenses);
+    if (now) (r.row = now.row), (r.tenses = now.tenses);
+  });
+  return any;
+}
 
 // previousNouns, previousAdjectives: the older lists, when newer ones have just taken their place
 /** @returns {{ data: any, source: string, previousNouns?: any, previousAdjectives?: any }} */
@@ -27,7 +52,7 @@ function loadWordData() {
       saved.adjectiveCategories = DEFAULT_ADJECTIVE_CATEGORIES;
       saved.adjectiveVersion = ADJECTIVE_DATA_VERSION;
     }
-    if (Object.keys(stale).length) writeSaved(KEYS.words, saved);
+    if (correctVerbs(saved) || Object.keys(stale).length) writeSaved(KEYS.words, saved);
     return { data: saved, source: 'storage', ...stale };
   }
   // nothing saved, unreadable or blocked: the built-in words

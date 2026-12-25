@@ -244,3 +244,9 @@
 - Types are checked in the rules, the saving and everything shared. React and TypeScript were looked at again: see `docs/architecture.md`.
 - Measured on a phone screen with a processor four times slower, median of nine: first start 0.89 s (was 1.26), later starts 0.18 s (was 0.27), opening the map 1.06 s (was 1.04), memory 16 MB (the same). A later start asks the network for a page of 5 KB instead of 285 KB. With so little left to win, Adventure is not loaded separately: it would need the network at a worse moment.
 - On GitHub a failed browser test is played once more, because words are drawn at random; it is always told.
+
+## The forms of verbs you add yourself (December 2026)
+- The conjugator wrote wrong forms for some irregular verbs that are not built in: "desscrito", "torzo", "averguenzo", "prohibo", "vuelto" for "devuelto". Checked against an independent library of 14,456 verbs: 735 had a wrong form, now 16, and those are rare verbs or have more than one accepted form. All other verbs are as they were.
+- Reír, sonreír, freír, prever, irse and their relatives can be added; they were refused before. Darse and other short verbs get their pronouns.
+- Verbs of one syllable follow the spelling rules of 2010: hui, guio, rio.
+- Verbs that were added before are corrected at the next start, if they need it. Their English, their place in the list and the scores stay. The built-in verbs were right and did not change.

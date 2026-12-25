@@ -26,50 +26,110 @@ export const SUBJ = {
 };
 
 const words = (s) => s.split(/\s+/).filter(Boolean);
-export const E_IE = words(
-  'pensar empezar comenzar cerrar despertar sentar recomendar negar perder entender querer defender encender atender tender extender ascender descender verter nevar temblar tropezar confesar calentar regar sembrar merendar mentar acertar apretar atravesar gobernar helar fregar quebrar segregar plegar cegar manifestar serrar enterrar asentar alentar arrendar errar heder hender trasegar denegar renegar replegar desplegar entenderse reventar sosegar escarmentar concertar desconcertar despertarse sentarse cerrarse empezarse atentar aterrar aferrar ahogar'
-).filter((w) => w !== 'ahogar' && w !== 'aterrar' && w !== 'aferrar' && w !== 'atentar' && w !== 'entenderse' && w !== 'despertarse' && w !== 'sentarse' && w !== 'cerrarse' && w !== 'empezarse');
-export const E_IE_IR = words('discernir adquirir inquirir concernir');
-export const I_IE = words('adquirir inquirir');
-export const O_UE = words(
-  'contar costar encontrar mostrar demostrar probar aprobar comprobar recordar volar soñar almorzar colgar rogar forzar esforzar reforzar mover promover conmover remover volver devolver envolver revolver resolver absolver disolver doler morder oler soler llover torcer cocer acordar acostar apostar renovar sonar tronar volcar descontar recontar desencontrar consolar poblar repoblar degollar engrosar trocar tostar renovar avergonzar rodar mostrar moler remolar holgar poder dormir morir acordarse acostarse recostar encontrarse regoldar'
-).filter((w) => ['poder', 'acordarse', 'acostarse', 'encontrarse', 'regoldar', 'remolar'].indexOf(w) < 0);
-export const U_UE = ['jugar'];
-export const E_I = words(
-  'pedir servir repetir seguir conseguir perseguir proseguir elegir reelegir corregir vestir medir competir impedir despedir derretir regir teñir gemir concebir rendir reñir ceñir colegir embestir expedir desvestir henchir revestir travestir freír'
-).filter((w) => w !== 'freír');
-export const IRREGULAR_BASES_ORDER = ['tener', 'venir', 'poner', 'hacer', 'traer', 'caer', 'salir', 'valer'];
-export const PREFIXES = words(
-  'a abs ad con contra de des dis en entre ex im in inter ob per pre pro re retro sobre sos sub subs super trans man com pos anti bien mal equi su o sus predis'
-);
 
-// ---- Irregular verbs. The prefixes above make others from the first list: mantener, componer ----
+// ---- Verbs that change their stem. Families that all do so are rules in core/conjugator.js (-volver, -eñir, -sentir ...) ----
+// pienso
+export const E_IE = words(`
+  pensar repensar empezar comenzar recomenzar encomenzar cerrar encerrar desencerrar entrecerrar descerrar despertar sentar asentar
+  desasentar recomendar encomendar enmendar remendar negar abnegar denegar renegar derrenegar temblar retemblar tropezar confesar calentar recalentar
+  sobrecalentar regar sorregar sembrar resembrar sobresembrar merendar mentar acertar desacertar apretar reapretar desapretar
+  atravesar travesar gobernar desgobernar helar deshelar fregar refregar restregar estregar quebrar requebrar resquebrar
+  aliquebrar patiquebrar perniquebrar segar resegar sosegar desasosegar plegar replegar desplegar cegar manifestar serrar aserrar
+  enterrar desenterrar desterrar soterrar desaterrar transterrar alentar desalentar arrendar subarrendar desarrendar errar reventar
+  escarmentar concertar desconcertar apacentar aventar reaventar desventar sotaventar herventar ensangrentar nevar desnevar tentar atentar retentar
+  desatentar empedrar desempedrar despedrar emparentar hacendar incensar herrar desherrar reherrar ferrar mentar trasegar despezar enlenzar
+  acrecentar adestrar adormentar alebrar amelar melar enmelar desmelar aneblar apernar despernar entrepernar aspaventar atesar
+  atestar dentar endentar desdentar desherbar herbar deslendrar enhestar inhestar enmerdar ensarmentar sarmentar infernar jamerdar
+  recentar salpimentar sementar desnegar desosegar
+  perder entender desentender sobrentender sobreentender subentender superentender malentender querer bienquerer malquerer desquerer
+  defender autodefender encender atender desatender tender extender coextender contender distender subtender ascender transcender
+  descender condescender trascender verter reverter sobreverter trasverter heder hender cerner
+  discernir cernir concernir hendir hervir rehervir erguir
+`);
+export const I_IE = words('adquirir inquirir readquirir');
+// cuento
+export const O_UE = words(`
+  contar recontar descontar redescontar costar encontrar reencontrar desencontrar rescontrar mostrar demostrar amostrar premostrar
+  probar aprobar desaprobar reprobar comprobar improbar recordar trascordar acordar desacordar concordar discordar encordar desencordar descordar volar
+  revolar sobrevolar circunvolar trasvolar soñar ensoñar trasoñar almorzar colgar descolgar acolgar rogar forzar esforzar reforzar desforzar acostar
+  recostar apostar renovar sonar resonar consonar disonar asonar malsonar grandisonar tronar atronar retronar volcar revolcar consolar
+  desconsolar poblar repoblar despoblar superpoblar degollar engrosar desengrosar trocar destrocar trastrocar tostar retostar avergonzar
+  desvergonzar rodar enrodar sonrodar holgar soldar desoldar desollar descollar hollar rehollar colar recolar escolar trascolar solar asolar
+  desolar resolar resollar subsolar sobresolar moblar amoblar desamoblar amolar soltar follar denostar regoldar agorar engorar abuñolar
+  azolar dedolar majolar clocar aclocar enclocar desflocar derrocar emporcar enllocar encorar cornar acornar descornar mancornar desaforar
+  entortar percollar desosar
+  mover promover conmover remover amover doler condoler morder remorder oler soler llover torcer retorcer destorcer contorcer cocer
+  recocer descocer escocer moler remoler demoler
+  dormir adormir entredormir morir premorir
+`);
+export const U_UE = ['jugar'];
+// pido
+export const E_I = words(`
+  pedir despedir impedir expedir reexpedir desmedir medir remedir comedir descomedir acomedir servir deservir repetir seguir conseguir
+  perseguir proseguir subseguir reseguir elegir reelegir preelegir corregir regir colegir recolegir vestir desvestir revestir travestir
+  sobrevestir investir embestir envestir competir derretir gemir concebir preconcebir rendir henchir rehenchir
+`);
+
+// ---- Verbs whose last weak vowel is stressed ----
+// envío. All verbs in -grafiar do this too.
+export const ACCENT_IAR = words(`
+  enviar reenviar confiar desconfiar fiar guiar variar desvariar esquiar criar malcriar recriar entrecriar descriar ampliar enfriar resfriar
+  refriar vaciar liar desliar aliar rociar espiar expiar desviar extraviar desafiar ansiar ataviar desataviar aviar desaviar averiar
+  arriar hastiar enhastiar inventariar contrariar descarriar piar porfiar chirriar ciar miar triar estriar extasiar vigiar escalofriar
+  calofriar calosfriar amnistiar gloriar acuantiar cuantiar adiar almadiar amelarchiar chiar correntiar cuchichiar demasiar engaliar
+  enlejiar enriar esperriar jipiar pipiar zurriar
+`);
+// prohíbo, reúno, aíslo: the vowel stands inside the stem
+export const ACCENT_INSIDE = words(`
+  aislar desaislar reunir prohibir cohibir aullar maullar aunar aupar rehusar ahumar desahumar sahumar rehilar sobrehilar ahilar ahijar
+  prohijar desahijar ahitar desahitar ahincar airar enraizar desenraizar desraizar arcaizar europeizar hebraizar judaizar descafeinar
+  amohinar rehundir reundir embaular desembaular ahuchar ahusar parahusar rehurtar reuntar entreuntar baraustar atraillar desatraillar
+  sainar desainar cabrahigar encabrahigar
+`);
+
+// ---- Irregular verbs, and with them every verb that ends in one: mantener, componer, deshacer ----
+//   yo, pret, fut, tu, ger, part    forms and stems that no rule gives; pret3 only for "él"
+//   change                          the stem change of the other forms
 export const SPEC = {
   tener: { yo: 'tengo', change: 'e>ie', pret: 'tuv', fut: 'tendr', tu: 'ten' },
   venir: { yo: 'vengo', change: 'e>ie', pret: 'vin', fut: 'vendr', tu: 'ven' },
   poner: { yo: 'pongo', pret: 'pus', fut: 'pondr', tu: 'pon', part: 'puesto' },
   hacer: { yo: 'hago', pret: 'hic', pret3: 'hiz', fut: 'har', tu: 'haz', part: 'hecho' },
+  facer: { yo: 'fago', pret: 'fic', pret3: 'fiz', fut: 'far', tu: 'faz', part: 'fecho' },
   traer: { yo: 'traigo', pret: 'traj', ger: 'trayendo', part: 'traído' },
   caer: { yo: 'caigo', ger: 'cayendo', part: 'caído' },
   salir: { yo: 'salgo', fut: 'saldr', tu: 'sal' },
-  valer: { yo: 'valgo', fut: 'valdr', tu: 'val' },
-};
-export const OWN = {
-  decir: { yo: 'digo', change: 'e>i', pret: 'dij', fut: 'dir', tu: 'di', part: 'dicho', ger: 'diciendo' },
-  saber: { yo: 'sé', pret: 'sup', fut: 'sabr', subj: 'sep' },
-  poder: { change: 'o>ue', pret: 'pud', fut: 'podr', ger: 'pudiendo' },
-  querer: { change: 'e>ie', pret: 'quis', fut: 'querr' },
-  caber: { yo: 'quepo', pret: 'cup', fut: 'cabr', subj: 'quep' },
-  andar: { pret: 'anduv' },
-  oír: { yo: 'oigo', strong: 'oy', ger: 'oyendo', part: 'oído' },
-  morir: { change: 'o>ue', part: 'muerto' },
-  abrir: { part: 'abierto' },
-  cubrir: { part: 'cubierto' },
-  escribir: { part: 'escrito' },
-  romper: { part: 'roto' },
+  valer: { yo: 'valgo', fut: 'valdr' },
+  decir: { yo: 'digo', change: 'e>i', pret: 'dij', ger: 'diciendo', part: 'dicho' },
   volver: { change: 'o>ue', part: 'vuelto' },
-  resolver: { change: 'o>ue', part: 'resuelto' },
+  solver: { change: 'o>ue', part: 'suelto' },
+  scribir: { part: 'scrito' },
+  cubrir: { part: 'cubierto' },
+  abrir: { part: 'abierto' },
+  querer: { change: 'e>ie', pret: 'quis', fut: 'querr' },
+  oír: { yo: 'oigo', strong: 'oy', ger: 'oyendo', part: 'oído' },
   freír: { part: 'frito' },
 };
-export const ACCENT_IAR = words('enviar confiar guiar variar esquiar fiar criar ampliar enfriar vaciar liar rociar espiar resfriar desviar telegrafiar fotografiar');
-export const ACCENT_UAR = words('continuar actuar graduar situar efectuar evaluar acentuar insinuar puntuar valuar habituar exceptuar fluctuar atenuar');
+// Only these verbs themselves, not what ends in them (mandar is no kind of andar).
+export const OWN = {
+  decir: { yo: 'digo', change: 'e>i', pret: 'dij', fut: 'dir', tu: 'di', part: 'dicho', ger: 'diciendo' },
+  bendecir: { yo: 'bendigo', change: 'e>i', pret: 'bendij', ger: 'bendiciendo' },
+  maldecir: { yo: 'maldigo', change: 'e>i', pret: 'maldij', ger: 'maldiciendo' },
+  saber: { yo: 'sé', pret: 'sup', fut: 'sabr', subj: 'sep' },
+  resaber: { yo: 'resé', pret: 'resup', fut: 'resabr', subj: 'resep' },
+  poder: { change: 'o>ue', pret: 'pud', fut: 'podr', ger: 'pudiendo' },
+  caber: { yo: 'quepo', pret: 'cup', fut: 'cabr', subj: 'quep' },
+  andar: { pret: 'anduv' },
+  desandar: { pret: 'desanduv' },
+  asir: { yo: 'asgo' },
+  desasir: { yo: 'desasgo' },
+  raer: { yo: 'raigo', ger: 'rayendo', part: 'raído' },
+  morir: { change: 'o>ue', part: 'muerto' },
+  premorir: { change: 'o>ue', part: 'premuerto' },
+  romper: { part: 'roto' },
+  imprimir: { part: 'impreso' },
+  reimprimir: { part: 'reimpreso' },
+  pudrir: { part: 'podrido' },
+  repudrir: { part: 'repodrido' },
+  desosar: { change: 'o>hue' },
+};
