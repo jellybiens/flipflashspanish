@@ -95,6 +95,7 @@ Open the address it prints. Changes to the source show up straight away.
 | `npm run build`, `npm run preview` | Builds the site into `dist/`, and serves that |
 | `npm run lint`, `npm run types` | Looks for mistakes, forbidden imports and wrong types |
 | `npm run test:unit` | Quick tests without a browser |
+| `npm run test:changed` | Only the tests for what changed since the last commit |
 | `npm test` | All browser tests; `npm test map roads` runs only those |
 | `npm run single` | Makes the whole app as one page, `build/flipflashspanish.html` |
 | `npm run release` | Builds and puts the result where the live site is served from |
@@ -149,7 +150,7 @@ npm test lands -- map-images              # writes pictures of the lands
 
 They cover answer validation, challenge mechanics, responsive layout, accessibility-related feedback, curriculum progression, shortcuts, integrated sentences, both translation directions, Flashcards isolation, offline behaviour, updating an installed app and map interactions.
 
-While working, run the tests for what you change; run all of them before a release. A few checks measure speed and depend on the machine: `SPEED=warn npm test` reports those without failing.
+`npm run test:changed` works out which tests a change calls for and plays only those; `npm run test:changed -- --list` only says which, and why. GitHub plays the full set after every push. How it knows is in `docs/architecture.md`. A few checks measure speed and depend on the machine: `SPEED=warn npm test` reports those without failing.
 
 ## Further documentation
 

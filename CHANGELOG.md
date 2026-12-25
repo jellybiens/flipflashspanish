@@ -250,3 +250,6 @@
 - Reír, sonreír, freír, prever, irse and their relatives can be added; they were refused before. Darse and other short verbs get their pronouns.
 - Verbs of one syllable follow the spelling rules of 2010: hui, guio, rio.
 - Verbs that were added before are corrected at the next start, if they need it. Their English, their place in the list and the scores stay. The built-in verbs were right and did not change.
+
+## Only the tests that matter (December 2026)
+- `npm run test:changed` plays only the tests that a change calls for, worked out from which test reaches which function. The full set plays on GitHub after every push.

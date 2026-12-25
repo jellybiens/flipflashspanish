@@ -1,19 +1,13 @@
 // npm test                 every browser test
 // npm test map roads       only these
-// npm test flashcards      a group (see GROUPS) or a test, by name
+// npm test flashcards      a group (see groups.js) or a test, by name
 // npm test map -- folder   what follows -- goes to the test, such as a folder for pictures
 // RETRY=1 plays a failed test a second time, and only what fails twice counts (used on GitHub).
 // Speed depends on the machine: with SPEED=warn, checks about speed are reported but don't fail the run.
 import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
+import { GROUPS } from './groups.js';
 
-const GROUPS = {
-  cards: ['flashcards', 'haptics', 'sounds'],
-  words: ['answers', 'articles', 'meanings', 'words', 'sentences', 'prompts', 'labels', 'directions'],
-  lesson: ['play', 'tiles', 'bank', 'layout', 'notes', 'reminders', 'retry', 'sessions', 'timed', 'first'],
-  world: ['map', 'camera', 'glide', 'lands', 'medieval', 'roads', 'journey'],
-  pwa: ['offline', 'update', 'single'],
-};
 const args = process.argv.slice(2), cut = args.indexOf('--');
 const all = readdirSync('tests/browser').filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
 const asked = (cut < 0 ? args : args.slice(0, cut)).filter((a) => a !== '--no-build'), extra = cut < 0 ? [] : args.slice(cut + 1);

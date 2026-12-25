@@ -1,0 +1,8 @@
+// The browser tests by what they are about: npm test cards
+export const GROUPS = {
+  cards: ['flashcards', 'haptics', 'sounds'],
+  words: ['answers', 'articles', 'meanings', 'words', 'sentences', 'prompts', 'labels', 'directions'],
+  lesson: ['play', 'tiles', 'bank', 'layout', 'notes', 'reminders', 'retry', 'sessions', 'timed', 'first'],
+  world: ['map', 'camera', 'glide', 'lands', 'medieval', 'roads', 'journey'],
+  pwa: ['offline', 'update', 'single'],
+};

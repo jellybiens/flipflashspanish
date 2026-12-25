@@ -28,7 +28,7 @@ const map = writes('chWorld', 'Only features/adventure/map/ changes what the map
 const cards = writes('state', 'Only features/flashcards/state.js changes the session: add a named action there.');
 
 export default [
-  { ignores: ['dist/', 'dist-test/', 'build/', 'app/', 'index.html', 'sw.js'] },
+  { ignores: ['dist/', 'dist-test/', 'dist-reach/', 'build/', 'app/', 'index.html', 'sw.js'] },
   js.configs.recommended,
   {
     plugins: { 'import-x': importX },

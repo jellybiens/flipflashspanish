@@ -95,6 +95,23 @@ To go back to an earlier version: `git revert` the release and push. The next st
 - `tests/browser/` runs against a test build. That build lets the tests reach the names in `tests/support/names.json`;
   the real build has none of this. The list should only get shorter, as more is covered by unit tests.
 
+## Only the tests that matter
+
+`npm run test:changed` compares every file with the last commit, piece by piece (a function, a table):
+
+- **a changed function** calls for the tests that reach it. `tests/support/reach.json` knows which those are.
+- **a changed table** calls for the functions that use it, and so for their tests.
+- **something nearly every test runs through**, such as drawing the map, calls for the tests of its own part only.
+- **styles, pages and pictures** call for the tests that look at them (a short list in `tests/support/changed.js`).
+- **a comment or a document** calls for nothing.
+
+When the app changed it also plays the unit tests and a round of under a minute: starting, Flashcards, offline, updating
+an installed phone, the single page. The full set plays on GitHub after every push.
+
+`npm run test:map` writes `reach.json` anew, by playing every test on a build in which each function says that it ran. It
+takes as long as the full set. Do it after adding tests or moving much code; `npm run test:map roads` does one test. Until
+then a function it doesn't know calls for the tests of whoever uses it.
+
 ## React and TypeScript: where we stand (December 2026)
 
 Looked at again after everything had its place.

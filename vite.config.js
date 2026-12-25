@@ -66,14 +66,54 @@ function testNames() {
   };
 }
 
+// Only for npm run test:map (vite build --mode reach): every function says that it ran, so that we know which test
+// reaches which code. What runs while the app starts doesn't count: every test would claim it.
+function reach() {
+  const NOTE = `(() => {
+    const seen = new Set(), post = fetch.bind(globalThis);
+    let live = false, wait = [];
+    addEventListener('load', () => setTimeout(() => (live = true)));
+    globalThis.__reach = (id) => {
+      if (!live || seen.has(id)) return;
+      seen.add(id);
+      if (wait.push(id) === 1) queueMicrotask(() => { post('/__reach', { method: 'POST', body: JSON.stringify(wait), keepalive: true }).catch(() => {}); wait = []; });
+    };
+  })();`;
+  return {
+    name: 'reach',
+    enforce: 'post',
+    transformIndexHtml: () => [{ tag: 'script', children: NOTE, injectTo: 'head-prepend' }],
+    transform(code, id) {
+      const file = id.slice(resolve(root, 'src').length + 1);
+      if (!id.startsWith(resolve(root, 'src')) || !/\.[jt]s$/.test(id) || /painter/.test(id)) return null;
+      const put = [];
+      const note = (name, f) => {
+        const say = `__reach(${JSON.stringify(`${file}#${name}`)})`;
+        if (f.body.type === 'BlockStatement') put.push([f.body.start + 1, `${say};`]);
+        else put.push([f.body.start, `(${say}, `], [f.body.end, ')']);
+      };
+      const isFn = (n) => n && /Function/.test(n.type);
+      this.parse(code).body.forEach((b) => {
+        const d = b.type === 'ExportNamedDeclaration' && b.declaration ? b.declaration : b;
+        if (d.type === 'FunctionDeclaration') note(d.id.name, d);
+        if (d.type === 'VariableDeclaration') d.declarations.forEach((v) => isFn(v.init) && note(v.id.name, v.init));
+        const e = d.type === 'ExpressionStatement' && d.expression;
+        if (e && e.type === 'AssignmentExpression' && e.left.type === 'MemberExpression' && isFn(e.right)) note(`${e.left.object.name}.${e.left.property.name}`, e.right);
+      });
+      put.sort((x, y) => y[0] - x[0]).forEach(([at, text]) => (code = code.slice(0, at) + text + code.slice(at)));
+      return { code: code.replace(/^chWarmUp\(\);$/m, ''), map: null }; // it works ahead on everything, whatever the test is about
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   root: 'src',
   base: './',
   publicDir: false,
-  plugins: [screens(), installable(), mode === 'test' && testNames()],
+  plugins: [screens(), installable(), mode === 'reach' && reach(), (mode === 'test' || mode === 'reach') && testNames()],
   server: { fs: { allow: [root] } },
   build: {
-    outDir: mode === 'test' ? '../dist-test' : '../dist',
+    outDir: mode === 'test' ? '../dist-test' : mode === 'reach' ? '../dist-reach' : '../dist',
     emptyOutDir: true,
     assetsDir: 'app',
     target: 'es2022',
