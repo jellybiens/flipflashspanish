@@ -82,7 +82,6 @@ function chArtLayers(S) {
   };
   const both = (R, c) => [[R.y1 - 130, c], [R.y0 + 130, c]];
   const sea = grad(A.regions, (R) => { const c = (chArtOf(R) || R.land).sea; return [[R.y1 - 200, c[0]], [(R.y1 + R.y0) / 2, c[1]], [R.y0 + 200, c[2]]]; });
-  const wide = { x0: -9e4, x1: 9e4 };
   // the sea itself: deeper places, waves, stars
   all.forEach((R) => {
     const rnd = (c, i) => chRnd(R.id + c, i), tall = Math.min(R.y1, R.org + 900) - R.y0;

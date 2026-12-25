@@ -1,19 +1,10 @@
 // From what was chosen to a shuffled deck.
 
+import { chPick } from '../../core/text.js';
 import { verbs, verbTenses } from '../../core/words.js';
 import { VERB_DECK_IDS } from './progress.js';
 import { state } from './state.js';
 import { vocabCards } from './word-decks.js';
-
-// Fisher-Yates shuffle. Returns a new array; never mutates the source.
-export function shuffleDeck(source) {
-  const deck = source.slice();
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  return deck;
-}
 
 // 0 yo, 1 tú, 2 él/ella/usted, 3 nosotros, 4 vosotros, 5 ellos/ellas/ustedes
 // - the order of every six-form list in verbTenses.
@@ -89,10 +80,6 @@ export function buildSourceCards(category, tense = 'all') {
 const SINGULAR_3RD = ['él', 'ella', 'usted'];
 const PLURAL_3RD = ['ellos', 'ellas', 'ustedes'];
 
-function pickRandom(list) {
-  return list[Math.floor(Math.random() * list.length)];
-}
-
 // Runs every time a deck is built (including "Restart same deck") and
 // decides which side of each card faces up first. In the single-tense
 // modes it also picks the random él/ella/usted and ellos/ellas/ustedes
@@ -107,8 +94,8 @@ export function assignStartSides(cards, language) {
     else startSide = Math.random() < 0.5 ? 'spanish' : 'english'; // "mix" - decided per card
     const extra = { startSide };
     if (card.type === 'verb' && card.mode !== 'all') {
-      extra.pronounSingular = pickRandom(SINGULAR_3RD);
-      extra.pronounPlural = pickRandom(PLURAL_3RD);
+      extra.pronounSingular = chPick(SINGULAR_3RD);
+      extra.pronounPlural = chPick(PLURAL_3RD);
     }
     return Object.assign({}, card, extra);
   });

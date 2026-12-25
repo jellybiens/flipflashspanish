@@ -1,0 +1,58 @@
+<div class="setup-step options-menu" id="step-options" hidden>
+  <section>
+    <h2>Verbs</h2>
+    <button type="button" class="option-card option-link" id="open-customise">
+      Customise verbs <span class="chev" aria-hidden="true">&rsaquo;</span>
+    </button>
+  </section>
+  <section>
+    <h2 id="opt-lang-heading">App language</h2>
+    <div class="option-grid lang-grid" id="opt-lang" role="radiogroup" aria-labelledby="opt-lang-heading">
+      <button type="button" class="option-card is-selected" role="radio" aria-checked="true" tabindex="0" data-value="en" data-no-i18n>English</button>
+      <button type="button" class="option-card" role="radio" aria-checked="false" tabindex="-1" data-value="es" data-no-i18n>Español</button>
+    </div>
+  </section>
+  <section>
+    <h2 id="opt-mode-heading">Appearance</h2>
+    <div class="option-grid language-grid" id="opt-mode" role="radiogroup" aria-labelledby="opt-mode-heading">
+      <button type="button" class="option-card" role="radio" aria-checked="false" tabindex="-1" data-value="light">Light</button>
+      <button type="button" class="option-card" role="radio" aria-checked="false" tabindex="-1" data-value="dark">Dark</button>
+      <button type="button" class="option-card is-selected" role="radio" aria-checked="true" tabindex="0" data-value="system">System</button>
+    </div>
+  </section>
+  <section>
+    <h2>Sound</h2>
+    <button type="button" class="dev-switch haptic-switch" id="sound-switch" role="switch" aria-checked="true">
+      <span class="dev-switch-text">
+        <span class="dev-switch-title">Sounds for answers and fanfares</span>
+        <span class="dev-switch-sub">They follow your media volume.</span>
+      </span>
+      <span class="dev-track" aria-hidden="true"></span>
+    </button>
+  </section>
+  <section>
+    <h2>Haptic feedback</h2>
+    <button type="button" class="dev-switch haptic-switch" id="haptic-switch" role="switch" aria-checked="true">
+      <span class="dev-switch-text">
+        <span class="dev-switch-title">Vibrate on words and results</span>
+        <span class="dev-switch-sub" id="haptic-sub">A light touch for words, stronger for answers and wins.</span>
+      </span>
+      <span class="dev-track" aria-hidden="true"></span>
+    </button>
+  </section>
+  <section class="theme-section">
+    <h2 id="opt-theme-heading">Theme</h2>
+    <div class="theme-grid" id="opt-theme" role="radiogroup" aria-labelledby="opt-theme-heading"></div>
+  </section>
+  <section>
+    <h2>Reminders in lessons</h2>
+    <p class="opt-status">Explanations after an answer, such as another gender or translation. Your progress is not affected.</p>
+    <button type="button" class="secondary-button" id="reminders-reset" style="margin-top: 12px">Show hidden reminders again</button>
+    <p class="opt-status" id="reminders-status" role="status" aria-live="polite"></p>
+  </section>
+  <section class="data-section">
+    <h2>Data</h2>
+    <button type="button" class="danger-button" id="clear-scores">Clear score data</button>
+    <p class="opt-status" id="clear-status" role="status" aria-live="polite"></p>
+  </section>
+</div>

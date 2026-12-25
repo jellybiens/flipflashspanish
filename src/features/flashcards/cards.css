@@ -1,0 +1,489 @@
+.progress {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.deck-area {
+  position: relative;
+  width: min(95vw, 640px);
+  height: min(58vh, 420px);
+  perspective: 900px;
+  touch-action: none;
+}
+
+.stack-card {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-card);
+  transform: translateY(28px) scale(0.92);
+  opacity: 0.45;
+  z-index: 0;
+  transition: opacity 0.3s ease;
+}
+/* Hidden once there's nothing left beyond the "next" card, so the deck
+doesn't imply more cards exist than actually do. */
+.stack-card.is-empty {
+  opacity: 0;
+}
+
+.flip-card {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  touch-action: none;
+  will-change: transform;
+  user-select: none;
+  z-index: 2;
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
+}
+.flip-card:focus-visible {
+  outline: none;
+}
+.flip-card:focus-visible .flip-card-inner {
+  box-shadow: var(--focus-ring), var(--shadow-card);
+}
+
+/* The "next" card sits underneath, already rendered, so its content is
+visible the instant the active card starts moving - see the two-slot
+swipe interaction in the script below. Deliberately full opacity, not
+dimmed: fading it in during promotion would make the promoted card
+briefly translucent while it's stacked directly on the card behind it,
+letting that card's text show through. Staying fully opaque the whole
+time and relying on the offset/scale alone to read as "a card behind"
+avoids that entirely. */
+.flip-card.is-next {
+  transform: translateY(12px) scale(0.96);
+  z-index: 1;
+  pointer-events: none;
+}
+/* No card left after the active one - hide the "next" slot entirely
+instead of showing an empty card shape underneath. */
+.flip-card.is-empty {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flip-card.dragging {
+  transition: none;
+}
+.flip-card.snap-back {
+  transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.flip-card.flying {
+  transition:
+    transform 0.38s ease-in,
+    opacity 0.38s ease-in;
+}
+.flip-card.no-anim,
+.flip-card.no-anim .flip-card-inner {
+  transition: none !important;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-lg);
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.3, 0.15, 0.15, 1);
+  box-shadow: var(--shadow-card);
+}
+.flip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  overflow: hidden;
+}
+.card-back {
+  transform: rotateY(180deg);
+}
+/* A verb table needs the whole face: use less padding than a single word. */
+.card-face:has(.verb-table) {
+  padding: clamp(0.6rem, 2vw, 1rem);
+}
+
+/* Swipe feedback: a faint, feathered half-disc grows in from the edge the
+card is being pushed toward. Sits above the card's contents but is far
+too transparent to hurt legibility. Opacity is driven by --glow-l /
+--glow-r, which the swipe code sets from the drag distance. */
+.swipe-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.swipe-glow-left {
+  opacity: var(--glow-l, 0);
+  background: radial-gradient(
+    circle 250px at 0% 50%,
+    rgba(var(--glow-bad-rgb), 0.3) 0%,
+    rgba(var(--glow-bad-rgb), 0.16) 40%,
+    rgba(var(--glow-bad-rgb), 0) 100%
+  );
+}
+.swipe-glow-right {
+  opacity: var(--glow-r, 0);
+  background: radial-gradient(
+    circle 250px at 100% 50%,
+    rgba(var(--glow-good-rgb), 0.3) 0%,
+    rgba(var(--glow-good-rgb), 0.16) 40%,
+    rgba(var(--glow-good-rgb), 0) 100%
+  );
+}
+.flip-card.dragging .swipe-glow,
+.flip-card.no-anim .swipe-glow {
+  transition: none;
+}
+
+.card-word {
+  font-size: clamp(1.8rem, 6vw, 2.75rem);
+  font-weight: 700;
+  margin: 0;
+  word-break: break-word;
+  color: var(--word-color, var(--ink));
+}
+
+.irregular {
+  background: var(--highlight-bg);
+  border-bottom: 2px dashed var(--highlight-border);
+  border-radius: 4px;
+  padding: 0 0.25rem;
+}
+
+.verb-table {
+  /* Concentric with the card's own corners: card radius minus the gap
+  between the card edge and the table. */
+  --table-radius: calc(var(--radius-lg) - clamp(0.6rem, 2vw, 1rem));
+  width: 100%;
+  height: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--card-border);
+  border-radius: var(--table-radius);
+  overflow: hidden;
+  font-size: clamp(0.85rem, 2.2vw, 1.15rem);
+}
+.verb-table th,
+.verb-table td {
+  border-right: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-border);
+  padding: clamp(0.3rem, 1.2vh, 0.6rem) clamp(0.5rem, 1.6vw, 0.9rem);
+  text-align: left;
+  word-break: break-word;
+}
+.verb-table th:last-child,
+.verb-table td:last-child {
+  border-right: 0;
+}
+.verb-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.verb-table thead th {
+  padding: clamp(0.45rem, 1.5vh, 0.8rem) 1rem;
+  font-size: clamp(1.15rem, 3vw, 1.4rem);
+  font-weight: 700;
+  color: var(--word-color, var(--ink));
+  background: var(--surface-2);
+  text-align: center;
+  border-top-left-radius: calc(var(--table-radius) - 1px);
+  border-top-right-radius: calc(var(--table-radius) - 1px);
+}
+.verb-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: calc(var(--table-radius) - 1px);
+}
+.verb-table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: calc(var(--table-radius) - 1px);
+}
+
+/* Single-tense tables have only three rows, so give them larger text. */
+.verb-table.is-single {
+  font-size: clamp(1rem, 3.1vw, 1.35rem);
+}
+.verb-table.is-presente {
+  font-size: clamp(0.95rem, 2.9vw, 1.2rem);
+}
+
+/* The full table: a heavier, slightly darker rule between rows 3 and 4, to
+split the present-tense rows from the tenses below. */
+.verb-table:not(.is-single) tbody tr:nth-child(3) td {
+  border-bottom: 2px solid rgba(var(--ink-rgb), 0.3);
+}
+
+/* Tiny tense title over the cells of the three bottom rows. */
+.tense-tag {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.56rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* A conjugated form never breaks at its stem hyphen; the label before it
+(e.g. "nosotros no") wraps instead. */
+.verb-table td span:not(.sr-only) {
+  white-space: nowrap;
+}
+
+/* Colour-coded tense cells (the conjugated word only; pronoun labels
+keep the normal ink colour). */
+.tense-antepresente {
+  color: var(--tense-antepresente);
+}
+.tense-progresivo {
+  color: var(--tense-progresivo);
+}
+.tense-preterito {
+  color: var(--tense-preterito);
+}
+.tense-imperfecto {
+  color: var(--tense-imperfecto);
+}
+.tense-condicional {
+  color: var(--tense-condicional);
+}
+.tense-futuro {
+  color: var(--tense-futuro);
+}
+.tense-imperativo {
+  color: var(--tense-imperativo);
+}
+.tense-none {
+  color: var(--muted);
+}
+
+/* Imperativo: pronoun | afirmativo | negativo, five rows, no column
+headers (only the verb's title bar). */
+.verb-table.is-imperative {
+  font-size: clamp(0.76rem, 3vw, 1.25rem);
+}
+.verb-table.is-imperative .col-pronoun {
+  width: 25%;
+}
+/* The full table has seven rows: on short screens trim the text and
+spacing a little so the longest verbs don't spill out of the card. */
+@media (max-height: 700px) {
+  .verb-table:not(.is-single) {
+    font-size: clamp(0.76rem, 2.5vw, 1.05rem);
+  }
+  .verb-table:not(.is-single) td {
+    padding-top: 0.2rem;
+    padding-bottom: 0.2rem;
+  }
+  .verb-table:not(.is-single) thead th {
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+    font-size: 1.1rem;
+  }
+}
+
+/* ---- Connected toggle-button group (pronouns, practice mode) ---- */
+.segmented {
+  display: flex;
+  border: 1.5px solid rgba(var(--ink-rgb), 0.28);
+  --seg-radius: 14px;
+  border-radius: var(--seg-radius); /* straight sides, softly rounded corners */
+  overflow: hidden;
+  background: var(--card-bg);
+  box-shadow: 0 10px 24px -16px rgba(var(--shadow-rgb), 0.4);
+}
+.segmented-btn {
+  flex: 1 1 auto;
+  appearance: none;
+  border: 0;
+  border-left: 1px solid rgba(var(--ink-rgb), 0.2); /* divider */
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: clamp(0.66rem, 3vw, 0.95rem);
+  min-height: 44px;
+  padding: 0.5rem clamp(0.2rem, 1.1vw, 0.8rem);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+/* The two end buttons carry the group's corner curve themselves, so their
+hover / focus outlines follow it instead of being clipped square. */
+.segmented-btn:first-child {
+  border-left: 0;
+  border-radius: calc(var(--seg-radius) - 1.5px) 0 0
+    calc(var(--seg-radius) - 1.5px);
+}
+.segmented-btn:last-child {
+  border-radius: 0 calc(var(--seg-radius) - 1.5px)
+    calc(var(--seg-radius) - 1.5px) 0;
+}
+.segmented-btn:first-child:last-child {
+  border-radius: calc(var(--seg-radius) - 1.5px);
+}
+.segmented-btn:hover {
+  background: rgba(var(--accent-rgb), 0.1);
+  box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.4);
+}
+.segmented-btn:focus-visible {
+  outline: none;
+  position: relative;
+  z-index: 1;
+  box-shadow: inset 0 0 0 3px var(--accent-blue);
+}
+.segmented-btn[aria-pressed='true'] {
+  background: var(--accent-solid);
+  color: var(--on-accent);
+  cursor: default;
+}
+.segmented-btn[aria-pressed='true']:hover {
+  background: var(--accent-strong);
+  box-shadow: none;
+}
+.segmented-btn[aria-pressed='true']:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--on-accent);
+  outline: 2px solid var(--accent-blue);
+  outline-offset: -5px;
+}
+.segmented-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.segmented-btn:disabled:hover {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* The él / ella / usted and ellos / ellas / ustedes buttons each hold one
+button's worth of labels stacked in the same grid cell, so the button is as
+wide as its widest label and never changes size while they fade. */
+.pronoun-group .segmented-btn {
+  font-size: 1rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+.label-stack {
+  display: inline-grid;
+}
+.label-stack > .pl {
+  grid-area: 1 / 1;
+  opacity: 0;
+  text-align: center;
+  transition: opacity 0.5s ease;
+}
+.label-stack > .pl.is-current {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .label-stack > .pl {
+    transition: none;
+  }
+}
+
+/* Pronoun toggles: fixed along the bottom, about a fifth of the way up. */
+/* Equal-width buttons. Wide enough (tablets and up) they sit in one row of
+six; on a phone they wrap to two columns by three rows, matching the
+table's first three rows: yo | nosotros, tú | vosotros, él… | ellos…. */
+.pronoun-group {
+  position: fixed;
+  left: clamp(12px, 4vw, 32px);
+  right: clamp(12px, 4vw, 32px);
+  bottom: 8vh;
+  max-width: 614px; /* the width of the flip card */
+  margin: 0 auto;
+  z-index: 5;
+}
+.pronoun-group .segmented-btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* The markup is in grid reading order; the one-row layout reorders it. */
+@media (min-width: 540px) {
+  .pronoun-group .segmented-btn:nth-child(1) { order: 1; } /* yo */
+  .pronoun-group .segmented-btn:nth-child(3) { order: 2; } /* tú */
+  .pronoun-group .segmented-btn:nth-child(5) { order: 3; } /* él / ella / usted */
+  .pronoun-group .segmented-btn:nth-child(6) { order: 4; } /* ellos / ellas / ustedes */
+  .pronoun-group .segmented-btn:nth-child(2) { order: 5; } /* nosotros */
+  .pronoun-group .segmented-btn:nth-child(4) { order: 6; } /* vosotros */
+  /* The corner curve goes to whichever buttons are first and last now. */
+  .pronoun-group .segmented-btn {
+    border-left: 1px solid rgba(var(--ink-rgb), 0.2);
+    border-radius: 0;
+  }
+  .pronoun-group .segmented-btn:nth-child(1) {
+    border-left: 0;
+    border-radius: calc(var(--seg-radius) - 1.5px) 0 0 calc(var(--seg-radius) - 1.5px);
+  }
+  .pronoun-group .segmented-btn:nth-child(4) {
+    border-radius: 0 calc(var(--seg-radius) - 1.5px) calc(var(--seg-radius) - 1.5px) 0;
+  }
+}
+@media (max-width: 539px) {
+  .pronoun-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pronoun-group .segmented-btn {
+    border-radius: 0;
+    border-left: 0;
+    border-top: 1px solid rgba(var(--ink-rgb), 0.2);
+  }
+  .pronoun-group .segmented-btn:nth-child(even) {
+    border-left: 1px solid rgba(var(--ink-rgb), 0.2);
+  }
+  .pronoun-group .segmented-btn:nth-child(-n + 2) {
+    border-top: 0;
+  }
+  /* Corner buttons carry the group's curve so hover outlines follow it. */
+  .pronoun-group .segmented-btn:nth-child(1) {
+    border-top-left-radius: calc(var(--seg-radius) - 1.5px);
+  }
+  .pronoun-group .segmented-btn:nth-child(2) {
+    border-top-right-radius: calc(var(--seg-radius) - 1.5px);
+  }
+  .pronoun-group .segmented-btn:nth-child(5) {
+    border-bottom-left-radius: calc(var(--seg-radius) - 1.5px);
+  }
+  .pronoun-group .segmented-btn:nth-child(6) {
+    border-bottom-right-radius: calc(var(--seg-radius) - 1.5px);
+  }
+}
+/* Leave room for the toggles so they never sit on top of the card. */
+.session-screen.has-pronouns {
+  padding-bottom: calc(8vh + 150px);
+}
+@media (min-width: 540px) {
+  .session-screen.has-pronouns {
+    padding-bottom: calc(8vh + 70px);
+  }
+}
+.session-screen.has-pronouns .deck-area {
+  height: clamp(300px, calc(80vh - 190px), 420px);
+}

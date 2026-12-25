@@ -1,6 +1,6 @@
 # Sounds
 
-Every sound is worked out in the app (`Sounds` in `src/`); there are no audio files. All of them follow the switch
+Every sound is worked out in the app (`src/services/sounds.js`); there are no audio files. All of them follow the switch
 in Settings. Checked by `tests/browser/sounds.js`.
 
 | Name | When | Length |

@@ -126,12 +126,12 @@ Use it to inspect later worlds, test branches or play individual lessons without
 
 Useful entry points when modifying Adventure include:
 
-- `CH_PROG` — tense progression, keys and group rules.
-- `CH_LESSON_DEFS` — lesson definitions and learning objectives.
-- `CH_WORLD_DEFS` — the curriculum graph and branching routes.
-- `CH_SENTENCES` — curated integrated sentence patterns.
-- `CH_LANDS` — world geography and map plans.
-- `CH` — challenge session and answer-handling logic.
+- `CH_PROG` in `src/data/tense-progression.js` — tense progression, keys and group rules.
+- `CH_LESSON_DEFS` in `src/features/adventure/curriculum/lessons.js` — lesson definitions and learning objectives.
+- `CH_WORLD_DEFS` in `src/features/adventure/curriculum/worlds.js` — the curriculum graph and branching routes.
+- `CH_SENTENCES` in `src/data/sentences.js` — curated integrated sentence patterns.
+- `CH_LANDS` in `src/features/adventure/map/world-lands.js` — world geography and map plans.
+- `CH` in `src/core/session.js` — challenge session and answer-handling logic.
 
 When changing curriculum data, preserve stable lesson identifiers where possible and consider how existing saves will migrate. The Adventure documentation describes the current save migration and shortcut rules.
 

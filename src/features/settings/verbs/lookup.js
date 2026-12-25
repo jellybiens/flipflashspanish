@@ -44,12 +44,10 @@ async function translateToSpanish(word, ctrl) {
 // (sub -> subtract, subscribe...), then each is translated to Spanish.
 export async function lookupEnglish(q, ctrl) {
   let words = [];
-  let expanded = false;
   if (/^[a-z]{2,}$/.test(q)) {
     try {
       const d = await fetchJson('https://api.datamuse.com/words?md=p&max=40&sp=' + encodeURIComponent(q + '*'), ctrl);
       words = (d || []).filter((x) => x && /^[a-z]+$/.test(x.word || '') && (x.tags || []).indexOf('v') >= 0).map((x) => x.word);
-      expanded = true;
     } catch (error) {}
   }
   if (words.indexOf(q) < 0) words.unshift(q);

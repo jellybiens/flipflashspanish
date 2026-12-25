@@ -1,0 +1,56 @@
+<div class="setup-step customise-menu" id="step-customise" hidden>
+  <h2>Customise verbs</h2>
+  <div class="ac" id="ac">
+    <div class="ac-field">
+      <input
+        id="ac-input"
+        class="ac-input"
+        type="text"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-controls="ac-list"
+        aria-haspopup="listbox"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder=" "
+      />
+      <label class="ac-label" for="ac-input">Add new verbs</label>
+      <button type="button" class="ac-icon-btn" id="ac-clear" aria-label="Clear" tabindex="-1" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+    <ul class="ac-popup" id="ac-list" role="listbox" aria-label="Verbs to add" hidden></ul>
+    <div class="ac-preview" id="ac-preview" hidden>
+      <div class="ap-head"><strong id="ap-es"></strong><span class="ap-level" id="ap-level"></span></div>
+      <label class="ap-label" for="ap-en">Meaning</label>
+      <input class="ap-input" id="ap-en" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. to break" />
+      <p class="ap-notes" id="ap-notes"></p>
+      <details class="ap-details">
+        <summary>Check the conjugations</summary>
+        <div class="ap-forms" id="ap-forms"></div>
+      </details>
+      <div class="ap-actions">
+        <button type="button" class="secondary-button" id="ap-cancel">Cancel</button>
+        <button type="button" class="primary-button" id="ap-add">Add verb</button>
+      </div>
+    </div>
+  </div>
+  <div class="cv-bar">
+    <p class="cv-count" id="cv-count" aria-live="polite"></p>
+    <label class="cv-switch">
+      <input type="checkbox" role="switch" id="cv-only-custom" />
+      <span class="cv-track" aria-hidden="true"><span class="cv-thumb"></span></span>
+      <span class="cv-switch-text">Only verbs I added</span>
+    </label>
+  </div>
+  <div class="cv-list">
+    <div class="cv-head">
+      <span></span>
+      <button type="button" class="cv-sort" data-sort="english" aria-pressed="true">English <span class="arrow">&#9650;</span></button>
+      <button type="button" class="cv-sort" data-sort="spanish" aria-pressed="false">Spanish <span class="arrow">&#9650;</span></button>
+      <span></span>
+    </div>
+    <ul class="cv-rows" id="cv-rows"></ul>
+  </div>
+</div>

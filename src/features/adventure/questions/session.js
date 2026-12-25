@@ -55,9 +55,9 @@ function chSample(lists, n) {
       byVerb.get(k).push(i);
     });
     const verbs = chShuffle([...byVerb.values()]);
-    verbs.forEach((v) => v.sort((a, b) => known.has(a.id) - known.has(b.id)));
+    verbs.forEach((v) => v.sort((a, b) => Number(known.has(a.id)) - Number(known.has(b.id))));
     // verbs with something new to practise come first
-    verbs.sort((a, b) => known.has(a[0].id) - known.has(b[0].id));
+    verbs.sort((a, b) => Number(known.has(a[0].id)) - Number(known.has(b[0].id)));
     const q = [];
     for (let k = 0; verbs.some((v) => v[k]); k++) verbs.forEach((v) => v[k] && q.push(v[k]));
     return q;

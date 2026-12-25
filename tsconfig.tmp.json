@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","compilerOptions":{"checkJs":true,"strictNullChecks":false,"types":["vite/client"]},"include":["src"],"exclude":["src/sw.js","src/**/*.worker.js"]}

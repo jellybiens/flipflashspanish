@@ -236,3 +236,11 @@
 - The curriculum, the rules, the questions, the screen of a lesson and the map are in their own folders in `src/features/adventure/`. The app itself is a few lines that start the features and look after the back button.
 - No circular imports, and no feature that reaches into another one; `npm run lint` keeps it that way.
 - Old saves of every version are now checked in seconds, without a browser.
+
+## Tidied, measured and written down (December 2026)
+- The conjugator is split into steps with names, with its tables and the rules for accents apart: 230 lines instead of 680. It gives the same result as before for 7,148 verbs, real and made up.
+- Screens and styles lie with the feature they belong to. The built page and stylesheet are the same, byte for byte.
+- One shuffle and one random pick instead of two of each; leftovers that nothing used are gone; starting a flashcard session and the summary after a lesson are split into smaller steps.
+- Types are checked in the rules, the saving and everything shared. React and TypeScript were looked at again: see `docs/architecture.md`.
+- Measured on a phone screen with a processor four times slower, median of nine: first start 0.89 s (was 1.26), later starts 0.18 s (was 0.27), opening the map 1.06 s (was 1.04), memory 16 MB (the same). A later start asks the network for a page of 5 KB instead of 285 KB. With so little left to win, Adventure is not loaded separately: it would need the network at a worse moment.
+- On GitHub a failed browser test is played once more, because words are drawn at random; it is always told.

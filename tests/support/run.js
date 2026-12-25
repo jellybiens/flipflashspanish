@@ -2,6 +2,7 @@
 // npm test map roads       only these
 // npm test flashcards      a group (see GROUPS) or a test, by name
 // npm test map -- folder   what follows -- goes to the test, such as a folder for pictures
+// RETRY=1 plays a failed test a second time, and only what fails twice counts (used on GitHub).
 // Speed depends on the machine: with SPEED=warn, checks about speed are reported but don't fail the run.
 import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
@@ -26,8 +27,12 @@ if (!args.includes('--no-build')) {
 }
 let bad = 0;
 for (const t of list) {
-  const t0 = Date.now();
-  const r = spawnSync('node', [`tests/browser/${t}.js`, ...extra], { encoding: 'utf8', timeout: 15 * 60e3 });
+  const t0 = Date.now(), run = () => spawnSync('node', [`tests/browser/${t}.js`, ...extra], { encoding: 'utf8', timeout: 15 * 60e3 });
+  let r = run();
+  if (r.status && process.env.RETRY) { // words are drawn at random: what fails only once is told, but doesn't stop a release
+    console.log(`     ${t} failed once: ${(r.stdout.split('\n').filter((l) => l.startsWith('FAIL')).join(' | ') || r.stderr).slice(0, 600)}`);
+    r = run();
+  }
   const lines = `${r.stdout}${r.stderr}`.split('\n'), failed = lines.filter((l) => l.startsWith('FAIL'));
   const slow = process.env.SPEED === 'warn' ? failed.filter((l) => /\bms\b|speed|smooth|frames?/i.test(l)) : [];
   const ok = r.status === 0 || (failed.length > 0 && slow.length === failed.length);

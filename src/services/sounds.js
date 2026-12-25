@@ -127,7 +127,7 @@ export const Sounds = (() => {
     // a chest opens: a run up a scale of its own, little bells above it, and a chord to rest on
     treasure: [63945, 0.92, true, (b) => {
       b.tune(0.062, 0.6, '0/.9:F5 1/.9:A5 2/.9:B5 3/.9:C6 4/.9:E6 5/.9:G6 6.6/1.5:A6+D6 8.4/1.5:B6+E6 10.4/7:C7+G6+E6+C6');
-      [[0.5, 'E7'], [2.5, 'G7'], [4.5, 'B7'], [10.4, 'G7'], [11.6, 'C8'], [12.8, 'E8']].forEach(([at, n]) => b.bell(at * 0.062, pitch(n), 0.16, 0.12));
+      /** @type {[number, string][]} */ ([[0.5, 'E7'], [2.5, 'G7'], [4.5, 'B7'], [10.4, 'G7'], [11.6, 'C8'], [12.8, 'E8']]).forEach(([at, n]) => b.bell(at * 0.062, pitch(n), 0.16, 0.12));
       b.hits('shaker', 0.062, 0.7, '0 2 4 6.6 8.4 10.4');
     }],
   };
@@ -162,8 +162,9 @@ export const Sounds = (() => {
     if (!settings.sounds) return;
     try {
       if (!ctx) {
-        if (navigator.audioSession) navigator.audioSession.type = 'ambient'; // iPhone: mix with music, obey the silent switch
-        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const own = /** @type {any} */ (window), phone = own.navigator; // iPhones have names of their own
+        if (phone.audioSession) phone.audioSession.type = 'ambient'; // mix with music, obey the silent switch
+        ctx = new (own.AudioContext || own.webkitAudioContext)();
       }
       if (ctx.state === 'running') return start(name, level);
       const asked = Date.now();

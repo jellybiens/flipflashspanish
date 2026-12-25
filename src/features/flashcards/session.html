@@ -1,0 +1,105 @@
+<section class="screen session-screen" id="session-screen" hidden>
+  <button
+    type="button"
+    class="back-button"
+    id="session-back-button"
+    aria-label="Back to main menu"
+  >
+    &larr; Back
+  </button>
+
+  <div class="progress" id="progress" aria-live="polite"></div>
+  <div class="deck-area" id="deck-area">
+    <div class="stack-card" id="stack-card" aria-hidden="true"></div>
+
+    <div
+      class="flip-card is-next"
+      id="card-b"
+      tabindex="-1"
+      role="button"
+      aria-hidden="true"
+    >
+      <div class="flip-card-inner">
+        <div class="card-face card-front"></div>
+        <div class="card-face card-back"></div>
+      </div>
+      <div class="swipe-glow swipe-glow-left" aria-hidden="true"></div>
+      <div class="swipe-glow swipe-glow-right" aria-hidden="true"></div>
+    </div>
+
+    <div
+      class="flip-card"
+      id="card-a"
+      tabindex="0"
+      role="button"
+      aria-label="Flashcard"
+    >
+      <div class="flip-card-inner">
+        <div class="card-face card-front"></div>
+        <div class="card-face card-back"></div>
+      </div>
+      <div class="swipe-glow swipe-glow-left" aria-hidden="true"></div>
+      <div class="swipe-glow swipe-glow-right" aria-hidden="true"></div>
+    </div>
+  </div>
+  <p class="hint">
+    Tap the card to flip &middot; swipe left to practise more, right if
+    you know it
+  </p>
+  <div
+    class="segmented pronoun-group"
+    id="pronoun-group"
+    role="group"
+    aria-label="Pronoun for the conjugation rows"
+    hidden
+  >
+    <button
+      type="button"
+      class="segmented-btn"
+      data-pronouns="yo"
+      aria-pressed="true"
+    >
+      <span class="label-stack"><span class="pl is-current">Yo</span></span>
+    </button>
+    <button
+      type="button"
+      class="segmented-btn"
+      data-pronouns="nosotros"
+      aria-pressed="false"
+    >
+      <span class="label-stack"><span class="pl is-current">Nosotros</span></span>
+    </button>
+    <button
+      type="button"
+      class="segmented-btn"
+      data-pronouns="tú"
+      aria-pressed="false"
+    >
+      <span class="label-stack"><span class="pl is-current">Tú</span></span>
+    </button>
+    <button
+      type="button"
+      class="segmented-btn"
+      data-pronouns="vosotros"
+      aria-pressed="false"
+    >
+      <span class="label-stack"><span class="pl is-current">Vosotros</span></span>
+    </button>
+    <button
+      type="button"
+      class="segmented-btn"
+      data-pronouns="él ella usted"
+      aria-pressed="false"
+    >
+      <span class="label-stack"><span class="pl is-current">Él</span><span class="pl">Ella</span><span class="pl">Usted</span></span>
+    </button>
+    <button
+      type="button"
+      class="segmented-btn"
+      data-pronouns="ellos ellas ustedes"
+      aria-pressed="false"
+    >
+      <span class="label-stack"><span class="pl is-current">Ellos</span><span class="pl">Ellas</span><span class="pl">Ustedes</span></span>
+    </button>
+  </div>
+</section>

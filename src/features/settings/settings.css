@@ -1,0 +1,823 @@
+/* ---- Options + Customise verbs ---- */
+.options-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 3rem auto 0;
+  padding: 0.7rem 1.5rem;
+  font-size: 1rem;
+}
+.options-link svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+/* Main menu: cards centred on the screen; Options sits to the right,
+two thirds of the way from the bottom of the cards to the bottom of the
+screen (rows 3fr | cards | 2fr | 0 | 1fr). */
+/* Home: three mode cards, each with its own accent colour from the theme. */
+.home-menu,
+.mode-placeholder {
+  width: min(100%, 520px);
+}
+.home-modes {
+  display: grid;
+  gap: 14px;
+}
+.mode-card {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.1rem 1.15rem;
+  text-align: left;
+  font-family: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  border: 1.5px solid color-mix(in srgb, var(--mode) 35%, var(--card-border));
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--mode) 14%, var(--card-bg)), var(--card-bg) 70%);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.mode-card:hover {
+  transform: translateY(-2px);
+}
+.mode-card:active {
+  transform: translateY(0);
+}
+.mode-card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.mode-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  font-size: 1.7rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mode) 22%, var(--card-bg));
+  border: 2px solid color-mix(in srgb, var(--mode) 55%, transparent);
+}
+.mode-icon.is-large {
+  width: 5rem;
+  height: 5rem;
+  font-size: 2.4rem;
+  margin: 0 auto 1rem;
+}
+.mode-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.mode-title {
+  font-size: clamp(1.3rem, 5.4vw, 1.6rem);
+  font-weight: 800;
+  color: var(--mode);
+}
+.mode-sub {
+  font-size: clamp(0.88rem, 3.4vw, 1rem);
+  line-height: 1.35;
+  color: var(--muted);
+}
+.mode-placeholder {
+  text-align: center;
+}
+.mode-soon {
+  display: inline-block;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.2rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--selected-bg);
+  color: var(--accent-blue);
+}
+.mode-note {
+  margin: 0;
+  color: var(--muted);
+}
+#step-category {
+  --menu-base: 1.5rem;
+  display: grid;
+  grid-template-rows: 3fr auto 2fr 0 1fr;
+  align-items: stretch;
+}
+#step-category > :first-child {
+  grid-row: 2;
+}
+#step-category .options-link {
+  grid-row: 4;
+  align-self: start;
+  justify-self: end;
+  margin: 0;
+}
+/* Options sits at the bottom of the screen; the setup screen's own padding
+is accounted for so the page itself doesn't scroll. */
+#setup-screen:has(#step-category:not([hidden])) {
+  justify-content: flex-start;
+  padding-top: clamp(16px, 4vw, 40px);
+}
+#step-category {
+  min-height: calc(100vh - 2 * clamp(16px, 4vw, 40px));
+  min-height: calc(100dvh - 2 * clamp(16px, 4vw, 40px));
+}
+#setup-screen:has(#step-options:not([hidden])),
+#setup-screen:has(#step-customise:not([hidden])) {
+  justify-content: flex-start;
+  padding-top: 3.75rem;
+}
+/* Customise verbs: nothing on the page scrolls except the list of verbs -
+the Back button, title and the add field all stay put. */
+#setup-screen:has(#step-customise:not([hidden])) {
+  flex: none;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+#step-customise {
+  flex: 1;
+  min-height: 0;
+  gap: 0;
+}
+#step-customise h2 {
+  text-align: center;
+}
+.options-menu,
+.customise-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.options-menu h2,
+.customise-menu h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(0.8rem, 3.3vw, 1.05rem);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.option-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+}
+.option-link .chev {
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--muted);
+}
+.options-menu .option-grid {
+  gap: 10px;
+}
+.options-menu .option-card {
+  min-height: 54px;
+  padding: 0.7rem 0.75rem;
+}
+.danger-button {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  appearance: none;
+  width: 100%;
+  min-height: 54px;
+  border: 1.5px solid var(--danger);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 1rem;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--danger);
+  background: var(--card-bg);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.danger-button:hover {
+  background: rgba(196, 55, 47, 0.08);
+}
+.danger-button.is-armed {
+  background: var(--danger);
+  color: #fff;
+}
+.danger-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+#step-options {
+  min-height: calc(100vh - 3.75rem - clamp(16px, 4vw, 40px));
+  min-height: calc(100dvh - 3.75rem - clamp(16px, 4vw, 40px));
+}
+#step-options .data-section {
+  margin-top: auto;
+}
+.opt-status {
+  min-height: 1.2em;
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.theme-list {
+  display: grid;
+  gap: 10px;
+}
+
+/* 3 x 5 grid of themes, filled down each column: the first two columns hold
+the colour themes, the third column the four character themes. */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(5, auto);
+  grid-auto-flow: column;
+  gap: 8px;
+}
+.options-menu .theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  min-height: 0;
+  padding: 0.4rem 0.4rem 0.5rem;
+  text-align: left;
+}
+.theme-card .theme-swatch {
+  width: 100%;
+  height: 30px;
+  padding: 4px;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+  grid-template-rows: none;
+  gap: 3px;
+}
+.theme-card .theme-swatch .sw-card {
+  grid-column: auto;
+}
+.theme-card .theme-text {
+  display: block;
+  min-width: 0;
+}
+.theme-card .theme-blurb {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.6rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.theme-card.is-selected .theme-blurb {
+  color: var(--ink);
+}
+.theme-card .theme-name {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.theme-swatch {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+  gap: 3px;
+  width: 108px;
+  height: 46px;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--bg-b);
+  border: 1px solid var(--card-border);
+}
+.theme-swatch i {
+  border-radius: 5px;
+}
+.theme-swatch .sw-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+}
+.theme-swatch .sw-good {
+  background: var(--score-good);
+}
+.theme-swatch .sw-bad {
+  background: var(--score-bad);
+}
+.theme-swatch .sw-hl {
+  background: var(--highlight-bg);
+  border-bottom: 2px dashed var(--highlight-border);
+}
+.theme-swatch .sw-acc {
+  background: var(--accent-solid);
+}
+
+/* Customise verbs */
+.cv-count {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.cv-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+  margin: 0 0 0.45rem;
+}
+/* Sits above the right corner of the table, label to the left of the switch. */
+.cv-switch {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+.cv-switch-text {
+  order: -1;
+}
+.cv-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.cv-track {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(var(--ink-rgb), 0.25);
+  transition: background 0.18s ease;
+}
+.cv-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--card-bg);
+  box-shadow: 0 1px 3px rgba(var(--shadow-rgb), 0.5);
+  transition: transform 0.18s ease;
+}
+.cv-switch input:checked + .cv-track {
+  background: var(--accent-blue);
+}
+.cv-switch input:checked + .cv-track .cv-thumb {
+  transform: translateX(14px);
+}
+.cv-switch input:focus-visible + .cv-track {
+  box-shadow: var(--focus-ring);
+}
+.cv-custom {
+  justify-self: center;
+  width: 20px;
+  height: 20px;
+  color: var(--accent-blue);
+}
+.cv-custom svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.cv-empty {
+  padding: 1.4rem 1rem;
+  text-align: center;
+  color: var(--muted);
+}
+.cv-sort[aria-pressed='true'][data-dir='desc'] .arrow {
+  transform: rotate(180deg);
+}
+.cv-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  background: var(--card-bg);
+  overflow: hidden;
+}
+/* Equal 52px gutters either side keep the English | Spanish split dead
+centre; the remove button lives in the right gutter. */
+.cv-head,
+.cv-row-in {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr) 52px;
+  align-items: center;
+}
+.cv-head {
+  flex: none;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--card-border);
+}
+.cv-sort {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0.7rem 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.cv-sort[data-sort='english'] {
+  justify-content: flex-end;
+}
+.cv-sort[aria-pressed='true'] {
+  color: var(--ink);
+}
+.cv-sort:hover {
+  color: var(--accent-blue);
+}
+.cv-sort:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--accent-blue);
+}
+.cv-sort .arrow {
+  font-size: 0.7em;
+  opacity: 0;
+}
+.cv-sort[aria-pressed='true'] .arrow {
+  opacity: 1;
+}
+.cv-rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.cv-row {
+  overflow: hidden;
+  max-height: 80px;
+  border-bottom: 1px solid var(--card-border);
+  transition:
+    max-height 0.2s ease,
+    border-color 0.2s ease;
+}
+.cv-row:last-child {
+  border-bottom: 0;
+}
+.cv-row-in {
+  min-height: 48px;
+  transition:
+    transform 0.26s ease,
+    opacity 0.26s ease;
+}
+.cv-row.is-leaving .cv-row-in {
+  transform: translateX(-105%);
+  opacity: 0;
+}
+.cv-row.is-collapsing {
+  max-height: 0;
+  border-bottom-color: transparent;
+}
+.cv-row.is-new {
+  animation: cv-flash 1.6s ease;
+}
+@keyframes cv-flash {
+  0%,
+  60% {
+    background: var(--highlight-bg);
+  }
+  100% {
+    background: transparent;
+  }
+}
+.cv-en {
+  text-align: right;
+  padding: 0.5rem 0.9rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.cv-es {
+  text-align: left;
+  padding: 0.5rem 0.9rem 0.5rem 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.rm-btn {
+  appearance: none;
+  position: relative;
+  justify-self: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+.rm-btn::before,
+.rm-btn::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 2px;
+  margin: -1px 0 0 -6px;
+  border-radius: 1px;
+  background: var(--muted);
+  transition:
+    transform 0.18s ease,
+    background 0.18s ease,
+    opacity 0.18s ease;
+}
+.rm-btn::after {
+  opacity: 0;
+}
+.rm-btn:hover {
+  border-color: var(--ink);
+}
+.rm-btn:hover::before {
+  background: var(--ink);
+}
+.rm-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.rm-btn.is-armed {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+.rm-btn.is-armed::before,
+.rm-btn.is-armed::after {
+  background: #fff;
+  opacity: 1;
+}
+.rm-btn.is-armed::before {
+  transform: rotate(45deg);
+}
+.rm-btn.is-armed::after {
+  transform: rotate(-45deg);
+}
+
+/* Autocomplete (shape borrowed from the MUI Autocomplete: outlined field
+with a floating label, clear and popup buttons, a listbox popup). */
+.ac {
+  position: relative;
+  margin: 0 0 1.25rem;
+}
+.ac-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1.5px solid rgba(var(--ink-rgb), 0.38);
+  border-radius: 10px;
+  background: var(--card-bg);
+  transition: border-color 0.15s ease;
+}
+.ac-field:hover {
+  border-color: var(--ink);
+}
+.ac-field:focus-within {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 1px var(--accent-blue);
+}
+.ac-input {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1rem;
+  padding: 1rem 0.5rem 1rem 0.9rem;
+}
+.ac-label {
+  position: absolute;
+  left: 0.7rem;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0 0.25rem;
+  font-size: 1rem;
+  color: var(--muted);
+  background: var(--card-bg);
+  pointer-events: none;
+  transition:
+    top 0.15s ease,
+    font-size 0.15s ease,
+    color 0.15s ease;
+}
+.ac-field:focus-within .ac-label,
+.ac-input:not(:placeholder-shown) ~ .ac-label {
+  top: 0;
+  font-size: 0.75rem;
+}
+.ac-field:focus-within .ac-label {
+  color: var(--accent-blue);
+}
+.ac-icon-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  width: 34px;
+  height: 34px;
+  margin-right: 2px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ac-icon-btn:hover {
+  background: rgba(var(--ink-rgb), 0.08);
+  color: var(--ink);
+}
+.ac-icon-btn svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.15s ease;
+}
+.ac-popup {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 20;
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  /* about eight rows at a time */
+  max-height: calc(8 * 2.75rem + 12px);
+  overflow-y: auto;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  background: var(--card-bg);
+  box-shadow: 0 12px 28px -8px rgba(var(--shadow-rgb), 0.45);
+}
+/* Same columns as the verb list below, so English sits right-aligned
+and Spanish left-aligned either side of the centre line. */
+.ac-option {
+  display: grid;
+  grid-template-columns: 0.6rem minmax(0, 1fr) minmax(0, 1fr) 0.6rem;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.ac-option .en {
+  padding: 0.4rem 0.6rem 0.4rem 0.2rem;
+  color: var(--muted);
+  text-align: right;
+  overflow-wrap: break-word;
+}
+.ac-option .es {
+  padding: 0.4rem 0.2rem 0.4rem 0.6rem;
+  text-align: left;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+.ac-option .es small {
+  display: block;
+  font-weight: 500;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.ac-option .plus {
+  justify-self: center;
+  color: var(--accent-blue);
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.ac-option.is-done {
+  cursor: default;
+  opacity: 0.6;
+}
+.ac-option.is-done .en,
+.ac-option.is-done .es {
+  color: var(--muted);
+}
+.ac-option.is-done:hover {
+  background: transparent;
+}
+.ac-option.is-active,
+.ac-option:hover {
+  background: var(--selected-bg);
+}
+.ac-empty {
+  padding: 0.7rem 1rem;
+  color: var(--muted);
+}
+.ac-preview {
+  margin-top: 10px;
+  padding: 0.9rem 1rem 1rem;
+  text-align: left;
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--card-bg);
+  box-shadow: 0 10px 24px -14px rgba(var(--shadow-rgb), 0.4);
+}
+.ap-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+  font-size: 1.15rem;
+}
+.ap-level {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ap-level[data-level='regular'] {
+  color: var(--bad-text, #9b3a35);
+}
+.ap-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.ap-input {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--card-bg);
+  border: 1.5px solid rgba(var(--ink-rgb), 0.38);
+  border-radius: 10px;
+}
+.ap-input:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 1px var(--accent-blue);
+}
+.ap-input.is-invalid {
+  border-color: var(--danger, #b3261e);
+}
+.ap-notes {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.ap-notes:empty {
+  display: none;
+}
+.ap-details {
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+}
+.ap-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent-blue);
+}
+.ap-forms {
+  margin-top: 0.5rem;
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.ap-line {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0.5rem;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--card-border);
+}
+.ap-line b {
+  color: var(--muted);
+  font-weight: 600;
+}
+.ap-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+.ap-actions .secondary-button,
+.ap-actions .primary-button {
+  padding: 0.6rem 1.2rem;
+  font-size: 0.95rem;
+}

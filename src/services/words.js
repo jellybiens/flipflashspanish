@@ -10,6 +10,8 @@ import { KEYS, readSaved, writeSaved } from './storage.js';
 const NOUN_DATA_VERSION = 3; // bump when DEFAULT_NOUN_CATEGORIES is reorganised
 const ADJECTIVE_DATA_VERSION = 2; // same for DEFAULT_ADJECTIVE_CATEGORIES
 
+// previousNouns, previousAdjectives: the older lists, when newer ones have just taken their place
+/** @returns {{ data: any, source: string, previousNouns?: any, previousAdjectives?: any }} */
 function loadWordData() {
   const saved = readSaved(KEYS.words);
   if (wordDataIsValid(saved)) {

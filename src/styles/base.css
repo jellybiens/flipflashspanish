@@ -1,0 +1,135 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
+    Arial, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(
+    160deg,
+    var(--bg-a),
+    var(--bg-b) 60%,
+    var(--bg-c)
+  );
+  background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.screen {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 40px);
+  text-align: center;
+}
+
+.back-button {
+  position: absolute;
+  top: clamp(12px, 3vw, 24px);
+  left: clamp(12px, 3vw, 24px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.back-button:hover {
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--ink);
+}
+.back-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+
+.setup-step {
+  width: 100%;
+  max-width: 640px;
+}
+.setup-step h2 {
+  font-size: clamp(1.15rem, 3vw, 1.5rem);
+  margin: 0 0 1.5rem;
+  font-weight: 600;
+}
+
+.option-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+@media (min-width: 560px) {
+  .option-grid[data-cols='4'] {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+}
+@media (min-width: 560px) {
+  .option-grid[data-cols='3'] {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+.option-card {
+  appearance: none;
+  border: 1.5px solid var(--card-border);
+  background: var(--card-bg);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 8px 20px -14px rgba(var(--shadow-rgb), 0.3);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease;
+  min-height: 64px;
+}
+.option-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 26px -14px rgba(var(--shadow-rgb), 0.35);
+}
+.option-card:active {
+  transform: translateY(0);
+}
+.option-card.is-selected {
+  border-color: var(--accent-blue);
+  background: var(--selected-bg);
+  color: var(--accent-blue);
+}
+.option-card:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

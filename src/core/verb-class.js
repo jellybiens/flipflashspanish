@@ -26,7 +26,7 @@ export function chVerbClass(tense, row) {
   const st = base.slice(0, -2);
   const forms = chVerbForms(CH_PROG.tenses[tense].track, row).map((f) => chLast(f[0]));
   const same = (exp) => forms.map((f, i) => f === exp[i]);
-  let c = 'irregular';
+  let c;
   if (['perfecto', 'pluscuamperfecto', 'futuro_perfecto', 'condicional_compuesto'].includes(tense)) {
     const exp = st + (end === 'ar' ? 'ado' : 'ido');
     c = forms[0] === exp ? 'regular' : chBare(forms[0]) === exp ? 'spelling' : 'irregular';

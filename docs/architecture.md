@@ -55,6 +55,19 @@ function: `whenShown(step, fn)` when a screen opens, `whenMoved(fn)` after every
   (docs/medieval.md explains every field). The build puts it on the list for offline use.
 - **Add something that moves**: a strip of frames next to the picture, and an entry under `sprites` of that world.
 
+## Pages and styles
+
+`src/index.html` holds the frame of the page. Each `<!-- include ... -->` in it is replaced by the screen that lies with
+its feature (`features/settings/options.html`). Styles lie with their feature too; `styles/app.css` lists them in the
+order that decides which one wins, so a new file goes in the place where its rules used to be.
+
+## Types
+
+New files may be TypeScript (`.ts`). The code without a page (data, core, services, shared, the rules and questions of
+Adventure, the decks and scores of Flashcards) is JavaScript checked by TypeScript: `npm run types`. Where it can't work
+out a type by itself, a comment says it: `/** @param {{ lead: string }} parts */`. The code that draws screens is not
+checked: nearly all it reports there is that an element might not exist.
+
 ## Building and publishing
 
 - `src/index.html` is the page. Its small script in the head sets the colours before anything is shown.
@@ -81,3 +94,17 @@ To go back to an earlier version: `git revert` the release and push. The next st
 - `tests/unit/` runs in Node, without a browser. New rules in `core` get a test here.
 - `tests/browser/` runs against a test build. That build lets the tests reach the names in `tests/support/names.json`;
   the real build has none of this. The list should only get shorter, as more is covered by unit tests.
+
+## React and TypeScript: where we stand (December 2026)
+
+Looked at again after everything had its place.
+
+- **React: not now.** About 30 KB of the code draws screens, in some 30 short functions. The screens that change while in
+  use (a question with its tiles, the map) move things by hand on purpose, for speed and for tiles that slide. The bugs
+  fixed so far were about layout, rules and Spanish, not about a screen that no longer matched the data. React would add
+  a library and leave the hard parts as they are. Good reasons to look again: a new area with many forms, or screens that
+  keep falling out of step with what they show. Then try it on one screen first: Settings is the easiest, since nothing
+  else reaches into it.
+- **TypeScript: for new files, and checking for the rest.** Turning the checks on found no wrong results in the rules.
+  Converting files that work would only move them around once more.
+- **Loading Adventure only when it is opened: not worth it.** See the numbers in the changelog.

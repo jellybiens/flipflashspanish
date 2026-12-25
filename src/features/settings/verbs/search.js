@@ -124,7 +124,7 @@ function alreadyAdded() {
   return verbs
     .filter((r) => {
       if (plain(r[0]) === q) return true;
-      return r[1].split(/[\/,]/).some((m) => plain(m.trim()).replace(/^to\s+/, '') === q);
+      return r[1].split(/[/,]/).some((m) => plain(m.trim()).replace(/^to\s+/, '') === q);
     })
     .slice(0, 3);
 }

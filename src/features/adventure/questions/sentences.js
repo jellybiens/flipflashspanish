@@ -1,8 +1,7 @@
 // From a pattern to every sentence it can make, with the wrong answers that go with it.
 
-import { chOnce, chShuffle } from '../../../core/text.js';
+import { chOnce, chPick, chShuffle } from '../../../core/text.js';
 import { CH_HELPER_VERB } from '../../../core/verb-class.js';
-import { chPick } from '../../../core/verb-items.js';
 import { chAdjForms } from '../../../core/word-items.js';
 import { DEFAULT_ADJECTIVE_CATEGORIES } from '../../../data/adjectives.js';
 import { DEFAULT_NOUN_CATEGORIES } from '../../../data/nouns.js';

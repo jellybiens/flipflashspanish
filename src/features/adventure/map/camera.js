@@ -49,7 +49,10 @@ export function chApplyView() {
       const near = R.y1 > top - 300 && R.y0 < bottom + 300;
       if (near && !chWorld.drawn[R.id]) chPaintRegion(R);
       const g = chWorld.drawn[R.id];
-      if (g && g.near !== near) g.el.style.display = (g.near = near) ? '' : 'none';
+      if (g && g.near !== near) {
+        g.near = near;
+        g.el.style.display = near ? '' : 'none';
+      }
     });
   const here = chRegionAt((top + bottom) / 2);
   if (chWorld.state && here && here.id !== chWorld.here) {

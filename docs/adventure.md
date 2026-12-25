@@ -1,6 +1,6 @@
 # How the adventure is put together
 
-Everything below lives in `src/`. The curriculum graph decides what is open, required, rewarded or bypassed. The map
+Everything below lives in `src/features/adventure/`: the tables in `curriculum/`, what is open or earned in `rules/`, the questions in `questions/`. The curriculum graph decides what is open, required, rewarded or bypassed. The map
 only draws it.
 
 ## Lessons

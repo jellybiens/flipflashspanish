@@ -6,12 +6,18 @@
     "lib": ["es2023", "dom", "dom.iterable"],
     "types": ["vite/client"],
     "allowJs": true,
-    "checkJs": false,
+    "checkJs": true,
     "strict": true,
     "noImplicitAny": false,
+    "strictNullChecks": false,
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src"]
+  "include": [
+    "src/**/*.ts",
+    "src/data", "src/core", "src/services", "src/shared",
+    "src/features/flashcards/deck.js", "src/features/flashcards/progress.js", "src/features/flashcards/scores.js", "src/features/flashcards/state.js", "src/features/flashcards/word-decks.js", "src/features/flashcards/menu-prefs.js",
+    "src/features/adventure/{curriculum,questions,rules}", "src/features/adventure/save.js"
+  ]
 }

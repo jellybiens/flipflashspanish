@@ -1,7 +1,7 @@
 # Haptic feedback
 
 A buzz marks something that happened, once. Menus, buttons, screens, scrolling and the map stay silent.
-When in doubt, leave it out. Everything goes through `Haptics` in `src/`, which does nothing when the
+When in doubt, leave it out. Everything goes through `src/services/haptics.js`, which does nothing when the
 switch in Options is off or the device cannot vibrate. Haptics never carry information that isn't also on screen.
 
 | Call | Strength | Pattern (ms) | When |

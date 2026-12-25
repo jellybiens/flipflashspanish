@@ -33,6 +33,19 @@ function installable() {
   };
 }
 
+// Puts the screens of the features into the page: <!-- include features/settings/options.html -->
+function screens() {
+  return {
+    name: 'screens',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (page) => page.replace(/^( *)<!-- include (\S+) -->$/gm, (all, indent, file) =>
+        readFileSync(resolve(root, 'src', file), 'utf8').trimEnd().replace(/^(?=.)/gm, indent)),
+    },
+    configureServer: (server) => { server.watcher.on('change', (f) => f.endsWith('.html') && server.ws.send({ type: 'full-reload' })); },
+  };
+}
+
 // Only for the tests (vite build --mode test): the names in tests/support/names.json can be reached from outside.
 function testNames() {
   const names = new Set(JSON.parse(readFileSync(resolve(root, 'tests/support/names.json'), 'utf8')));
@@ -57,7 +70,7 @@ export default defineConfig(({ mode }) => ({
   root: 'src',
   base: './',
   publicDir: false,
-  plugins: [installable(), mode === 'test' && testNames()],
+  plugins: [screens(), installable(), mode === 'test' && testNames()],
   server: { fs: { allow: [root] } },
   build: {
     outDir: mode === 'test' ? '../dist-test' : '../dist',

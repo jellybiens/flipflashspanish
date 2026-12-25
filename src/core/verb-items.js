@@ -3,12 +3,11 @@
 import { CH_MARKS } from '../data/marks.js';
 import { CH_EN_BLUR, chEnForm, chEnglish, chEnParts, chGloss, chSameMeaning, chVerbNote } from './english.js';
 import { CH_IMP_PERSON, CH_IMP_PRONOUNS, CH_SUBJECTS, chForm } from './persons.js';
-import { chCap, chShuffle } from './text.js';
+import { chCap, chPick, chShuffle } from './text.js';
 import { chFormClass } from './verb-class.js';
 import { chVerbForms } from './verb-forms.js';
 import { chTogether } from './word-items.js';
 
-export const chPick = (list) => list[Math.floor(Math.random() * list.length)];
 // `upto`: every verb met so far (wrong answers come from these).
 export function chInfItems(rows, upto) {
   return rows.map((r) => {
@@ -29,6 +28,7 @@ export function chInfItems(rows, upto) {
     return item;
   });
 }
+/** @param {{ lead: string, subject: string, verb: string, after?: any }} parts */
 function chClause({ lead, subject, verb, after }) {
   const join = (...parts) => parts.filter(Boolean).join(' ');
   const variants = [];
@@ -41,10 +41,10 @@ function chClause({ lead, subject, verb, after }) {
 }
 // ---- Who may be offered beside the answer ----
 // person: place in the conjugation; many: plural; you: a way of saying "you".
-const CH_WHO = [
+const CH_WHO = /** @type {[string, number, string?][]} */ ([
   ['yo', 0], ['t\u00fa', 1, 'you'], ['\u00e9l', 2], ['ella', 2], ['usted', 2, 'you'],
   ['nosotros', 3], ['nosotras', 3], ['vosotros', 4, 'you'], ['vosotras', 4, 'you'], ['ellos', 5], ['ellas', 5], ['ustedes', 5, 'you'],
-].map(([word, person, you]) => ({ word, person, many: person > 2, you: !!you }));
+]).map(([word, person, you]) => ({ word, person, many: person > 2, you: !!you }));
 export const chWho = (word) => CH_WHO.find((w) => w.word === word);
 // The question is about the verb, so a wrong pronoun must be clearly wrong:
 //  - the same number as the answer: no "ellos" beside "ella";

@@ -1,0 +1,290 @@
+/* ---- Verbs menu: three radio-style card groups and a "Let's go" button ---- */
+/* Main menu: Verbs | Nouns over Adjectives | Everything. */
+.category-menu {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* Tall cards: each is about as high as the whole two-row block used to be. */
+.category-menu .option-card {
+  min-height: 118px;
+}
+.category-menu .option-card:last-child {
+  grid-column: 1 / -1; /* Everything spans the bottom row */
+}
+@media (max-height: 600px) {
+  .category-menu .option-card {
+    min-height: 84px;
+  }
+}
+
+.verbs-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.verbs-menu h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1rem, 2.8vw, 1.25rem);
+}
+/* Menu questions are set in capitals. */
+.setup-step h2,
+.verbs-menu h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: clamp(0.8rem, 3.3vw, 1.05rem);
+}
+.verbs-menu .option-grid {
+  gap: 10px;
+}
+.verbs-menu .option-card {
+  min-height: 54px;
+  padding: 0.7rem 0.75rem;
+}
+.verbs-menu .option-card:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+/* Tense: "All" spans the width of two cards, the four tenses sit in a
+2 x 2 grid below it. On very narrow screens everything stacks 1 x 5. */
+.tense-grid,
+.words-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* Which words: Confident | Everything | Improve. */
+.words-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.words-grid .option-card {
+  padding-left: 0.3rem;
+  padding-right: 0.3rem;
+  white-space: nowrap; /* fitMenuText shrinks the whole menu instead */
+}
+.lang-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.language-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 339px) {
+  .tense-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* Tall content (narrow screens) must clear the Back button. */
+#setup-screen:has(#step-verbs:not([hidden])),
+#setup-screen:has(#step-vocab:not([hidden])) {
+  padding-top: 3.75rem;
+}
+/* ---- Nouns / adjectives menu: multi-select category cards ---- */
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+.verbs-menu .group-head h2 {
+  margin: 0;
+}
+.link-button {
+  appearance: none;
+  border: 1.5px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--accent-blue);
+  border-radius: 999px;
+  padding: 0.35rem 0.95rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.link-button:hover {
+  background: rgba(var(--accent-rgb), 0.1);
+}
+.link-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 359px) {
+  .category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.verbs-menu .cat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 104px;
+  padding: 0.6rem 0.25rem 0.8rem;
+  line-height: 1.15;
+  overflow: hidden;
+  overflow-wrap: normal;
+  hyphens: none;
+}
+.cat-card .cat-stat {
+  margin-top: auto;
+}
+/* Category cards share three row tracks (title / emoji / bar) with the other
+   cards in their row, so emojis and bars line up and a one-line title is
+   centred in the height the tallest title in the row needs. */
+@supports (grid-template-rows: subgrid) {
+  #vv-categories .cat-card {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 3px;
+    justify-items: center;
+    align-items: center;
+    min-height: 0;
+  }
+  #vv-categories .cat-card .cat-stat {
+    align-self: end;
+    width: 100%;
+    margin-top: 0;
+  }
+}
+/* Newsprint: a serif face to go with the greyscale. */
+[data-theme='newsprint'] body,
+[data-theme='newsprint'] button,
+[data-theme='newsprint'] input {
+  font-family: Georgia, 'Times New Roman', 'Noto Serif', serif;
+}
+/* One text size per menu: fitMenuText() sets --menu-font on the step so every
+   card label matches the smallest size any of them needed. */
+.setup-step .option-card:not(.option-link),
+.setup-step .cat-title {
+  font-size: var(--menu-font, var(--menu-base, 1.05rem));
+}
+/* Grammar has long titles: always three columns, even on wide screens. */
+#vv-categories[data-kind='grammar'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.card-source {
+  position: absolute;
+  top: clamp(0.9rem, 3vw, 1.4rem);
+  left: 1rem;
+  right: 1rem;
+  margin: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.card-example {
+  margin: 0.9rem 0 0;
+  max-width: 92%;
+  font-size: clamp(0.95rem, 3.4vw, 1.15rem);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--muted);
+  text-align: center;
+}
+.ex-hl {
+  background: var(--highlight-bg);
+  border-bottom: 2px solid var(--highlight-border);
+  border-radius: 4px;
+  padding: 0 0.2rem;
+  color: var(--word-color, var(--ink));
+  font-weight: 700;
+}
+.cat-title {
+  max-width: 100%;
+  margin-bottom: 0.1rem;
+  text-align: center;
+  white-space: normal; /* two-word titles wrap at the space; a single long word shrinks the menu text */
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+.cat-emoji {
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+/* Last result per word: red = needs practice, green = confident. */
+/* Count ("5 / 9": words correct last run / all words) above the bar's right end. */
+.cat-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: calc(100% - 0.9rem); /* inset from the card edges */
+  margin-top: auto;
+}
+.stat-count {
+  align-self: flex-end;
+  font-size: 0.6rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.cat-stat.is-empty .stat-count {
+  opacity: 0.6;
+}
+/* Verbs menu tense cards: taller, label centred, bar and count at the foot. */
+#vm-tense .option-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 82px;
+  padding: 0.6rem 0.75rem 0.65rem;
+}
+#verbs-customise-button {
+  justify-content: center;
+}
+#vm-tense .tense-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+#vm-tense .cat-stat {
+  margin-top: 0;
+  width: calc(100% - 1rem);
+}
+.cat-bar {
+  display: flex;
+  width: 100%;
+  height: 6px;
+  padding: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(var(--ink-rgb), 0.14);
+}
+.cat-bar.is-empty {
+  background: rgba(var(--ink-rgb), 0.1); /* greyed out: nothing recorded yet */
+}
+.cat-seg {
+  height: 100%;
+}
+.cat-seg.is-red {
+  background: var(--score-bad);
+}
+.cat-seg.is-green {
+  background: var(--score-good);
+}
+.primary-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+#language-go-button {
+  margin-top: 1.75rem;
+}
+.go-button {
+  align-self: center;
+  min-width: 220px;
+  margin-top: 0.25rem;
+}

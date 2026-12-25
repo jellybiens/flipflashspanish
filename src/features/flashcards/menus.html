@@ -1,0 +1,362 @@
+<div class="setup-step verbs-menu" id="step-verbs" hidden>
+  <section>
+    <h2 id="vm-tense-heading">Which tense do you want to practice?</h2>
+    <div
+      class="option-grid tense-grid"
+      id="vm-tense"
+      role="radiogroup"
+      aria-labelledby="vm-tense-heading"
+    >
+    <button
+      type="button"
+      class="option-card is-selected"
+      role="radio"
+      aria-checked="true"
+      tabindex="0"
+      data-value="all"
+    >
+      Everything
+    </button>
+    <button
+      type="button"
+      class="option-card"
+      role="radio"
+      aria-checked="false"
+      tabindex="-1"
+      data-value="presente"
+    >
+      Presente
+    </button>
+    <button
+      type="button"
+      class="option-card"
+      role="radio"
+      aria-checked="false"
+      tabindex="-1"
+      data-value="preterito"
+    >
+      Pretérito
+    </button>
+    <button
+      type="button"
+      class="option-card"
+      role="radio"
+      aria-checked="false"
+      tabindex="-1"
+      data-value="futuro"
+    >
+      Futuro
+    </button>
+    <button
+      type="button"
+      class="option-card"
+      role="radio"
+      aria-checked="false"
+      tabindex="-1"
+      data-value="imperfecto"
+    >
+      Imperfecto
+    </button>
+    <button
+      type="button"
+      class="option-card"
+      role="radio"
+      aria-checked="false"
+      tabindex="-1"
+      data-value="condicional"
+    >
+      Condicional
+    </button>
+    <button
+      type="button"
+      class="option-card"
+      role="radio"
+      aria-checked="false"
+      tabindex="-1"
+      data-value="imperativo"
+    >
+      Imperativo
+    </button>
+    <button type="button" class="option-card" id="verbs-customise-button">
+      Customise
+    </button>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="vm-words-heading">Which words?</h2>
+    <div
+      class="option-grid words-grid"
+      id="vm-words"
+      role="radiogroup"
+      aria-labelledby="vm-words-heading"
+    >
+    <button
+      type="button"
+      class="option-card"
+      role="radio"
+      aria-checked="false"
+      tabindex="-1"
+      data-value="known"
+      id="known-card"
+    >
+      Confident (0)
+    </button>
+    <button
+      type="button"
+      class="option-card is-selected"
+      role="radio"
+      aria-checked="true"
+      tabindex="0"
+      data-value="all"
+    >
+      Everything
+    </button>
+    <button
+      type="button"
+      class="option-card"
+      role="radio"
+      aria-checked="false"
+      tabindex="-1"
+      data-value="practice"
+      id="improve-card"
+    >
+      Improve (0)
+    </button>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="vm-regularity-heading">Which verbs?</h2>
+    <div
+      class="option-grid language-grid"
+      id="vm-regularity"
+      role="radiogroup"
+      aria-labelledby="vm-regularity-heading"
+    >
+    <button
+      type="button"
+      class="option-card"
+      role="radio"
+      aria-checked="false"
+      tabindex="-1"
+      data-value="regular"
+    >
+      Regular
+    </button>
+    <button
+      type="button"
+      class="option-card is-selected"
+      role="radio"
+      aria-checked="true"
+      tabindex="0"
+      data-value="both"
+    >
+      Both
+    </button>
+    <button
+      type="button"
+      class="option-card"
+      role="radio"
+      aria-checked="false"
+      tabindex="-1"
+      data-value="irregular"
+    >
+      Irregular
+    </button>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="vm-language-heading">Which face up?</h2>
+    <div
+      class="option-grid language-grid"
+      id="vm-language"
+      role="radiogroup"
+      aria-labelledby="vm-language-heading"
+    >
+    <button
+      type="button"
+      class="option-card"
+      role="radio"
+      aria-checked="false"
+      tabindex="-1"
+      data-value="english"
+    >
+      English
+    </button>
+    <button
+      type="button"
+      class="option-card is-selected"
+      role="radio"
+      aria-checked="true"
+      tabindex="0"
+      data-value="spanish"
+    >
+      Spanish
+    </button>
+    <button
+      type="button"
+      class="option-card"
+      role="radio"
+      aria-checked="false"
+      tabindex="-1"
+      data-value="mix"
+    >
+      Mixture
+    </button>
+    </div>
+  </section>
+
+  <button type="button" class="primary-button go-button" id="go-button">
+    Let's go
+  </button>
+</div>
+
+<div class="setup-step verbs-menu vocab-menu" id="step-vocab" hidden>
+  <section>
+    <div class="group-head">
+      <h2 id="vv-cat-heading">Which categories?</h2>
+      <button type="button" class="link-button" id="select-all-button">
+        Select all
+      </button>
+    </div>
+    <div
+      class="category-grid"
+      id="vv-categories"
+      role="group"
+      aria-labelledby="vv-cat-heading"
+    ></div>
+  </section>
+
+  <section>
+    <h2 id="vv-words-heading">Which words?</h2>
+    <div
+      class="option-grid words-grid"
+      id="vv-words"
+      role="radiogroup"
+      aria-labelledby="vv-words-heading"
+    >
+      <button
+        type="button"
+        class="option-card"
+        role="radio"
+        aria-checked="false"
+        tabindex="-1"
+        data-value="known"
+        id="vv-known"
+      >
+        Confident (0)
+      </button>
+      <button
+        type="button"
+        class="option-card is-selected"
+        role="radio"
+        aria-checked="true"
+        tabindex="0"
+        data-value="all"
+      >
+        Everything
+      </button>
+      <button
+        type="button"
+        class="option-card"
+        role="radio"
+        aria-checked="false"
+        tabindex="-1"
+        data-value="practice"
+        id="vv-improve"
+      >
+        Improve (0)
+      </button>
+    </div>
+  </section>
+
+  <section>
+    <h2 id="vv-language-heading">Which face up?</h2>
+    <div
+      class="option-grid language-grid"
+      id="vv-language"
+      role="radiogroup"
+      aria-labelledby="vv-language-heading"
+    >
+      <button
+        type="button"
+        class="option-card"
+        role="radio"
+        aria-checked="false"
+        tabindex="-1"
+        data-value="english"
+      >
+        English
+      </button>
+      <button
+        type="button"
+        class="option-card is-selected"
+        role="radio"
+        aria-checked="true"
+        tabindex="0"
+        data-value="spanish"
+      >
+        Spanish
+      </button>
+      <button
+        type="button"
+        class="option-card"
+        role="radio"
+        aria-checked="false"
+        tabindex="-1"
+        data-value="mix"
+      >
+        Mixture
+      </button>
+    </div>
+  </section>
+
+  <button
+    type="button"
+    class="primary-button go-button"
+    id="vocab-go-button"
+    disabled
+  >
+    Let's go
+  </button>
+</div>
+
+<div class="setup-step" id="step-language" hidden>
+  <h2 id="step-language-heading">Which face up?</h2>
+  <div
+    class="option-grid"
+    role="group"
+    data-cols="3"
+    aria-labelledby="step-language-heading"
+  >
+    <button
+      type="button"
+      class="option-card"
+      data-language="english"
+      aria-pressed="false"
+    >
+      English
+    </button>
+    <button
+      type="button"
+      class="option-card"
+      data-language="spanish"
+      aria-pressed="false"
+    >
+      Spanish
+    </button>
+    <button
+      type="button"
+      class="option-card"
+      data-language="mix"
+      aria-pressed="false"
+    >
+      Mixture
+    </button>
+  </div>
+  <button type="button" class="primary-button go-button" id="language-go-button" disabled>
+    Let's go
+  </button>
+</div>

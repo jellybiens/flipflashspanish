@@ -78,7 +78,6 @@ const UI_ES = {
   'Pronoun for the conjugation rows': 'Pronombre para las filas de conjugaci\u00f3n',
   'Restart same deck': 'Repetir el mismo mazo',
   'Select all': 'Seleccionar todo',
-  'Session complete!': '\u00a1Sesi\u00f3n completada!',
   'Start another session': 'Empezar otra sesi\u00f3n',
   'Tap the card to flip \u00b7 swipe left to practise more, right if you know it':
     'Toca la tarjeta para girarla \u00b7 desliza a la izquierda para practicar m\u00e1s, a la derecha si te la sabes',
@@ -175,6 +174,7 @@ const UI_ES = {
   'Time Adverbs': 'Adverbios de tiempo', 'Place & Manner': 'Lugar y modo', 'Quantities': 'Cantidades',
   'Articles': 'Art\u00edculos',
 };
+/** @type {[RegExp, (m: any) => string][]} */
 const UI_ES_PATTERNS = [
   [/^Star earned: (\d+) \/ (\d+)$/, (m) => `Estrella conseguida: ${m[1]} / ${m[2]}`],
   [/^Stage (\d+)$/, (m) => `Etapa ${m[1]}`],

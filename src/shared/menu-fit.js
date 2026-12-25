@@ -5,7 +5,8 @@ export function fitCategoryTitles() { fitMenuText(); }
 // Every card label in a menu shares one size: the normal size, or the
 // largest one at which the longest label still fits its card.
 export function fitMenuText() {
-  document.querySelectorAll('.setup-step').forEach((step) => {
+  const steps = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.setup-step'));
+  steps.forEach((step) => {
     if (step.hidden) return;
     step.style.removeProperty('--menu-font');
     const labels = step.querySelectorAll('.option-card:not(.option-link), .cat-title');

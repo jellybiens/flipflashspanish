@@ -35,3 +35,5 @@ export const chLower = (list) => list.map((w) => w.toLowerCase());
 export const chSameWords = (a, b) => a.length === b.length && a.every((w, i) => w === b[i]);
 export const chBare = (s) => s.normalize('NFD').replace(/[\u0300\u0301]/g, '').normalize('NFC');
 export const chLast = (s) => s.split(' ').pop().toLowerCase();
+
+export const chPick = (list) => list[Math.floor(Math.random() * list.length)];

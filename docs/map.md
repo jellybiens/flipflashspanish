@@ -42,7 +42,7 @@ Three ways of drawing the scenery were built and measured in the same set-up:
 - **Elements**: places, bosses, gates, names of areas and gateways stay real, focusable elements on top, about 150 for a new
   player instead of 1,770. Regions out of view are left out of the drawing. The mist is a few pictures that drift by
   themselves.
-- **One source**: the scenery is still described by the same shapes in `src/`, in the same coordinates.
+- **One source**: the scenery is still described by the same shapes (`src/features/adventure/map/world-symbols.js`), in the same coordinates.
 - **Without workers** the page paints the tiles itself, a few milliseconds a frame.
 
 ### Why not image files?

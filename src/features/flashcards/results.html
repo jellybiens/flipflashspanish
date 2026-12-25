@@ -1,0 +1,44 @@
+<section class="screen complete-screen" id="complete-screen" hidden>
+  <h1>Session complete!</h1>
+  <p id="complete-count"></p>
+  <div class="summary" id="summary">
+    <div class="confidence-bar" id="confidence-bar" role="img">
+      <div class="confidence-seg is-green" id="bar-green"></div>
+      <div class="confidence-seg is-red" id="bar-red"></div>
+    </div>
+    <p class="confidence-caption" id="confidence-caption"></p>
+    <div id="practice-section">
+      <h2 class="practice-heading" id="practice-heading">
+        Words to practise
+      </h2>
+      <div
+        class="practice-scroll"
+        id="practice-scroll"
+        role="region"
+        aria-labelledby="practice-heading"
+        tabindex="0"
+      >
+        <table class="practice-table">
+          <thead>
+            <tr>
+              <th scope="col">English</th>
+              <th scope="col">Spanish</th>
+            </tr>
+          </thead>
+          <tbody id="practice-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="practice-empty" id="practice-empty" hidden>
+      Great work - you were confident with every word.
+    </p>
+  </div>
+  <div class="complete-actions">
+    <button type="button" class="secondary-button" id="replay-button">
+      Restart same deck
+    </button>
+    <button type="button" class="primary-button" id="restart-button">
+      Start another session
+    </button>
+  </div>
+</section>

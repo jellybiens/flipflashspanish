@@ -5,8 +5,8 @@ import { DEFAULT_VERB_TENSES } from '../data/verb-tenses.js';
 import { DEFAULT_VERBS } from '../data/verbs.js';
 import { chLearnNote, chOnceNote } from './notes.js';
 import { chForm } from './persons.js';
-import { chArticle, chCap, chLower, chNorm, chSameWords, chShuffle, chWords } from './text.js';
-import { chMayStandBeside, chPick, chWho } from './verb-items.js';
+import { chArticle, chCap, chLower, chNorm, chPick, chSameWords, chShuffle, chWords } from './text.js';
+import { chMayStandBeside, chWho } from './verb-items.js';
 import {
   chAltsOf, chInWay, chKin, chOtherArticle, chPlain, chSameKin, chSameTags, chShare, chSomeOf, chTogetherTiles,
   chWaysOf, chWordItem,

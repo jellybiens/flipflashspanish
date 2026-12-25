@@ -1,0 +1,81 @@
+// The summary after a session: how it went, what it brought, and where to go next.
+
+import { CH } from '../../../core/session.js';
+import { settings } from '../../../services/settings.js';
+import { escapeHtml } from '../../../shared/dom.js';
+import { tr } from '../../../shared/language/interface.js';
+import { chs } from '../../../shared/language/text.js';
+import { chLesson } from '../rules/lessons.js';
+import { chCutState } from '../rules/shortcuts.js';
+import { chCoins } from '../rules/wallet.js';
+import { chData, chDev, chTipSeen } from '../save.js';
+import { chClock, chEl, chState } from './state.js';
+
+function chStat(label, value) {
+  return `<div class="ch-stat"><span class="ch-stat-value">${value}</span><span class="ch-stat-label">${label}</span></div>`;
+}
+const CH_SENDOFF = {
+  won: [['\u00a1V\u00e1monos!', 'Let\u2019s go!'], ['\u00a1A por m\u00e1s!', 'On to the next one!'], ['\u00a1A la aventura!', 'Off on an adventure!'], ['\u00a1All\u00e1 vamos!', 'Here we go!']],
+};
+// After a lost session: the same one again, on the terms the map would give (a shortcut may cost coins by now),
+// or back to the map.
+function chRetryButtons(meta) {
+  const l = meta.lesson && chLesson(meta.lesson), price = l && l.kind === 'cut' ? chCutState(l.id).price : 0;
+  return `<button type="button" class="primary-button" data-act="retry"${chCoins() < price ? ' disabled' : ''}>${escapeHtml(chs('retry'))}${price ? `<small>\uD83E\uDE99 ${price}</small>` : ''}</button><button type="button" class="secondary-button" data-act="exit">${escapeHtml(chs('return'))}</button>`;
+}
+
+function chRewards(r) {
+  const line = (label, value, half) => `<p class="ch-reward${half ? ' is-half' : ''}"><span>${label}</span><strong>${value}</strong></p>`;
+  const rewards = [];
+  if (r.xp) rewards.push(line(chs('xpEarned'), `+${r.xp}`, r.coins));
+  if (r.coins) rewards.push(line(chs('coinsEarned'), `\uD83E\uDE99 +${r.coins}`, r.xp));
+  if (r.keys && r.keys.length) rewards.push(line(`\uD83D\uDD11 ${chs('keysEarned')}`, escapeHtml(r.keys.join(', '))));
+  if (r.unlocked && r.unlocked.length) rewards.push(line(chs('newlyUnlocked'), escapeHtml(r.unlocked.slice(0, 4).join(', ') + (r.unlocked.length > 4 ? ` +${r.unlocked.length - 4}` : ''))));
+  if (r.bosses && r.bosses.length) rewards.push(line(`\uD83C\uDFF0 ${chs('newEncounter')}`, r.bosses.length));
+  return rewards;
+}
+
+function chSummaryNotes(meta, r, won, boss) {
+  const notes = chDev() ? [chs('devNote')] : [];
+  if (!boss && r.progress) {
+    if (r.newlyComplete) notes.push(chs('groupComplete'));
+    else if (won && !r.complete) notes.push(chs('groupProgress', r.progress.sessions, r.progress.need));
+    if (r.mastered) notes.push(chs('mastered'));
+  }
+  (r.notes || []).forEach((n) => notes.push(n));
+  if (meta.tutorial && won && !chData.tips.tipGroups) {
+    chTipSeen('tipGroups');
+    notes.push(chs('tipGroups'));
+  }
+  return notes;
+}
+
+// end: { won, timeout, boss, timed, left, elapsed }
+export function chShowSummary(s, meta, { won, timeout, boss, timed, left, elapsed }) {
+  const r = meta.result || {}, rewards = chRewards(r), notes = chSummaryNotes(meta, r, won, boss);
+  const heading = boss ? (won ? chs('bossVictory') : timeout ? chs('timeUp') : chs('bossDefeat')) : won ? 'Session complete!' : timeout ? chs('timeUp') : 'Game over';
+  const icon = boss ? (won ? '\uD83C\uDFC6' : timeout ? '\u231B' : '\uD83D\uDC80') : won ? '\uD83C\uDF89' : timeout ? '\u231B' : '\uD83D\uDC94';
+  const stats = [
+    chStat(chs('statRight'), `${s.done.size}/${s.total}`),
+    chStat(chs('statWrong'), s.wrong),
+    chStat(tr('Best streak'), s.best),
+    timed ? chStat(won ? chs('timeLeft') : chs('timeTaken'), chClock((won ? left : elapsed) * 1000)) : chStat(chs('statHearts'), `${s.lives}/${CH.LIVES}`),
+  ];
+  // Won: one way on, back to the map: a Spanish send-off, a different one each time. Lost: Retry and Return.
+  const lines = CH_SENDOFF.won;
+  const at = (chState.sendoff = (chState.sendoff === undefined ? Math.floor(Math.random() * 12) : chState.sendoff + 1) % 12) % lines.length;
+  const [es, en] = lines[at];
+  chEl.end.innerHTML =
+    `<div class="ch-end-body"><div class="ch-end-head"><div class="ch-end-icon" aria-hidden="true">${icon}</div>` +
+    `<h2 data-no-i18n>${escapeHtml(heading === 'Session complete!' || heading === 'Game over' ? tr(heading) : heading)}</h2>` +
+    `<p class="ch-where" data-no-i18n>${escapeHtml(meta.title || '')}</p>` +
+    (won || timeout ? '' : `<p class="ch-note">${escapeHtml(tr('You ran out of lives. Your earlier progress is safe.'))}</p>`) +
+    `</div><div class="ch-end-info"><div class="ch-stats" data-no-i18n>${stats.join('')}</div>` +
+    (rewards.length ? `<div class="ch-rewards">${rewards.join('')}</div>` : '') +
+    notes.map((t) => `<p class="ch-note">${escapeHtml(tr(t))}</p>`).join('') +
+    `</div></div><div class="ch-end-actions" data-no-i18n>` +
+    (won
+      ? `<button type="button" class="primary-button" data-act="exit" aria-label="${escapeHtml(`${es} ${chs('backToMap')}`)}"><span lang="es">${escapeHtml(es)}</span>${settings.lang === 'es' ? '' : `<small>${escapeHtml(en)}</small>`}</button>`
+      : chRetryButtons(meta)) +
+    `</div>`;
+}

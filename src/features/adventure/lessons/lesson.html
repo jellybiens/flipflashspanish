@@ -1,0 +1,38 @@
+<section class="screen challenge-screen" id="challenge-screen" hidden>
+  <div class="ch-play" id="ch-play">
+    <div class="ch-top">
+      <button type="button" class="back-button" id="ch-back" aria-label="Back to pathway">&larr; Back</button>
+      <div class="ch-lives" id="ch-lives" role="img"></div>
+      <div class="ch-timer" id="ch-timer" hidden data-no-i18n></div>
+      <div class="ch-streak" id="ch-streak" aria-live="off"></div>
+    </div>
+    <div class="ch-subbar">
+      <div class="ch-items" id="ch-items"></div>
+      <div class="ch-coins" id="ch-coins" data-no-i18n></div>
+    </div>
+    <div class="ch-progress">
+      <div class="ch-bar" id="ch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Session progress"><div class="ch-bar-fill" id="ch-bar-fill"></div></div>
+      <span class="ch-count" id="ch-count" data-no-i18n></span>
+    </div>
+    <div class="ch-question">
+      <p class="ch-dir" id="ch-dir"></p>
+      <div class="ch-ask">
+        <h2 class="ch-prompt" id="ch-prompt" data-no-i18n></h2>
+        <div class="ch-notes" id="ch-notes">
+          <div class="ch-marks" id="ch-marks" hidden data-no-i18n></div>
+          <p class="ch-irr" id="ch-badge" hidden data-no-i18n></p>
+        </div>
+        <p class="ch-mark-tip" id="ch-mark-tip" role="status" hidden data-no-i18n></p>
+      </div>
+    </div>
+    <div class="ch-built" id="ch-built" role="group" aria-live="polite"></div>
+    <p class="ch-instruction" id="ch-instruction"></p>
+    <div class="ch-tiles" id="ch-tiles" role="group"></div>
+    <p class="ch-feedback" id="ch-feedback" aria-live="polite"></p>
+    <div class="ch-tile-actions">
+      <button type="button" class="primary-button" id="ch-check"></button>
+    </div>
+  </div>
+  <div class="ch-tip" id="ch-tip" role="dialog" aria-modal="true" aria-labelledby="ch-tip-text" hidden></div>
+  <div class="ch-end" id="ch-end" hidden></div>
+</section>

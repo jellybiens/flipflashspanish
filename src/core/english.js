@@ -96,6 +96,7 @@ export function chEnglish(track, row, index) {
   const modal = ['presente', 'preterito', 'imperfecto'].includes(track), able = parts.alts.some((a) => a.modal);
   const alts = able ? parts.alts.filter((a) => a.modal === modal) : parts.alts;
   const q = qual === 'auxiliary' || CH_AUX[track] ? 'auxiliary' : ''; // other notes in the list are for the learner's own use, not for a question
+  /** @param {{ pre: string[], verb?: (h: any) => any, to?: boolean }} said */
   const entry = ({ pre, verb = (h) => h, to }, tags, pron, end = '') => {
     if (able && track === 'imperfecto') (pre = pre.slice(0, -1)), (to = false), (verb = () => 'could'); // "I could", not "I used to can"
     const each = chOnce(alts.map((a) => [verb(a.head), a.rest].filter(Boolean).join(' ')));
@@ -118,7 +119,6 @@ export function chEnglish(track, row, index) {
 // Meanings of a verb: "to make / to do" -> ['to make', 'to do']; a bracketed note becomes a small tag.
 export function chGloss(row) {
   const gloss = chMeaning(row);
-  const note = /\(([^)]*)\)/.exec(gloss);
   const alts = gloss.replace(/\(.*?\)/g, '').split(' / ').map((a) => a.trim().replace(/\s+/g, ' ')).filter((a) => a && a !== 'can').map((a) => (/^to /.test(a) ? a : `to ${a}`)).map((a) => (a === 'to be able to' ? 'to be able' : a));
   return { alts, tag: row[0] === 'haber' ? 'auxiliary' : '' };
 }

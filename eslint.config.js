@@ -42,8 +42,6 @@ export default [
   { files: ['src/**/*.{js,ts}'], languageOptions: { globals: globals.browser } },
   { files: ['src/**'], ignores: ['src/services/storage.js'], rules: { 'no-restricted-globals': ['error', { name: 'localStorage', message: 'Use services/storage.js.' }] } },
   { files: ['src/features/flashcards/**', 'src/features/settings/**', 'src/app/**'], ignores: ['src/features/flashcards/state.js'], rules: { 'no-restricted-syntax': ['error', ...cards] } },
-  // moved as it was, and tidied last: until then what it leaves lying about is only a warning
-  { files: ['src/**'], rules: Object.fromEntries(['no-unused-vars', 'no-useless-assignment', 'no-constant-condition', 'no-useless-escape', 'no-cond-assign', 'no-dupe-keys'].map((r) => [r, 'warn'])) },
   { files: ['src/features/adventure/**'], ignores: ['src/features/adventure/save.js', 'src/features/adventure/{rules,lessons,map}/**'], rules: { 'no-restricted-syntax': ['error', ...journey, ...playing, ...map] } },
   { files: ['src/features/adventure/rules/**'], rules: { 'no-restricted-syntax': ['error', ...playing, ...map] } },
   { files: ['src/features/adventure/lessons/**'], rules: { 'no-restricted-syntax': ['error', ...journey, ...map] } },

@@ -11,13 +11,13 @@ worlds are drawn as before.
 | `assets/maps/medieval/base.webp` | The whole land, 460 x 568, 57 colours, with a sea that fades out | 67 KB, lossless | Made in Retro Diffusion from a drawing, 340 x 512 PNG |
 | `assets/maps/medieval/animations/dragon.webp` | 6 frames of 121 x 94, side by side, transparent. Not in use: this map has its dragon painted in | 24 KB | The supplied dragon GIF, 512 x 512 |
 
-The picture is in the offline cache (`ART` in `sw.js`). Raise `CACHE` there whenever it changes.
+The build puts the picture on the list for offline use (`sw.js`), and gives the app a new version whenever it changes.
 
 Nothing on it moves at present. The dragon, flags, waterfall, smoke and fountain are part of the picture.
 
 ## How the picture lies on the map
 
-Everything is in one place, `CH_ART.w1` in `src/`, in the map's own coordinates:
+Everything is in one place, `CH_ART.w1` in `src/features/adventure/map/world-pictures.js`, in the map's own coordinates:
 
 - One pixel of the picture is 7.8 map units, both ways; its corner is at (-1288.5, -3047.4).
 - The picture is as it was supplied. The places stand on its paths and clearings (`at` of `w1` in `CH_LANDS`), and
@@ -61,7 +61,7 @@ finger can hit. Each has its place, the point it stands on, its size, its frames
 still. There is one timer for all of them. It sleeps until the next frame is due and stops when nothing that moves is in
 view, when the map is far away or closed, when the app is in the background and with reduced motion.
 
-To add one: put the strip in `assets/maps/medieval/animations/`, add it to `sprites` and to `ART` in `sw.js`.
+To add one: put the strip in `assets/maps/medieval/animations/` and add it to `sprites`.
 
 The strip of the first dragon is still there for a picture without one; `tests/browser/medieval.js` uses it to test all this.
 
@@ -79,6 +79,6 @@ of tiles, the same as before the picture. The download grew by 0.9 MB, once.
 
 1. Make a picture of 2:3 from a layout guide of that world (its paths and clearings, without buttons).
 2. Put the places on its paths, or bend the picture until they fit, and fade out the sea.
-3. Trace the paths and add an entry to `CH_ART`, and the file to `ART` in `sw.js`.
+3. Trace the paths and add an entry to `CH_ART`. The build finds the file by its name there and keeps it for offline use.
 
 `tools/painted-map.py` did this by bending, for the first picture; the anchor points in it belong to that one.

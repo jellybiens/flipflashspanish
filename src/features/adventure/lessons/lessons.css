@@ -1,0 +1,245 @@
+/* ---- Challenge mode ---- */
+.ch-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 8px; }
+.challenge-screen { justify-content: flex-start; padding-top: 56px; }
+.ch-play, .ch-end { width: min(100%, 560px); box-sizing: border-box; }
+.challenge-screen[hidden], .ch-play[hidden], .ch-end[hidden] { display: none; }
+.ch-top { display: flex; align-items: center; gap: 10px; }
+.ch-lives { display: flex; gap: 4px; margin-left: auto; }
+.ch-heart { width: 26px; height: 26px; color: var(--accent-red, #e0525a); transition: transform 0.25s, opacity 0.25s; }
+.ch-heart svg { width: 100%; height: 100%; fill: currentColor; display: block; }
+.ch-heart.is-lost { opacity: 0.25; transform: scale(0.8); filter: grayscale(1); }
+.ch-streak { min-width: 52px; text-align: right; font-weight: 700; color: var(--muted); }
+.ch-streak.is-hot { color: var(--accent-red, #e0525a); }
+.ch-progress { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; }
+.ch-bar { flex: 1; height: 12px; border-radius: 999px; background: var(--card-border); overflow: hidden; }
+.ch-bar-fill { height: 100%; width: 0; border-radius: 999px; background: var(--accent-purple); transition: width 0.4s ease; }
+.ch-count { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ch-question { text-align: center; padding: 22px 8px 16px; }
+.ch-dir { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.ch-prompt { margin: 0; font-size: clamp(1.7rem, 7vw, 2.4rem); line-height: 1.2; overflow-wrap: break-word; hyphens: manual; }
+.ch-answers { display: grid; gap: 10px; }
+.ch-answer { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 10px 14px; text-align: left; font: inherit; font-size: 1.15rem; color: inherit; background: var(--card-bg); border: 2px solid var(--card-border); border-radius: var(--radius-md, 14px); box-shadow: var(--shadow-card); cursor: pointer; transition: transform 0.12s, border-color 0.15s, background 0.15s; }
+.ch-answer:hover:not(:disabled) { border-color: var(--accent-purple); transform: translateY(-1px); }
+.ch-answer:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
+.ch-answer:disabled { cursor: default; opacity: 1; color: inherit; }
+.ch-text { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.ch-answer.is-correct { background: color-mix(in srgb, var(--accent-green) 28%, var(--card-bg)); border-color: var(--accent-green); }
+.ch-answer.is-wrong { background: color-mix(in srgb, var(--accent-red, #e0525a) 26%, var(--card-bg)); border-color: var(--accent-red, #e0525a); animation: ch-shake 0.35s; }
+.ch-feedback { min-height: 1.6em; text-align: center; font-weight: 700; margin: 14px 0 0; }
+.ch-feedback.is-good { color: var(--good-text, var(--accent-green)); }
+.ch-feedback.is-bad { color: var(--bad-text, var(--accent-red)); }
+/* The summary fills the screen: the way on is always in reach at the bottom, and only the middle
+   scrolls, when there is more to say than fits. */
+.challenge-screen:has(> .ch-end:not([hidden])) { position: fixed; inset: 0; box-sizing: border-box; overflow: hidden; justify-content: flex-start; padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+body:has(.challenge-screen:not([hidden]) > .ch-end:not([hidden])) { overflow: hidden; }
+.is-dev .challenge-screen:has(> .ch-end:not([hidden])) { padding-top: calc(22px + env(safe-area-inset-top)); }
+.ch-end { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; text-align: center; }
+.ch-end-body { flex: 0 1 auto; min-height: 0; margin: auto 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 2px; }
+.ch-end-icon { font-size: clamp(2.8rem, 9vh, 4.4rem); line-height: 1.15; }
+.ch-end h2 { margin: 4px 0 2px; }
+.ch-note { color: var(--muted); margin: 6px 0; }
+.ch-where { font-weight: 700; margin: 2px 0 0; }
+.ch-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: clamp(12px, 3vh, 26px) 0 0; }
+.ch-end .ch-stat { padding: 10px 4px; }
+.ch-end .ch-stat-value { font-size: clamp(1.05rem, 5.3vw, 1.25rem); font-variant-numeric: tabular-nums; }
+.ch-end .ch-stat-label { font-size: 0.75rem; line-height: 1.2; }
+.ch-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-md, 14px); }
+.ch-stat-value { font-size: 1.5rem; font-weight: 800; }
+.ch-stat-label { font-size: 0.8rem; color: var(--muted); }
+.ch-end-actions { flex: none; display: grid; justify-items: center; gap: 10px; padding-top: 14px; }
+.ch-end-actions .secondary-button { width: min(100%, 360px); min-height: 52px; margin: 0; }
+.ch-end-actions .primary-button:disabled { opacity: 0.5; }
+.ch-end-actions .primary-button { width: min(100%, 360px); min-height: 62px; padding-block: 8px; display: grid; place-content: center; gap: 1px; font-size: 1.3rem; line-height: 1.15; }
+.ch-end-actions small { font-size: 0.85rem; font-weight: 500; opacity: 0.9; }
+@keyframes ch-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .ch-answer.is-wrong { animation: none; }
+  .ch-bar-fill, .ch-heart, .ch-answer { transition: none; }
+}
+
+.mode-card:disabled { opacity: 0.55; cursor: default; }
+.ch-stars { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-top: auto; font-size: 1.35rem; line-height: 1; }
+.ch-star { color: var(--muted); opacity: 0.6; }
+.ch-star.is-on { color: #f2b01e; opacity: 1; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.12); }
+/* Formality is a solid badge, number a light one. Fixed colours, the same in every theme. */
+.ch-marks { display: contents; } /* every badge sits directly in .ch-notes, which spaces them all */
+.ch-marks[hidden] { display: none; }
+.ch-mark { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 24px; margin: 0; padding: 0 9px 0 6px; border: 1.5px solid; border-radius: 999px; font: inherit; font-size: 0.8rem; font-weight: 700; line-height: 1; cursor: pointer; }
+.ch-mark::after { content: ''; position: absolute; inset: -13px -3px -3px; } /* a finger-sized target, reaching up so it stays inside the question */
+.ch-mark svg { flex: none; height: 16px; width: auto; }
+.ch-mark.is-informal { background: #0b766c; border-color: #0b766c; color: #fff; }
+.ch-mark.is-formal { background: #5b37a8; border-color: #5b37a8; color: #fff; }
+.ch-mark.is-singular { background: #d3e8ff; border-color: #4f97dc; color: #0d3f73; }
+.ch-mark.is-plural { background: #e0f2c2; border-color: #7dab3c; color: #35560c; }
+.ch-mark.is-auxiliary { background: #1f3b73; border-color: #1f3b73; color: #fff; }
+.ch-mark.is-finished { background: #e8defc; border-color: #9a7bd8; color: #43267f; }
+.ch-mark:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
+.is-tight .ch-mark { padding: 0 7px; }
+.is-tight .ch-mark span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ch-ask { position: relative; }
+.ch-mark-tip { position: absolute; z-index: 5; bottom: 34px; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(100%, 320px); margin: 0; padding: 9px 13px; border-radius: 12px; white-space: pre-line; text-align: center; background: #1f2a33; color: #fff; font-size: 0.9rem; line-height: 1.35; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
+.ch-mark-tip[hidden] { display: none; }
+
+/* ---- Challenge: items, timer, tips, celebration ---- */
+.ch-subbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+.ch-items { display: flex; gap: 8px; flex-wrap: wrap; }
+.ch-item { position: relative; width: 46px; height: 46px; border-radius: 12px; border: 2px solid var(--card-border); background: var(--card-bg); font-size: 1.35rem; cursor: pointer; color: inherit; box-shadow: var(--shadow-card); }
+.ch-item:disabled { opacity: 0.4; cursor: default; box-shadow: none; }
+.ch-item:not(:disabled):hover { border-color: var(--accent-purple); }
+.ch-item:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
+.ch-item-count { position: absolute; right: -6px; bottom: -6px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 999px; background: var(--accent-purple); color: #fff; font-size: 0.72rem; font-weight: 700; display: grid; place-items: center; }
+.ch-coins { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ch-timer { font-weight: 800; font-variant-numeric: tabular-nums; margin-left: auto; padding: 4px 10px; border-radius: 999px; background: var(--card-bg); border: 2px solid var(--card-border); }
+.ch-timer[hidden] { display: none; }
+.ch-timer.is-low { color: var(--accent-red, #e0525a); border-color: var(--accent-red, #e0525a); }
+.ch-timer ~ .ch-streak { min-width: 0; }
+.ch-lives { margin-left: auto; }
+.ch-timer:not([hidden]) ~ .ch-streak { margin-left: 0; }
+.ch-timer:not([hidden]) { margin-left: 8px; }
+.ch-answer.is-removed { opacity: 0.25; text-decoration: line-through; box-shadow: none; }
+.ch-tip[hidden] { display: none; }
+.ch-rewards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 12px; }
+.ch-reward { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--card-bg); border: 1px solid var(--card-border); text-align: left; }
+.ch-reward.is-half { grid-column: auto; gap: 6px; padding-inline: 10px; }
+.ch-reward strong { text-align: right; }
+.ch-reward.is-half strong { white-space: nowrap; }
+@media (min-width: 720px) and (min-height: 640px) { .ch-end { max-height: 580px; margin: auto 0; } }
+@media (max-height: 480px) and (min-width: 560px) {
+  .ch-end { width: min(100%, 860px); }
+  .ch-end-body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 20px; align-items: center; }
+  .ch-end-head { position: sticky; top: 0; align-self: start; }
+  .ch-end .ch-stats { margin-top: 0; }
+  .ch-end-actions { padding-top: 8px; }
+  .ch-end-actions .primary-button { min-height: 52px; }
+  .ch-end-actions:has(.secondary-button) { grid-auto-flow: column; grid-auto-columns: minmax(0, 260px); justify-content: center; } /* side by side */
+}
+.ch-celebrate { position: fixed; display: grid; place-items: center; pointer-events: none; z-index: 46; overflow: hidden; border-radius: var(--radius-md, 14px); transition: opacity 0.18s, transform 0.18s; }
+.ch-celebrate.is-leaving { opacity: 0; transform: scale(0.92); }
+.ch-piece { position: absolute; left: 50%; top: 50%; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: ch-burst 1.1s cubic-bezier(0.1, 0.7, 0.4, 1) var(--d) forwards; }
+@keyframes ch-burst { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
+.ch-toast { position: relative; box-sizing: border-box; max-width: 94%; padding: 9px 18px; border-radius: 999px; font-weight: 800; font-size: 1.1rem; line-height: 1.25; text-align: center; background: var(--card-bg); border: 2px solid var(--accent-purple); box-shadow: var(--shadow-card); animation: ch-pop 0.35s ease; }
+@keyframes ch-pop { 0% { opacity: 0; transform: scale(0.7); } 70% { opacity: 1; transform: scale(1.05); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .ch-toast { animation: none; } .ch-node-pulse, .ch-roamer-bob { animation: none !important; } }
+
+/* ---- Challenge hub, map, sheet, shop ---- */
+.ch-shop-step { width: min(100%, 560px); text-align: left; }
+.ch-shop-step h2 { margin: 44px 0 10px; }
+.ch-profile { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+.ch-profile .ch-stat-value { font-size: 0.95rem; overflow-wrap: anywhere; }
+.ch-shop, .ch-ranks { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+.ch-shop-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-md, 14px); border: 1px solid var(--card-border); background: var(--card-bg); }
+.ch-shop-icon { font-size: 1.8rem; }
+.ch-shop-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ch-shop-text small { color: var(--muted); }
+.ch-shop-msg { min-height: 1.3em; font-weight: 700; color: var(--good-text, var(--accent-green)); }
+.ch-ranks li { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--card-border); background: var(--card-bg); }
+.ch-rank-badge { font-weight: 700; }
+.ch-rank-bar { grid-column: 1 / -1; height: 6px; border-radius: 999px; background: var(--card-border); overflow: hidden; }
+.ch-rank-bar span { display: block; height: 100%; background: hsl(var(--h) 65% 52%); }
+.ch-rank-xp { grid-column: 1 / -1; font-size: 0.8rem; color: var(--muted); }
+
+/* ---- Word tiles ---- */
+.ch-instruction { margin: 4px 0 10px; color: var(--muted); font-size: 0.95rem; text-align: center; }
+.ch-built { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 74px; padding: 10px; border-radius: var(--radius-md, 14px); border: 2px dashed var(--card-border); background: color-mix(in srgb, var(--card-bg) 70%, transparent); }
+.ch-built.is-correct { border-style: solid; border-color: var(--accent-green); background: color-mix(in srgb, var(--accent-green) 18%, var(--card-bg)); }
+.ch-built.is-wrong { border-style: solid; border-color: var(--accent-red, #e0525a); background: color-mix(in srgb, var(--accent-red, #e0525a) 14%, var(--card-bg)); }
+.ch-tiles { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 8px; margin: 14px 0 6px; }
+/* One size for a word wherever it is: in the bank, in the answer, as the pale mark it leaves behind, and as the
+   copy that travels between them (which hangs outside .ch-play, so the sizes are set on the whole screen).
+   States may change its colours, never its size. */
+.challenge-screen { --tile: 44px; --tile-gap: 6px; --tile-pad-y: 3px; --tile-pad-x: 10px; --tile-border: 2px; --tile-radius: 12px; --tile-text: 1.2rem; }
+.ch-tile { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tile); min-height: var(--tile); max-width: 100%; padding: var(--tile-pad-y) var(--tile-pad-x); box-sizing: border-box; font: inherit; font-size: var(--tile-text); line-height: 1.2; white-space: nowrap; text-align: center; color: inherit; background: var(--card-bg); border: var(--tile-border) solid var(--card-border); border-radius: var(--tile-radius); box-shadow: var(--shadow-card); cursor: pointer; transition: transform 0.12s, border-color 0.15s; }
+.ch-tile.is-wide { max-width: var(--tile-max, 100%); white-space: normal; overflow-wrap: anywhere; } /* wider than the area: breaks between words, the same way in both areas */
+.ch-tile:hover:not(:disabled) { border-color: var(--accent-purple); transform: translateY(-1px); }
+.ch-tile:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
+.ch-tile:disabled { cursor: default; color: inherit; }
+.ch-tile.is-placed { border-color: color-mix(in srgb, var(--accent-purple) 62%, var(--card-border)); background: color-mix(in srgb, var(--accent-purple) 16%, var(--card-bg)); }
+.ch-built .ch-tile { touch-action: none; }
+.ch-tile.is-dragging { position: relative; z-index: 5; opacity: 0.9; transition: none; cursor: grabbing; }
+.ch-flyer { position: fixed; z-index: 45; margin: 0; pointer-events: none; transition: none; }
+.ch-tile.is-ghost { opacity: 0.25; box-shadow: none; border-style: dashed; cursor: default; }
+.ch-tile.is-removed { visibility: hidden; padding: 0; min-width: 0; width: 0; border: 0; margin: 0 -5px; }
+.ch-tile.is-wrong { border-color: var(--accent-red, #e0525a); background: color-mix(in srgb, var(--accent-red, #e0525a) 26%, var(--card-bg)); animation: ch-shake 0.35s; }
+.ch-tile.is-out:disabled { border-color: var(--accent-red, #e0525a); background: color-mix(in srgb, var(--accent-red, #e0525a) 16%, var(--card-bg)); color: var(--bad-text, var(--accent-red, #b3262f)); text-decoration: line-through; text-decoration-thickness: 2px; box-shadow: none; }
+.ch-tile-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.ch-tile-actions button { min-height: 48px; }
+.ch-tile-actions [hidden], .ch-tile-actions:has(#ch-check[hidden]) { display: none; }
+/* ---- The question fits the screen: only the tile bank gives way, the buttons stay put ---- */
+.challenge-screen:has(> .ch-play:not([hidden])) { position: fixed; inset: 0; box-sizing: border-box; overflow: hidden; justify-content: flex-start; padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+body:has(.challenge-screen:not([hidden]) > .ch-play:not([hidden])) { overflow: hidden; }
+.is-dev .challenge-screen:has(> .ch-play:not([hidden])) { padding-top: calc(22px + env(safe-area-inset-top)); }
+.ch-play { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; max-height: 740px; gap: 6px; }
+.ch-play > * { flex: none; margin: 0; }
+.ch-play .back-button { position: static; }
+.ch-play .ch-top { height: 44px; } /* the same with or without a clock */
+.ch-play .ch-streak { line-height: 1.2; }
+.ch-play .ch-progress { margin: 0; }
+.ch-play .ch-question { padding: 20px 4px 0; } /* clear space under the progress bar */
+/* The question and its notes share one block of a set height, so the answer always starts in the
+   same place. It holds a one-line question with two rows of notes, or a two-line question with
+   one row; only something longer than that makes it grow, and the bank gives way. The text has one
+   size, however long the question is. */
+.ch-play { --ask-text: clamp(1.7rem, 7vw, 2.4rem); --note-row: 1.7rem; --badge-gap: 6px; }
+.ch-play .ch-ask { display: flex; flex-direction: column; min-height: max(calc(var(--ask-text) * 1.2 + var(--note-row) * 2 + 4px), calc(var(--ask-text) * 2.4 + var(--note-row) + 4px)); }
+.ch-play .ch-prompt { flex: none; font-size: var(--ask-text); }
+.ch-play .ch-notes { flex: 1 0 auto; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: var(--badge-gap); padding-top: 4px; }
+.ch-play .ch-instruction { margin: 0; }
+.ch-play .ch-instruction[hidden] { display: none; }
+.ch-play.has-long-ask .ch-instruction { display: none; }
+/* Always room for two rows of words, filled from the top, so nothing moves when the answer needs the
+   second one. A longer answer makes it grow; only the bank below gives way. */
+.ch-play .ch-built { --pad: 6px; position: relative; flex: 0 1 auto; min-height: calc(var(--tile) * 2 + var(--tile-gap) + var(--pad) * 2 + 4px); max-height: calc(var(--tile) * 4 + var(--tile-gap) * 3 + var(--pad) * 2 + 4px); overflow-y: auto; box-sizing: border-box; padding: var(--pad); gap: var(--tile-gap); align-content: flex-start; }
+.ch-play .ch-tiles { flex: 1 1 0; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 2px 8px; gap: var(--tile-gap); }
+.ch-play .ch-tiles.has-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 30px), #0003); mask-image: linear-gradient(#000 calc(100% - 30px), #0003); }
+/* once judged, the answer keeps its room and the leftover tiles give way to the note */
+.ch-play .ch-built.is-correct, .ch-play .ch-built.is-wrong { flex-shrink: 0; }
+.ch-play:has(.ch-built.is-correct, .ch-built.is-wrong) .ch-tiles { min-height: 0; }
+.ch-play .ch-feedback { margin: 0; min-height: 1.4em; line-height: 1.4; }
+.ch-play .ch-tile-actions { flex-wrap: nowrap; margin: 0; }
+.ch-play .ch-tile-actions button { flex: 0 1 320px; width: auto; margin: 0; padding: 8px 20px; white-space: nowrap; }
+.ch-tip { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; box-sizing: border-box; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); background: rgba(20, 26, 34, 0.45); }
+.ch-tip-card { box-sizing: border-box; width: min(100%, 420px); max-height: 100%; overflow-y: auto; padding: 18px; border-radius: 20px; border: 2px solid var(--accent-blue); background: var(--card-bg); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); }
+.ch-tip-card p { margin: 0 0 14px; line-height: 1.45; }
+.ch-tip-card h3 { margin: 0 0 8px; font-size: 1.25rem; }
+.ch-tip-card h3.is-good { color: var(--good-text, var(--accent-green)); }
+.ch-tip-card h3.is-bad { color: var(--bad-text, var(--accent-red)); }
+.ch-tip-card.is-note p { font-size: 1.05rem; }
+.ch-tip-card .ch-tip-answer { font-weight: 700; }
+.ch-tip-card .primary-button { width: 100%; }
+.ch-tip-off { display: block; width: 100%; min-height: 44px; margin: 8px 0 0; padding: 6px 10px; border: 0; border-radius: 12px; background: none; color: var(--muted); font: inherit; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ch-tip-off:focus-visible { outline: 3px solid var(--accent-blue); outline-offset: 2px; }
+/* small phones: less air, no repeated instructions, same readable words */
+@media (max-height: 700px) {
+  .ch-play { gap: 6px; }
+  .ch-play .ch-dir, .ch-play .ch-instruction { display: none; }
+  .ch-play .ch-question { padding: clamp(2px, calc(2px + (100dvh - 568px) * 0.42), 36px) 4px 2px; } /* gives the space to the words on the shortest phones */
+  .ch-play { --ask-text: clamp(1.35rem, 6vw, 1.7rem); }
+  .ch-play .ch-subbar { margin: 0; }
+  .ch-play .ch-item { width: 42px; height: 42px; }
+  .ch-play .ch-built { --pad: 4px; }
+}
+@media (min-width: 720px) and (min-height: 640px) { .ch-play { max-height: 660px; } }
+/* phones held sideways: question on the left, tiles on the right */
+@media (max-height: 480px) and (min-width: 560px) {
+  .ch-play { display: grid; width: min(100%, 940px); max-height: none; height: 100%; gap: 6px 10px; grid-template: 'top top sub' auto 'bar bar bar' auto 'ask tiles tiles' minmax(0, 1fr) 'built tiles tiles' auto 'built say say' auto 'built act act' auto / minmax(0, 1fr) minmax(0, 0.35fr) minmax(182px, auto); }
+  .challenge-screen:has(> .ch-play:not([hidden])) { padding-top: calc(4px + env(safe-area-inset-top)); padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .is-dev .challenge-screen:has(> .ch-play:not([hidden])) { padding-top: calc(16px + env(safe-area-inset-top)); }
+  .ch-play .ch-item { width: 40px; height: 40px; }
+  .ch-play .ch-items { gap: 6px; flex-wrap: nowrap; }
+  .ch-play .ch-progress { line-height: 1; font-size: 0.85rem; }
+  .ch-play { --ask-text: 1.3rem; }
+  .ch-play .ch-tile-actions { gap: 6px; }
+  .ch-play .ch-tile-actions button { padding: 8px 12px; }
+  .ch-play .ch-top { grid-area: top; gap: 8px; white-space: nowrap; }
+  .ch-play .ch-subbar { grid-area: sub; }
+  .ch-play .ch-progress { grid-area: bar; }
+  .ch-play .ch-question { grid-area: ask; align-self: center; min-height: 0; max-height: 100%; overflow-y: auto; }
+  .ch-play .ch-built { grid-area: built; max-height: 154px; align-self: end; }
+  .ch-play .ch-tiles { grid-area: tiles; min-height: 0; }
+  .ch-play .ch-feedback { grid-area: say; }
+  .ch-play .ch-feedback { line-height: 1.2; font-size: 0.85rem; }
+  .ch-play .ch-tile-actions { grid-area: act; }
+}
+@media (max-height: 340px) and (min-width: 560px) { .challenge-screen { --tile-gap: 4px; } .ch-play { row-gap: 4px; } .ch-play .ch-built { --pad: 0px; max-height: 96px; } .ch-play .ch-question { padding: 0 4px; } }
+@media (max-height: 480px) and (min-width: 560px) and (max-width: 640px) { .ch-play .ch-coins { display: none; } .ch-play .back-button { padding-left: 2px; padding-right: 2px; } .ch-play .ch-top { gap: 5px; } .ch-play .ch-streak, .ch-play .ch-timer { font-size: 0.85rem; padding-left: 6px; padding-right: 6px; } .ch-play .ch-streak { padding: 0; } .ch-play .ch-heart { width: 20px; } .ch-play .ch-heart svg { width: 20px; height: 20px; } }
+@media (prefers-reduced-motion: reduce) { .ch-tile.is-wrong { animation: none; } .ch-tile { transition: none; } }

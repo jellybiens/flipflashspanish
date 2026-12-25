@@ -1,0 +1,129 @@
+/* ---- Adventure map: fills the screen ---- */
+.ch-map-step { position: fixed; inset: 0; z-index: 40; width: auto; max-width: none; margin: 0; padding: 0; animation: none; }
+.ch-map-step[hidden] { display: none; }
+body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
+#setup-screen:has(#step-ch-map:not([hidden])) { transform: none; animation: none; filter: none; }
+.ch-map-vp { position: absolute; inset: 0; overflow: hidden; overflow: clip; /* never scrolled, not even by focus */ touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.ch-map-vp:active { cursor: grabbing; }
+.ch-map-scene { position: absolute; inset: 0; }
+.ch-map-scene { background: #e4ecf1; }
+.ch-map-art { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.ch-map-art canvas { position: absolute; }
+.ch-map-art canvas[hidden] { display: none; }
+/* The world keeps its own coordinates and is moved and scaled as one piece. */
+#ch-map-svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; transform-origin: 0 0; }
+/* What moves in a painted world: small pictures on the land, below the places, never in the way of a finger. */
+.ch-map-life { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
+.ch-sprite { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; }
+.ch-sprite[hidden] { display: none; }
+.ch-map-veil { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
+.ch-map-veil canvas, .ch-mist-fade, .ch-mist-full { position: absolute; }
+.ch-mist-full { background: #e4ecf1; }
+.ch-mist-fade { background: linear-gradient(to top, rgba(228, 236, 241, 0), rgba(228, 236, 241, 0.6) 45%, rgba(228, 236, 241, 0.94) 80%, #e4ecf1); }
+#ch-map-names { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity 0.35s, visibility 0s 0.35s; }
+#ch-map-names.is-far { visibility: visible; opacity: 1; transition: opacity 0.35s; }
+.ch-map-ui { cursor: default; }
+.ch-map-bar { position: absolute; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); display: flex; align-items: center; gap: 8px; pointer-events: none; }
+.ch-map-bar > * { pointer-events: auto; }
+.ch-map-bar button, .ch-map-zoom button { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 14px; border: 2px solid var(--card-border); background: var(--card-bg); color: var(--ink, inherit); font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); white-space: nowrap; }
+.ch-map-bar button:focus-visible, .ch-map-zoom button:focus-visible, .ch-panel-x:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
+#ch-map-title { flex: 0 1 auto; margin: 0 auto; min-width: 0; padding: 4px 10px; font-size: 0.85rem; line-height: 1.15; white-space: normal; }
+.ch-map-zoom { position: absolute; right: calc(10px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); display: grid; gap: 6px; opacity: 0.92; }
+.ch-map-zoom button { padding: 0; font-size: 1.25rem; }
+.ch-sheet { position: absolute; left: calc(10px + env(safe-area-inset-left)); right: calc(10px + env(safe-area-inset-right)); bottom: calc(10px + env(safe-area-inset-bottom)); max-height: calc(100% - 90px); overflow: auto; padding: 14px 16px; text-align: left; border-radius: 20px; border: 2px solid var(--card-border); background: var(--card-bg); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); animation: ch-panel-in 0.22s ease-out; }
+.ch-sheet[hidden] { display: none; }
+@media (min-width: 720px) {
+  .ch-sheet { left: auto; right: auto; bottom: auto; top: 80px; left: calc(50% - 170px); width: 340px; }
+}
+@media (max-width: 999px) { .has-panel .ch-map-zoom { display: none; } }
+@keyframes ch-panel-in { from { opacity: 0; transform: translateY(14px); } }
+.ch-sheet h3 { margin: 0 44px 4px 0; font-size: 1.15rem; }
+.ch-sheet p { margin: 6px 0; }
+.ch-panel-x { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: inherit; font-size: 1.7rem; line-height: 1; cursor: pointer; }
+.ch-panel-obj { color: var(--muted); }
+.ch-panel-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ch-chips { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.9rem; font-weight: 600; }
+.ch-sheet .ch-note { font-size: 0.88rem; text-align: left; }
+.ch-sheet .ch-go { width: 100%; margin-top: 8px; min-height: 50px; }
+.ch-needs { margin: 6px 0; padding-left: 20px; }
+.ch-enc { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.ch-enc button { width: 100%; min-height: 46px; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }
+.ch-enc em { font-style: normal; font-weight: 600; white-space: nowrap; opacity: 0.8; }
+.ch-badge { display: inline-block; font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--card-border); }
+.ch-badge.is-available { background: #2f5fc4; border-color: #2f5fc4; color: #fff; }
+.ch-badge.is-complete { background: #2c7a43; border-color: #2c7a43; color: #fff; }
+.ch-badge.is-mastered { background: #8a5a00; border-color: #8a5a00; color: #fff; }
+.ch-badge.is-irregular { background: #ffd23f; border-color: #c79a00; color: #3a2c00; }
+.ch-badge.is-optional { border-style: dashed; }
+.ch-irr { display: inline-flex; align-items: center; box-sizing: border-box; height: 24px; margin: 0; padding: 0 10px; border-radius: 999px; background: #ffd23f; color: #3a2c00; font-size: 0.8rem; font-weight: 700; line-height: 1; }
+.ch-irr[hidden] { display: none; }
+.ch-exit { display: grid; gap: 10px; margin-top: 12px; }
+.ch-exit button { min-height: 50px; width: 100%; }
+.ch-map-scene.is-arriving { animation: ch-arrive 0.55s ease-out; }
+@keyframes ch-arrive { from { opacity: 0; transform: scale(1.12); } }
+/* roads and places */
+.ch-area { pointer-events: none; transition: opacity 0.35s; }
+.ch-area text { font-size: 31px; font-weight: 800; font-style: italic; letter-spacing: 0.5px; fill: #3b2a12; stroke: #fffaf0; stroke-width: 7px; stroke-linejoin: round; paint-order: stroke; }
+.is-far .ch-area { opacity: 0; } /* further out the names of the worlds take over */
+.ch-node, .ch-boss, .ch-gate, .ch-gateway { cursor: pointer; outline: none; }
+.ch-node-hit { fill: transparent; }
+.ch-node-dot { fill: hsl(var(--h) 62% 45%); stroke: #fff; stroke-width: 6; }
+.ch-node.is-locked .ch-node-dot { fill: #8b929a; stroke: #e4e6e8; }
+.ch-node.is-complete .ch-node-dot { fill: #2f8a4c; }
+.ch-node.is-mastered .ch-node-dot { fill: #d79a00; }
+.ch-node.is-optional .ch-node-dot { stroke-dasharray: 11 7; }
+.ch-node-text { font-size: 32px; font-weight: 800; fill: #fff; pointer-events: none; }
+.ch-node.is-locked .ch-node-text { font-size: 25px; }
+.ch-node-label { font-size: 20px; font-weight: 700; fill: #1f2a33; paint-order: stroke; stroke: rgba(255, 255, 255, 0.9); stroke-width: 6px; stroke-linejoin: round; pointer-events: none; }
+.ch-ring { fill: none; stroke: #ffd23f; stroke-width: 7; stroke-linecap: round; }
+.ch-irr-mark { font-size: 17px; font-weight: 900; fill: #3a2c00; }
+.ch-node-pulse { fill: none; stroke: #fff; stroke-width: 6; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.is-next .ch-node-pulse { animation: ch-pulse 2s ease-out infinite; }
+@keyframes ch-pulse { 0% { opacity: 0.95; transform: scale(0.95); } 100% { opacity: 0; transform: scale(1.5); } }
+.ch-here path { fill: #1f3f9c; stroke: #fff; stroke-width: 3; }
+.ch-here text { font-size: 20px; font-weight: 800; fill: #fff; }
+.ch-node.is-selected .ch-node-dot, .ch-boss.is-selected .ch-boss-dot, .ch-node:focus-visible .ch-node-dot, .ch-boss:focus-visible .ch-boss-dot { stroke: #1f3f9c; stroke-width: 10; stroke-dasharray: none; }
+.ch-gate.is-selected > path:first-child, .ch-gate:focus-visible > path:first-child { stroke: #1f3f9c; stroke-width: 7; }
+.ch-gate-icon { font-size: 26px; }
+.ch-node.is-cut .ch-node-dot { stroke-dasharray: 14 7; }
+.ch-node.is-bypassed .ch-node-dot { fill: hsl(var(--h) 38% 68%); }
+.ch-node.is-cut.is-selected .ch-node-dot { stroke-dasharray: none; }
+.ch-chest { cursor: pointer; }
+.ch-chest:focus { outline: none; }
+.ch-chest.is-locked .ch-grow { filter: grayscale(0.85) opacity(0.75); }
+.ch-chest.is-opened .ch-grow { filter: grayscale(1) brightness(1.12) opacity(0.6); } /* taken: grey, open and ticked off */
+.ch-chest.is-opened .ch-node-label { fill: #5d666d; }
+.ch-chest .ch-node-pulse { display: none; }
+.ch-chest.is-ready .ch-node-pulse { display: inline; }
+.ch-boss-dot { fill: #fff4e0; stroke: #8b929a; stroke-width: 7; }
+.ch-boss.is-ready .ch-boss-dot { stroke: #d2414a; }
+.ch-boss.is-defeated .ch-boss-dot { stroke: #d79a00; }
+.ch-boss.is-locked .ch-boss-icon { opacity: 0.45; }
+.ch-flag { font-size: 28px; }
+.ch-roamer-bob { animation: ch-bob 3.2s ease-in-out infinite; }
+@keyframes ch-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.ch-gateway { cursor: pointer; outline: none; }
+.ch-gateway-icon { font-size: 34px; }
+.ch-gateway.is-selected circle, .ch-gateway:focus-visible circle { stroke: #1f3f9c; stroke-width: 11; }
+.ch-drift { animation: ch-drift 26s ease-in-out infinite alternate; }
+.ch-drift-1 { animation-duration: 34s; animation-direction: alternate-reverse; }
+.ch-drift-2 { animation-duration: 42s; }
+@keyframes ch-drift { from { transform: translateX(-70px); } to { transform: translateX(70px); } }
+/* zoomed out: names of lands instead of names of lessons */
+.ch-region-name { pointer-events: none; }
+.ch-region-name text { font-size: 17px; font-weight: 800; fill: #1f2a33; paint-order: stroke; stroke: rgba(255, 255, 255, 0.95); stroke-width: 5px; stroke-linejoin: round; }
+.ch-region-name .ch-region-sub { font-size: 13px; }
+.is-far .ch-node-label { display: none; }
+[data-grow='1'] .ch-grow { transform: scale(1.25); }
+[data-grow='2'] .ch-grow { transform: scale(1.5); }
+[data-grow='3'] .ch-grow { transform: scale(1.75); }
+[data-grow='4'] .ch-grow { transform: scale(2); }
+.ch-here-top .ch-here-in { transform: scale(0.62); }
+.is-far .ch-grow ~ .ch-here { display: none; }
+/* endless little movements are for close by; from the overview they can't be seen */
+.is-far .ch-roamer-bob, .is-far .ch-node-pulse { animation: none; }
+#ch-zoom-out.is-limit { opacity: 0.45; }
+@media (prefers-reduced-motion: reduce) {
+  .ch-sheet, .ch-roamer-bob, .ch-drift { animation: none; }
+  .is-next .ch-node-pulse { animation: none; opacity: 0.8; }
+}

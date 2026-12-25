@@ -5,7 +5,7 @@ import { chClosePanel } from '../features/adventure/map/panel.js';
 import { chAskExit } from '../features/adventure/map/panels.js';
 import { chOpenMap } from '../features/adventure/map/screen.js';
 import { chMapEls } from '../features/adventure/map/state.js';
-import { returnToLastMenu } from '../features/flashcards/index.js';
+import { returnToLastMenu } from '../features/flashcards/session.js';
 import { state } from '../features/flashcards/state.js';
 import { ap, hidePreview } from '../features/settings/verbs/preview.js';
 import { el } from '../shared/dom.js';
