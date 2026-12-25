@@ -221,3 +221,7 @@
 - Nothing changes in how the app looks or works, and saves stay exactly as they were: twelve old saves, from version 1 to broken ones, give the same result as before.
 - Words, verbs, sentences and other tables are in `src/data/`, checked to be identical to the old ones.
 - One module touches the storage of the device; it used to be thirteen places. The words in use, the settings, the flashcard session and the journey each have one owner.
+
+## Spanish rules and sessions as pure code (December 2026)
+- Conjugation, English forms, what counts as right, distractors, word tiles and the engine of a session are in `src/core/`. None of it knows about the page, so it is tested in a second without a browser.
+- Compared with the version before, for every verb, tense, word, sentence and lesson: the same forms, questions, answers and wrong answers, 16 MB of them.

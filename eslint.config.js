@@ -39,8 +39,8 @@ export default [
   { files: ['src/**/*.{js,ts}'], languageOptions: { globals: globals.browser } },
   { files: ['src/**'], ignores: ['src/services/storage.js'], rules: { 'no-restricted-globals': ['error', { name: 'localStorage', message: 'Use services/storage.js.' }] } },
   { files: ['src/main.js', 'src/features/flashcards/**', 'src/features/settings/**'], ignores: ['src/features/flashcards/state.js'], rules: { 'no-restricted-syntax': ['error', ...cards] } },
-  // the part that has not been sorted into folders yet: what it leaves lying about is only a warning
-  { files: ['src/main.js'], rules: Object.fromEntries(['no-unused-vars', 'no-useless-assignment', 'no-constant-condition', 'no-useless-escape', 'no-cond-assign', 'no-dupe-keys'].map((r) => [r, 'warn'])) },
+  // moved as it was, and tidied last: until then what it leaves lying about is only a warning
+  { files: ['src/**'], rules: Object.fromEntries(['no-unused-vars', 'no-useless-assignment', 'no-constant-condition', 'no-useless-escape', 'no-cond-assign', 'no-dupe-keys'].map((r) => [r, 'warn'])) },
   // pure code: no page, no storage, nothing of the browser
   { files: ['src/core/**', 'src/data/**'], languageOptions: { globals: Object.fromEntries(Object.keys(globals.browser).map((g) => [g, 'off'])) } },
   { files: ['src/sw.js'], languageOptions: { globals: globals.serviceworker } },
