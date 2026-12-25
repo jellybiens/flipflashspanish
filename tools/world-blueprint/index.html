@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Medieval world blueprint</title>
+<meta name="claude:search" content="A map planning board for a game world, the Medieval Kingdom. You drag mountains, rivers, forests, castles, bridges and animated sprites around fixed level routes, and it warns when something blocks a path. Flat map shapes on a blue sea, like a level editor or a map maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--panel:light-dark(#fffdf6,#14232b);--ink:light-dark(#13242e,#eaf2f4);--soft:light-dark(#5a6a70,#9fb3bb);--line:light-dark(#d9d3bf,#2f4550);--key:light-dark(#b00d66,#ff7dbb);--keyink:light-dark(#fff,#2a0418);--bad:light-dark(#b3261e,#ff9a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#a9cfe2;color:var(--ink);font:16px/1.4 Overpass,"Segoe UI",sans-serif;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}button{min-height:44px;border:0;border-radius:10px;background:none;padding:0 12px;cursor:pointer}
+button:disabled{opacity:.35}:focus-visible{outline:3px solid var(--key);outline-offset:1px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:2px;padding:4px 6px 4px 14px;background:var(--panel);border-bottom:1px solid var(--line);z-index:2}
+h1{font-size:17px;font-weight:800;margin:0;flex:1;line-height:1.15}h1 small{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+#map{flex:1;position:relative;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none}
+#map svg{position:absolute;inset:0;width:100%;height:100%;font-family:Overpass,sans-serif}
+.lb{font-size:calc(13px*var(--u));font-weight:600;text-anchor:middle;paint-order:stroke;stroke:#fffdf4;stroke-width:calc(3.5px*var(--u));stroke-linejoin:round;fill:#2b2a22;pointer-events:none}
+.lb.sprite{fill:#8f0a53}.lb.reserve{fill:#51308a}
+</style>
+<header><h1>Medieval blueprint<small id="state">Loading…</small></h1>
+<button id="undo" aria-label="Undo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12h-3"/></svg></button>
+<button id="redo" aria-label="Redo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l5 5-5 5M21 9H10a6 6 0 0 0 0 12h3"/></svg></button></header>
+<div id="map" tabindex="0" aria-label="Map of the Medieval Kingdom"></div>
+<style>
+#sheet{background:var(--panel);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom));z-index:2;max-height:52vh;overflow-y:auto}
+#sheet>div{max-width:640px;margin:0 auto}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row.eq>button{flex:1}
+.key{background:var(--key);color:var(--keyink);font-weight:600}.out{border:1.5px solid var(--line)}.out[aria-pressed=true]{border-color:var(--key);color:var(--key);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.tip{margin:4px 0 6px;font-size:15px}.tip:not(.bad){color:var(--soft)}h2{font-size:17px;font-weight:800;margin:0;flex:1}
+label.sl{display:grid;grid-template-columns:62px 1fr 74px;align-items:center;gap:8px;min-height:44px;font-size:15px}input[type=range]{width:100%;accent-color:var(--key);height:30px}
+#nm{flex:1;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:none;padding:0 10px;font-size:16px;font-weight:600}
+.kinds{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;padding:6px 0}.kinds button{border:1.5px solid var(--line);padding:6px 4px;font-size:13px;line-height:1.2;display:grid;justify-items:center;gap:4px}
+.kinds svg{width:64px;height:46px}.list{list-style:none;margin:0;padding:0}.list button{width:100%;text-align:left;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;line-height:1.35}
+</style>
+<section id="sheet" aria-live="polite"></section>
+<script src="plan.js"></script><script src="app.js"></script>
+</body></html>

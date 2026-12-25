@@ -6,7 +6,9 @@ planned around it. Exported on 25 December 2026 from the running game at commit 
 **Changed for the redesign**, and not in the game yet. Everything else is as it is in the game.
 
 1. The routes at levels 8 (`mix:1a`), 13 (`verbs:4`) and 15 (`prog-reg`) no longer run together; see "Levels 8, 13 and 15".
-2. There is a new chest, `chest:1c`, at the moated castle north of level 6, with a bridge to it; see "The castle chest".
+2. There are three new things to find: a bonus at the moated castle north of level 6, with a bridge to it, a bonus in the mine
+   behind the checkpoint boss, and a chest, `chest:1d`, in the old keep north of level 11; see "The two bonuses" and "The chest
+   in the old keep".
 3. The path from the world boss to the exit goes through the gate of the dragon castle; see "The way to the exit".
 4. The game will draw the paths, and the bridges will be still sprites. The background has neither, only clear ground for them;
    see "Layers, clear ground and bridges".
@@ -52,7 +54,8 @@ The connections come from the curriculum alone. The map only says where they run
 - **Forks.** Both lanes must be finished. They can be played in either order.
 - **Shortcuts.** `cut:1a` leads from 3 to 8 and `cut:1b` from 8 to 15. Each stands in for both lanes of its fork.
 - **Side trips**, all optional: 4 > `words:people` > `chest:1a`; 9 > `words:age` > `chest:1b`; 13 > `pres-irr` > `cp3:w1`
-  (the checkpoint boss); and, new, 6 > `chest:1c`.
+  (the checkpoint boss); and, new, 6 > `bonus:castle`,
+  `cp3:w1` > `bonus:mine` and 11 > `chest:1d`.
 - **World boss.** `wb3:w1` appears when all 16 required levels are finished or passed by a shortcut. It opens the exit.
 
 A route is called `from>to`, as in the code. The code says `start` and `pass` where `routes.json` has `entry` and `exit` in
@@ -108,7 +111,7 @@ Paths and bridges can be moved without editing the background, because neither i
 **The background** leaves room for them:
 
 - **Clear ground.** Open, flat ground without trees, rocks, buildings or cliffs, in a strip 96 units wide along every route,
-  except where it is hidden, and in a circle round every place: 75 units radius for a level or treasure, 85 for the checkpoint
+  except where it is hidden, and in a circle round every place: 75 units radius for a level, treasure or bonus, 85 for the checkpoint
   boss, 110 for the world boss. It is the sand-coloured area on the blueprint and `clearGround` in `routes.json`. For
   comparison, the sand of today's painted paths is about 45 units wide, with a darker edge.
 - **Nothing drawn in it.** Plain ground, such as short grass: no sand, bridges, arrows, markers or chests.
@@ -120,9 +123,9 @@ Paths and bridges can be moved without editing the background, because neither i
 |---|---|---|---|---|
 | `bridge:west` | 3 to 4 | (290, -232) | (165, -232) | level |
 | `bridge:middle` | 3 to the first shortcut | (465, -335) | (465, -525) | upright |
-| `bridge:east` | 7 to 8 | (1060, -707) | (966, -754) | diagonal |
+| `bridge:east` | 7 to 8 | (1080, -698) | (946, -765) | diagonal |
 | `bridge:mine` | `pres-irr` to the checkpoint boss | (975, -1232) | (1190, -1232) | level |
-| `bridge:castle` | 6 to `chest:1c` | (801, -250) | (801, -390) | upright, **new** |
+| `bridge:castle` | 6 to `bonus:castle` | (801, -235) | (801, -405) | upright, **new** |
 
 The first four are where the present picture has a bridge. Pixel art gets ragged when it is turned, so a bridge is not rotated
 to fit its route: there are three sprites, level, upright and diagonal, and the diagonal one can be mirrored. If each is made
@@ -136,35 +139,52 @@ clear. Only a move onto trees, rocks or buildings, or a change of the water itse
 After the world boss the path goes through the gate of the dragon castle and comes out behind it, `wb3:w1>pass`:
 
 - **Boss to gate**, (513, -2080) to (514, -2150): clear ground. The boss's own button covers most of it.
-- **Inside and behind the castle**, to (527, -2620): `hidden` in `routes.json`. No path or arrow is drawn and no clear ground is
+- **Inside and behind the castle**, to (527, -2650): `hidden` in `routes.json`. No path or arrow is drawn and no clear ground is
   needed, so the castle and its dragon can stay where they are.
 - **Behind the castle to the exit**, (525, -2790): visible, with clear ground.
 
 The castle needs its gate at the middle, facing south, in line with the boss. Its outline on the blueprint and in `landmarks` is
 a rough reservation. Where the path comes out depends on the height of the castle and the dragon, and is settled in Stage 2.
 
-## The castle chest
+## The two bonuses
 
-A side trip from level 6 (`verbs:2`) straight north: over a new bridge across the moat, to a chest on the island, in front of
-the castle gate.
+A bonus is not a chest: there is no chest to see, the castle or the mine itself is the thing to tap. The blueprint marks the spot
+with a purple diamond.
+
+| | Castle bonus | Mine bonus |
+|---|---|---|
+| Id | `bonus:castle` at (800, -502) | `bonus:mine` at (1450, -1504) |
+| Route | `verbs:2>bonus:castle`, from level 6 over `bridge:castle` | `cp3:w1>bonus:mine`, from the checkpoint boss into the mine |
+| Opens | when level 6 is finished | when the checkpoint boss is beaten |
+
+- **What it does.** Tapping the castle opens its door, and the player gets a useful item or coins, as from a normal chest. No round is
+  played for it. The mine gives a reward in the same way; what is seen there when it opens is still to be chosen.
+- **The door** is a sprite of its own, `Castle door` in `world-layout.json`: shut, opening once, then open for good.
+- **New for the game.** Unlike a chest or a level, a bonus is a kind of place the game doesn't have. Stage 5 needs a small rule for
+  it, a way to save that it was taken, and its look before, ready and after. Opening after a boss is new too: the rule of the
+  chests (`chChest`) only knows lessons. A sprite that plays once, when tapped, is new as well: today's
+  sprites repeat for ever.
+- The moated castle needs its gate to the south, in line with the bridge, and the mine its opening to the south, towards the boss.
+- `bridge:castle` runs from (801, -235) to (801, -405) and is 100 units wide.
+
+## The chest in the old keep
+
+A side trip from level 11 (`words:numbers`) north to the ruin, through its gate, to a chest in the courtyard.
 
 | | |
 |---|---|
-| Chest | `chest:1c` at (800, -440) |
-| Route | `verbs:2>chest:1c`, about 255 units, optional |
-| Bridge | `bridge:castle`, a still sprite, from (801, -250) to (801, -390), 100 units wide |
-| Opens | when level 6 is finished; there is no extra lesson on the way |
-| Reward | 40 coins and no item. The game's own rule gives this to a chest with this id (`chChest`) |
+| Chest | `chest:1d` at (-258, -1795) |
+| Route | `words:numbers>chest:1d`, optional. From the gate, (-260, -1680), it is `hidden` |
+| Opens | when level 11 is finished; there is no extra lesson on the way |
+| Reward | 40 coins and no item, which the game's own rule (`chChest`) gives a chest with this id |
 
-- **The castle and moat** on the blueprint are a rough reservation, `landmarks` in `routes.json`. The castle is in about the
-  same place as in the present picture. The moat is a little smaller, because the new route from 7 to 8 passes just north of
-  it. No route enters it, and the nearest one stays 48 units from the water. Stage 2 settles the shape.
-- **To put it in the game** (Stage 5): add `['verbs:2', ['chest:1c']]` to `offs` of `w1` in `curriculum/worlds.js`, its spot to
-  `at`, its path to `routes`, and its position to `tests/browser/medieval.js`. The rules and the saves need no change: opened
-  chests are saved by id. Players who are already past level 6 can open it at once.
+To put it in the game (Stage 5): add `['words:numbers', ['chest:1d']]` to `offs` of `w1` in `curriculum/worlds.js`, its spot to `at`,
+its path to `routes`, and its position to `tests/browser/medieval.js`. The rules and the saves need no change: opened chests are
+saved by id. Players who are already past level 11 can open it at once. The keep needs its gate to the south, and an open
+courtyard with room for the chest.
 
-In `routes.json`, `addedForRedesign` lists the new parts, and each carries `added: true`. The new route has no `plannedCurve`,
-because the game doesn't know it yet.
+In `routes.json`, `addedForRedesign` lists the new parts, and each carries `added: true`. The new routes have no
+`plannedCurve`, because the game doesn't know them yet.
 
 ## What is calculated while the game runs
 

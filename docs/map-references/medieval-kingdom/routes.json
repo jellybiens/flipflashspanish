@@ -1,9 +1,9 @@
 {
   "about": "Gameplay geometry of the Medieval Kingdom (world w1), exported from the running game. Reference only: the game does not read this file. Changed for the redesign: nine routes at levels 8 (mix:1a), 13 (verbs:4) and 15 (prog-reg) and the way to the exit have a new course, and inGameNow holds the one in the game; what is marked added is not in the game yet. See route-reference.md.",
   "changedForRedesign": ["words:basic>mix:1a", "cut:1a>mix:1a", "mix:1a>verbs:3", "words:numbers>prog-reg", "cut:1b>prog-reg", "verbs:3>verbs:4", "verbs:4>pres-irr", "wb3:w1>pass", "prog-reg>mix:1b", "mix:1a>cut:1b"],
-  "addedForRedesign": ["chest:1c", "verbs:2>chest:1c", "bridge:castle", "castle-moat", "dragon-castle", "clearGround", "layers"],
+  "addedForRedesign": ["bonus:castle", "verbs:2>bonus:castle", "bonus:mine", "cp3:w1>bonus:mine", "chest:1d", "words:numbers>chest:1d", "old-keep", "bridge:castle", "castle-moat", "dragon-castle", "clearGround", "layers"],
   "exportedFrom": {
-    "commit": "bb50b65",
+    "commit": "96832ef",
     "date": "2026-12-25"
   },
   "world": {
@@ -305,10 +305,10 @@
       "item": "potion"
     },
     {
-      "id": "chest:1c",
-      "x": 800,
-      "y": -440,
-      "requires": ["verbs:2"],
+      "id": "chest:1d",
+      "x": -258,
+      "y": -1795,
+      "requires": ["words:numbers"],
       "coins": 40,
       "item": null,
       "added": true,
@@ -820,14 +820,14 @@
       "gameKind": "road",
       "shown": "new course: not in the game or its picture yet",
       "length": 710.2,
-      "waypoints": [[513, -2080], [514, -2150], [520, -2300], [525, -2460], [527, -2620], [525, -2790]],
+      "waypoints": [[513, -2080], [514, -2150], [520, -2300], [525, -2460], [527, -2650], [525, -2790]],
       "inGameNow": {
         "waypoints": null,
         "note": "no path is painted"
       },
       "hidden": {
         "from": [514, -2150],
-        "to": [527, -2620],
+        "to": [527, -2650],
         "note": "inside and behind the castle: nothing of the path is drawn here, and no clear ground is needed"
       },
       "plannedCurve": [[513, -2080], [548.8, -2236], [513.8, -2646.7], [525, -2790]],
@@ -836,14 +836,43 @@
       "clearGround": true
     },
     {
-      "id": "verbs:2>chest:1c",
+      "id": "verbs:2>bonus:castle",
       "from": "verbs:2",
-      "to": "chest:1c",
+      "to": "bonus:castle",
       "type": "side-trip",
       "gameKind": "trip",
       "shown": "new route: not in the game yet",
-      "length": 255,
-      "waypoints": [[802, -185], [802, -250], [801, -320], [800, -390], [800, -440]],
+      "length": 317,
+      "waypoints": [[802, -185], [802, -250], [801, -320], [800, -400], [800, -502]],
+      "added": true,
+      "clearGround": true
+    },
+    {
+      "id": "cp3:w1>bonus:mine",
+      "from": "cp3:w1",
+      "to": "bonus:mine",
+      "type": "side-trip",
+      "gameKind": "trip",
+      "shown": "new route: not in the game yet",
+      "length": 202.6,
+      "waypoints": [[1387, -1316], [1410, -1368], [1436, -1412], [1450, -1452], [1450, -1504]],
+      "added": true,
+      "clearGround": true
+    },
+    {
+      "id": "words:numbers>chest:1d",
+      "from": "words:numbers",
+      "to": "chest:1d",
+      "type": "side-trip",
+      "gameKind": "trip",
+      "shown": "new route: not in the game yet",
+      "length": 372.2,
+      "waypoints": [[-173, -1448], [-221, -1502], [-250, -1572], [-260, -1680], [-258, -1795]],
+      "hidden": {
+        "from": [-260, -1680],
+        "to": [-258, -1795],
+        "note": "through the gate of the old keep: nothing of the path is drawn here. The chest stands in the courtyard"
+      },
       "added": true,
       "clearGround": true
     }
@@ -863,6 +892,26 @@
       }
     }
   },
+  "bonuses": [
+    {
+      "id": "bonus:castle",
+      "name": "Castle bonus",
+      "x": 800,
+      "y": -502,
+      "requires": ["verbs:2"],
+      "added": true,
+      "note": "Not a chest: the castle itself is the thing to tap. It gives a useful item or coins, like a normal chest"
+    },
+    {
+      "id": "bonus:mine",
+      "name": "Mine bonus",
+      "x": 1450,
+      "y": -1504,
+      "requires": ["cp3:w1"],
+      "added": true,
+      "note": "Inside the mine, behind the checkpoint boss. Opens when that boss is beaten. It gives a useful item or coins, like a normal chest"
+    }
+  ],
   "forks": [
     {
       "n": 1,
@@ -902,7 +951,15 @@
     },
     {
       "from": "verbs:2",
-      "places": ["chest:1c"]
+      "places": ["bonus:castle"]
+    },
+    {
+      "from": "cp3:w1",
+      "places": ["bonus:mine"]
+    },
+    {
+      "from": "words:numbers",
+      "places": ["chest:1d"]
     }
   ],
   "wanderingBosses": {
@@ -941,6 +998,7 @@
     "radius": {
       "level": 75,
       "treasure": 75,
+      "bonus": 75,
       "checkpointBoss": 85,
       "worldBoss": 110
     }
@@ -976,10 +1034,10 @@
       "route": "words:basic>mix:1a",
       "shape": "diagonal",
       "x": 1013,
-      "y": -730.5,
-      "from": [1060, -707],
-      "to": [966, -754],
-      "length": 105,
+      "y": -731.5,
+      "from": [1080, -698],
+      "to": [946, -765],
+      "length": 150,
       "width": 100,
       "note": "over the river, north-east of the moat, where the present picture has one; it is turned a little to follow the new course"
     },
@@ -997,13 +1055,13 @@
     },
     {
       "id": "bridge:castle",
-      "route": "verbs:2>chest:1c",
+      "route": "verbs:2>bonus:castle",
       "shape": "upright",
       "x": 801,
       "y": -320,
-      "from": [801, -250],
-      "to": [801, -390],
-      "length": 140,
+      "from": [801, -235],
+      "to": [801, -405],
+      "length": 170,
       "width": 100,
       "note": "over the moat, from the south shore to the island",
       "added": true
@@ -1014,7 +1072,7 @@
       "id": "dragon-castle",
       "name": "Dragon castle",
       "added": true,
-      "note": "A rough reservation, to be settled in Stage 2, about where the castle stands in the present picture. The path goes in at the gate and comes out behind the castle",
+      "note": "Only roughly here: world-layout.json has the scenery, about where the castle stands in the present picture. The path goes in at the gate and comes out behind the castle",
       "box": {
         "x0": 60,
         "y0": -2430,
@@ -1028,10 +1086,27 @@
       }
     },
     {
+      "id": "old-keep",
+      "name": "Old keep",
+      "added": true,
+      "note": "The ruin round chest:1d, open to the sky, with its gate to the south",
+      "box": {
+        "x0": -460,
+        "y0": -2020,
+        "x1": -60,
+        "y1": -1680
+      },
+      "gate": {
+        "x": -260,
+        "y": -1680,
+        "width": 100
+      }
+    },
+    {
       "id": "castle-moat",
       "name": "Moated castle",
       "added": true,
-      "note": "A rough reservation, to be settled in Stage 2: ovals given by their middle and half their width and height. The castle stands on the island behind the chest, with its gate to the south",
+      "note": "Only roughly here: world-layout.json has the scenery: ovals given by their middle and half their width and height. The castle stands on the island with its gate to the south, at the bonus",
       "moat": {
         "x": 795,
         "y": -480,
