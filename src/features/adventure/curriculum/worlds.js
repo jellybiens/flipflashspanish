@@ -5,7 +5,8 @@
 //   forks  where the road divides: `lanes` are separate roads through different country and both lead on,
 //          `then` is what follows where they meet again. Between them runs the shortcut (cut:1a, cut:1b).
 //   offs   optional side trips: [lesson they start from, the places along the way]. They may end at a
-//          treasure (chest:1a) or an optional boss (cp3:w1).
+//          treasure (chest:1a), an optional boss (cp3:w1) or a bonus (bonus:castle): a treasure without a chest, in
+//          a building of the map.
 // 'verbs:5' = the fifth group of five verbs (what they mean, and their Present).
 export const CH_WORLD_DEFS = [
   { id: 'w1', theme: 'medieval', difficulty: 1, intro: ['words:subject', 'verbs:1', 'words:articles'],
@@ -13,7 +14,7 @@ export const CH_WORLD_DEFS = [
       { lanes: [['words:family', 'words:connectors'], ['verbs:2', 'words:basic']], then: ['mix:1a'] },
       { lanes: [['words:food', 'words:greetings', 'words:numbers'], ['verbs:3', 'verbs:4', 'pres-reg']], then: ['prog-reg', 'mix:1b'] },
     ],
-    offs: [['words:family', ['words:people', 'chest:1a']], ['verbs:4', ['pres-irr', 'cp3:w1']], ['words:food', ['words:age', 'chest:1b']]] },
+    offs: [['words:family', ['words:people', 'chest:1a']], ['verbs:4', ['pres-irr', 'cp3:w1', 'bonus:mine']], ['words:food', ['words:age', 'chest:1b']], ['words:numbers', ['chest:1d']], ['verbs:2', ['bonus:castle']]] },
   { id: 'w2', theme: 'pirate', difficulty: 1, intro: ['verbs:5', 'words:possessives', 'pret-reg'],
     forks: [
       { lanes: [['words:home', 'words:size'], ['verbs:6', 'pret-irr1']], then: ['mix:2a'] },

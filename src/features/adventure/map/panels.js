@@ -63,11 +63,11 @@ const chItemName = (id) => (settings.lang === 'es' ? CH_ECON.items[id].es : CH_E
 const chChestLoot = (c) => [chs('nCoins', c.coins), c.item && `${CH_ECON.items[c.item].icon} ${chItemName(c.item)}`].filter(Boolean).join(' + ');
 export function chChestPanel(id, got) {
   const c = chChest(id);
-  const h = `<h3>\uD83D\uDC8E ${escapeHtml(chs('chest'))}</h3><p class="ch-panel-tags">${c.opened ? chBadge('complete', 'chestEmpty') : c.open ? chBadge('available', 'stAvailable') : chBadge('locked', 'stLocked')}${chBadge('optional', 'optionalBoss')}</p>`;
+  const h = `<h3>\uD83D\uDC8E ${escapeHtml(chs(/^bonus:/.test(id) ? id : 'chest'))}</h3><p class="ch-panel-tags">${c.opened ? chBadge('complete', 'chestEmpty') : c.open ? chBadge('available', 'stAvailable') : chBadge('locked', 'stLocked')}${chBadge('optional', 'optionalBoss')}</p>`;
   if (got) return h + `<p class="ch-panel-obj" role="status" data-no-i18n>${escapeHtml(chs('chestGot', chChestLoot(c)))}</p><button type="button" class="primary-button ch-go" data-sheet-close>${escapeHtml(chs('gotIt'))}</button>`;
   if (c.opened) return h;
   const why = `<p class="ch-panel-obj">${escapeHtml(chs('chestWhy'))}</p>`;
-  return h + why + (c.open ? `<button type="button" class="primary-button ch-go" data-open-chest="${id}">${escapeHtml(chs('chestOpen'))}</button>` : chNeedList([chs('needGroup', chName(chLesson(c.after)))]));
+  return h + why + (c.open ? `<button type="button" class="primary-button ch-go" data-open-chest="${id}">${escapeHtml(chs('chestOpen'))}</button>` : chNeedList([/^cp3:/.test(c.after) ? chs('needBoss', chs('miniBoss')) : chs('needGroup', chName(chLesson(c.after)))]));
 }
 function chKeyPanel(k) {
   const got = chKeyEarned(k), key = CH_PROG.keys[k];

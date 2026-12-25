@@ -6,7 +6,7 @@ import { escapeHtml } from '../../../shared/dom.js';
 import { chName, chs } from '../../../shared/language/text.js';
 import { chAtlas, chGeo, chIsWet, chRegion } from './atlas.js';
 import { chAt, chN } from './geometry.js';
-import { chBig, chBossMark, chChestMark, chGateway, chLessonMark } from './marks.js';
+import { chBig, chBossMark, chChestMark, chGateway, chLessonMark, chTreasureMark } from './marks.js';
 import { chAreaShown, chBossShown, chGatewayOpen, chIsOpenLand, chKeyHeld, chLessonShown } from './progress.js';
 import { chMapEls, chWorld } from './state.js';
 import { chArtOf } from './world-pictures.js';
@@ -56,7 +56,7 @@ export function chPaintRegion(R) {
     o.push(`<g class="ch-gate${got ? ' is-open' : ''}" data-key="${k}" tabindex="0" role="button" aria-label="${escapeHtml(chName(CH_PROG.keys[k]) + ': ' + chs(got ? 'gateOpen' : 'gateLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><path d="M-34 20V-22A34 30 0 0 1 34-22V20H22V-16A22 20 0 0 0-22-16V20Z" fill="#b8b5ad" stroke="#77746c" stroke-width="3"/>${got ? '' : '<path d="M-14 20V-28M0 20V-34M14 20V-28M-21-2H21" stroke="#4d5560" stroke-width="5"/>'}<text y="-34" text-anchor="middle" class="ch-gate-icon">${got ? '\uD83D\uDD11' : '\uD83D\uDD12'}</text></g>`);
   });
   R.sides.concat(R.stops).filter((s) => s.type === 'lesson' && known(s.id)).forEach((s) => o.push(chLessonMark(R, s, S)));
-  if (open) R.sides.filter((s) => s.type === 'chest').forEach((s) => o.push(chChestMark(s, chBig(R))));
+  if (open) R.sides.filter((s) => s.type === 'chest').forEach((s) => o.push(chArtOf(R) ? chTreasureMark(s) : chChestMark(s)));
   // bosses
   Object.values(S.bosses).filter((b) => b.world === R.id).forEach((b) => {
     const main = b.kind === 'mini' || b.kind === 'final';

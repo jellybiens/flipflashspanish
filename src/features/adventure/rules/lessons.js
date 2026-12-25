@@ -58,7 +58,7 @@ export function chCurriculum() {
     w.offs = /** @type {[string, string[]][]} */ (d.offs).map(([from, ids]) => {
       ids.forEach((id, k) => {
         const prev = k ? ids[k - 1] : from;
-        if (/^(chest|cp3):/.test(id)) w.ends.push({ id, after: prev });
+        if (/^(chest|cp3|bonus):/.test(id)) w.ends.push({ id, after: prev });
         else add(id, [prev], true);
       });
       return { from, ids };

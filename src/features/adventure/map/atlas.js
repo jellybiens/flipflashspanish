@@ -93,7 +93,7 @@ export function chAtlas() {
       trunk(put('boss', `wb3:${R.id}`));
       R.w.offs.forEach(({ from, ids }) => {
         last = { x: (at[from].x - R.cx) * 1.6, n: R.org - at[from].y - 190 };
-        const chain = [at[from]].concat(ids.map((id) => put(/^chest:/.test(id) ? 'chest' : /^cp3:/.test(id) ? 'boss' : 'lesson', id, { optional: true }))), end = chain[chain.length - 1];
+        const chain = [at[from]].concat(ids.map((id) => put(/^(chest|bonus):/.test(id) ? 'chest' : /^cp3:/.test(id) ? 'boss' : 'lesson', id, { optional: true }))), end = chain[chain.length - 1];
         R.sides.push(...chain.slice(1));
         smooth(R, 'trip', chain);
         // a trip without a destination of its own comes back to the road further on

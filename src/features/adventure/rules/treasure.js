@@ -1,16 +1,17 @@
 // The treasure at the end of a side trip.
 
 import { CH_ECON } from '../curriculum/economy.js';
-import { chData, chDev, chSave } from '../save.js';
+import { chBossDone, chData, chDev, chSave } from '../save.js';
 import { chLessonDone, chWorlds } from './lessons.js';
 import { chAddCoins, chInv } from './wallet.js';
 
 // ---- Treasure at the end of a side trip ----
+// It opens when the lesson before it is finished, or the boss it stands behind is beaten.
 export function chChest(id) {
-  const w = chWorlds()[parseInt(id.split(':')[1], 10) - 1], end = w.ends.find((e) => e.id === id);
+  const w = chWorlds().find((q) => q.ends.some((e) => e.id === id)), end = w.ends.find((e) => e.id === id), boss = /^cp3:/.test(end.after);
   const E = CH_ECON.chest, coins = E.coins[w.difficulty - 1];
-  const item = /b$/.test(id) ? E.items[(w.n - 1) % E.items.length] : null;
-  return { id, world: w.id, after: end.after, opened: !!chData.chests[id], open: chDev() || chLessonDone(end.after), coins, item };
+  const item = E.bonus[id] || (/b$/.test(id) ? E.items[(w.n - 1) % E.items.length] : null);
+  return { id, world: w.id, after: end.after, opened: !!chData.chests[id], open: chDev() || (boss ? chBossDone(end.after) : chLessonDone(end.after)), coins, item };
 }
 export function chOpenChest(id) {
   const c = chChest(id);

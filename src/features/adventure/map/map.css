@@ -14,8 +14,7 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
 #ch-map-svg { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; transform-origin: 0 0; }
 /* What moves in a painted world: small pictures on the land, below the places, never in the way of a finger. */
 .ch-map-life { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
-.ch-sprite { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; }
-.ch-sprite[hidden] { display: none; }
+.ch-sprites { position: absolute; image-rendering: pixelated; }
 .ch-map-veil { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
 .ch-map-veil canvas, .ch-mist-fade, .ch-mist-full { position: absolute; }
 .ch-mist-full { background: #e4ecf1; }
@@ -95,6 +94,15 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
 .ch-chest.is-opened .ch-node-label { fill: #5d666d; }
 .ch-chest .ch-node-pulse { display: none; }
 .ch-chest.is-ready .ch-node-pulse { display: inline; }
+.ch-treasure { cursor: pointer; outline: none; }
+.ch-treasure-dot { fill: #fff4e0; stroke: #8b929a; stroke-width: 6; }
+.ch-treasure.is-ready .ch-treasure-dot { stroke: #d79a00; }
+.ch-treasure.is-ready .ch-node-pulse { animation: ch-pulse 2s ease-out infinite; }
+.ch-treasure.is-opened .ch-treasure-dot { fill: #5d666d; stroke: #fff; }
+.ch-treasure.is-selected .ch-treasure-dot, .ch-treasure:focus-visible .ch-treasure-dot { stroke: #1f3f9c; stroke-width: 10; }
+.ch-treasure-icon { font-size: 25px; font-weight: 800; pointer-events: none; }
+.ch-treasure.is-opened .ch-treasure-icon { fill: #fff; }
+.ch-treasure.is-opened .ch-node-label { fill: #5d666d; }
 .ch-boss-dot { fill: #fff4e0; stroke: #8b929a; stroke-width: 7; }
 .ch-boss.is-ready .ch-boss-dot { stroke: #d2414a; }
 .ch-boss.is-defeated .ch-boss-dot { stroke: #d79a00; }
@@ -121,9 +129,9 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
 .ch-here-top .ch-here-in { transform: scale(0.62); }
 .is-far .ch-grow ~ .ch-here { display: none; }
 /* endless little movements are for close by; from the overview they can't be seen */
-.is-far .ch-roamer-bob, .is-far .ch-node-pulse { animation: none; }
+.is-far .ch-roamer-bob, .is-far .ch-node-pulse, .is-far .ch-treasure .ch-node-pulse { animation: none; }
 #ch-zoom-out.is-limit { opacity: 0.45; }
 @media (prefers-reduced-motion: reduce) {
   .ch-sheet, .ch-roamer-bob, .ch-drift { animation: none; }
-  .is-next .ch-node-pulse { animation: none; opacity: 0.8; }
+  .is-next .ch-node-pulse, .ch-treasure.is-ready .ch-node-pulse { animation: none; opacity: 0.8; }
 }

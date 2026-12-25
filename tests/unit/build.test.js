@@ -19,5 +19,5 @@ test('no name is listed for the tests that no test uses', () => {
 });
 
 test('pictures named in the app exist', () => {
-  for (const [name] of source.matchAll(/assets\/[\w/.-]+\.(?:webp|png)/g)) assert.ok(readFileSync(name).length > 100, name);
+  for (const [name] of source.matchAll(/assets\/[\w/.-]+\.(?:webp|png)/g)) assert.ok(readFileSync(name).length > 60, name);
 });

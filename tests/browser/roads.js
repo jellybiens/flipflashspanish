@@ -36,7 +36,7 @@ const KEY = 'spanish-flashcards:challenge';
 
   // the shape of every world
   const g = await p.evaluate(() => chWorlds().map((w) => ({ id: w.id, forks: w.forks.length, bad: w.forks.filter((f) => f.lanes.length < 2 || !chLesson(f.cut) || !chLesson(f.then[0]).after.length || chLesson(f.then[0]).after.join() !== f.lanes.map((l) => l[l.length - 1]).join()).length, mix: w.forks.every((f) => f.then.some((i) => chLesson(i).kind === 'mix')), ends: w.ends.map((e) => e.id.split(':')[0]).sort().join(), off: w.route.concat(w.cuts, w.side).length })));
-  ok('every world: two forks with two roads, a shortcut, an integrated lesson, treasure and an optional boss', g.every((w) => w.forks === 2 && !w.bad && w.mix && w.ends === 'chest,chest,cp3'), g);
+  ok('every world: two forks with two roads, a shortcut, an integrated lesson, treasure and an optional boss', g.every((w) => w.forks === 2 && !w.bad && w.mix && w.ends === (w.id === 'w1' ? 'bonus,bonus,chest,chest,chest,cp3' : 'chest,chest,cp3')), g);
 
   // at the first fork
   let r = await p.evaluate(() => { const a = st('words:family'); intro(); return [a, st('words:family'), st('verbs:2'), st('cut:1a'), st('mix:1a'), chCutState('cut:1a')]; });
@@ -132,7 +132,7 @@ const KEY = 'spanish-flashcards:challenge';
   ok('treasure: closed before the trip is made, opens once, pays once', r.locked && r.early === null && r.open && r.gain === 40 && r.again === null && r.same, r);
   await p.evaluate(() => { play('verbs:2'); play('words:connectors'); play('words:basic'); play('mix:1a'); play('words:food'); play('words:age'); chOpenMap(); });
   const inv = await p.evaluate(() => chInv('potion')); text = await tapNode('[data-chest="chest:1b"]'); await p.click('[data-open-chest]'); await p.waitForTimeout(200); text = await p.innerText('#ch-sheet');
-  ok('a treasure with an item, opened on the map', /You found 40 coins/.test(text) && /potion/.test(text) && await p.evaluate((n) => chInv('potion') === n + 1 && !!chMapEls.world.querySelector('.ch-chest.is-opened'), inv), text);
+  ok('a treasure with an item, opened on the map', /You found 40 coins/.test(text) && /potion/.test(text) && await p.evaluate((n) => chInv('potion') === n + 1 && !!chMapEls.world.querySelector('.ch-treasure.is-opened'), inv), text);
   r = await p.evaluate(() => { const w = chWorldById('w1'); w.route.forEach((i) => chLessonDone(i) || play(i)); const x = chWorldInfo(w); return [x.final.appears, x.optionalDone, x.optional, x.mini.appears, x.mini.defeated]; });
   ok('no side trip is needed for the world boss', r[0] && r[1] < r[2] && !r[3], r);
   r = await p.evaluate(() => { play('pres-irr'); const m = chWorldInfo(chWorldById('w1')).mini; return [m.appears, chBossItems(m).length]; });

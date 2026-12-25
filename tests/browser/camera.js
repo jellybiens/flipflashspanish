@@ -58,8 +58,9 @@ const URL = require('../support/app.cjs').url;
     await p.evaluate(() => chClosePanel());
     await rest();
     ok(at + ' opening a chest: the same view', same(await view(), there), [there, await view()]);
-    const chest = await p.evaluate(() => { const g = document.querySelector('[data-chest="chest:1a"]'), o = document.querySelector('[data-chest="chest:1b"]'), f = (x) => getComputedStyle(x.querySelector('.ch-grow')).filter; return { opened: g.classList.contains('is-opened'), tick: !!g.querySelector('.ch-chest-tick'), text: g.textContent.trim(), filter: f(g), other: o && [o.classList.contains('is-opened'), f(o), !!o.querySelector('.ch-chest-tick')], coins: chCoins() }; });
-    ok(at + ' an opened chest is grey, ticked and labelled; a closed one is not', chest.opened && chest.tick && /Opened/.test(chest.text) && /grayscale/.test(chest.filter) && (!chest.other || (!chest.other[0] && !/grayscale/.test(chest.other[1]) && !chest.other[2])), chest);
+    await p.waitForTimeout(1500); // the lid opens
+    const chest = await p.evaluate(() => { const g = document.querySelector('[data-chest="chest:1a"]'), o = document.querySelector('[data-chest="chest:1b"]'), sign = (x) => (x.querySelector('.ch-treasure-icon') || {}).textContent || '', lid = chLife.state().frames; return { opened: g.classList.contains('is-opened'), sign: sign(g), text: g.textContent.trim(), lids: [lid['chest:1a'], lid['chest:1b']], other: o && [o.classList.contains('is-opened'), sign(o)] }; });
+    ok(at + ' an opened chest stands open and empty, ticked and labelled; a closed one does not', chest.opened && chest.sign === '\u2713' && /Opened/.test(chest.text) && chest.lids.join() === '8,0' && (!chest.other || (!chest.other[0] && chest.other[1] === '')), chest);
     ok(at + ' it pays once', await p.evaluate(() => { const c = chCoins(); return chOpenChest('chest:1a') === null && chCoins() === c; }));
     // names of the areas
     const names = await p.evaluate(async () => {

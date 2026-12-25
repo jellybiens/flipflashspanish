@@ -5,8 +5,9 @@ import { chCurriculum } from '../rules/lessons.js';
 import { chChest } from '../rules/treasure.js';
 import { chData } from '../save.js';
 import { chArrows } from './arrows.js';
-import { chAlong, chAtlas, chAtSea, chCountry, chGeo, chIsWet, chNeighbour, chProps, chRegionAt } from './atlas.js';
+import { chAlong, chAtlas, chAtSea, chCountry, chGeo, chIsWet, chNeighbour, chProps, chRegion, chRegionAt } from './atlas.js';
 import { chAt, chBlob, chBoxOf, chCurve, chDown, chN, chOp, chProp, chPts, chRoad, chSeg, chWander } from './geometry.js';
+import { chPutTogether } from './picture.js';
 import { chPlaceKnown, chWalkedTo } from './progress.js';
 import { chLife } from './sprites.js';
 import { chWorld } from './state.js';
@@ -28,17 +29,19 @@ export function chLoadArt() {
   Object.keys(CH_ART).forEach((id) => {
     if (chArtState[id]) return;
     chArtState[id] = 'loading';
-    const img = new Image();
-    img.onload = () =>
-      (window.createImageBitmap ? createImageBitmap(img) : Promise.resolve(img)).then((b) => {
-        chArtState[id] = 'ready';
-        chArt.picture(id, b);
-      }, img.onerror);
-    img.onerror = () => {
+    const art = CH_ART[id], R = chRegion(id);
+    const load = (src) => new Promise((done, fail) => { const img = new Image(); img.onload = () => done(img); img.onerror = fail; img.src = src; });
+    Promise.all([art.src, ...art.bridges.map((b) => b.src)].map(load)).then(([land, ...bridges]) => {
+      const c = chPutTogether(art, R.stops.concat(R.sides).filter((s) => s.id && !s.id.startsWith('bonus:')), land, bridges);
+      return window.createImageBitmap ? createImageBitmap(c) : c;
+    }).then((b) => {
+      chArtState[id] = 'ready';
+      chArt.picture(id, b);
+      chLife.tick(true);
+    }).catch(() => {
       chArtState[id] = 'failed';
       if (chWorld.state) chDrawLand();
-    };
-    img.src = CH_ART[id].src;
+    });
   });
 }
 // The land ends in mist on both sides, along an uneven edge that follows the journey.
