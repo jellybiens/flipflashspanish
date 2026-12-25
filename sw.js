@@ -1,9 +1,9 @@
 // Offline support: the app, its icons and the map pictures are kept on the device; fonts are kept as
 // they are used; search APIs always go to the network. The build fills in the version and the lists.
-const CACHE = 'flashcards-' + '6a9b1377fe';
-const SHELL = ["./","index.html","manifest.json","icons/icon-192.png","icons/icon-512.png","app/index-C2oNoXF6.css","app/index-ZThn-L9H.js"];
+const CACHE = 'flashcards-' + '1c48a98cf0';
+const SHELL = ["./","index.html","manifest.json","icons/icon-192.png","icons/icon-512.png","app/index-BGmk_6V7.css","app/index-CQmVeoTg.js"];
 // the painted worlds; the app also works without them, so they never hold up an update
-const ART = ["assets/maps/medieval/base.webp"];
+const ART = ["assets/maps/medieval/animations/campfire.webp","assets/maps/medieval/animations/castle-door.webp","assets/maps/medieval/animations/chest.webp","assets/maps/medieval/animations/dragon.webp","assets/maps/medieval/animations/flag-small.webp","assets/maps/medieval/animations/flag.webp","assets/maps/medieval/animations/fountain-water.webp","assets/maps/medieval/animations/harbour-waves.webp","assets/maps/medieval/animations/lantern.webp","assets/maps/medieval/animations/mine-gold.webp","assets/maps/medieval/animations/river-mouth.webp","assets/maps/medieval/animations/river.webp","assets/maps/medieval/animations/rowing-boat.webp","assets/maps/medieval/animations/sea-glint.webp","assets/maps/medieval/animations/sea-waves-east.webp","assets/maps/medieval/animations/sea-waves-west.webp","assets/maps/medieval/animations/sheep-right.webp","assets/maps/medieval/animations/sheep.webp","assets/maps/medieval/animations/shore-trees-east.webp","assets/maps/medieval/animations/shore-trees-west.webp","assets/maps/medieval/animations/smoke.webp","assets/maps/medieval/animations/torch.webp","assets/maps/medieval/animations/waterfall.webp","assets/maps/medieval/animations/windmill-sails.webp","assets/maps/medieval/base.webp","assets/maps/medieval/bridges/castle.webp","assets/maps/medieval/bridges/east.webp","assets/maps/medieval/bridges/middle.webp","assets/maps/medieval/bridges/mine.webp","assets/maps/medieval/bridges/west.webp"];
 
 self.addEventListener('install', (e) => {
   const fresh = (list) => list.map((u) => new Request(u, { cache: 'reload' }));

@@ -3,7 +3,10 @@
 Stage 1 of the world-map redesign: the gameplay geometry of world `w1` as it is in the game, so that new artwork can be
 planned around it. Exported on 25 December 2026 from the running game at commit `bb50b65`. The game reads none of these files.
 
-**Changed for the redesign**, and not in the game yet. Everything else is as it is in the game.
+**In the game since December 2026.** This page is the plan it was made from, and says "today" for the map before it. How the
+map works now is in `docs/medieval.md`; the places and paths that count are the ones in the code.
+
+**Changed for the redesign.** Everything else is as it was in the game.
 
 1. The routes at levels 8 (`mix:1a`), 13 (`verbs:4`) and 15 (`prog-reg`) no longer run together; see "Levels 8, 13 and 15".
 2. There are three new things to find: a bonus at the moated castle north of level 6, with a bridge to it, a bonus in the mine

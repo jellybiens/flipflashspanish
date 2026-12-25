@@ -253,3 +253,10 @@
 
 ## Only the tests that matter (December 2026)
 - `npm run test:changed` plays only the tests that a change calls for, worked out from which test reaches which function. The full set plays on GitHub after every push.
+
+## A new Medieval Kingdom (December 2026)
+- The first world has a new picture, made from scratch: dragon castle, waterfall with a lake above it, castle in its moat, village, old keep, mine and a longer dock.
+- It moves: the river flows round the castle and into the sea, waves meet the shore, the dragon breathes, and there are flags, smoke, sheep, a windmill and more. All of it is one small canvas with one clock, still from afar and with reduced motion.
+- The game paints the paths and lays the bridges itself, so a path can move without a new picture. "People" and its treasure now have a path.
+- Chests are pixel art: shut, opening with gold, then open and empty.
+- New to find: a treasure in the old keep (40 coins), a bonus in the moated castle, whose door opens (40 coins and a skip), and one in the mine behind the checkpoint boss (40 coins and an elimination item). Whoever has passed the levels before them can open them at once. Lessons, order and saved progress did not change.

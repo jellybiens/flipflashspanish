@@ -114,6 +114,7 @@ The Medieval Kingdom is a painted picture on the same tiles instead: see `docs/m
 - Names of areas are lettering on open ground (`.ch-area`), without a sign. They fade out at zoom 0.34, where the names
   of the worlds fade in.
 - An opened chest is grey, open, ticked and labelled "Opened". It is read from `chData.chests`, so it stays that way.
+  In the Medieval Kingdom chests are pixel art with a lid that opens: see `docs/medieval.md`.
 - The first world has no key doors. Both its roads teach everything the Foundation Key asks for, so a door where they
   meet could never be shut in front of anyone. The key is still earned, and the later worlds keep their doors.
 

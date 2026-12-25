@@ -8,27 +8,37 @@ worlds are drawn as before.
 
 | File | What | Size | From |
 |---|---|---|---|
-| `assets/maps/medieval/base.webp` | The whole land, 460 x 568, 57 colours, with a sea that fades out | 67 KB, lossless | Made in Retro Diffusion from a drawing, 340 x 512 PNG |
-| `assets/maps/medieval/animations/dragon.webp` | 6 frames of 121 x 94, side by side, transparent. Not in use: this map has its dragon painted in | 24 KB | The supplied dragon GIF, 512 x 512 |
+| `assets/maps/medieval/base.webp` | The land without paths, bridges or anything that moves, 460 x 568, with a sea that fades out | 57 KB, lossless | Made for this map from the blueprint; `new-background.png` |
+| `assets/maps/medieval/bridges/` | Five bridges, one for each crossing | 54 KB together with the animations | `sprites/*.png` |
+| `assets/maps/medieval/animations/` | What moves: strips of equal frames side by side, transparent | | `sprites/*.png` |
+
+The PNG originals are in `docs/map-references/medieval-kingdom/`. The game reads only the WebP files.
 
 The build puts the picture on the list for offline use (`sw.js`), and gives the app a new version whenever it changes.
-
-Nothing on it moves at present. The dragon, flags, waterfall, smoke and fountain are part of the picture.
 
 ## How the picture lies on the map
 
 Everything is in one place, `CH_ART.w1` in `src/features/adventure/map/world-pictures.js`, in the map's own coordinates:
 
 - One pixel of the picture is 7.8 map units, both ways; its corner is at (-1288.5, -3047.4).
-- The picture is as it was supplied. The places stand on its paths and clearings (`at` of `w1` in `CH_LANDS`), and
-  `routes` follows the paths between them. Lessons, order, unlocking and progress did not change with it.
-- No path is painted to the treasure below the old tree, so "People" and that chest stand on grass.
-- Sea was added on all sides (60 columns left and right, 26 rows at the top, 30 at the bottom), see-through where the game's
-  own bridge from the Pirate Archipelago arrives. The picture's own pixels are untouched and always drawn as hard squares.
+- The places stand on clear ground (`at` of `w1` in `CH_LANDS`), and `routes` holds the course of every path between them.
+- Round the island is sea, see-through where the game's own bridge from the Pirate Archipelago arrives.
 - The open sea is see-through towards the edges and the game's own sea carries on from there (`sea`). At the bottom the
   clouds start further down than elsewhere (`foot`), because the harbour lies there.
 
-`tests/browser/medieval.js` checks that every place has its spot and stands on a painted path.
+`tests/browser/medieval.js` checks that every place has its spot, and that every road has its path.
+
+## Paths and bridges
+
+The background has neither. When the map is first opened, `chPutTogether` (`map/picture.js`) paints the sandy paths of
+`routes` on the land, pixel by pixel in the size of the picture, wider round every place, and puts the `bridges` on top.
+That is done once; the finished picture then goes to the tiles.
+
+- `trails`: paths that belong to no road, at the harbour and through the dragon castle to the exit.
+- `hidden`: boxes where no path is painted, because it runs inside a building there.
+- Water stays water: a path never covers it, the bridge does.
+
+To move a path, change its points in `routes`. The background can stay, as long as the ground there is clear.
 
 ## Drawing it
 
@@ -36,11 +46,11 @@ The picture is painted onto the same image tiles as all other land (`chPainter`,
 enlarged and smoothly when it is made smaller. So it moves and zooms as one with the map, and costs nothing while it does.
 It is sent to the painting worker once.
 
-If the picture can't be loaded (first visit without a network), `chArtOf` answers no and the drawn land takes its place.
+If the land or a bridge can't be loaded (first visit without a network), `chArtOf` answers no and the drawn land takes its place.
 
 ## Arrows
 
-The paths are part of the picture. `chArrows` puts small arrows on them, on the tiles. They all have one smooth shape and turn
+`chArrows` puts small arrows on the paths, on the tiles. They all have one smooth shape and turn
 with the path; the colour tells the roads apart:
 
 | | Open | Done | Shut |
@@ -56,29 +66,44 @@ because it could be taken for that road's. Places and their names keep their roo
 
 ## What moves
 
-`chLife` shows the `sprites` of a painted world: strips of frames on the land, above the arrows and below the places, which no
-finger can hit. Each has its place, the point it stands on, its size, its frames with their times and a frame for standing
-still. There is one timer for all of them. It sleeps until the next frame is due and stops when nothing that moves is in
-view, when the map is far away or closed, when the app is in the background and with reduced motion.
+`chLife` (`map/sprites.js`) draws the `sprites` of a painted world on one small canvas in the size of the picture, above the
+arrows and below the places; no finger can hit it. The browser enlarges it with hard pixels. Moving water (`low`) comes
+first, the bridges are cut out of it, then comes the rest. There is one timer for everything. It sleeps until the next frame
+is due and stops when nothing that moves is in view, when the map is far away or closed, when the app is in the background
+and with reduced motion.
+
+| In an entry | What |
+|---|---|
+| `src`, `w`, `h`, `x`, `y` | The strip, the size of one frame, and its corner in pixels of the picture |
+| `ms`, `show`, `from` | Time of a frame; the order of the frames, if not one after the other; the frame to begin with |
+| `low` | Water: below the bridges |
+| `shut` | Plays once, when the treasure with this id is opened, and then stays open: the castle door and the chests |
+| `gift` | Only there while the bonus with this id waits to be taken: the gold in the mine |
 
 To add one: put the strip in `assets/maps/medieval/animations/` and add it to `sprites`.
 
-The strip of the first dragon is still there for a picture without one; `tests/browser/medieval.js` uses it to test all this.
+## Chests and bonuses
+
+Three chests (`chest:1a`, `chest:1b`, and `chest:1d` in the old keep) and two bonuses: the moated castle after level 6
+(`bonus:castle`: 40 coins and a skip) and the mine behind the checkpoint boss (`bonus:mine`: 40 coins and an elimination
+item). A bonus follows the rules of a chest and is saved like one, in `chData.chests`; its item is in `CH_ECON.chest.bonus`.
+What is seen of them is part of what moves. `chTreasureMark` adds what can be tapped, the name of a chest, and a small sign:
+shut, waiting, or taken. On the drawn land all five are ordinary chests.
 
 ## Buttons
 
-Lessons, bosses and chests are the same circles as in the other worlds, a quarter bigger to stand clear of the busy ground
+Lessons and bosses are the same circles as in the other worlds, a quarter bigger to stand clear of the busy ground
 (`chBig`; the world boss was big enough).
 
 ## Speed
 
-Phone screen, 3x pixels, processor four times slower, everything open: 17 ms a frame moving and zooming, 1.1 s to open, 95 MB
-of tiles, the same as before the picture. The download grew by 0.9 MB, once.
+Phone screen, 3x pixels, processor four times slower, everything open: 17 ms a frame moving, about 0.9 s to open and 92 MB of
+tiles. Standing still, a frame takes about 33 to 37 ms with the animations and 32 ms without. All pictures together are 111 KB.
 
 ## Another painted world
 
-1. Make a picture of 2:3 from a layout guide of that world (its paths and clearings, without buttons).
-2. Put the places on its paths, or bend the picture until they fit, and fade out the sea.
-3. Trace the paths and add an entry to `CH_ART`. The build finds the file by its name there and keeps it for offline use.
+1. Make a picture of the land with clear ground for its paths and places, without either, and fade out the sea.
+2. Put the places in `CH_LANDS`, and add an entry to `CH_ART` with the paths, bridges and what moves.
+3. The build finds the files by their names there and keeps them for offline use.
 
-`tools/painted-map.py` did this by bending, for the first picture; the anchor points in it belong to that one.
+`tools/painted-map.py` was for the first picture, which had its paths painted in. It is not needed for this one.
