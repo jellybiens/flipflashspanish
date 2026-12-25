@@ -56,7 +56,7 @@ const shots = process.argv[2];
         if (P.some((s) => Math.abs(s.x - q.x) < 60 && q.y > s.y - 40 && q.y < s.y + 80)) flag('on a place', [w.id, q.sym]);
         if (q.set === undefined && !!q.sea !== chAtSea(R, q.x, q.y) && q.y > R.y0 + 60 && q.y < R.y1 - 60) flag('land and water mixed up', [w.id, q.sym]);
       }
-      if (chIsSea(R)) out.islands = geo.isles.length;
+      if (!R.land.L) out.islands = geo.isles.length;
       out.worlds.push(`${w.id} ${props.length} things, ${geo.isles.length} islands, ${geo.forms.length} lakes, rivers, woods and heights`);
     }
     // every world has its own shape: how far the land reaches west and east, step by step, and where the places lie

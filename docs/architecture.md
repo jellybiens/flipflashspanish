@@ -17,6 +17,16 @@ renderer.
 `npm run lint` enforces these rules and refuses imports that go round in circles. Code in `data` and `core` cannot name
 anything of the browser. What has not been sorted yet is in `src/main.js`.
 
+## What is saved, and who changes what
+
+- Only `services/storage.js` touches the storage of the device. It holds the ten names under which things are saved.
+  **They never change**: they are the progress of everyone who uses the app.
+- `core/words.js` holds the words in use. It starts with the built-in ones; `services/words.js` puts the saved ones in
+  their place before anything else runs, and is the only one that changes them.
+- Settings are changed with `changeSetting(name, value)`, which also saves them.
+- The flashcards on the table (`state`) are changed only by the named actions in `features/flashcards/state.js`.
+- The journey (`chData`) belongs to `features/adventure/save.js`, which also brings older saves up to date.
+
 ## Building and publishing
 
 - `src/index.html` is the page. Its small script in the head sets the colours before anything is shown.

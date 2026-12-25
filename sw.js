@@ -1,7 +1,7 @@
 // Offline support: the app, its icons and the map pictures are kept on the device; fonts are kept as
 // they are used; search APIs always go to the network. The build fills in the version and the lists.
-const CACHE = 'flashcards-' + 'f77863a58e';
-const SHELL = ["./","index.html","manifest.json","icons/icon-192.png","icons/icon-512.png","app/index-7YlmJRv0.js","app/index-C2oNoXF6.css"];
+const CACHE = 'flashcards-' + '2e34777e72';
+const SHELL = ["./","index.html","manifest.json","icons/icon-192.png","icons/icon-512.png","app/index-C2oNoXF6.css","app/index-Dw_g0EA8.js"];
 // the painted worlds; the app also works without them, so they never hold up an update
 const ART = ["assets/maps/medieval/base.webp"];
 

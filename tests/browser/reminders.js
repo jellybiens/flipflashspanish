@@ -86,7 +86,7 @@ const URL = require('../support/app.cjs').url;
   ok('every explanation has a name of its own, with nothing of the wording in it', ids.length > 20 && ids.every(([, id]) => /^[a-zA-Z-]+$/.test(id)), ids);
 
   // ---- back again, from the settings ----
-  const known = await p.evaluate(() => { chDoneSet('nouns', 'family').push('x'); chSave(); return localStorage.getItem(CH_STORE); });
+  const known = await p.evaluate(() => { chDoneSet('nouns', 'family').push('x'); chSave(); return localStorage.getItem('spanish-flashcards:challenge'); });
   await p.evaluate(() => { showScreen('setup'); showSetupStep(el.stepOptions); });
   const btn = p.locator('#reminders-reset');
   ok('the settings offer to show them again', await btn.isEnabled() && await btn.isVisible());
@@ -96,8 +96,8 @@ const URL = require('../support/app.cjs').url;
   ok('it says so, and has nothing more to do', await btn.isDisabled() && /shown again/.test(await p.locator('#reminders-status').textContent()));
   await p.reload();
   r = await list();
-  ok('all of them are back, and progress is untouched', r.every((x) => x[1]) && (await p.evaluate(() => localStorage.getItem(CH_STORE))).length >= known.length, r);
-  const damaged = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem(SETTINGS_KEY)); s.remindersOff = { a: 1 }; localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }).then(() => p.reload()).then(() => p.evaluate(() => settings.remindersOff.length));
+  ok('all of them are back, and progress is untouched', r.every((x) => x[1]) && (await p.evaluate(() => localStorage.getItem('spanish-flashcards:challenge'))).length >= known.length, r);
+  const damaged = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('spanish-flashcards:settings')); s.remindersOff = { a: 1 }; localStorage.setItem('spanish-flashcards:settings', JSON.stringify(s)); }).then(() => p.reload()).then(() => p.evaluate(() => settings.remindersOff.length));
   ok('damaged settings do no harm', damaged === 0);
   console.log('errors', errs, 'FAILS', fails);
   await b.close();

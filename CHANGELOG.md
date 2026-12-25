@@ -216,3 +216,8 @@
 - Service worker: its list of files and its version are made by the build. A new version is only used once all of it has arrived, an error page is never kept, and only this app's own copies are cleared.
 - Tests run on a test build over HTTP, in groups. New: updating an installed phone from the last single-page version, and the single-page edition.
 - Lint with rules on which folder may use which, type checking for files that ask for it, and a GitHub workflow that checks everything.
+
+## Data and saving in their own places (December 2026)
+- Nothing changes in how the app looks or works, and saves stay exactly as they were: twelve old saves, from version 1 to broken ones, give the same result as before.
+- Words, verbs, sentences and other tables are in `src/data/`, checked to be identical to the old ones.
+- One module touches the storage of the device; it used to be thirteen places. The words in use, the settings, the flashcard session and the journey each have one owner.

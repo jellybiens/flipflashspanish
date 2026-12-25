@@ -17,6 +17,13 @@ FEATURES.forEach((name) => zones.push({
   message: 'A feature must not reach into another one. Share it lower down, or connect the two in src/app.',
 }));
 
+// The three things that many parts of the app look at are each changed in one place only.
+const writes = (name, message) => [1, 2, 3].flatMap((deep) => {
+  const at = `${'object.'.repeat(deep)}name='${name}'`;
+  return [`AssignmentExpression[left.${at}]`, `UpdateExpression[argument.${at}]`, `UnaryExpression[operator='delete'][argument.${at}]`];
+}).map((selector) => ({ selector, message }));
+const cards = writes('state', 'Only features/flashcards/state.js changes the session: add a named action there.');
+
 export default [
   { ignores: ['dist/', 'dist-test/', 'build/', 'app/', 'index.html', 'sw.js'] },
   js.configs.recommended,
@@ -30,6 +37,8 @@ export default [
     },
   },
   { files: ['src/**/*.{js,ts}'], languageOptions: { globals: globals.browser } },
+  { files: ['src/**'], ignores: ['src/services/storage.js'], rules: { 'no-restricted-globals': ['error', { name: 'localStorage', message: 'Use services/storage.js.' }] } },
+  { files: ['src/main.js', 'src/features/flashcards/**', 'src/features/settings/**'], ignores: ['src/features/flashcards/state.js'], rules: { 'no-restricted-syntax': ['error', ...cards] } },
   // the part that has not been sorted into folders yet: what it leaves lying about is only a warning
   { files: ['src/main.js'], rules: Object.fromEntries(['no-unused-vars', 'no-useless-assignment', 'no-constant-condition', 'no-useless-escape', 'no-cond-assign', 'no-dupe-keys'].map((r) => [r, 'warn'])) },
   // pure code: no page, no storage, nothing of the browser
