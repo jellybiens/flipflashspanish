@@ -1,0 +1,65 @@
+// What is on people's phones must keep working. fixtures/old-saves.json holds saves of every version, with what the last
+// single-page version of the app made of them: the app may never make anything else of them.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const here = import.meta.dirname, P = 'spanish-flashcards:';
+const start = (input) => {
+  const r = spawnSync(process.execPath, [`${here}/fixtures/start.js`], { input: JSON.stringify(input), encoding: 'utf8', maxBuffer: 1 << 28 });
+  assert.equal(r.status, 0, r.stderr);
+  return JSON.parse(r.stdout);
+};
+const undated = (text) => text.replace(/"updatedAt":"[^"]*"/g, '"updatedAt":""');
+
+for (const old of JSON.parse(readFileSync(`${here}/fixtures/old-saves.json`, 'utf8')))
+  test(`Adventure save: ${old.name}`, () => {
+    const now = start({ storage: { [`${P}challenge`]: old.saved } });
+    assert.deepEqual(now.loaded, old.loaded, 'the journey');
+    assert.deepEqual(now.open, old.open, 'the lessons that are open');
+    assert.deepEqual(now.title, old.title, 'the title');
+    const kept = Object.fromEntries(Object.entries(now.stored).filter(([k]) => k.includes('challenge')));
+    assert.deepEqual(kept, old.stored, 'what is written back, with the copy of the old save');
+  });
+
+test('the names under which things are saved never change', () => {
+  const text = readFileSync(`${here}/../../src/services/storage.js`, 'utf8');
+  assert.deepEqual([...text.matchAll(/'(spanish-flashcards:[\w-]+)'/g)].map((m) => m[1]), ['words', 'progress', 'menu', 'settings', 'verb-cache', 'developer-mode', 'challenge', 'challenge-backup-v2', 'challenge-backup-v4', 'challenge-backup-v5'].map((n) => P + n));
+  assert.match(readFileSync(`${here}/../../src/index.html`, 'utf8'), /localStorage\.getItem\('spanish-flashcards:settings'\)/);
+});
+
+test('settings are kept, and odd ones are ignored', () => {
+  const mine = { mode: 'dark', theme: 'pirate', lang: 'es', haptics: false, sounds: false, remindersOff: ['gender-forms'] };
+  assert.deepEqual(start({ storage: { [`${P}settings`]: JSON.stringify(mine) } }).settings, mine);
+  assert.deepEqual(start({ storage: { [`${P}settings`]: '{"mode":"pink","theme":7,"lang":"fr","remindersOff":[3]}' } }).settings, { mode: 'system', theme: 'classic', lang: 'en', haptics: true, sounds: true, remindersOff: [] });
+});
+
+test('own verbs and removed verbs stay as they were', () => {
+  const first = JSON.parse(start({}).stored[`${P}words`]);
+  const mine = ['zumbar', 'to buzz', 'zumbo', 'zumbas', 'zumba', 'zumbamos', 'zumbáis', 'zumban', 'zumbando', 'zumbado'];
+  first.verbs = [...first.verbs.filter((r) => r[0] !== 'nacer'), mine];
+  const now = start({ storage: { [`${P}words`]: JSON.stringify(first) } });
+  assert.equal(now.words.source, 'storage');
+  assert.deepEqual(JSON.parse(now.stored[`${P}words`]).verbs.at(-1), mine);
+  assert.ok(!JSON.parse(now.stored[`${P}words`]).verbs.some((r) => r[0] === 'nacer'));
+});
+
+test('new word categories take the place of older ones, and known words stay known', () => {
+  const was = JSON.parse(start({}).stored[`${P}words`]);
+  const word = was.nounCategories[0].nouns[0], id = `noun:${word[0]}|${word[1]}`;
+  was.nounVersion = 1;
+  was.nounCategories = [{ key: 'old', title: 'Old', emoji: 'x', nouns: [word] }];
+  const progress = { version: 1, decks: { 'spanish-nouns:old': { confident: [id], needsPractice: [] } } };
+  const now = start({ storage: { [`${P}words`]: JSON.stringify(was), [`${P}progress`]: JSON.stringify(progress) } });
+  assert.equal(now.words.nounVersion, 3);
+  assert.ok(Object.entries(now.progress.decks).some(([k, d]) => k !== 'spanish-nouns:old' && d.confident.includes(id)), undated(JSON.stringify(now.progress)));
+});
+
+test('a full or blocked storage never stops the app', () => {
+  for (const trouble of [{ full: true }, { blocked: true }]) {
+    const now = start(trouble);
+    assert.equal(now.words.source, 'built-in');
+    assert.ok(now.open.length >= 1);
+  }
+});

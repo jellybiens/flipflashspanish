@@ -15,7 +15,9 @@ renderer.
 | `src/app/` | Starting up, moving between features, the phone's back button | everything |
 
 `npm run lint` enforces these rules and refuses imports that go round in circles. Code in `data` and `core` cannot name
-anything of the browser. What has not been sorted yet is in `src/main.js`.
+anything of the browser.
+
+`src/main.js` only starts things, in an order that matters: saved words, the features, then what ties them together.
 
 ## What is saved, and who changes what
 
@@ -25,7 +27,33 @@ anything of the browser. What has not been sorted yet is in `src/main.js`.
   their place before anything else runs, and is the only one that changes them.
 - Settings are changed with `changeSetting(name, value)`, which also saves them.
 - The flashcards on the table (`state`) are changed only by the named actions in `features/flashcards/state.js`.
-- The journey (`chData`) belongs to `features/adventure/save.js`, which also brings older saves up to date.
+- The journey (`chData`) belongs to `features/adventure/save.js`, which also brings older saves up to date. Only that file
+  and `rules/` change it. In the same way `lessons/` owns the session on the screen (`chState`), and `map/` what the map
+  shows (`chWorld`).
+
+## How parts talk to each other
+
+A feature never calls another one. Where something has to happen elsewhere, the part below offers a place to leave a
+function: `whenShown(step, fn)` when a screen opens, `whenMoved(fn)` after every move (the back button listens to it), and
+`chWhenLeft(fn)` when a lesson is left (the map listens to it).
+
+## Adventure
+
+| Folder | What is in it |
+|---|---|
+| `curriculum/` | Lessons, worlds and the economy, as tables |
+| `rules/` | What is open, done, earned or paid. No page, so tested without a browser |
+| `questions/` | Which questions a lesson or boss asks. No page either |
+| `lessons/` | The screen of a session |
+| `map/` | The map: `state` (what it shows), `tiles` + `painter` (the land), `sprites` (what moves), `places`, `camera`, `input`, `screen` |
+
+### How to
+
+- **Add a lesson**: a row in `curriculum/lessons.js`, its place on the road in `curriculum/worlds.js`, and its spot in
+  `map/world-lands.js`. Never rename a lesson that exists: its name is in people's saves.
+- **Add a painted world**: put the picture in `assets/maps/<world>/` and an entry in `map/world-pictures.js`
+  (docs/medieval.md explains every field). The build puts it on the list for offline use.
+- **Add something that moves**: a strip of frames next to the picture, and an entry under `sprites` of that world.
 
 ## Building and publishing
 

@@ -124,3 +124,6 @@ export function chGreeted() {
   delete chData.greet;
   chSave();
 }
+
+// ---- Bosses. Four kinds; none gives keys. Only the world boss opens something: the way into the next world. ----
+export const chBossDone = (id) => !!(chData.bosses[id] && chData.bosses[id].defeated);

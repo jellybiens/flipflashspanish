@@ -231,3 +231,8 @@
 
 ## Flashcards as a feature (December 2026)
 - Menus, decks, card faces, swiping, scores and results are in `src/features/flashcards/`, each in its own file.
+
+## Adventure as a feature (December 2026)
+- The curriculum, the rules, the questions, the screen of a lesson and the map are in their own folders in `src/features/adventure/`. The app itself is a few lines that start the features and look after the back button.
+- No circular imports, and no feature that reaches into another one; `npm run lint` keeps it that way.
+- Old saves of every version are now checked in seconds, without a browser.

@@ -23,7 +23,7 @@ let onMove = () => {};
 
 export const whenMoved = (fn) => (onMove = fn);
 
-const moved = () => onMove();
+export const moved = () => onMove();
 
 // Shows exactly one setup step, hiding the rest, focuses its first
 // option, and shows/hides the back button (nothing to go back to from
