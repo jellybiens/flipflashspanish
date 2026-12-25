@@ -1,7 +1,7 @@
 // Which words are known and which need practice, for every deck, as saved on the device.
 
 import { adjectiveCategories, nounCategories } from '../../core/words.js';
-import { KEYS, readSaved, removeSaved, writeSaved } from '../../services/storage.js';
+import { KEYS, readSaved, writeSaved } from '../../services/storage.js';
 import { WORDS } from '../../services/words.js';
 
 // Each verb tense keeps its own independent history. "all" is the full
@@ -27,8 +27,6 @@ export function loadProgress() {
 }
 
 export const saveProgress = (data) => writeSaved(KEYS.progress, data); // full or unavailable: practice still works, just unsaved
-
-export const clearProgress = () => removeSaved(KEYS.progress);
 
 // After the noun categories were reorganised: a word that was already
 // confident in any old category starts out confident in every category it

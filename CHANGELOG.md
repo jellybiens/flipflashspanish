@@ -225,3 +225,6 @@
 ## Spanish rules and sessions as pure code (December 2026)
 - Conjugation, English forms, what counts as right, distractors, word tiles and the engine of a session are in `src/core/`. None of it knows about the page, so it is tested in a second without a browser.
 - Compared with the version before, for every verb, tense, word, sentence and lesson: the same forms, questions, answers and wrong answers, 16 MB of them.
+
+## Settings as a feature (December 2026)
+- Settings and "Customise verbs" are in `src/features/settings/`. What several features use (screens, navigation, the language of menus) is in `src/shared/`.
