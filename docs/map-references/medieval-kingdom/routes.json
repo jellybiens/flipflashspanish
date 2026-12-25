@@ -1,0 +1,1049 @@
+{
+  "about": "Gameplay geometry of the Medieval Kingdom (world w1), exported from the running game. Reference only: the game does not read this file. Changed for the redesign: nine routes at levels 8 (mix:1a), 13 (verbs:4) and 15 (prog-reg) and the way to the exit have a new course, and inGameNow holds the one in the game; what is marked added is not in the game yet. See route-reference.md.",
+  "changedForRedesign": ["words:basic>mix:1a", "cut:1a>mix:1a", "mix:1a>verbs:3", "words:numbers>prog-reg", "cut:1b>prog-reg", "verbs:3>verbs:4", "verbs:4>pres-irr", "wb3:w1>pass", "prog-reg>mix:1b", "mix:1a>cut:1b"],
+  "addedForRedesign": ["chest:1c", "verbs:2>chest:1c", "bridge:castle", "castle-moat", "dragon-castle", "clearGround", "layers"],
+  "exportedFrom": {
+    "commit": "bb50b65",
+    "date": "2026-12-25"
+  },
+  "world": {
+    "id": "w1",
+    "name": "Medieval Kingdom",
+    "theme": "medieval",
+    "position": "first of eight worlds; the journey climbs, from the entry in the south to the exit in the north"
+  },
+  "coordinates": {
+    "unit": "map unit, the same across and down, shared by all eight worlds",
+    "x": "grows to the right (east)",
+    "y": "grows downward (south), so y gets smaller, and negative, on the way north",
+    "origin": "(0, 0) of the whole journey map. The middle line of this world is x = 500; the line its plan is measured from is y = 250",
+    "plan": {
+      "note": "CH_LANDS.w1 writes places as [px, n]; this file has them converted",
+      "toMap": "x = 500 + px, y = 250 - n"
+    },
+    "region": {
+      "note": "the height this world takes up in the journey",
+      "yTop": -2790,
+      "yBottom": 1100,
+      "height": 3890
+    },
+    "frame": {
+      "note": "the rectangle the present picture covers, and the rectangle of route-blueprint.png",
+      "x0": -1288.5,
+      "y0": -3047.4,
+      "x1": 2299.5,
+      "y1": 1383,
+      "width": 3588,
+      "height": 4430.4
+    },
+    "picture": {
+      "file": "assets/maps/medieval/base.webp",
+      "width": 460,
+      "height": 568,
+      "unitsPerPixel": 7.8,
+      "toMap": "x = -1288.5 + px * 7.8, y = -3047.4 + py * 7.8",
+      "toPicture": "px = (x + 1288.5) / 7.8, py = (y + 3047.4) / 7.8"
+    },
+    "blueprint": {
+      "file": "route-blueprint.png",
+      "unitsPerPixel": 2,
+      "mapArea": {
+        "left": 0,
+        "top": 0,
+        "width": 1794,
+        "height": 2215
+      },
+      "toBlueprint": "px = (x + 1288.5) / 2, py = (y + 3047.4) / 2"
+    }
+  },
+  "levels": [
+    {
+      "id": "words:subject",
+      "name": "Subject pronouns",
+      "kind": "words",
+      "role": "required",
+      "order": 1,
+      "x": 420,
+      "y": 190,
+      "requires": []
+    },
+    {
+      "id": "verbs:1",
+      "name": "Infinitives and Present 1",
+      "kind": "verbs",
+      "role": "required",
+      "order": 2,
+      "x": 225,
+      "y": 34,
+      "requires": ["words:subject"]
+    },
+    {
+      "id": "words:articles",
+      "name": "Articles",
+      "kind": "words",
+      "role": "required",
+      "order": 3,
+      "x": 466,
+      "y": -208,
+      "requires": ["verbs:1"]
+    },
+    {
+      "id": "words:family",
+      "name": "Family",
+      "kind": "words",
+      "role": "required",
+      "order": 4,
+      "fork": 1,
+      "lane": "west",
+      "x": 116,
+      "y": -333,
+      "requires": ["words:articles"]
+    },
+    {
+      "id": "words:connectors",
+      "name": "Connectors",
+      "kind": "words",
+      "role": "required",
+      "order": 5,
+      "fork": 1,
+      "lane": "west",
+      "x": -33,
+      "y": -544,
+      "requires": ["words:family"]
+    },
+    {
+      "id": "verbs:2",
+      "name": "Infinitives and Present 2",
+      "kind": "verbs",
+      "role": "required",
+      "order": 6,
+      "fork": 1,
+      "lane": "east",
+      "x": 802,
+      "y": -185,
+      "requires": ["words:articles"]
+    },
+    {
+      "id": "words:basic",
+      "name": "First adjectives",
+      "kind": "words",
+      "role": "required",
+      "order": 7,
+      "fork": 1,
+      "lane": "east",
+      "x": 1122,
+      "y": -567,
+      "requires": ["verbs:2"]
+    },
+    {
+      "id": "mix:1a",
+      "name": "My family",
+      "kind": "mix",
+      "role": "required",
+      "order": 8,
+      "x": 490,
+      "y": -926,
+      "requires": ["words:connectors", "words:basic"]
+    },
+    {
+      "id": "words:food",
+      "name": "Food",
+      "kind": "words",
+      "role": "required",
+      "order": 9,
+      "fork": 2,
+      "lane": "west",
+      "x": 194,
+      "y": -1074,
+      "requires": ["mix:1a"]
+    },
+    {
+      "id": "words:greetings",
+      "name": "Greetings",
+      "kind": "words",
+      "role": "required",
+      "order": 10,
+      "fork": 2,
+      "lane": "west",
+      "x": -56,
+      "y": -1183,
+      "requires": ["words:food"]
+    },
+    {
+      "id": "words:numbers",
+      "name": "Numbers to 20",
+      "kind": "words",
+      "role": "required",
+      "order": 11,
+      "fork": 2,
+      "lane": "west",
+      "x": -173,
+      "y": -1448,
+      "requires": ["words:greetings"]
+    },
+    {
+      "id": "verbs:3",
+      "name": "Infinitives and Present 3",
+      "kind": "verbs",
+      "role": "required",
+      "order": 12,
+      "fork": 2,
+      "lane": "east",
+      "x": 903,
+      "y": -1043,
+      "requires": ["mix:1a"]
+    },
+    {
+      "id": "verbs:4",
+      "name": "Infinitives and Present 4",
+      "kind": "verbs",
+      "role": "required",
+      "order": 13,
+      "fork": 2,
+      "lane": "east",
+      "x": 654,
+      "y": -1261,
+      "requires": ["verbs:3"]
+    },
+    {
+      "id": "pres-reg",
+      "name": "Present: regular",
+      "kind": "regular",
+      "role": "required",
+      "order": 14,
+      "fork": 2,
+      "lane": "east",
+      "x": 927,
+      "y": -1480,
+      "requires": ["verbs:4"]
+    },
+    {
+      "id": "prog-reg",
+      "name": "Progressive",
+      "kind": "regular",
+      "role": "required",
+      "order": 15,
+      "x": 521,
+      "y": -1721,
+      "requires": ["words:numbers", "pres-reg"]
+    },
+    {
+      "id": "mix:1b",
+      "name": "Something to eat",
+      "kind": "mix",
+      "role": "required",
+      "order": 16,
+      "x": 310,
+      "y": -1854,
+      "requires": ["prog-reg"]
+    },
+    {
+      "id": "cut:1a",
+      "name": "Woodcutter’s path",
+      "kind": "cut",
+      "role": "shortcut",
+      "x": 451,
+      "y": -583,
+      "requires": ["words:articles"],
+      "opens": "mix:1a",
+      "replaces": ["words:family", "words:connectors", "verbs:2", "words:basic"]
+    },
+    {
+      "id": "cut:1b",
+      "name": "Mountain pass",
+      "kind": "cut",
+      "role": "shortcut",
+      "x": 350,
+      "y": -1324,
+      "requires": ["mix:1a"],
+      "opens": "prog-reg",
+      "replaces": ["words:food", "words:greetings", "words:numbers", "verbs:3", "verbs:4", "pres-reg"]
+    },
+    {
+      "id": "words:people",
+      "name": "People",
+      "kind": "words",
+      "role": "optional",
+      "x": -33,
+      "y": -193,
+      "requires": ["words:family"]
+    },
+    {
+      "id": "pres-irr",
+      "name": "Present: irregular",
+      "kind": "irregular",
+      "role": "optional",
+      "x": 841,
+      "y": -1238,
+      "requires": ["verbs:4"]
+    },
+    {
+      "id": "words:age",
+      "name": "Young and old",
+      "kind": "words",
+      "role": "optional",
+      "x": -25,
+      "y": -949,
+      "requires": ["words:food"]
+    }
+  ],
+  "treasures": [
+    {
+      "id": "chest:1a",
+      "x": -228,
+      "y": -185,
+      "requires": ["words:people"],
+      "coins": 40,
+      "item": null
+    },
+    {
+      "id": "chest:1b",
+      "x": -243,
+      "y": -949,
+      "requires": ["words:age"],
+      "coins": 40,
+      "item": "potion"
+    },
+    {
+      "id": "chest:1c",
+      "x": 800,
+      "y": -440,
+      "requires": ["verbs:2"],
+      "coins": 40,
+      "item": null,
+      "added": true,
+      "note": "New for the redesign. The reward is what the game's own rule gives a chest with this id"
+    }
+  ],
+  "bosses": [
+    {
+      "id": "cp3:w1",
+      "name": "Checkpoint boss",
+      "gameKind": "mini",
+      "role": "optional",
+      "x": 1387,
+      "y": -1316,
+      "requires": ["pres-irr"]
+    },
+    {
+      "id": "wb3:w1",
+      "name": "World boss",
+      "gameKind": "final",
+      "role": "required: opens the next world",
+      "x": 513,
+      "y": -2080,
+      "requires": {
+        "every": "required level, played or passed by a shortcut",
+        "levels": ["words:subject", "verbs:1", "words:articles", "words:family", "words:connectors", "verbs:2", "words:basic", "mix:1a", "words:food", "words:greetings", "words:numbers", "verbs:3", "verbs:4", "pres-reg", "prog-reg", "mix:1b"]
+      }
+    }
+  ],
+  "entry": {
+    "x": 466,
+    "y": 931,
+    "note": "where the painted path begins, at the harbour. The game itself has its starting point elsewhere (planned); no lesson or save uses either",
+    "planned": {
+      "x": 570,
+      "y": 595
+    }
+  },
+  "exit": {
+    "x": 525,
+    "y": -2790,
+    "leadsTo": "w2",
+    "firstPlaceThere": "verbs:5",
+    "requires": ["wb3:w1"],
+    "note": "the gateway to the Pirate Archipelago. The boundary of the two worlds: it moves only if the height of this world changes, and then every world after it moves too"
+  },
+  "routes": [
+    {
+      "id": "words:articles>words:family",
+      "from": "words:articles",
+      "to": "words:family",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "west",
+      "shown": "painted path",
+      "length": 411.3,
+      "waypoints": [[466, -208], [399, -220], [330, -224], [261, -224], [193, -233], [136, -268], [116, -333]],
+      "plannedCurve": [[466, -208], [448.3, -246.7], [418.3, -419.2], [360, -440], [301.7, -460.8], [181.5, -315.7], [116, -333]],
+      "plannedLength": 534.3,
+      "furthestFromPlanned": 162,
+      "clearGround": true
+    },
+    {
+      "id": "words:family>words:connectors",
+      "from": "words:family",
+      "to": "words:connectors",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "west",
+      "shown": "painted path",
+      "length": 260.4,
+      "waypoints": [[116, -333], [85, -391], [44, -441], [-1, -487], [-33, -544]],
+      "plannedCurve": [[116, -333], [50.5, -350.3], [-27, -441.2], [-33, -544]],
+      "plannedLength": 272.8,
+      "furthestFromPlanned": 42,
+      "clearGround": true
+    },
+    {
+      "id": "words:connectors>mix:1a",
+      "from": "words:connectors",
+      "to": "mix:1a",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "west",
+      "shown": "painted path",
+      "length": 715.5,
+      "waypoints": [[-33, -544], [-29, -615], [-17, -685], [29, -740], [90, -777], [156, -805], [224, -825], [293, -846], [362, -864], [429, -888], [490, -926]],
+      "plannedCurve": [[-33, -544], [-39, -646.8], [19.5, -875.7], [80, -950], [140.5, -1024.3], [261.7, -994], [330, -990], [398.3, -986], [463.3, -936.7], [490, -926]],
+      "plannedLength": 865.1,
+      "furthestFromPlanned": 178,
+      "clearGround": true
+    },
+    {
+      "id": "words:articles>verbs:2",
+      "from": "words:articles",
+      "to": "verbs:2",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "east",
+      "shown": "painted path",
+      "length": 338.5,
+      "waypoints": [[466, -208], [532, -192], [599, -186], [667, -183], [734, -187], [802, -185]],
+      "plannedCurve": [[466, -208], [522, -204.2], [694.7, -129.7], [802, -185]],
+      "plannedLength": 343.6,
+      "furthestFromPlanned": 21,
+      "clearGround": true
+    },
+    {
+      "id": "verbs:2>words:basic",
+      "from": "verbs:2",
+      "to": "words:basic",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "east",
+      "shown": "painted path",
+      "length": 549.1,
+      "waypoints": [[802, -185], [864, -213], [928, -238], [988, -272], [1042, -315], [1085, -368], [1113, -430], [1118, -499], [1122, -567]],
+      "plannedCurve": [[802, -185], [909.3, -240.3], [1056.7, -476.3], [1110, -540], [1163.3, -603.7], [1123.7, -492], [1122, -567]],
+      "plannedLength": 560.4,
+      "furthestFromPlanned": 83,
+      "clearGround": true
+    },
+    {
+      "id": "words:basic>mix:1a",
+      "from": "words:basic",
+      "to": "mix:1a",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "east",
+      "shown": "new course: not in the game or its picture yet",
+      "length": 775.8,
+      "waypoints": [[1122, -567], [1108, -632], [1072, -690], [1018, -735], [950, -766], [875, -786], [800, -798], [725, -809], [650, -830], [565, -870], [490, -926]],
+      "inGameNow": {
+        "length": 801.5,
+        "waypoints": [[1122, -567], [1108, -638], [1078, -704], [1031, -760], [976, -808], [915, -847], [850, -880], [780, -902], [708, -912], [635, -918], [563, -923], [490, -926]]
+      },
+      "plannedCurve": [[1122, -567], [1120.3, -642], [1148.7, -902.8], [1100, -990], [1051.3, -1077.2], [931.7, -1100.7], [830, -1090], [728.3, -1079.3], [546.7, -953.3], [490, -926]],
+      "plannedLength": 1110.6,
+      "furthestFromPlanned": 288,
+      "clearGround": true
+    },
+    {
+      "id": "words:articles>cut:1a",
+      "from": "words:articles",
+      "to": "cut:1a",
+      "type": "shortcut",
+      "gameKind": "cut",
+      "shown": "painted path",
+      "length": 376.2,
+      "waypoints": [[466, -208], [466, -283], [466, -358], [466, -434], [464, -509], [451, -583]],
+      "plannedCurve": [[466, -208], [463.5, -270.5], [447, -463.3], [451, -583]],
+      "plannedLength": 375.4,
+      "furthestFromPlanned": 15,
+      "clearGround": true
+    },
+    {
+      "id": "cut:1a>mix:1a",
+      "from": "cut:1a",
+      "to": "mix:1a",
+      "type": "shortcut",
+      "gameKind": "cut",
+      "shown": "new course: not in the game or its picture yet",
+      "length": 346.4,
+      "waypoints": [[451, -583], [452, -652], [462, -721], [478, -790], [488, -858], [490, -926]],
+      "inGameNow": {
+        "length": 347.8,
+        "waypoints": [[451, -583], [446, -652], [450, -721], [461, -790], [470, -859], [490, -926]]
+      },
+      "plannedCurve": [[451, -583], [455, -702.7], [483.5, -868.8], [490, -926]],
+      "plannedLength": 345.4,
+      "furthestFromPlanned": 8,
+      "clearGround": true
+    },
+    {
+      "id": "mix:1a>words:food",
+      "from": "mix:1a",
+      "to": "words:food",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "west",
+      "shown": "painted path",
+      "length": 333,
+      "waypoints": [[490, -926], [432, -959], [371, -985], [314, -1020], [256, -1052], [193, -1074]],
+      "plannedCurve": [[490, -926], [440.7, -950.7], [285, -1031.2], [194, -1074]],
+      "plannedLength": 331,
+      "furthestFromPlanned": 9,
+      "clearGround": true
+    },
+    {
+      "id": "words:food>words:greetings",
+      "from": "words:food",
+      "to": "words:greetings",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "west",
+      "shown": "painted path",
+      "length": 273.6,
+      "waypoints": [[194, -1074], [134, -1107], [69, -1128], [5, -1153], [-56, -1183]],
+      "plannedCurve": [[194, -1074], [103, -1116.8], [5.2, -1120.7], [-56, -1183]],
+      "plannedLength": 275.1,
+      "furthestFromPlanned": 12,
+      "clearGround": true
+    },
+    {
+      "id": "words:greetings>words:numbers",
+      "from": "words:greetings",
+      "to": "words:numbers",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "west",
+      "shown": "painted path",
+      "length": 312.4,
+      "waypoints": [[-56, -1183], [-115, -1235], [-162, -1297], [-184, -1372], [-173, -1448]],
+      "plannedCurve": [[-56, -1183], [-117.2, -1245.3], [-182.3, -1338.5], [-173, -1448]],
+      "plannedLength": 299,
+      "furthestFromPlanned": 19,
+      "clearGround": true
+    },
+    {
+      "id": "words:numbers>prog-reg",
+      "from": "words:numbers",
+      "to": "prog-reg",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "west",
+      "shown": "new course: not in the game or its picture yet",
+      "length": 813.2,
+      "waypoints": [[-173, -1448], [-162, -1512], [-130, -1566], [-78, -1606], [-18, -1636], [43, -1656], [110, -1668], [178, -1673], [247, -1674], [315, -1672], [384, -1675], [453, -1691], [521, -1721]],
+      "inGameNow": {
+        "length": 823.9,
+        "waypoints": [[-173, -1448], [-160, -1516], [-129, -1576], [-77, -1621], [-18, -1656], [43, -1687], [110, -1702], [178, -1709], [247, -1713], [315, -1714], [384, -1714], [453, -1715], [521, -1721]]
+      },
+      "plannedCurve": [[-173, -1448], [-163.7, -1557.5], [-83.8, -1771.3], [0, -1840], [83.8, -1908.7], [243.2, -1879.8], [330, -1860], [416.8, -1840.2], [489.2, -1744.2], [521, -1721]],
+      "plannedLength": 1015.8,
+      "furthestFromPlanned": 212,
+      "clearGround": true
+    },
+    {
+      "id": "mix:1a>verbs:3",
+      "from": "mix:1a",
+      "to": "verbs:3",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "east",
+      "shown": "new course: not in the game or its picture yet",
+      "length": 439.7,
+      "waypoints": [[490, -926], [554, -969], [626, -996], [702, -1008], [778, -1010], [846, -1014], [903, -1043]],
+      "inGameNow": {
+        "length": 450.8,
+        "waypoints": [[490, -926], [564, -913], [639, -917], [713, -927], [783, -954], [848, -992], [903, -1043]]
+      },
+      "plannedCurve": [[490, -926], [558.8, -945.5], [875.7, -987.2], [903, -1043]],
+      "plannedLength": 434,
+      "furthestFromPlanned": 42,
+      "clearGround": true
+    },
+    {
+      "id": "verbs:3>verbs:4",
+      "from": "verbs:3",
+      "to": "verbs:4",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "east",
+      "shown": "new course: not in the game or its picture yet",
+      "length": 345,
+      "waypoints": [[903, -1043], [846, -1067], [786, -1097], [731, -1136], [691, -1182], [669, -1223], [654, -1261]],
+      "inGameNow": {
+        "length": 331.9,
+        "waypoints": [[903, -1043], [856, -1089], [802, -1128], [754, -1174], [707, -1221], [654, -1261]]
+      },
+      "plannedCurve": [[903, -1043], [930.3, -1098.8], [650, -1188.2], [654, -1261]],
+      "plannedLength": 344.9,
+      "furthestFromPlanned": 43,
+      "clearGround": true
+    },
+    {
+      "id": "verbs:4>pres-reg",
+      "from": "verbs:4",
+      "to": "pres-reg",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "east",
+      "shown": "painted path",
+      "length": 354.3,
+      "waypoints": [[654, -1261], [709, -1305], [767, -1346], [829, -1380], [886, -1422], [927, -1480]],
+      "plannedCurve": [[654, -1261], [658, -1333.8], [882.7, -1385.2], [927, -1480]],
+      "plannedLength": 358,
+      "furthestFromPlanned": 16,
+      "clearGround": true
+    },
+    {
+      "id": "pres-reg>prog-reg",
+      "from": "pres-reg",
+      "to": "prog-reg",
+      "type": "main",
+      "gameKind": "lane",
+      "lane": "east",
+      "shown": "painted path",
+      "length": 501.9,
+      "waypoints": [[927, -1480], [897, -1545], [851, -1599], [793, -1641], [732, -1679], [662, -1696], [592, -1709], [521, -1721]],
+      "plannedCurve": [[927, -1480], [971.3, -1574.8], [987.7, -1789.8], [920, -1830], [852.3, -1870.2], [587.5, -1739.2], [521, -1721]],
+      "plannedLength": 787.6,
+      "furthestFromPlanned": 167,
+      "clearGround": true
+    },
+    {
+      "id": "mix:1a>cut:1b",
+      "from": "mix:1a",
+      "to": "cut:1b",
+      "type": "shortcut",
+      "gameKind": "cut",
+      "shown": "new course: not in the game or its picture yet",
+      "length": 428.4,
+      "waypoints": [[490, -926], [488, -994], [474, -1062], [448, -1128], [414, -1192], [376, -1256], [350, -1324]],
+      "inGameNow": {
+        "length": 430.9,
+        "waypoints": [[490, -926], [444, -981], [418, -1047], [390, -1114], [367, -1182], [353, -1252], [349, -1324]]
+      },
+      "plannedCurve": [[490, -926], [466.7, -992.3], [344.8, -1191.5], [350, -1324]],
+      "plannedLength": 425.3,
+      "furthestFromPlanned": 47,
+      "clearGround": true
+    },
+    {
+      "id": "cut:1b>prog-reg",
+      "from": "cut:1b",
+      "to": "prog-reg",
+      "type": "shortcut",
+      "gameKind": "cut",
+      "shown": "new course: not in the game or its picture yet",
+      "length": 439.6,
+      "waypoints": [[350, -1324], [360, -1396], [390, -1462], [430, -1522], [472, -1582], [505, -1648], [521, -1721]],
+      "inGameNow": {
+        "length": 437.4,
+        "waypoints": [[350, -1324], [358, -1396], [382, -1465], [414, -1531], [451, -1593], [490, -1656], [521, -1721]]
+      },
+      "plannedCurve": [[350, -1324], [355.2, -1456.5], [492.5, -1654.8], [521, -1721]],
+      "plannedLength": 435.5,
+      "furthestFromPlanned": 24,
+      "clearGround": true
+    },
+    {
+      "id": "words:family>words:people",
+      "from": "words:family",
+      "to": "words:people",
+      "type": "side-trip",
+      "gameKind": "trip",
+      "shown": "painted path",
+      "length": 206.7,
+      "waypoints": [[116, -333], [75, -278], [25, -231], [-33, -193]],
+      "plannedCurve": [[116, -333], [91.2, -309.7], [24.3, -217.7], [-33, -193]],
+      "plannedLength": 205.8,
+      "furthestFromPlanned": 7,
+      "clearGround": true
+    },
+    {
+      "id": "words:people>chest:1a",
+      "from": "words:people",
+      "to": "chest:1a",
+      "type": "side-trip",
+      "gameKind": "trip",
+      "shown": "painted path",
+      "length": 199.9,
+      "waypoints": [[-33, -193], [-96, -173], [-163, -171], [-228, -185]],
+      "plannedCurve": [[-33, -193], [-90.3, -168.3], [-195.5, -186.3], [-228, -185]],
+      "plannedLength": 196.7,
+      "furthestFromPlanned": 11,
+      "clearGround": true
+    },
+    {
+      "id": "verbs:4>pres-irr",
+      "from": "verbs:4",
+      "to": "pres-irr",
+      "type": "side-trip",
+      "gameKind": "trip",
+      "shown": "new course: not in the game or its picture yet",
+      "length": 189.3,
+      "waypoints": [[654, -1261], [713, -1247], [776, -1238], [841, -1238]],
+      "inGameNow": {
+        "length": 193.3,
+        "waypoints": [[654, -1261], [713, -1235], [777, -1231], [841, -1238]]
+      },
+      "plannedCurve": [[654, -1261], [685.2, -1257.2], [718.8, -1228.8], [841, -1238]],
+      "plannedLength": 189.9,
+      "furthestFromPlanned": 3,
+      "clearGround": true
+    },
+    {
+      "id": "pres-irr>cp3:w1",
+      "from": "pres-irr",
+      "to": "cp3:w1",
+      "type": "side-trip",
+      "gameKind": "trip",
+      "shown": "painted path",
+      "length": 569.3,
+      "waypoints": [[841, -1238], [912, -1232], [983, -1230], [1054, -1231], [1125, -1235], [1196, -1239], [1267, -1247], [1334, -1268], [1387, -1316]],
+      "plannedCurve": [[841, -1238], [963.2, -1247.2], [1296, -1303], [1387, -1316]],
+      "plannedLength": 551.6,
+      "furthestFromPlanned": 50,
+      "clearGround": true
+    },
+    {
+      "id": "words:food>words:age",
+      "from": "words:food",
+      "to": "words:age",
+      "type": "side-trip",
+      "gameKind": "trip",
+      "shown": "painted path",
+      "length": 253,
+      "waypoints": [[194, -1074], [141, -1039], [89, -1004], [33, -973], [-25, -949]],
+      "plannedCurve": [[194, -1074], [157.5, -1053.2], [47.8, -969.8], [-25, -949]],
+      "plannedLength": 253,
+      "furthestFromPlanned": 6,
+      "clearGround": true
+    },
+    {
+      "id": "words:age>chest:1b",
+      "from": "words:age",
+      "to": "chest:1b",
+      "type": "side-trip",
+      "gameKind": "trip",
+      "shown": "painted path",
+      "length": 218.1,
+      "waypoints": [[-25, -949], [-98, -949], [-171, -946], [-243, -949]],
+      "plannedCurve": [[-25, -949], [-97.8, -928.2], [-206.7, -949], [-243, -949]],
+      "plannedLength": 219.2,
+      "furthestFromPlanned": 10,
+      "clearGround": true
+    },
+    {
+      "id": "start>words:subject",
+      "from": "entry",
+      "to": "words:subject",
+      "type": "main",
+      "gameKind": "road",
+      "shown": "painted path",
+      "length": 781,
+      "waypoints": [[466, 931], [459, 860], [442, 791], [409, 729], [371, 668], [343, 604], [339, 533], [341, 462], [362, 394], [387, 328], [404, 259], [420, 190]],
+      "plannedCurve": [[570, 595], [546.7, 547.5], [455, 377.5], [430, 310], [405, 242.5], [454.2, 236], [420, 190]],
+      "plannedLength": 442.8,
+      "furthestFromPlanned": 352,
+      "clearGround": true
+    },
+    {
+      "id": "words:subject>verbs:1",
+      "from": "words:subject",
+      "to": "verbs:1",
+      "type": "main",
+      "gameKind": "road",
+      "shown": "painted path",
+      "length": 250.2,
+      "waypoints": [[420, 190], [371, 150], [321, 112], [270, 77], [225, 34]],
+      "plannedCurve": [[420, 190], [385.8, 144], [217.3, 100.3], [225, 34]],
+      "plannedLength": 258.7,
+      "furthestFromPlanned": 17,
+      "clearGround": true
+    },
+    {
+      "id": "verbs:1>words:articles",
+      "from": "verbs:1",
+      "to": "words:articles",
+      "type": "main",
+      "gameKind": "road",
+      "shown": "painted path",
+      "length": 343.4,
+      "waypoints": [[225, 34], [271, -17], [323, -62], [378, -103], [425, -154], [466, -208]],
+      "plannedCurve": [[225, 34], [232.7, -32.3], [425.8, -167.7], [466, -208]],
+      "plannedLength": 345.5,
+      "furthestFromPlanned": 24,
+      "clearGround": true
+    },
+    {
+      "id": "prog-reg>mix:1b",
+      "from": "prog-reg",
+      "to": "mix:1b",
+      "type": "main",
+      "gameKind": "road",
+      "shown": "new course: not in the game or its picture yet",
+      "length": 254.6,
+      "waypoints": [[521, -1721], [478, -1772], [425, -1803], [366, -1824], [310, -1854]],
+      "inGameNow": {
+        "length": 265,
+        "waypoints": [[521, -1721], [455, -1731], [392, -1752], [346, -1798], [311, -1854]]
+      },
+      "plannedCurve": [[521, -1721], [485.8, -1743.2], [311.3, -1794.2], [310, -1854]],
+      "plannedLength": 257.1,
+      "furthestFromPlanned": 36,
+      "clearGround": true
+    },
+    {
+      "id": "mix:1b>wb3:w1",
+      "from": "mix:1b",
+      "to": "wb3:w1",
+      "type": "main",
+      "gameKind": "road",
+      "shown": "painted path",
+      "length": 306.1,
+      "waypoints": [[310, -1854], [357, -1915], [418, -1961], [468, -2018], [513, -2080]],
+      "plannedCurve": [[310, -1854], [308.7, -1913.8], [477.2, -1924], [513, -2080]],
+      "plannedLength": 315,
+      "furthestFromPlanned": 18,
+      "clearGround": true
+    },
+    {
+      "id": "wb3:w1>pass",
+      "from": "wb3:w1",
+      "to": "exit",
+      "type": "main",
+      "gameKind": "road",
+      "shown": "new course: not in the game or its picture yet",
+      "length": 710.2,
+      "waypoints": [[513, -2080], [514, -2150], [520, -2300], [525, -2460], [527, -2620], [525, -2790]],
+      "inGameNow": {
+        "waypoints": null,
+        "note": "no path is painted"
+      },
+      "hidden": {
+        "from": [514, -2150],
+        "to": [527, -2620],
+        "note": "inside and behind the castle: nothing of the path is drawn here, and no clear ground is needed"
+      },
+      "plannedCurve": [[513, -2080], [548.8, -2236], [513.8, -2646.7], [525, -2790]],
+      "plannedLength": 711.1,
+      "furthestFromPlanned": 11,
+      "clearGround": true
+    },
+    {
+      "id": "verbs:2>chest:1c",
+      "from": "verbs:2",
+      "to": "chest:1c",
+      "type": "side-trip",
+      "gameKind": "trip",
+      "shown": "new route: not in the game yet",
+      "length": 255,
+      "waypoints": [[802, -185], [802, -250], [801, -320], [800, -390], [800, -440]],
+      "added": true,
+      "clearGround": true
+    }
+  ],
+  "sizes": {
+    "note": "how large a place is drawn, as a radius in map units, in a painted world",
+    "level": 47.5,
+    "worldBoss": 66,
+    "checkpointBoss": 57.5,
+    "keepClear": {
+      "note": "arrows keep this distance from the middle of a place, plus their own size; names take the room below it",
+      "place": 56,
+      "worldBoss": 78,
+      "name": {
+        "halfWidth": 66,
+        "below": 104
+      }
+    }
+  },
+  "forks": [
+    {
+      "n": 1,
+      "from": "words:articles",
+      "lanes": {
+        "west": ["words:family", "words:connectors"],
+        "east": ["verbs:2", "words:basic"]
+      },
+      "shortcut": "cut:1a",
+      "meetsAt": "mix:1a",
+      "note": "both lanes are needed to go on; the shortcut stands in for both"
+    },
+    {
+      "n": 2,
+      "from": "mix:1a",
+      "lanes": {
+        "west": ["words:food", "words:greetings", "words:numbers"],
+        "east": ["verbs:3", "verbs:4", "pres-reg"]
+      },
+      "shortcut": "cut:1b",
+      "meetsAt": "prog-reg",
+      "note": "both lanes are needed to go on; the shortcut stands in for both"
+    }
+  ],
+  "sideTrips": [
+    {
+      "from": "words:family",
+      "places": ["words:people", "chest:1a"]
+    },
+    {
+      "from": "verbs:4",
+      "places": ["pres-irr", "cp3:w1"]
+    },
+    {
+      "from": "words:food",
+      "places": ["words:age", "chest:1b"]
+    },
+    {
+      "from": "verbs:2",
+      "places": ["chest:1c"]
+    }
+  ],
+  "wanderingBosses": {
+    "note": "A roaming boss has no place of its own. It takes the roomiest of these spots, depending on progress. None is tied to this world for good, and no regional boss belongs to it",
+    "spots": [[794, 151], [1286, -1082], [1286, -154], [131, -1823], [1090, -333], [1223, -1246]]
+  },
+  "areaNames": [
+    {
+      "n": 1,
+      "name": "The Village Green",
+      "x": 100,
+      "y": 931
+    },
+    {
+      "n": 2,
+      "name": "The Royal Forest",
+      "x": 225,
+      "y": -606
+    },
+    {
+      "n": 3,
+      "name": "Dragon Keep",
+      "x": 646,
+      "y": -1893
+    }
+  ],
+  "layers": {
+    "added": true,
+    "note": "From back to front. Each can be changed without touching the others",
+    "order": ["background: land, water and scenery, with no paths and no bridges", "paths, drawn by the game", "bridges: still sprites, which cover the path below them", "arrows", "animated sprites", "levels, treasures, bosses and names"]
+  },
+  "clearGround": {
+    "added": true,
+    "note": "The game draws the paths. The background keeps this ground open and flat, with nothing standing on it: a strip along every route, except where it is hidden, and a circle round every place. Where a route crosses water, the water runs on without a break: the bridge is a sprite of its own",
+    "stripWidth": 96,
+    "radius": {
+      "level": 75,
+      "treasure": 75,
+      "checkpointBoss": 85,
+      "worldBoss": 110
+    }
+  },
+  "bridgesNote": "Bridges are still sprites, not part of the background. x and y are the middle; from and to are the two ends, in the direction of travel. shape says which sprite: level (left to right), upright (up and down) or diagonal (two across for one up)",
+  "bridges": [
+    {
+      "id": "bridge:west",
+      "route": "words:articles>words:family",
+      "shape": "level",
+      "x": 227.5,
+      "y": -232,
+      "from": [290, -232],
+      "to": [165, -232],
+      "length": 125,
+      "width": 100,
+      "note": "over the river, where the present picture has one"
+    },
+    {
+      "id": "bridge:middle",
+      "route": "words:articles>cut:1a",
+      "shape": "upright",
+      "x": 465,
+      "y": -430,
+      "from": [465, -335],
+      "to": [465, -525],
+      "length": 190,
+      "width": 100,
+      "note": "over the river, where the present picture has one"
+    },
+    {
+      "id": "bridge:east",
+      "route": "words:basic>mix:1a",
+      "shape": "diagonal",
+      "x": 1013,
+      "y": -730.5,
+      "from": [1060, -707],
+      "to": [966, -754],
+      "length": 105,
+      "width": 100,
+      "note": "over the river, north-east of the moat, where the present picture has one; it is turned a little to follow the new course"
+    },
+    {
+      "id": "bridge:mine",
+      "route": "pres-irr>cp3:w1",
+      "shape": "level",
+      "x": 1082.5,
+      "y": -1232,
+      "from": [975, -1232],
+      "to": [1190, -1232],
+      "length": 215,
+      "width": 100,
+      "note": "over the river below the waterfall, where the present picture has one"
+    },
+    {
+      "id": "bridge:castle",
+      "route": "verbs:2>chest:1c",
+      "shape": "upright",
+      "x": 801,
+      "y": -320,
+      "from": [801, -250],
+      "to": [801, -390],
+      "length": 140,
+      "width": 100,
+      "note": "over the moat, from the south shore to the island",
+      "added": true
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "dragon-castle",
+      "name": "Dragon castle",
+      "added": true,
+      "note": "A rough reservation, to be settled in Stage 2, about where the castle stands in the present picture. The path goes in at the gate and comes out behind the castle",
+      "box": {
+        "x0": 60,
+        "y0": -2430,
+        "x1": 955,
+        "y1": -2150
+      },
+      "gate": {
+        "x": 514,
+        "y": -2150,
+        "width": 100
+      }
+    },
+    {
+      "id": "castle-moat",
+      "name": "Moated castle",
+      "added": true,
+      "note": "A rough reservation, to be settled in Stage 2: ovals given by their middle and half their width and height. The castle stands on the island behind the chest, with its gate to the south",
+      "moat": {
+        "x": 795,
+        "y": -480,
+        "halfWidth": 235,
+        "halfHeight": 225
+      },
+      "island": {
+        "x": 800,
+        "y": -480,
+        "halfWidth": 165,
+        "halfHeight": 90
+      }
+    }
+  ]
+}
