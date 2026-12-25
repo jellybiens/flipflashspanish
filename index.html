@@ -3591,7 +3591,6 @@
       .ch-node, .ch-boss, .ch-gate, .ch-gateway { cursor: pointer; outline: none; }
       .ch-node-hit { fill: transparent; }
       .ch-node-dot { fill: hsl(var(--h) 62% 45%); stroke: #fff; stroke-width: 6; }
-      .ch-node-rim { fill: #2b1c0c; stroke: none; }
       .ch-node.is-locked .ch-node-dot { fill: #8b929a; stroke: #e4e6e8; }
       .ch-node.is-complete .ch-node-dot { fill: #2f8a4c; }
       .ch-node.is-mastered .ch-node-dot { fill: #d79a00; }
@@ -17017,8 +17016,8 @@
         w1: {
           signs: [[-180, 220], [340, 800], [180, 1470]],
           tall: 3040, ox: 0, start: true, end: true, sea: ['#7cc3de', '#6fb8d6', '#62b4cd'], shoal: '#bfe6ee', shore: '#efe0b0', cliff: ['#b98f5f', '#94704a'], drop: 26,
-          at: { 'words:subject': [0, 250], 'verbs:1': [-190, 440], 'words:articles': [60, 650], 'words:family': [-340, 760], 'words:connectors': [-540, 1010], 'verbs:2': [390, 690], 'words:basic': [680, 1000], 'cut:1a': [40, 970], 'mix:1a': [60, 1320], 'words:people': [-580, 640], 'chest:1a': [-810, 720],
-            'words:food': [-260, 1500], 'words:greetings': [-560, 1620], 'words:numbers': [-660, 1890], 'verbs:3': [500, 1470], 'verbs:4': [250, 1690], 'pres-reg': [560, 1900], 'cut:1b': [-90, 1760], 'prog-reg': [120, 2120], 'mix:1b': [-190, 2280], 'wb3:w1': [90, 2590], 'pres-irr': [540, 1690], 'cp3:w1': [790, 1690], 'words:age': [-450, 1350], 'chest:1b': [-720, 1370] },
+          at: { 'words:subject': [-80, 60], 'verbs:1': [-275, 216], 'words:articles': [-34, 458], 'words:family': [-384, 583], 'words:connectors': [-533, 794], 'verbs:2': [302, 435], 'words:basic': [622, 817], 'cut:1a': [-49, 833], 'mix:1a': [-10, 1176], 'words:people': [-533, 443], 'chest:1a': [-728, 435],
+            'words:food': [-306, 1324], 'words:greetings': [-556, 1433], 'words:numbers': [-673, 1698], 'verbs:3': [403, 1293], 'verbs:4': [154, 1511], 'pres-reg': [427, 1730], 'cut:1b': [-150, 1574], 'prog-reg': [21, 1971], 'mix:1b': [-190, 2104], 'wb3:w1': [13, 2330], 'pres-irr': [341, 1488], 'cp3:w1': [887, 1566], 'words:age': [-525, 1199], 'chest:1b': [-743, 1199] },
           via: { 'in>words:subject': [-70, -60], 'words:articles>words:family': [-140, 690], 'verbs:2>words:basic': [610, 790], 'words:basic>mix:1a': [600, 1240, 330, 1340], 'words:connectors>mix:1a': [-420, 1200, -170, 1240], 'words:numbers>prog-reg': [-500, 2090, -170, 2110], 'pres-reg>prog-reg': [420, 2080] },
           L: [0, -330, -330, -300, -640, -190, -740, 0, -600, 110, -560, 180, -690, 280, -980, 330, -1180, 510, -1340, 640, -1270, 800, -1100, 900, -1130, 1080, -1250, 1230, -1060, 1360, -870, 1430, -760, 1540, -880, 1660, -1080, 1740, -1190, 2000, -980, 2230, -1100, 2480, -900, 2740, -560, 2880, -300, 3060, 20, 3200],
           R: [330, -270, 560, -110, 800, 60, 1010, 10, 1110, 120, 970, 240, 730, 270, 700, 400, 900, 480, 1190, 640, 1450, 750, 1490, 900, 1290, 1010, 1060, 1130, 1100, 1300, 1010, 1520, 1200, 1740, 1280, 2050, 1060, 2240, 1200, 2450, 960, 2700, 560, 2860, 310, 3060],
@@ -17031,11 +17030,11 @@
           ],
           forms: [
             { is: 'river', p: [980, 1590, 900, 1420, 760, 1250, 620, 1160, 500, 1050], w: 44, c: '#6fb8d6' },
-            { is: 'river', p: [260, 900, 130, 800, -80, 840, -205, 730, -190, 610, -340, 540, -480, 420, -560, 280, -760, 170], w: 54, c: '#6fb8d6' },
+            { is: 'river', p: [260, 900, 120, 740, -30, 650, -170, 600, -270, 470, -400, 350, -540, 270, -760, 170], w: 54, c: '#6fb8d6' },
             { is: 'lake', p: [230, 890, 330, 830, 470, 850, 550, 960, 530, 1100, 430, 1200, 290, 1180, 200, 1050], c: '#6fb8d6', isles: [[310, 960, 400, 930, 465, 1000, 420, 1080, 320, 1070]] },
             { is: 'wood', p: [-930, 500, -640, 500, -470, 640, -250, 640, -120, 880, 0, 880, 170, 1000, 190, 1220, 20, 1260, -160, 1380, -340, 1400, -600, 1470, -820, 1330, -1000, 1180, -1110, 800], g: 58, bag: { pine: 8, tree: 6, bigtree: 0.5 }, floor: '#6f9f5d' },
             { is: 'wood', p: [830, 580, 1040, 680, 1140, 940, 980, 1110, 830, 1060, 800, 800], g: 62, bag: { tree: 6, pine: 2 }, floor: '#7fae69' },
-            { is: 'high', p: [-290, 2420, -20, 2370, 330, 2400, 430, 2600, 330, 2790, 60, 2860, -280, 2790, -400, 2600], h: 54, top: '#c4bcab', side: '#8d8474' },
+            { is: 'high', p: [-290, 2330, -20, 2230, 330, 2310, 430, 2600, 330, 2790, 60, 2860, -280, 2790, -400, 2600], h: 54, top: '#c4bcab', side: '#8d8474' },
             { is: 'ridge', p: [-1010, 1700, -1010, 2080, -860, 2420, -560, 2700], s: ['mountain'], k: [1, 1.45] },
             { is: 'ridge', p: [-360, 1720, -330, 1990], s: ['mountain'], k: [0.85, 1.05] },
             { is: 'ridge', p: [90, 1500, 70, 1740, 60, 1950], s: ['mountain'], k: [0.66, 0.8] },
@@ -17451,46 +17450,43 @@
       //                  curriculum alone says which roads there are. An empty one has nothing to show.
       const CH_ART = {
         w1: {
-          src: 'assets/maps/medieval/base.webp', w: 1024, h: 1592, x: -958, y: -3012.6, s: 2.94,
-          sea: ['#003a88', '#003a88', '#0f5c9e'], foot: [1240, 1800], north: -2883,
-          signs: [[745, 340], [1130, -235], [765, -2045]],
+          src: 'assets/maps/medieval/base.webp', w: 460, h: 568, x: -1288.5, y: -3047.4, s: 7.8,
+          sea: ['#1a47ab', '#1a47ab', '#2468b4'], foot: [1190, 1760], north: -2788,
+          signs: [[100, 931], [225, -606], [646, -1893]],
           routes: {
-            'words:articles>words:family': [559, -399, 490, -413, 422, -432, 356, -457, 296, -493, 229, -513, 159, -508],
-            'words:family>words:connectors': [160, -510, 143, -574, 105, -627, 53, -668, 1, -708, -40, -760],
-            'words:connectors>mix:1a': [-40, -760, -16, -828, 21, -890, 77, -934, 143, -965, 214, -973, 286, -980, 356, -997, 426, -1016, 493, -1042, 560, -1070],
-            'words:articles>verbs:2': [560, -400, 627, -403, 693, -407, 759, -416, 825, -426, 890, -440],
-            'verbs:2>words:basic': [890, -440, 958, -455, 1023, -481, 1084, -515, 1139, -559, 1180, -616, 1197, -683, 1180, -750],
-            'words:basic>mix:1a': [1180, -750, 1176, -821, 1167, -890, 1134, -953, 1099, -1015, 1042, -1056, 975, -1080, 906, -1095, 836, -1109, 767, -1120, 697, -1108, 629, -1088, 560, -1070],
-            'words:articles>cut:1a': [560, -400, 551, -463, 553, -528, 552, -592, 548, -656, 540, -720],
-            'cut:1a>mix:1a': [540, -720, 531, -790, 531, -861, 543, -930, 559, -999, 560, -1070],
-            'mix:1a>words:food': [560, -1070, 509, -1124, 444, -1160, 379, -1197, 311, -1228, 240, -1250],
-            'words:food>words:greetings': [240, -1250, 184, -1282, 122, -1303, 59, -1317, -2, -1340, -60, -1370],
-            'words:greetings>words:numbers': [-60, -1370, -116, -1398, -149, -1451, -161, -1513, -164, -1577, -160, -1640],
-            'words:numbers>prog-reg': [-160, -1640, -139, -1706, -106, -1767, -56, -1816, 2, -1853, 67, -1877, 136, -1886, 206, -1883, 275, -1878, 345, -1875, 414, -1875, 483, -1884, 552, -1886, 620, -1870],
-            'mix:1a>verbs:3': [560, -1070, 624, -1087, 688, -1106, 754, -1120, 817, -1141, 877, -1168, 939, -1192, 1000, -1220],
-            'verbs:3>verbs:4': [1000, -1220, 961, -1276, 906, -1315, 846, -1346, 794, -1388, 750, -1440],
-            'verbs:4>pres-reg': [750, -1440, 795, -1501, 861, -1539, 931, -1569, 997, -1607, 1060, -1650],
-            'pres-reg>prog-reg': [1060, -1650, 1045, -1716, 1005, -1771, 951, -1813, 890, -1843, 824, -1860, 756, -1867, 688, -1871, 620, -1870],
-            'mix:1a>cut:1b': [560, -1070, 527, -1129, 507, -1192, 480, -1254, 453, -1315, 429, -1378, 415, -1443, 410, -1510],
-            'cut:1b>prog-reg': [410, -1510, 424, -1580, 448, -1647, 487, -1706, 537, -1756, 588, -1807, 620, -1870],
-            'words:family>words:people': [160, -510, 103, -475, 39, -453, -21, -423, -80, -390],
-            'words:people>chest:1a': [-80, -390, -157, -416, -233, -445, -310, -470],
-            'verbs:4>pres-irr': [750, -1440, 822, -1432, 895, -1431, 968, -1433, 1040, -1440],
-            'pres-irr>cp3:w1': [1040, -1440, 1102, -1433, 1165, -1437, 1227, -1442, 1290, -1440],
-            'words:food>words:age': [240, -1250, 187, -1188, 120, -1141, 50, -1100],
-            'words:age>chest:1b': [50, -1100, -18, -1103, -85, -1104, -153, -1112, -220, -1120],
-            'start>words:subject': [547, 880, 519, 817, 484, 758, 456, 696, 469, 630, 510, 575, 546, 517, 541, 451, 491, 404, 431, 372, 372, 337, 333, 282, 343, 216, 392, 168, 444, 123, 481, 66, 500, 0],
-            'words:subject>verbs:1': [500, 0, 455, -55, 394, -89, 333, -125, 310, -190],
-            'verbs:1>words:articles': [310, -190, 356, -237, 409, -275, 463, -312, 512, -356, 560, -400],
-            'prog-reg>mix:1b': [620, -1870, 551, -1890, 487, -1922, 421, -1949, 354, -1975, 310, -2030],
-            'mix:1b>wb3:w1': [310, -2030, 353, -2087, 415, -2124, 478, -2159, 530, -2208, 561, -2274, 590, -2340],
+            'words:articles>words:family': [466, -208, 399, -220, 330, -224, 261, -224, 193, -233, 136, -268, 116, -333],
+            'words:family>words:connectors': [116, -333, 85, -391, 44, -441, -1, -487, -33, -544],
+            'words:connectors>mix:1a': [-33, -544, -29, -615, -17, -685, 29, -740, 90, -777, 156, -805, 224, -825, 293, -846, 362, -864, 429, -888, 490, -926],
+            'words:articles>verbs:2': [466, -208, 532, -192, 599, -186, 667, -183, 734, -187, 802, -185],
+            'verbs:2>words:basic': [802, -185, 864, -213, 928, -238, 988, -272, 1042, -315, 1085, -368, 1113, -430, 1118, -499, 1122, -567],
+            'words:basic>mix:1a': [1122, -567, 1108, -638, 1078, -704, 1031, -760, 976, -808, 915, -847, 850, -880, 780, -902, 708, -912, 635, -918, 563, -923, 490, -926],
+            'words:articles>cut:1a': [466, -208, 466, -283, 466, -358, 466, -434, 464, -509, 451, -583],
+            'cut:1a>mix:1a': [451, -583, 446, -652, 450, -721, 461, -790, 470, -859, 490, -926],
+            'mix:1a>words:food': [490, -926, 432, -959, 371, -985, 314, -1020, 256, -1052, 193, -1074],
+            'words:food>words:greetings': [194, -1074, 134, -1107, 69, -1128, 5, -1153, -56, -1183],
+            'words:greetings>words:numbers': [-56, -1183, -115, -1235, -162, -1297, -184, -1372, -173, -1448],
+            'words:numbers>prog-reg': [-173, -1448, -160, -1516, -129, -1576, -77, -1621, -18, -1656, 43, -1687, 110, -1702, 178, -1709, 247, -1713, 315, -1714, 384, -1714, 453, -1715, 521, -1721],
+            'mix:1a>verbs:3': [490, -926, 564, -913, 639, -917, 713, -927, 783, -954, 848, -992, 903, -1043],
+            'verbs:3>verbs:4': [903, -1043, 856, -1089, 802, -1128, 754, -1174, 707, -1221, 654, -1261],
+            'verbs:4>pres-reg': [654, -1261, 709, -1305, 767, -1346, 829, -1380, 886, -1422, 927, -1480],
+            'pres-reg>prog-reg': [927, -1480, 897, -1545, 851, -1599, 793, -1641, 732, -1679, 662, -1696, 592, -1709, 521, -1721],
+            'mix:1a>cut:1b': [490, -926, 444, -981, 418, -1047, 390, -1114, 367, -1182, 353, -1252, 349, -1324],
+            'cut:1b>prog-reg': [350, -1324, 358, -1396, 382, -1465, 414, -1531, 451, -1593, 490, -1656, 521, -1721],
+            'words:family>words:people': [116, -333, 75, -278, 25, -231, -33, -193],
+            'words:people>chest:1a': [-33, -193, -96, -173, -163, -171, -228, -185],
+            'verbs:4>pres-irr': [654, -1261, 713, -1235, 777, -1231, 841, -1238],
+            'pres-irr>cp3:w1': [841, -1238, 912, -1232, 983, -1230, 1054, -1231, 1125, -1235, 1196, -1239, 1267, -1247, 1334, -1268, 1387, -1316],
+            'words:food>words:age': [194, -1074, 141, -1039, 89, -1004, 33, -973, -25, -949],
+            'words:age>chest:1b': [-25, -949, -98, -949, -171, -946, -243, -949],
+            'start>words:subject': [466, 931, 459, 860, 442, 791, 409, 729, 371, 668, 343, 604, 339, 533, 341, 462, 362, 394, 387, 328, 404, 259, 420, 190],
+            'words:subject>verbs:1': [420, 190, 371, 150, 321, 112, 270, 77, 225, 34],
+            'verbs:1>words:articles': [225, 34, 271, -17, 323, -62, 378, -103, 425, -154, 466, -208],
+            'prog-reg>mix:1b': [521, -1721, 455, -1731, 392, -1752, 346, -1798, 311, -1854],
+            'mix:1b>wb3:w1': [310, -1854, 357, -1915, 418, -1961, 468, -2018, 513, -2080],
             'wb3:w1>pass': [],
           },
-          sprites: [
-            { id: 'dragon', src: 'assets/maps/medieval/animations/dragon.webp', w: 121, h: 94, s: 3.1, at: [1010, -2205], foot: [0.45, 0.97], still: 0, from: 0.15,
-              show: [[0, 5200], [1, 260], [0, 3800], [5, 220], [1, 220], [2, 420], [3, 700], [4, 420], [1, 240], [5, 240]] },
-          ],
-          rest: [[865, -42], [827, -223], [1112, -187], [1725, -640], [1515, -1475], [-252, -1760]],
+          sprites: [],
+          rest: [[794, 151], [1286, -1082], [1286, -154], [131, -1823], [1090, -333], [1223, -1246]],
         },
       };
       // A picture that can't be had (no network on the first visit) leaves the drawn land in its place.
@@ -18487,7 +18483,8 @@
         chPlaceBosses(S);
         S.mist = S.open < A.regions.length - 1 ? A.regions[S.open].y0 : null; // the gateway the mist hangs behind
         const top = S.mist === null ? A.top + 200 : S.mist - CH_MIST.full - 150;
-        chWorld.bounds = { x0: A.x0 - 300, x1: A.x1 + 300, y0: top, y1: 40 };
+        const painted = chArtOf(A.regions[0]); // a painted first world reaches further down than its first lesson
+        chWorld.bounds = { x0: A.x0 - 300, x1: A.x1 + 300, y0: top, y1: painted ? painted.foot[0] - 300 : 40 };
         chDrawLand();
         chMapEls.world.innerHTML =
           // from the top of the map down, so nearer things stand in front
@@ -18749,18 +18746,11 @@
           chWorld.spots[b.id] = best;
         });
       }
-      // In a painted world the places are made of squares too: a disc with stepped edges and a dark rim, so that it stands
-      // clear of the busy ground. Its size, its colours and what a finger can hit stay the same.
-      const chSquareDisc = (r, u = 6) => {
-        const n = Math.round(r / u), half = Array.from({ length: n }, (_, i) => Math.round(Math.sqrt(n * n - (i + 0.35) * (i + 0.35))) * u);
-        const side = (sx, sy) => half.map((w, i) => [[sx * w, sy * i * u], [sx * w, sy * (i + 1) * u]]);
-        const turn = (l) => l.map((q) => [...q].reverse()).reverse();
-        return `M${[...side(1, 1), ...turn(side(-1, 1)), ...side(-1, -1), ...turn(side(1, -1))].flat().filter((q, i, a) => !i || q.join() !== a[i - 1].join()).map((q) => q.join(' ')).join('L')}Z`;
-      };
-      const chDisc = (R, cls, r) => (chArtOf(R) ? `${/pulse/.test(cls) ? '' : `<path class="ch-node-rim" d="${chSquareDisc(r + 8)}"/>`}<path class="${cls}" d="${chSquareDisc(r)}"/>` : `<circle class="${cls}" r="${r}"/>`);
+      // On the busy ground of a painted world the places are a little bigger.
+      const chBig = (R) => (chArtOf(R) ? 1.25 : 1);
       const chRoad = (segs) => segs.map((s, i) => (i ? chSeg(s).replace(/^M[^C]*/, '') : chSeg(s))).join('');
       function chLessonMark(R, s, S) {
-        const w = R.w, x = S.st[s.id], l = x.l, pr = x.progress, r = 38;
+        const w = R.w, x = S.st[s.id], l = x.l, pr = x.progress, r = 38, big = chBig(R);
         const last = l.tenses[l.tenses.length - 1];
         const hue = last ? CH_PROG.tenses[last].hue : l.kind === 'words' ? { nouns: 200, adjectives: 145, grammar: 265 }[l.cats[0][0]] : l.kind === 'mix' ? 345 : l.kind === 'cut' ? 8 : 50;
         const part = chTeaches(l) && !pr.complete && (pr.done > 0 || pr.sessions) ? Math.max(pr.sessions / pr.need, pr.done / pr.total) : 0;
@@ -18773,17 +18763,17 @@
         // locked lessons further along the road stay a mystery: no name until the learner gets closer
         const ahead = Math.min(99, ...w.route.filter((id) => S.st[id].state === 'available').map((id) => chLesson(id).step));
         const near = chDev() || x.state !== 'locked' || l.step <= ahead + 3;
-        return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${s.cut ? ' is-cut' : ''}${x.bypassed ? ' is-bypassed' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml((near ? chName(l) + ', ' : '') + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><g class="ch-grow"><ellipse cx="0" cy="${r - 2}" rx="${r}" ry="11" fill="#0003"/>${chDisc(R, 'ch-node-pulse', r + 5)}<circle class="ch-node-hit" r="56"/>${chDisc(R, 'ch-node-dot', r)}${part ? `<circle class="ch-ring" r="${r + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}</g>${near ? chLabel(chName(l), r + 28) : ''}${isNext ? chHereFlag(-50) : ''}</g>`;
+        return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${s.cut ? ' is-cut' : ''}${x.bypassed ? ' is-bypassed' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml((near ? chName(l) + ', ' : '') + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><g class="ch-grow"><g transform="scale(${big})"><ellipse cx="0" cy="${r - 2}" rx="${r}" ry="11" fill="#0003"/><circle class="ch-node-pulse" r="${r + 5}"/><circle class="ch-node-hit" r="56"/><circle class="ch-node-dot" r="${r}"/>${part ? `<circle class="ch-ring" r="${r + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}</g></g>${near ? chLabel(chName(l), r * big + 28) : ''}${isNext ? chHereFlag(-50 * big) : ''}</g>`;
       }
-      function chChestMark(s) {
+      function chChestMark(s, big = 1) {
         const c = chChest(s.id), state = c.opened ? 'is-opened' : c.open ? 'is-ready' : 'is-locked';
         const lid = c.opened ? '<path d="M-34 -14L-28 -44Q0 -58 28 -44L34 -14Z" fill="#7d5230"/><path d="M-30 -12H30V2H-30Z" fill="#3b2614"/>' : '<path d="M-34 -8V-20Q-34 -42 0 -42Q34 -42 34 -20V-8Z" fill="#b9793f"/><path d="M-34 -14H34V-8H-34Z" fill="#7d5230"/>';
-        return `<g class="ch-chest ${state}" data-chest="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('chest') + ', ' + chs(c.opened ? 'chestEmpty' : c.open ? 'stAvailable' : 'stLocked'))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><g class="ch-grow"><ellipse cy="26" rx="42" ry="10" fill="#0003"/><circle class="ch-node-pulse" r="50"/><circle class="ch-node-hit" r="56"/>${lid}<rect x="-34" y="-8" width="68" height="34" rx="4" fill="#a9693a"/><path d="M-34 -8H34M-22 -8V26M22 -8V26" stroke="#ffd23f" stroke-width="5" fill="none"/>${c.opened ? '' : '<rect x="-8" y="-14" width="16" height="18" rx="3" fill="#ffd23f"/><circle cy="-5" r="3" fill="#7d5230"/>'}</g>${c.opened ? '<g class="ch-chest-tick"><circle cx="30" cy="22" r="14" fill="#5d666d" stroke="#fff" stroke-width="3"/><path d="M23.500 22.500l4.500 4.500 8.500-9.500" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>' : ''}${chLabel(chs(c.opened ? 'chestEmpty' : 'chest'), 52)}</g>`;
+        return `<g class="ch-chest ${state}" data-chest="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml(chs('chest') + ', ' + chs(c.opened ? 'chestEmpty' : c.open ? 'stAvailable' : 'stLocked'))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><g class="ch-grow"><g transform="scale(${big})"><ellipse cy="26" rx="42" ry="10" fill="#0003"/><circle class="ch-node-pulse" r="50"/><circle class="ch-node-hit" r="56"/>${lid}<rect x="-34" y="-8" width="68" height="34" rx="4" fill="#a9693a"/><path d="M-34 -8H34M-22 -8V26M22 -8V26" stroke="#ffd23f" stroke-width="5" fill="none"/>${c.opened ? '' : '<rect x="-8" y="-14" width="16" height="18" rx="3" fill="#ffd23f"/><circle cy="-5" r="3" fill="#7d5230"/>'}</g></g>${c.opened ? '<g class="ch-chest-tick"><circle cx="30" cy="22" r="14" fill="#5d666d" stroke="#fff" stroke-width="3"/><path d="M23.500 22.500l4.500 4.500 8.500-9.500" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>' : ''}${chLabel(chs(c.opened ? 'chestEmpty' : 'chest'), 52 * big)}</g>`;
       }
       function chBossMark(b, p, R, S) {
         const state = b.defeated ? 'is-defeated' : b.appears ? 'is-ready' : 'is-locked';
         const next = b.id === S.nextBoss;
-        return `<g class="ch-boss ${state}${b.kind === 'final' ? ' is-final' : ''}${next ? ' is-next' : ''}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chBossTitle(b) + ', ' + chs(b.defeated ? 'bossDefeated' : b.appears ? 'bossWaiting' : 'stLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><g class="ch-grow"><ellipse cy="${R - 4}" rx="${R}" ry="13" fill="#0003"/><g class="${b.kind === 'roaming' ? 'ch-roamer-bob' : ''}">${chDisc(chRegion(b.world), 'ch-node-pulse', R + 6)}${chDisc(chRegion(b.world), 'ch-boss-dot', R)}<text class="ch-boss-icon" y="${R * 0.36}" text-anchor="middle" style="font-size:${R}px">${chBossIcon(b)}</text>${b.defeated ? `<text x="${R * 0.66}" y="${-R * 0.55}" text-anchor="middle" class="ch-flag">\uD83D\uDEA9</text>` : b.appears ? '' : `<text x="${R * 0.7}" y="${R * 0.8}" text-anchor="middle" class="ch-flag">\uD83D\uDD12</text>`}</g></g>${chLabel(chs(b.kind === 'mini' ? 'miniBoss' : b.kind === 'final' ? 'worldBoss' : b.kind === 'regional' ? 'regionalBoss' : 'crossBoss'), R + 28)}${next ? chHereFlag(-R - 12) : ''}</g>`;
+        return `<g class="ch-boss ${state}${b.kind === 'final' ? ' is-final' : ''}${next ? ' is-next' : ''}" data-boss="${b.id}" tabindex="0" role="button" aria-label="${escapeHtml(chBossTitle(b) + ', ' + chs(b.defeated ? 'bossDefeated' : b.appears ? 'bossWaiting' : 'stLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><g class="ch-grow"><ellipse cy="${R - 4}" rx="${R}" ry="13" fill="#0003"/><g class="${b.kind === 'roaming' ? 'ch-roamer-bob' : ''}"><circle class="ch-node-pulse" r="${R + 6}"/><circle class="ch-boss-dot" r="${R}"/><text class="ch-boss-icon" y="${R * 0.36}" text-anchor="middle" style="font-size:${R}px">${chBossIcon(b)}</text>${b.defeated ? `<text x="${R * 0.66}" y="${-R * 0.55}" text-anchor="middle" class="ch-flag">\uD83D\uDEA9</text>` : b.appears ? '' : `<text x="${R * 0.7}" y="${R * 0.8}" text-anchor="middle" class="ch-flag">\uD83D\uDD12</text>`}</g></g>${chLabel(chs(b.kind === 'mini' ? 'miniBoss' : b.kind === 'final' ? 'worldBoss' : b.kind === 'regional' ? 'regionalBoss' : 'crossBoss'), R + 28)}${next ? chHereFlag(-R - 12) : ''}</g>`;
       }
       // The landmark at the entrance to a region: pillars in its own style and its name across the top.
       function chGateway(R, p, open) {
@@ -18849,52 +18839,23 @@
       const chWalkedTo = (R, S, q) => (q.type === 'start' ? true : q.type === 'lesson' ? S.st[q.id].state === 'complete' : q.type === 'boss' ? S.bosses[q.id].defeated : q.type === 'pass' ? chGatewayOpen(R, S) && !!R.w : false);
 
       // ---- The routes of a painted world ----
-      // Its paths are part of the picture, so nothing is laid over them but small arrows of square pixels, in the
-      // direction of travel. The kind of road shows in their shape, how far the learner is in their colour:
-      //   road   one arrow            cut   two arrows, a shortcut            trip   an arrow behind a gem, a side trip
-      //   open   lit                  done  a quiet white                     shut   dim, without an edge
+      // Its paths are part of the picture, so nothing is laid over them but small arrows in the direction of travel. They
+      // all have one shape; their colour tells the road (gold), a shortcut (blue) and a side trip (orange) apart, and how
+      // far the learner is:  open  lit    done  a quiet white    shut  dim
       const CH_ARROWS = {
         look: {
-          road: { open: ['#ffe94d', '#4d2a06', '#fffbd6'], done: ['#fffdf4', '#8a7348'] },
-          cut: { open: ['#6fe6ff', '#0a3350', '#dcfaff'], done: ['#d3e9ee', '#4f6f7c'] },
-          trip: { open: ['#ff9d1f', '#5c2604', '#ffe9b8'], done: ['#f0dcb8', '#7a6846'] },
-          shut: ['#6d675b'],
+          road: { open: ['#ffe04a', '#4d2a06'], done: ['#fffdf4', '#8a7348'] },
+          cut: { open: ['#6fe6ff', '#0a3350'], done: ['#d3e9ee', '#4f6f7c'] },
+          trip: { open: ['#ff9d1f', '#5c2604'], done: ['#f0dcb8', '#7a6846'] },
+          shut: ['#8d8776', '#5d5645'],
         },
-        // closer in there are more and finer ones. cell: a square in picture pixels; gap: map units between two;
-        // k0, k1: for which sizes on screen
-        sizes: [{ cell: 4, gap: 250, k0: 0, k1: 0.15 }, { cell: 3, gap: 180, k0: 0.15, k1: 0.3 }, { cell: 2, gap: 110, k0: 0.3, k1: 0.6 }, { cell: 2, gap: 74, k0: 0.6, k1: 99 }],
-      };
-      // The squares of an arrow that points one of eight ways (0 east, 1 south-east …), round its middle.
-      const chArrowCells = (() => {
-        const read = (rows, ox, oy) => rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === '1' ? [[x - ox, y - oy]] : [])));
-        const east = read(['1100', '0110', '0011', '0110', '1100'], 2, 2), south = read(['00011', '00011', '00011', '11111', '11111'], 3, 3), gem = read(['010', '111', '010'], 1, 1);
-        const memo = {};
-        return (way, kind) => {
-          if (memo[way + kind]) return memo[way + kind];
-          const d = way % 2, one = d ? south : east, at = (list, n) => list.map(([x, y]) => [x + n, d ? y + n : y]);
-          let c = kind === 'cut' ? at(one, d ? -1 : -2).concat(at(one, 2)) : kind === 'trip' ? at(one, d ? 1 : 2).concat(at(gem, d ? -3 : -3)) : one;
-          for (let i = 0; i < way >> 1; i++) c = c.map(([x, y]) => [-y, x]);
-          return (memo[way + kind] = c);
-        };
-      })();
-      // Each square as four, for an edge half as wide; the same squares and all those touching them.
-      const chHalves = (cells) => cells.flatMap(([x, y]) => [[0, 0], [1, 0], [0, 1], [1, 1]].map(([i, j]) => [x * 2 + i, y * 2 + j]));
-      const chGrowCells = (cells) => [...new Set(cells.flatMap(([x, y]) => [-1, 0, 1].flatMap((i) => [-1, 0, 1].map((j) => `${x + i},${y + j}`))))].map((s) => s.split(',').map(Number));
-      // Squares side by side as one stripe: [column, row, how many].
-      const chStripes = (cells) => {
-        const have = new Set(cells.map((c) => c.join()));
-        return cells.filter(([i, j]) => !have.has(`${i - 1},${j}`)).map(([i, j]) => { let n = 1; while (have.has(`${i + n},${j}`)) n++; return [i, j, n]; });
-      };
-      const chStripePath = (list, x, y, u) => list.map(([i, j, n]) => `M${chN(x + i * u)} ${chN(y + j * u)}h${chN(n * u)}v${chN(u)}h${chN(-n * u)}Z`).join('');
-      // An arrow, its edge and its glow, worked out once for each kind and way.
-      const chArrowParts = {};
-      const chArrow = (way, kind) => {
-        const key = kind + way;
-        if (!chArrowParts[key]) {
-          const cells = chArrowCells(way, kind), rim = chGrowCells(chHalves(cells));
-          chArrowParts[key] = { inner: chStripes(cells), rim: chStripes(rim), halo: chStripes(chGrowCells(chGrowCells(rim))) };
-        }
-        return chArrowParts[key];
+        // Every arrow has one spot, gap map units after the last. Further out only every second or fourth is left, and it
+        // is bigger, so none moves or turns while zooming. size: half its height; k0, k1: for which sizes on screen;
+        // grow: how much bigger the places are drawn then (see chApplyView)
+        gap: 84,
+        sizes: [{ size: 24, every: 4, grow: 1.75, k0: 0, k1: 0.15 }, { size: 18, every: 2, grow: 1.25, k0: 0.15, k1: 0.3 }, { size: 13, every: 1, grow: 1, k0: 0.3, k1: 99 }],
+        // where another road runs this close another way, an arrow could be taken for that road's: there is none
+        apart: 78,
       };
       // How far the learner is on a stretch of road.
       function chRouteState(R, S, e) {
@@ -18909,37 +18870,53 @@
         pts.forEach((p, i) => i && run.push(run[i - 1] + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y)));
         return { pts, run };
       };
+      // Places and their names keep their room. grow: how much bigger the places are drawn (names are gone then).
+      const chArrowFree = (R, p, room, grow) =>
+        !R.stops.concat(R.sides).some((q) => q.id && (Math.hypot(q.x - p.x, q.y - p.y) < (q.id.startsWith('wb') ? 78 : 56) * grow + room || (grow === 1 && Math.abs(q.x - p.x) < 66 + room && p.y > q.y && p.y < q.y + 104 + room)));
+      // The spots of the arrows on each road, worked out once: x, y and the way they point.
+      function chArrowSpots(R) {
+        if (R.arrowSpots) return R.arrowSpots;
+        const roads = R.edges.map((e) => ({ e, seg: chRoute(R, e) })).filter((q) => q.seg).map((q) => Object.assign(q, q.seg.line || (q.seg.line = chPaced(q.seg))));
+        const way = (pts, i) => { const a = pts[Math.max(0, i - 3)], b = pts[Math.min(pts.length - 1, i + 3)]; return Math.atan2(b.y - a.y, b.x - a.x); };
+        const near = (p, a, q, d = CH_ARROWS.apart) => q.pts.some((c, i) => Math.hypot(c.x - p.x, c.y - p.y) < d && Math.cos(way(q.pts, i) - a) < 0.8);
+        return (R.arrowSpots = new Map(roads.map((q) => {
+          const long = q.run[q.run.length - 1], n = Math.max(1, Math.round(long / CH_ARROWS.gap)), list = [];
+          for (let i = 0; i < n; i++) {
+            const at = q.run.findIndex((l) => l >= ((i + 0.5) * long) / n), p = q.pts[at], a = way(q.pts, at);
+            if (!roads.some((o) => o !== q && near(p, a, o))) list.push({ x: p.x, y: p.y, a });
+          }
+          // a short road between two places still gets one, where there is most room
+          if (!list.some((p) => chArrowFree(R, p, 13, 1))) {
+            const room = (p) => Math.min(...R.stops.concat(R.sides).filter((o) => o.id).map((o) => Math.hypot(o.x - p.x, o.y - p.y) - (Math.abs(o.x - p.x) < 80 && p.y > o.y && p.y < o.y + 118 ? 60 : 0)));
+            const clear = (p, d) => !roads.some((o) => o !== q && near(p, p.a, o, d));
+            const best = q.pts.map((p, i) => ({ x: p.x, y: p.y, a: way(q.pts, i) })).map((p) => [room(p), p]).map(([r, p]) => [r, p, r < 38 ? r - 1000 : r + (clear(p, 36) ? 400 : 0) + (clear(p, 64) ? 60 : 0)]).sort((a, b) => b[2] - a[2])[0];
+            list.splice(0, list.length, Object.assign(best[1], { sole: best[0] >= 38 }));
+          }
+          return [q.e, list];
+        })));
+      }
       function chArrows(R, S) {
-        const art = chArtOf(R), out = [], order = { road: 0, lane: 0, cut: 1, trip: 2, back: 2 };
-        const places = R.stops.concat(R.sides).filter((q) => q.id), edges = R.edges.filter((e) => chPlaceKnown(R, S, e.a) && chPlaceKnown(R, S, e.b)).sort((a, b) => order[a.kind] - order[b.kind]);
-        // places, their names and other arrows keep their room
-        const free = (x, y, room) => !places.some((q) => Math.hypot(q.x - x, q.y - y) < (q.type === 'boss' ? 62 : 40) + room || (Math.abs(q.x - x) < 62 && y > q.y && y < q.y + 74 + room));
-        CH_ARROWS.sizes.forEach(({ cell, gap, k0, k1 }) => {
-          const u = cell * art.s, taken = [];
+        const out = [], order = { road: 0, lane: 0, cut: 1, trip: 2, back: 2 }, spots = chArrowSpots(R);
+        const edges = R.edges.filter((e) => spots.has(e) && chPlaceKnown(R, S, e.a) && chPlaceKnown(R, S, e.b)).sort((a, b) => order[a.kind] - order[b.kind]);
+        // from nearby outwards: what is seen from afar are some of the arrows seen from nearby
+        const nearby = new Map();
+        [...CH_ARROWS.sizes].reverse().forEach(({ size, every, grow, k0, k1 }) => {
+          const taken = [], first = every === 1;
           edges.forEach((e) => {
-            const seg = chRoute(R, e);
-            if (!seg) return;
             const kind = e.kind === 'cut' ? 'cut' : e.kind === 'trip' || e.kind === 'back' ? 'trip' : 'road', state = chRouteState(R, S, e);
-            const [fill, edge, glow] = state === 'shut' ? CH_ARROWS.look.shut : CH_ARROWS.look[kind][state];
-            const { pts, run } = seg.line || (seg.line = chPaced(seg));
-            const long = run[run.length - 1], n = Math.max(1, Math.round(long / gap)), inner = [], halo = [], rim = [];
-            for (let i = 0; i < n; i++) {
-              const at = run.findIndex((l) => l >= ((i + 0.5) * long) / n), p = pts[at], a = pts[Math.max(0, at - 2)], b = pts[Math.min(pts.length - 1, at + 2)];
-              // on the picture's own pixels
-              const x = art.x + Math.round((p.x - art.x) / art.s) * art.s, y = art.y + Math.round((p.y - art.y) / art.s) * art.s;
-              if (!free(x, y, u * 2.5) || taken.some((q) => Math.hypot(q.x - x, q.y - y) < Math.min(gap * 0.6, u * 9))) continue;
-              taken.push({ x, y });
-              const arrow = chArrow((Math.round(Math.atan2(b.y - a.y, b.x - a.x) / (Math.PI / 4)) + 8) % 8, kind);
-              inner.push(chStripePath(arrow.inner, x, y, u));
-              if (edge) rim.push(chStripePath(arrow.rim, x, y, u / 2));
-              if (glow) halo.push(chStripePath(arrow.halo, x, y, u / 2));
-            }
-            if (!inner.length) return;
-            const ops = [];
-            if (glow) ops.push(chOp(halo.join(''), { fill: glow, a: 0.42 }));
-            if (edge) ops.push(chOp(rim.join(''), { fill: edge, a: state === 'open' ? 0.95 : 0.5 }));
-            ops.push(chOp(inner.join(''), { fill, a: state === 'open' ? 1 : state === 'done' ? 0.85 : 0.6 }));
-            out.push(Object.assign(chBoxOf(pts, u * 8), { ops, k0, k1, road: `${e.a.id || e.a.type}>${e.b.id || e.b.type}`, kind, state, n: inner.length }));
+            const [fill, edge] = state === 'shut' ? CH_ARROWS.look.shut : CH_ARROWS.look[kind][state];
+            const all = (first ? spots : nearby).get(e).filter((p) => (p.sole && first) || chArrowFree(R, p, size, grow)), mid = all.length >> 1, d = [], kept = [];
+            all.filter((_, i) => (i - mid) % every === 0).forEach((p) => {
+              if (taken.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < size * 3.4)) return;
+              taken.push(p);
+              kept.push(p);
+              const c = Math.cos(p.a) * size, s = Math.sin(p.a) * size, at = (x, y) => `${chN(p.x + x * c - y * s)} ${chN(p.y + x * s + y * c)}`;
+              d.push(`M${at(-0.5, -0.85)}L${at(0.5, 0)}L${at(-0.5, 0.85)}`);
+            });
+            if (first) nearby.set(e, kept);
+            if (!d.length) return;
+            const lit = state === 'open', ops = [chOp(d.join(''), { stroke: edge, w: size * 0.95, a: lit ? 0.9 : 0.5 }), chOp(d.join(''), { stroke: fill, w: size * 0.5, a: lit ? 1 : 0.9 })];
+            out.push(Object.assign(chBoxOf(all, size * 2), { ops, k0, k1, road: `${e.a.id || e.a.type}>${e.b.id || e.b.type}`, kind, state, n: d.length }));
           });
         });
         return out;
@@ -19039,12 +19016,12 @@
           o.push(`<g class="ch-gate${got ? ' is-open' : ''}" data-key="${k}" tabindex="0" role="button" aria-label="${escapeHtml(chName(CH_PROG.keys[k]) + ': ' + chs(got ? 'gateOpen' : 'gateLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><path d="M-34 20V-22A34 30 0 0 1 34-22V20H22V-16A22 20 0 0 0-22-16V20Z" fill="#b8b5ad" stroke="#77746c" stroke-width="3"/>${got ? '' : '<path d="M-14 20V-28M0 20V-34M14 20V-28M-21-2H21" stroke="#4d5560" stroke-width="5"/>'}<text y="-34" text-anchor="middle" class="ch-gate-icon">${got ? '\uD83D\uDD11' : '\uD83D\uDD12'}</text></g>`);
         });
         R.sides.concat(R.stops).filter((s) => s.type === 'lesson' && known(s.id)).forEach((s) => o.push(chLessonMark(R, s, S)));
-        if (open) R.sides.filter((s) => s.type === 'chest').forEach((s) => o.push(chChestMark(s)));
+        if (open) R.sides.filter((s) => s.type === 'chest').forEach((s) => o.push(chChestMark(s, chBig(R))));
         // bosses
         Object.values(S.bosses).filter((b) => b.world === R.id).forEach((b) => {
           const main = b.kind === 'mini' || b.kind === 'final';
           if (main ? !chBossShown(R, b, S) : !b.appears) return;
-          o.push(chBossMark(b, chWorld.spots[b.id], b.kind === 'final' ? 66 : b.kind === 'mini' ? 46 : 40, S));
+          o.push(chBossMark(b, chWorld.spots[b.id], (b.kind === 'final' ? 66 : b.kind === 'mini' ? 46 : 40) * (b.kind === 'final' ? 1 : chBig(R)), S));
         });
         // the gateway out of this region
         if (next && chIsOpenLand(R, S)) o.push(chGateway(next, R.exit, chGatewayOpen(next, S)));

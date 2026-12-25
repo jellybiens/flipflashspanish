@@ -8,28 +8,27 @@ worlds are drawn as before.
 
 | File | What | Size | From |
 |---|---|---|---|
-| `assets/maps/medieval/base.webp` | The whole land, 1024 x 1592, with a sea that fades out | 840 KB | The supplied map, 1024 x 1536 PNG |
-| `assets/maps/medieval/animations/dragon.webp` | 6 frames of 121 x 94, side by side, transparent | 24 KB | The supplied dragon GIF, 512 x 512 |
+| `assets/maps/medieval/base.webp` | The whole land, 460 x 568, 57 colours, with a sea that fades out | 67 KB, lossless | Made in Retro Diffusion from a drawing, 340 x 512 PNG |
+| `assets/maps/medieval/animations/dragon.webp` | 6 frames of 121 x 94, side by side, transparent. Not in use: this map has its dragon painted in | 24 KB | The supplied dragon GIF, 512 x 512 |
 
-Both are in the offline cache (`ART` in `sw.js`). Raise `CACHE` there whenever one of them changes.
+The picture is in the offline cache (`ART` in `sw.js`). Raise `CACHE` there whenever it changes.
 
-Not supplied yet, and not made up: windmill towers and sails, waterwheel, flags, waterfall, chimney smoke, torches, falling
-leaves, moving fountain and water. The map shows them standing still or not at all.
+Nothing on it moves at present. The dragon, flags, waterfall, smoke and fountain are part of the picture.
 
 ## How the picture lies on the map
 
 Everything is in one place, `CH_ART.w1` in `index.html`, in the map's own coordinates:
 
-- One pixel of the picture is 2.94 map units, both ways; its corner is at (-958, -3012.6).
-- The painted paths lay up to 25 pixels from where the lessons stand. The lessons did not move. The picture was bent
-  smoothly instead, by whole pixels, with houses, castles and coasts held in place.
-- One clearing was missing (the treasure at the end of "Young and old"). It was copied from the first version of the same
-  map, together with its path.
-- 56 rows were added at the top, so that the tips of three trees and the causeway to the Pirate Archipelago are whole.
+- One pixel of the picture is 7.8 map units, both ways; its corner is at (-1288.5, -3047.4).
+- The picture is as it was supplied. The places stand on its paths and clearings (`at` of `w1` in `CH_LANDS`), and
+  `routes` follows the paths between them. Lessons, order, unlocking and progress did not change with it.
+- No path is painted to the treasure below the old tree, so "People" and that chest stand on grass.
+- Sea was added on all sides (60 columns left and right, 26 rows at the top, 30 at the bottom), see-through where the game's
+  own bridge from the Pirate Archipelago arrives. The picture's own pixels are untouched and always drawn as hard squares.
 - The open sea is see-through towards the edges and the game's own sea carries on from there (`sea`). At the bottom the
   clouds start further down than elsewhere (`foot`), because the harbour lies there.
 
-`tests/medieval.js` checks that every place still has its old coordinates and stands on painted sand.
+`tests/medieval.js` checks that every place has its spot and stands on a painted path.
 
 ## Drawing it
 
@@ -41,16 +40,19 @@ If the picture can't be loaded (first visit without a network), `chArtOf` answer
 
 ## Arrows
 
-The paths are part of the picture. `chArrows` puts small arrows on them, on the tiles:
+The paths are part of the picture. `chArrows` puts small arrows on them, on the tiles. They all have one smooth shape and turn
+with the path; the colour tells the roads apart:
 
-| | Shape | Open | Done | Shut |
-|---|---|---|---|---|
-| Road | one arrow | gold, with a glow | quiet white | grey, no edge |
-| Shortcut | two arrows | blue, with a glow | pale blue | grey, no edge |
-| Side trip, treasure | an arrow and a gem | orange, with a glow | quiet sand | grey, no edge |
+| | Open | Done | Shut |
+|---|---|---|---|
+| Road | gold | white | grey |
+| Shortcut | blue | pale blue | grey |
+| Side trip, treasure | orange | sand | grey |
 
 `routes` says where each stretch runs, as `from>to` and points. The names come from the curriculum; a stretch that is not in
-the list follows the planned road. `CH_ARROWS.sizes` sets how large and how many for each zoom.
+the list follows the planned road. `chArrowSpots` gives every arrow one spot. Further out only every second or fourth is left
+and it is bigger, so none moves or turns while zooming. There is none where another road runs close by in another direction,
+because it could be taken for that road's. Places and their names keep their room.
 
 ## What moves
 
@@ -61,13 +63,12 @@ view, when the map is far away or closed, when the app is in the background and 
 
 To add one: put the strip in `assets/maps/medieval/animations/`, add it to `sprites` and to `ART` in `sw.js`.
 
-The dragon sits with folded wings most of the time and breathes fire about every twelve seconds. In the GIF it shifted
-between frames; now its rock stays where it is.
+The strip of the first dragon is still there for a picture without one; `tests/medieval.js` uses it to test all this.
 
 ## Buttons
 
-Lessons and bosses here are discs with stepped edges and a dark rim (`chDisc`). Size, colours, icons and the room to tap are
-the same as in the other worlds.
+Lessons, bosses and chests are the same circles as in the other worlds, a quarter bigger to stand clear of the busy ground
+(`chBig`; the world boss was big enough).
 
 ## Speed
 
@@ -77,7 +78,7 @@ of tiles, the same as before the picture. The download grew by 0.9 MB, once.
 ## Another painted world
 
 1. Make a picture of 2:3 from a layout guide of that world (its paths and clearings, without buttons).
-2. Lay it over the places of `chAtlas()`, bend it until each stands on its path, and fade out the sea.
+2. Put the places on its paths, or bend the picture until they fit, and fade out the sea.
 3. Trace the paths and add an entry to `CH_ART`, and the file to `ART` in `sw.js`.
 
-`tools/painted-map.py` is the script that did steps 2 and 3 here; the anchor points in it belong to this picture.
+`tools/painted-map.py` did this by bending, for the first picture; the anchor points in it belong to that one.
