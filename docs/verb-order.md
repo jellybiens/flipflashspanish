@@ -1,7 +1,7 @@
 # The order of the 150 verbs
 
 The 150 verbs are fixed: none was added, removed or replaced. This is about the order in which the adventure teaches
-them: 30 groups of five. One list decides it, `CH_VERB_RANK` in `index.html`. Group 7 is the same five verbs in every
+them: 30 groups of five. One list decides it, `CH_VERB_RANK` in `src/`. Group 7 is the same five verbs in every
 tense, and mixed lessons, shortcuts, reviews and bosses draw on the groups already taught.
 
 ## How the order was made

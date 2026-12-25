@@ -17,7 +17,7 @@ Nothing on it moves at present. The dragon, flags, waterfall, smoke and fountain
 
 ## How the picture lies on the map
 
-Everything is in one place, `CH_ART.w1` in `index.html`, in the map's own coordinates:
+Everything is in one place, `CH_ART.w1` in `src/`, in the map's own coordinates:
 
 - One pixel of the picture is 7.8 map units, both ways; its corner is at (-1288.5, -3047.4).
 - The picture is as it was supplied. The places stand on its paths and clearings (`at` of `w1` in `CH_LANDS`), and
@@ -28,7 +28,7 @@ Everything is in one place, `CH_ART.w1` in `index.html`, in the map's own coordi
 - The open sea is see-through towards the edges and the game's own sea carries on from there (`sea`). At the bottom the
   clouds start further down than elsewhere (`foot`), because the harbour lies there.
 
-`tests/medieval.js` checks that every place has its spot and stands on a painted path.
+`tests/browser/medieval.js` checks that every place has its spot and stands on a painted path.
 
 ## Drawing it
 
@@ -63,7 +63,7 @@ view, when the map is far away or closed, when the app is in the background and 
 
 To add one: put the strip in `assets/maps/medieval/animations/`, add it to `sprites` and to `ART` in `sw.js`.
 
-The strip of the first dragon is still there for a picture without one; `tests/medieval.js` uses it to test all this.
+The strip of the first dragon is still there for a picture without one; `tests/browser/medieval.js` uses it to test all this.
 
 ## Buttons
 

@@ -1,0 +1,71 @@
+import { createHash } from 'node:crypto';
+import { cpSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { defineConfig } from 'vite';
+
+const root = import.meta.dirname;
+// Files that are used as they are. They stay at the top of the repository, where the live site also finds them.
+const STATIC = ['manifest.json', 'icons', 'assets'];
+
+// Copies the static files, and writes sw.js with the names of everything the app needs without a network.
+function installable() {
+  return {
+    name: 'installable',
+    apply: 'build',
+    writeBundle({ dir }, bundle) {
+      STATIC.forEach((f) => cpSync(resolve(root, f), resolve(dir, f), { recursive: true }));
+      const built = Object.keys(bundle).filter((f) => f !== 'index.html');
+      const art = readdirSync(resolve(root, 'assets'), { recursive: true, withFileTypes: true })
+        .filter((f) => f.isFile())
+        .map((f) => resolve(f.parentPath, f.name).slice(root.length + 1).replaceAll('\\', '/'))
+        .filter((f) => Object.values(bundle).some((b) => b.code && b.code.includes(f))) // only what the app shows
+        .sort();
+      const shell = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', ...built.sort()];
+      const hash = createHash('sha256').update(readFileSync(resolve(dir, 'index.html')));
+      [...shell.slice(2), ...art].forEach((f) => hash.update(f).update(readFileSync(resolve(dir, f))));
+      const sw = readFileSync(resolve(root, 'src/sw.js'), 'utf8');
+      hash.update(sw);
+      writeFileSync(
+        resolve(dir, 'sw.js'),
+        sw.replace("'__VERSION__'", `'${hash.digest('hex').slice(0, 10)}'`).replace("['__SHELL__']", JSON.stringify(shell)).replace("['__ART__']", JSON.stringify(art)),
+      );
+    },
+  };
+}
+
+// Only for the tests (vite build --mode test): the names in tests/support/names.json can be reached from outside.
+function testNames() {
+  const names = new Set(JSON.parse(readFileSync(resolve(root, 'tests/support/names.json'), 'utf8')));
+  return {
+    name: 'test-names',
+    enforce: 'post',
+    transform(code, id) {
+      if (!id.startsWith(resolve(root, 'src')) || !/\.[jt]s$/.test(id)) return null;
+      const out = [];
+      const add = (name, set) => names.has(name) && out.push(`Object.defineProperty(globalThis, '${name}', { configurable: true, get: () => ${name}${set ? `, set: (v) => { ${name} = v; }` : ''} });`);
+      this.parse(code).body.forEach((b) => {
+        const d = b.type === 'ExportNamedDeclaration' && b.declaration ? b.declaration : b;
+        if (d.type === 'FunctionDeclaration') add(d.id.name);
+        if (d.type === 'VariableDeclaration') d.declarations.forEach((v) => (v.id.type === 'ObjectPattern' ? v.id.properties.forEach((p) => add(p.value.name)) : add(v.id.name, d.kind !== 'const')));
+      });
+      return out.length ? { code: `${code}\n${out.join('\n')}`, map: null } : null;
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
+  root: 'src',
+  base: './',
+  publicDir: false,
+  plugins: [installable(), mode === 'test' && testNames()],
+  server: { fs: { allow: [root] } },
+  build: {
+    outDir: mode === 'test' ? '../dist-test' : '../dist',
+    emptyOutDir: true,
+    assetsDir: 'app',
+    target: 'es2022',
+    modulePreload: { polyfill: false },
+    reportCompressedSize: false,
+    chunkSizeWarningLimit: 900,
+  },
+}));

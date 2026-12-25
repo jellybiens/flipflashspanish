@@ -208,3 +208,11 @@
 - Zoomed in, the map can be moved all the way down to the harbour. It used to stop near the first lesson.
 - The arrows are smooth and turn with the path. All have one shape; gold is the road, blue a shortcut, orange a side trip. Each keeps its spot and direction at every zoom, and there is none where two roads run together in different directions (one by "My family" pointed the wrong way).
 - The buttons of this world are round again and a quarter bigger. The other worlds did not change. Service worker cache flashcards-v60.
+
+## Foundations for a modular app (December 2026)
+- Nothing changes in how the app looks or works. Its source moved from one page to `src/`, and Vite builds it. Screenshots of 45 screens (three sizes, three themes, both languages) are the same pixel for pixel.
+- The live site is a small page, one script and one stylesheet, about a third smaller in total. Only the small page is fetched anew at every start; it used to be everything.
+- The painter of the map is a real worker module. It used to be made from the text of a function, which a build would break.
+- Service worker: its list of files and its version are made by the build. A new version is only used once all of it has arrived, an error page is never kept, and only this app's own copies are cleared.
+- Tests run on a test build over HTTP, in groups. New: updating an installed phone from the last single-page version, and the single-page edition.
+- Lint with rules on which folder may use which, type checking for files that ask for it, and a GitHub workflow that checks everything.

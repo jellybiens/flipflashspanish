@@ -2,7 +2,7 @@
 
 The word lists (`verbs`, `nounCategories`, ...) are shared with Flashcards, and saved progress uses their exact wording,
 so they stay as they are. The adventure reads them through `chWordItem`, `chGloss` and `chEnParts`, which apply the rules
-below. `node tests/words.js` checks every word, verb form and sentence in both directions.
+below. `npm test words` checks every word, verb form and sentence in both directions.
 
 ## Rules
 

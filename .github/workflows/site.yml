@@ -1,0 +1,61 @@
+name: Check and publish
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run types
+      - run: npm run test:unit
+      - run: npm run release -- --check
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [cards, words, lesson, world, pwa]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # the update test starts from older releases
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test ${{ matrix.group }}
+        env: { SPEED: warn } # the speed of these machines says nothing about a phone
+
+  # Publishes only when GitHub Pages is set to "GitHub Actions" (Settings > Pages > Source). Until then Pages serves the
+  # built files at the top of the repository, and this job does nothing. Both give the same site.
+  publish:
+    needs: [check, browser]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - id: source
+        run: echo "type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" >> "$GITHUB_OUTPUT"
+        env: { GH_TOKEN: '${{ github.token }}' }
+      - id: deploy
+        if: steps.source.outputs.type == 'workflow'
+        uses: actions/deploy-pages@v4

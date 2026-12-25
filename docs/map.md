@@ -42,7 +42,7 @@ Three ways of drawing the scenery were built and measured in the same set-up:
 - **Elements**: places, bosses, gates, names of areas and gateways stay real, focusable elements on top, about 150 for a new
   player instead of 1,770. Regions out of view are left out of the drawing. The mist is a few pictures that drift by
   themselves.
-- **One source**: the scenery is still described by the same shapes in `index.html`, in the same coordinates.
+- **One source**: the scenery is still described by the same shapes in `src/`, in the same coordinates.
 - **Without workers** the page paints the tiles itself, a few milliseconds a frame.
 
 ### Why not image files?
@@ -57,7 +57,7 @@ download, fit every screen exactly, and take about a quarter of a second to appe
 The graph of lessons (`CH_WORLD_DEFS`) decides what is open and what follows what. `CH_LANDS` is the plan of each world:
 where its places lie, the bends in the roads between them, the coast on both sides, and what the land is made of.
 Everything is written as `x, n`: `x` from the middle of the land, `n` northward from its entrance. A lesson the plan
-doesn't know yet is put on the road by itself, and `node tests/lands.js` reports it.
+doesn't know yet is put on the road by itself, and `npm test lands` reports it.
 
 | World | Its shape |
 |---|---|
@@ -92,7 +92,7 @@ Measured side by side with the version before (3x screen, processor four times s
 
 So there is no measurable difference. In the app the map is prepared while the main menu is open.
 
-To look at all lands: `node tests/lands.js some-folder`.
+To look at all lands: `npm test lands -- some-folder`.
 
 The Medieval Kingdom is a painted picture on the same tiles instead: see `docs/medieval.md`. Its plan stays in
 `CH_LANDS`, for the places and in case the picture can't be loaded.
@@ -117,4 +117,4 @@ The Medieval Kingdom is a painted picture on the same tiles instead: see `docs/m
 - The first world has no key doors. Both its roads teach everything the Foundation Key asks for, so a door where they
   meet could never be shut in front of anyone. The key is still earned, and the later worlds keep their doors.
 
-Checked by `tests/camera.js`.
+Checked by `tests/browser/camera.js`.

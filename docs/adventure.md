@@ -1,6 +1,6 @@
 # How the adventure is put together
 
-Everything below lives in `index.html`. The curriculum graph decides what is open, required, rewarded or bypassed. The map
+Everything below lives in `src/`. The curriculum graph decides what is open, required, rewarded or bypassed. The map
 only draws it.
 
 ## Lessons
@@ -57,9 +57,9 @@ the lessons beside it.
 
 ## Sentences
 
-`CH_SENTENCES` lists every pattern with the words that may fill it. `tests/sentences.js` checks agreement, and that a
+`CH_SENTENCES` lists every pattern with the words that may fill it. `tests/browser/sentences.js` checks agreement, and that a
 sentence only uses what was taught before its lesson (and, for shortcuts, on the roads it replaces). To read them all:
-`node tests/sentences.js all.txt`.
+`npm test sentences -- all.txt`.
 
 ## Saved data, version 6
 

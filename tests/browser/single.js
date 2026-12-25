@@ -1,0 +1,30 @@
+// The whole app as one page, opened from a disk: no server, no network, everything inside.  npm test single
+const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
+const path = require('path'), repo = path.resolve(__dirname, '../..');
+(async () => {
+  let fails = 0;
+  const errs = [], asked = [];
+  const ok = (n, c, x) => { if (!c) fails++; console.log(c ? 'PASS' : 'FAIL', n, c ? '' : JSON.stringify(x)); };
+  execFileSync('node', ['tools/single-file.js'], { cwd: repo });
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 800 } }), p = await ctx.newPage();
+  await ctx.route(/fonts\.(googleapis|gstatic)/, (r) => r.abort());
+  p.on('pageerror', (e) => errs.push(e.message));
+  p.on('request', (q) => !/^(blob|data):|fonts\.(googleapis|gstatic)|flipflashspanish\.html$/.test(q.url()) && asked.push(q.url()));
+  await p.goto(`file://${repo}/build/flipflashspanish.html`);
+  await p.click('#step-home [data-mode=challenge]');
+  await p.waitForFunction(() => document.querySelectorAll('canvas').length > 4, null, { timeout: 9000 }).catch(() => {});
+  ok('the map is painted', (await p.evaluate(() => document.querySelectorAll('canvas').length)) > 4);
+  ok('in the worker', p.workers().length === 1, p.workers().length);
+  await p.waitForTimeout(1500);
+  await p.locator('[data-node="words:subject"]').first().click({ force: true });
+  await p.waitForFunction(() => !document.getElementById('ch-sheet').hidden, null, { timeout: 4000 }).catch(() => {});
+  ok('a place opens', await p.evaluate(() => !document.getElementById('ch-sheet').hidden), await p.evaluate(() => document.querySelector('[data-node="words:subject"]').getBoundingClientRect().toJSON()));
+  await p.reload();
+  await p.evaluate(() => { document.querySelector('#step-home [data-mode=flashcards]').click(); document.querySelector('#step-category .option-card').click(); document.querySelector('#go-button').click(); });
+  ok('Flashcards start', await p.evaluate(() => !document.getElementById('session-screen').hidden && document.getElementById('session-screen').textContent.trim().length > 20));
+  ok('nothing is fetched from elsewhere, except the optional theme fonts', !asked.length, asked);
+  console.log('errors', errs, 'FAILS', fails);
+  await b.close();
+  process.exit(fails || errs.length ? 1 : 0);
+})();

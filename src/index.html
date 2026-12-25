@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Spanish Flashcards</title>
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#c8432b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Flashcards" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bangers&family=Pirata+One&family=Orbitron:wght@500;700&family=Cinzel:wght@600;700&display=swap"
+    />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var mode = 'system';
+        var theme = 'classic';
+        try {
+          var saved = JSON.parse(localStorage.getItem('spanish-flashcards:settings')) || {};
+          if (saved.mode) mode = saved.mode;
+          if (saved.theme) theme = saved.theme;
+        } catch (error) {}
+        var dark =
+          mode === 'dark' ||
+          (mode === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        root.setAttribute('data-scheme', dark ? 'dark' : 'light');
+        root.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <link rel="stylesheet" href="./styles/app.css" />
+  </head>
+  <body>
+    <div class="dev-badge" id="dev-badge" role="status" hidden data-no-i18n>DEVELOPER MODE</div>
+    <div class="app" id="app">
+      <section class="screen setup-screen" id="setup-screen">
+        <button type="button" class="back-button" id="setup-back-button" hidden>
+          &larr; Back
+        </button>
+
+        <div class="setup-step home-menu" id="step-home">
+          <div class="home-modes" role="group" aria-label="Choose a mode">
+            <button type="button" class="mode-card" data-mode="challenge" style="--mode: var(--accent-purple)">
+              <span class="mode-icon" aria-hidden="true">🏆</span>
+              <span class="mode-text">
+                <span class="mode-title">Adventure</span>
+                <span class="mode-sub">Test your knowledge, complete levels and unlock new vocabulary.</span>
+              </span>
+            </button>
+            <button type="button" class="mode-card" data-mode="flashcards" style="--mode: var(--accent-blue)">
+              <span class="mode-icon" aria-hidden="true">🃏</span>
+              <span class="mode-text">
+                <span class="mode-title">Flashcards</span>
+                <span class="mode-sub">Practise remembering Spanish words using traditional flip cards.</span>
+              </span>
+            </button>
+            <button type="button" class="mode-card" data-mode="learn" style="--mode: var(--accent-green)">
+              <span class="mode-icon" aria-hidden="true">💡</span>
+              <span class="mode-text">
+                <span class="mode-title">Learn</span>
+                <span class="mode-sub">A guided way to understand and learn Spanish.</span>
+              </span>
+            </button>
+          </div>
+          <button type="button" class="dev-switch" id="dev-switch" role="switch" aria-checked="false">
+            <span class="dev-switch-text">
+              <span class="dev-switch-title">Developer Mode</span>
+              <span class="dev-switch-sub">See and test the whole adventure. Adventure progress is not saved while it is on.</span>
+            </span>
+            <span class="dev-track" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="setup-step" id="step-category" hidden>
+          <div
+            class="option-grid category-menu"
+            role="group"
+            aria-label="What do you want to practice?"
+          >
+            <button
+              type="button"
+              class="option-card"
+              data-category="verbs"
+              aria-pressed="false"
+            >
+              Verbs
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              data-category="nouns"
+              aria-pressed="false"
+            >
+              Nouns
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              data-category="adjectives"
+              aria-pressed="false"
+            >
+              Adjectives
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              data-category="grammar"
+              aria-pressed="false"
+            >
+              Grammar
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              data-category="all"
+              aria-pressed="false"
+            >
+              Everything
+            </button>
+          </div>
+          <button type="button" class="secondary-button options-link" id="options-button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+              <circle cx="16" cy="7" r="2" />
+              <circle cx="8" cy="17" r="2" />
+            </svg>
+            Options
+          </button>
+        </div>
+
+        <div class="setup-step ch-map-step" id="step-ch-map" hidden>
+          <div class="ch-map-vp" id="ch-map-vp">
+            <div class="ch-map-scene" id="ch-map-scene"><div class="ch-map-art" id="ch-map-art" aria-hidden="true"></div><div class="ch-map-life" id="ch-map-life" aria-hidden="true"></div><svg id="ch-map-svg" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Adventure map"><g id="ch-map-world"></g></svg><div class="ch-map-veil" id="ch-map-veil" aria-hidden="true"></div><svg id="ch-map-names" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div>
+            <div class="ch-map-ui ch-map-bar">
+              <button type="button" id="ch-map-back" data-no-i18n></button>
+              <button type="button" id="ch-map-title" data-no-i18n></button>
+              <button type="button" id="ch-map-enc" data-no-i18n></button>
+              <button type="button" id="ch-map-shop" data-no-i18n></button>
+            </div>
+            <div class="ch-map-ui ch-map-zoom">
+              <button type="button" id="ch-zoom-me">&#x25CE;</button>
+              <button type="button" id="ch-zoom-in">+</button>
+              <button type="button" id="ch-zoom-out">&minus;</button>
+            </div>
+            <div class="ch-map-ui ch-sheet" id="ch-sheet" role="dialog" aria-label="Details" hidden></div>
+          </div>
+        </div>
+
+        <div class="setup-step ch-shop-step" id="step-ch-shop" hidden>
+          <h2 id="ch-shop-title" data-no-i18n></h2>
+          <div id="ch-shop-body"></div>
+        </div>
+
+        <div class="setup-step mode-placeholder" id="step-learn" hidden>
+          <span class="mode-icon is-large" aria-hidden="true" style="--mode: var(--accent-green)">💡</span>
+          <h2>Learn</h2>
+          <p class="mode-soon">Coming soon</p>
+          <p class="mode-note">Guided lessons are on their way.</p>
+        </div>
+
+        <div class="setup-step options-menu" id="step-options" hidden>
+          <section>
+            <h2>Verbs</h2>
+            <button type="button" class="option-card option-link" id="open-customise">
+              Customise verbs <span class="chev" aria-hidden="true">&rsaquo;</span>
+            </button>
+          </section>
+          <section>
+            <h2 id="opt-lang-heading">App language</h2>
+            <div class="option-grid lang-grid" id="opt-lang" role="radiogroup" aria-labelledby="opt-lang-heading">
+              <button type="button" class="option-card is-selected" role="radio" aria-checked="true" tabindex="0" data-value="en" data-no-i18n>English</button>
+              <button type="button" class="option-card" role="radio" aria-checked="false" tabindex="-1" data-value="es" data-no-i18n>Español</button>
+            </div>
+          </section>
+          <section>
+            <h2 id="opt-mode-heading">Appearance</h2>
+            <div class="option-grid language-grid" id="opt-mode" role="radiogroup" aria-labelledby="opt-mode-heading">
+              <button type="button" class="option-card" role="radio" aria-checked="false" tabindex="-1" data-value="light">Light</button>
+              <button type="button" class="option-card" role="radio" aria-checked="false" tabindex="-1" data-value="dark">Dark</button>
+              <button type="button" class="option-card is-selected" role="radio" aria-checked="true" tabindex="0" data-value="system">System</button>
+            </div>
+          </section>
+          <section>
+            <h2>Sound</h2>
+            <button type="button" class="dev-switch haptic-switch" id="sound-switch" role="switch" aria-checked="true">
+              <span class="dev-switch-text">
+                <span class="dev-switch-title">Sounds for answers and fanfares</span>
+                <span class="dev-switch-sub">They follow your media volume.</span>
+              </span>
+              <span class="dev-track" aria-hidden="true"></span>
+            </button>
+          </section>
+          <section>
+            <h2>Haptic feedback</h2>
+            <button type="button" class="dev-switch haptic-switch" id="haptic-switch" role="switch" aria-checked="true">
+              <span class="dev-switch-text">
+                <span class="dev-switch-title">Vibrate on words and results</span>
+                <span class="dev-switch-sub" id="haptic-sub">A light touch for words, stronger for answers and wins.</span>
+              </span>
+              <span class="dev-track" aria-hidden="true"></span>
+            </button>
+          </section>
+          <section class="theme-section">
+            <h2 id="opt-theme-heading">Theme</h2>
+            <div class="theme-grid" id="opt-theme" role="radiogroup" aria-labelledby="opt-theme-heading"></div>
+          </section>
+          <section>
+            <h2>Reminders in lessons</h2>
+            <p class="opt-status">Explanations after an answer, such as another gender or translation. Your progress is not affected.</p>
+            <button type="button" class="secondary-button" id="reminders-reset" style="margin-top: 12px">Show hidden reminders again</button>
+            <p class="opt-status" id="reminders-status" role="status" aria-live="polite"></p>
+          </section>
+          <section class="data-section">
+            <h2>Data</h2>
+            <button type="button" class="danger-button" id="clear-scores">Clear score data</button>
+            <p class="opt-status" id="clear-status" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+
+        <div class="setup-step customise-menu" id="step-customise" hidden>
+          <h2>Customise verbs</h2>
+          <div class="ac" id="ac">
+            <div class="ac-field">
+              <input
+                id="ac-input"
+                class="ac-input"
+                type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="ac-list"
+                aria-haspopup="listbox"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder=" "
+              />
+              <label class="ac-label" for="ac-input">Add new verbs</label>
+              <button type="button" class="ac-icon-btn" id="ac-clear" aria-label="Clear" tabindex="-1" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </div>
+            <ul class="ac-popup" id="ac-list" role="listbox" aria-label="Verbs to add" hidden></ul>
+            <div class="ac-preview" id="ac-preview" hidden>
+              <div class="ap-head"><strong id="ap-es"></strong><span class="ap-level" id="ap-level"></span></div>
+              <label class="ap-label" for="ap-en">Meaning</label>
+              <input class="ap-input" id="ap-en" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. to break" />
+              <p class="ap-notes" id="ap-notes"></p>
+              <details class="ap-details">
+                <summary>Check the conjugations</summary>
+                <div class="ap-forms" id="ap-forms"></div>
+              </details>
+              <div class="ap-actions">
+                <button type="button" class="secondary-button" id="ap-cancel">Cancel</button>
+                <button type="button" class="primary-button" id="ap-add">Add verb</button>
+              </div>
+            </div>
+          </div>
+          <div class="cv-bar">
+            <p class="cv-count" id="cv-count" aria-live="polite"></p>
+            <label class="cv-switch">
+              <input type="checkbox" role="switch" id="cv-only-custom" />
+              <span class="cv-track" aria-hidden="true"><span class="cv-thumb"></span></span>
+              <span class="cv-switch-text">Only verbs I added</span>
+            </label>
+          </div>
+          <div class="cv-list">
+            <div class="cv-head">
+              <span></span>
+              <button type="button" class="cv-sort" data-sort="english" aria-pressed="true">English <span class="arrow">&#9650;</span></button>
+              <button type="button" class="cv-sort" data-sort="spanish" aria-pressed="false">Spanish <span class="arrow">&#9650;</span></button>
+              <span></span>
+            </div>
+            <ul class="cv-rows" id="cv-rows"></ul>
+          </div>
+        </div>
+
+        <div class="setup-step verbs-menu" id="step-verbs" hidden>
+          <section>
+            <h2 id="vm-tense-heading">Which tense do you want to practice?</h2>
+            <div
+              class="option-grid tense-grid"
+              id="vm-tense"
+              role="radiogroup"
+              aria-labelledby="vm-tense-heading"
+            >
+            <button
+              type="button"
+              class="option-card is-selected"
+              role="radio"
+              aria-checked="true"
+              tabindex="0"
+              data-value="all"
+            >
+              Everything
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="presente"
+            >
+              Presente
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="preterito"
+            >
+              Pretérito
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="futuro"
+            >
+              Futuro
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="imperfecto"
+            >
+              Imperfecto
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="condicional"
+            >
+              Condicional
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="imperativo"
+            >
+              Imperativo
+            </button>
+            <button type="button" class="option-card" id="verbs-customise-button">
+              Customise
+            </button>
+            </div>
+          </section>
+
+          <section>
+            <h2 id="vm-words-heading">Which words?</h2>
+            <div
+              class="option-grid words-grid"
+              id="vm-words"
+              role="radiogroup"
+              aria-labelledby="vm-words-heading"
+            >
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="known"
+              id="known-card"
+            >
+              Confident (0)
+            </button>
+            <button
+              type="button"
+              class="option-card is-selected"
+              role="radio"
+              aria-checked="true"
+              tabindex="0"
+              data-value="all"
+            >
+              Everything
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="practice"
+              id="improve-card"
+            >
+              Improve (0)
+            </button>
+            </div>
+          </section>
+
+          <section>
+            <h2 id="vm-regularity-heading">Which verbs?</h2>
+            <div
+              class="option-grid language-grid"
+              id="vm-regularity"
+              role="radiogroup"
+              aria-labelledby="vm-regularity-heading"
+            >
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="regular"
+            >
+              Regular
+            </button>
+            <button
+              type="button"
+              class="option-card is-selected"
+              role="radio"
+              aria-checked="true"
+              tabindex="0"
+              data-value="both"
+            >
+              Both
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="irregular"
+            >
+              Irregular
+            </button>
+            </div>
+          </section>
+
+          <section>
+            <h2 id="vm-language-heading">Which face up?</h2>
+            <div
+              class="option-grid language-grid"
+              id="vm-language"
+              role="radiogroup"
+              aria-labelledby="vm-language-heading"
+            >
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="english"
+            >
+              English
+            </button>
+            <button
+              type="button"
+              class="option-card is-selected"
+              role="radio"
+              aria-checked="true"
+              tabindex="0"
+              data-value="spanish"
+            >
+              Spanish
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              role="radio"
+              aria-checked="false"
+              tabindex="-1"
+              data-value="mix"
+            >
+              Mixture
+            </button>
+            </div>
+          </section>
+
+          <button type="button" class="primary-button go-button" id="go-button">
+            Let's go
+          </button>
+        </div>
+
+        <div class="setup-step verbs-menu vocab-menu" id="step-vocab" hidden>
+          <section>
+            <div class="group-head">
+              <h2 id="vv-cat-heading">Which categories?</h2>
+              <button type="button" class="link-button" id="select-all-button">
+                Select all
+              </button>
+            </div>
+            <div
+              class="category-grid"
+              id="vv-categories"
+              role="group"
+              aria-labelledby="vv-cat-heading"
+            ></div>
+          </section>
+
+          <section>
+            <h2 id="vv-words-heading">Which words?</h2>
+            <div
+              class="option-grid words-grid"
+              id="vv-words"
+              role="radiogroup"
+              aria-labelledby="vv-words-heading"
+            >
+              <button
+                type="button"
+                class="option-card"
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                data-value="known"
+                id="vv-known"
+              >
+                Confident (0)
+              </button>
+              <button
+                type="button"
+                class="option-card is-selected"
+                role="radio"
+                aria-checked="true"
+                tabindex="0"
+                data-value="all"
+              >
+                Everything
+              </button>
+              <button
+                type="button"
+                class="option-card"
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                data-value="practice"
+                id="vv-improve"
+              >
+                Improve (0)
+              </button>
+            </div>
+          </section>
+
+          <section>
+            <h2 id="vv-language-heading">Which face up?</h2>
+            <div
+              class="option-grid language-grid"
+              id="vv-language"
+              role="radiogroup"
+              aria-labelledby="vv-language-heading"
+            >
+              <button
+                type="button"
+                class="option-card"
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                data-value="english"
+              >
+                English
+              </button>
+              <button
+                type="button"
+                class="option-card is-selected"
+                role="radio"
+                aria-checked="true"
+                tabindex="0"
+                data-value="spanish"
+              >
+                Spanish
+              </button>
+              <button
+                type="button"
+                class="option-card"
+                role="radio"
+                aria-checked="false"
+                tabindex="-1"
+                data-value="mix"
+              >
+                Mixture
+              </button>
+            </div>
+          </section>
+
+          <button
+            type="button"
+            class="primary-button go-button"
+            id="vocab-go-button"
+            disabled
+          >
+            Let's go
+          </button>
+        </div>
+
+        <div class="setup-step" id="step-language" hidden>
+          <h2 id="step-language-heading">Which face up?</h2>
+          <div
+            class="option-grid"
+            role="group"
+            data-cols="3"
+            aria-labelledby="step-language-heading"
+          >
+            <button
+              type="button"
+              class="option-card"
+              data-language="english"
+              aria-pressed="false"
+            >
+              English
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              data-language="spanish"
+              aria-pressed="false"
+            >
+              Spanish
+            </button>
+            <button
+              type="button"
+              class="option-card"
+              data-language="mix"
+              aria-pressed="false"
+            >
+              Mixture
+            </button>
+          </div>
+          <button type="button" class="primary-button go-button" id="language-go-button" disabled>
+            Let's go
+          </button>
+        </div>
+      </section>
+
+      <section class="screen session-screen" id="session-screen" hidden>
+        <button
+          type="button"
+          class="back-button"
+          id="session-back-button"
+          aria-label="Back to main menu"
+        >
+          &larr; Back
+        </button>
+
+        <div class="progress" id="progress" aria-live="polite"></div>
+        <div class="deck-area" id="deck-area">
+          <div class="stack-card" id="stack-card" aria-hidden="true"></div>
+
+          <div
+            class="flip-card is-next"
+            id="card-b"
+            tabindex="-1"
+            role="button"
+            aria-hidden="true"
+          >
+            <div class="flip-card-inner">
+              <div class="card-face card-front"></div>
+              <div class="card-face card-back"></div>
+            </div>
+            <div class="swipe-glow swipe-glow-left" aria-hidden="true"></div>
+            <div class="swipe-glow swipe-glow-right" aria-hidden="true"></div>
+          </div>
+
+          <div
+            class="flip-card"
+            id="card-a"
+            tabindex="0"
+            role="button"
+            aria-label="Flashcard"
+          >
+            <div class="flip-card-inner">
+              <div class="card-face card-front"></div>
+              <div class="card-face card-back"></div>
+            </div>
+            <div class="swipe-glow swipe-glow-left" aria-hidden="true"></div>
+            <div class="swipe-glow swipe-glow-right" aria-hidden="true"></div>
+          </div>
+        </div>
+        <p class="hint">
+          Tap the card to flip &middot; swipe left to practise more, right if
+          you know it
+        </p>
+        <div
+          class="segmented pronoun-group"
+          id="pronoun-group"
+          role="group"
+          aria-label="Pronoun for the conjugation rows"
+          hidden
+        >
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronouns="yo"
+            aria-pressed="true"
+          >
+            <span class="label-stack"><span class="pl is-current">Yo</span></span>
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronouns="nosotros"
+            aria-pressed="false"
+          >
+            <span class="label-stack"><span class="pl is-current">Nosotros</span></span>
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronouns="tú"
+            aria-pressed="false"
+          >
+            <span class="label-stack"><span class="pl is-current">Tú</span></span>
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronouns="vosotros"
+            aria-pressed="false"
+          >
+            <span class="label-stack"><span class="pl is-current">Vosotros</span></span>
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronouns="él ella usted"
+            aria-pressed="false"
+          >
+            <span class="label-stack"><span class="pl is-current">Él</span><span class="pl">Ella</span><span class="pl">Usted</span></span>
+          </button>
+          <button
+            type="button"
+            class="segmented-btn"
+            data-pronouns="ellos ellas ustedes"
+            aria-pressed="false"
+          >
+            <span class="label-stack"><span class="pl is-current">Ellos</span><span class="pl">Ellas</span><span class="pl">Ustedes</span></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="screen challenge-screen" id="challenge-screen" hidden>
+        <div class="ch-play" id="ch-play">
+          <div class="ch-top">
+            <button type="button" class="back-button" id="ch-back" aria-label="Back to pathway">&larr; Back</button>
+            <div class="ch-lives" id="ch-lives" role="img"></div>
+            <div class="ch-timer" id="ch-timer" hidden data-no-i18n></div>
+            <div class="ch-streak" id="ch-streak" aria-live="off"></div>
+          </div>
+          <div class="ch-subbar">
+            <div class="ch-items" id="ch-items"></div>
+            <div class="ch-coins" id="ch-coins" data-no-i18n></div>
+          </div>
+          <div class="ch-progress">
+            <div class="ch-bar" id="ch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Session progress"><div class="ch-bar-fill" id="ch-bar-fill"></div></div>
+            <span class="ch-count" id="ch-count" data-no-i18n></span>
+          </div>
+          <div class="ch-question">
+            <p class="ch-dir" id="ch-dir"></p>
+            <div class="ch-ask">
+              <h2 class="ch-prompt" id="ch-prompt" data-no-i18n></h2>
+              <div class="ch-notes" id="ch-notes">
+                <div class="ch-marks" id="ch-marks" hidden data-no-i18n></div>
+                <p class="ch-irr" id="ch-badge" hidden data-no-i18n></p>
+              </div>
+              <p class="ch-mark-tip" id="ch-mark-tip" role="status" hidden data-no-i18n></p>
+            </div>
+          </div>
+          <div class="ch-built" id="ch-built" role="group" aria-live="polite"></div>
+          <p class="ch-instruction" id="ch-instruction"></p>
+          <div class="ch-tiles" id="ch-tiles" role="group"></div>
+          <p class="ch-feedback" id="ch-feedback" aria-live="polite"></p>
+          <div class="ch-tile-actions">
+            <button type="button" class="primary-button" id="ch-check"></button>
+          </div>
+        </div>
+        <div class="ch-tip" id="ch-tip" role="dialog" aria-modal="true" aria-labelledby="ch-tip-text" hidden></div>
+        <div class="ch-end" id="ch-end" hidden></div>
+      </section>
+
+      <section class="screen complete-screen" id="complete-screen" hidden>
+        <h1>Session complete!</h1>
+        <p id="complete-count"></p>
+        <div class="summary" id="summary">
+          <div class="confidence-bar" id="confidence-bar" role="img">
+            <div class="confidence-seg is-green" id="bar-green"></div>
+            <div class="confidence-seg is-red" id="bar-red"></div>
+          </div>
+          <p class="confidence-caption" id="confidence-caption"></p>
+          <div id="practice-section">
+            <h2 class="practice-heading" id="practice-heading">
+              Words to practise
+            </h2>
+            <div
+              class="practice-scroll"
+              id="practice-scroll"
+              role="region"
+              aria-labelledby="practice-heading"
+              tabindex="0"
+            >
+              <table class="practice-table">
+                <thead>
+                  <tr>
+                    <th scope="col">English</th>
+                    <th scope="col">Spanish</th>
+                  </tr>
+                </thead>
+                <tbody id="practice-body"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="practice-empty" id="practice-empty" hidden>
+            Great work - you were confident with every word.
+          </p>
+        </div>
+        <div class="complete-actions">
+          <button type="button" class="secondary-button" id="replay-button">
+            Restart same deck
+          </button>
+          <button type="button" class="primary-button" id="restart-button">
+            Start another session
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

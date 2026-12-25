@@ -2,7 +2,7 @@
 
 A browser-based Spanish learning app combining traditional flashcards with a word-building adventure. Practise vocabulary, verb forms and sentence construction, then follow a branching curriculum across a continuous world map.
 
-Flip Flash Spanish is designed to run as a static web app. Its main interface, learning data and game logic live in `index.html`, with no separate application backend required for the core experience.
+Flip Flash Spanish is designed to run as a static web app. Its source lives in `src/` and is built with Vite into a few static files, with no separate application backend required for the core experience.
 
 ## Learning modes
 
@@ -78,23 +78,32 @@ The map supports dragging, pinch zoom, wheel zoom, double-tap zoom and a double-
 
 ## Running locally
 
-No build step is needed for the application itself. Serve the repository over HTTP from its root.
+You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```sh
 git clone https://github.com/jellybiens/flipflashspanish.git
 cd flipflashspanish
-python3 -m http.server 8000
+npm ci
+npm run dev
 ```
 
-Open [http://localhost:8000](http://localhost:8000) in your browser.
+Open the address it prints. Changes to the source show up straight away.
 
-Serving over HTTP is preferable to opening `index.html` directly, especially when checking service-worker registration, offline behaviour and browser storage.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Runs the app while you work on it |
+| `npm run build`, `npm run preview` | Builds the site into `dist/`, and serves that |
+| `npm run lint`, `npm run types` | Looks for mistakes, forbidden imports and wrong types |
+| `npm run test:unit` | Quick tests without a browser |
+| `npm test` | All browser tests; `npm test map roads` runs only those |
+| `npm run single` | Makes the whole app as one page, `build/flipflashspanish.html` |
+| `npm run release` | Builds and puts the result where the live site is served from |
 
 ## Installing and using offline
 
 The project includes a web app manifest and service worker. In a supporting browser, open the app and use the browser's install option to add it to your device.
 
-The service worker caches the app shell and icons, serves the main page from the network when available, and falls back to the cached version offline. Fonts are cached as they are requested; external search APIs remain network-only.
+The service worker keeps the whole app, its icons and its map pictures on the device, serves the main page from the network when available, and falls back to the kept version offline. An update is only used once all of its files have arrived. Fonts are cached as they are requested; external search APIs remain network-only.
 
 For the best offline experience, visit the app and any screens or fonts you need while connected before testing without a network. Offline availability and installation behaviour can vary by browser.
 
@@ -106,19 +115,16 @@ Use it to inspect later worlds, test branches or play individual lessons without
 
 ## Project structure
 
-| File | Purpose |
+| Path | Purpose |
 |---|---|
-| `index.html` | Main app: interface, styles, learning data and game logic |
-| `manifest.json` | Installable web app metadata and icons |
-| `sw.js` | Offline caching and service-worker lifecycle |
-| `icons/` | App and installation icons |
-| `docs/adventure.md` | Curriculum, shortcuts, rewards and save migration |
-| `docs/map.md` | Map rendering, geography and performance |
-| `docs/medieval.md` | The painted Medieval Kingdom: picture, arrows and animations |
-| `tests/` | Playwright-based regression scripts |
+| `src/` | The source: page, styles, learning data and logic. See `docs/architecture.md` |
+| `manifest.json`, `icons/`, `assets/` | Installation details, icons and map pictures, used as they are |
+| `index.html`, `sw.js`, `app/` | The built site. Made by `npm run release`; never edited by hand |
+| `tests/unit/`, `tests/browser/` | Quick tests, and Playwright tests of the running app |
+| `docs/` | How things work: architecture, curriculum, map, sounds, haptics |
 | `CHANGELOG.md` | Implementation history |
 
-The application is deliberately concentrated in `index.html`. Useful entry points when modifying Adventure include:
+Useful entry points when modifying Adventure include:
 
 - `CH_PROG` — tense progression, keys and group rules.
 - `CH_LESSON_DEFS` — lesson definitions and learning objectives.
@@ -131,40 +137,23 @@ When changing curriculum data, preserve stable lesson identifiers where possible
 
 ## Testing
 
-The repository includes Playwright-based scripts. With Playwright and a compatible browser installed, run individual scripts from the repository root:
+`npm run test:unit` takes a second. The browser tests need Chromium once: `npx playwright install chromium`.
 
 ```sh
-node tests/answers.js
-node tests/play.js
-node tests/layout.js
-node tests/haptics.js
-node tests/sounds.js
-node tests/prompts.js
-node tests/labels.js
-node tests/meanings.js
-node tests/journey.js
-node tests/roads.js
-node tests/sentences.js
-node tests/directions.js
-node tests/flashcards.js
-node tests/offline.js
-node tests/map.js
-node tests/lands.js
+npm test                                  # everything, about 17 minutes
+npm test roads journey                    # by name
+npm test cards                            # a group: cards, words, lesson, world, pwa
+npm test sentences -- all-sentences.txt   # writes every sentence to a file
+npm test lands -- map-images              # writes pictures of the lands
 ```
 
-The scripts cover answer validation, challenge mechanics, responsive layout, accessibility-related feedback, curriculum progression, shortcuts, integrated sentences, both translation directions, Flashcards isolation, offline behaviour and map interactions.
+They cover answer validation, challenge mechanics, responsive layout, accessibility-related feedback, curriculum progression, shortcuts, integrated sentences, both translation directions, Flashcards isolation, offline behaviour, updating an installed app and map interactions.
 
-Two scripts accept optional output paths for inspection:
-
-```sh
-node tests/sentences.js all-sentences.txt
-node tests/lands.js map-images
-```
-
-These commands document the repository's existing test entry points; running them locally is recommended before and after changes.
+While working, run the tests for what you change; run all of them before a release. A few checks measure speed and depend on the machine: `SPEED=warn npm test` reports those without failing.
 
 ## Further documentation
 
+- [Architecture: folders, rules and how to add things](docs/architecture.md)
 - [Adventure implementation and progression rules](docs/adventure.md)
 - [World map design and performance](docs/map.md)
 - [The painted Medieval Kingdom](docs/medieval.md)
