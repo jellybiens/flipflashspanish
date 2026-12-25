@@ -228,3 +228,6 @@
 
 ## Settings as a feature (December 2026)
 - Settings and "Customise verbs" are in `src/features/settings/`. What several features use (screens, navigation, the language of menus) is in `src/shared/`.
+
+## Flashcards as a feature (December 2026)
+- Menus, decks, card faces, swiping, scores and results are in `src/features/flashcards/`, each in its own file.
