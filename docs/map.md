@@ -39,7 +39,7 @@ Three ways of drawing the scenery were built and measured in the same set-up:
   sharper is ready; size 1 is exactly the overview and is prepared in advance; closer sizes are painted for what is in
   view. Sizes that are only passed through while zooming are skipped.
 - **Memory**: about 45 to 65 MB on phones, just under 100 MB on a large desktop window; old tiles are dropped.
-- **Elements**: places, bosses, gates, names of areas and gateways stay real, focusable elements on top, about 150 for a new
+- **Elements**: places, bosses, gates and gateways stay real, focusable elements on top, about 150 for a new
   player instead of 1,770. Regions out of view are left out of the drawing. The mist is a few pictures that drift by
   themselves.
 - **One source**: the scenery is still described by the same shapes (`src/features/adventure/map/world-symbols.js`), in the same coordinates.
@@ -105,6 +105,8 @@ The Medieval Kingdom is a painted picture on the same tiles instead: see `docs/m
   still marked.
 - Tapping a place never changes the zoom. The map moves only as far as it must so that the panel doesn't cover the
   place, and goes back when the panel is closed or the lesson starts (`chPlacePanel`, `chLeaveMap`).
+- The map zooms out to 0.15 and no further (`CH_MAP.least`), so that everything in view is big enough to see and keeps
+  moving. A screen wide enough for the whole land stops where the land fits.
 - Only the player moves the view: dragging, pinching, the buttons, "Go there" and the list of worlds.
 - After a drag the map glides on a little (`chGlide`, numbers in `CH_GLIDE`). It is one animation that moves the finished
   pictures and paints nothing anew, by the time that has passed, so it is the same at any frame rate. The next touch, the
@@ -112,8 +114,8 @@ The Medieval Kingdom is a painted picture on the same tiles instead: see `docs/m
 
 ## Names, chests and doors
 
-- Names of areas are lettering on open ground (`.ch-area`), without a sign. They fade out at zoom 0.34. The name of the
-  world stands in the bar at the top only, not on the map.
+- No lettering lies on the land, neither for worlds nor for areas. The name of the world stands in the bar at the top, and
+  on the gateway that leads to it.
 - An opened chest is grey, open, ticked and labelled "Opened". It is read from `chData.chests`, so it stays that way.
   In the Medieval Kingdom chests are pixel art with a lid that opens: see `docs/medieval.md`.
 - The first world has no key doors. Both its roads teach everything the Foundation Key asks for, so a door where they

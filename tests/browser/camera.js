@@ -65,27 +65,17 @@ const URL = require('../support/app.cjs').url;
     const chest = await p.evaluate(() => { const g = document.querySelector('[data-chest="chest:1a"]'), o = document.querySelector('[data-chest="chest:1b"]'), sign = (x) => (x.querySelector('.ch-treasure-icon') || {}).textContent || '', lid = chLife.state().frames; return { opened: g.classList.contains('is-opened'), sign: sign(g), text: g.textContent.trim(), lids: [lid['chest:1a'], lid['chest:1b']], other: o && [o.classList.contains('is-opened'), sign(o)] }; });
     ok(at + ' an opened chest stands open and empty, ticked and labelled; a closed one does not', chest.opened && chest.sign === '\u2713' && /Opened/.test(chest.text) && chest.lids.join() === '8,0' && (!chest.other || (!chest.other[0] && chest.other[1] === '')), chest);
     ok(at + ' it pays once', await p.evaluate(() => { const c = chCoins(); return chOpenChest('chest:1a') === null && chCoins() === c; }));
-    // names of the areas
-    const names = await p.evaluate(async () => {
-      const out = [];
-      const op = (q) => { const e = document.querySelector(q); return e ? +getComputedStyle(e).opacity : null; };
-      for (const k of [1, 0.6, 0.4, 0.3, 0.2]) { const a = chRegion('w1').areas[1]; chCentreOn(a, k, { instant: true }); await new Promise((r) => setTimeout(r, 480)); out.push([Math.round(chMapView.k * 100) / 100, op('.ch-area'), op('#ch-map-names')]); }
-      return out;
-    });
-    ok(at + ' names of areas nearby, names of worlds further out, never both', names.every(([k, a, n]) => (k >= 0.34 ? a === 1 && n === 0 : a === 0 && n === 1)), names);
-    ok(at + ' no signposts are left', await p.evaluate(() => !document.querySelector('.ch-sign') && [...document.querySelectorAll('.ch-area')].every((g) => !g.querySelector('rect, path') && getComputedStyle(g).pointerEvents === 'none')));
-    const boxes = await p.evaluate(async () => {
-      const bad = [];
-      for (const R of chAtlas().regions.filter((x) => x.w)) {
-        chCentreOn(R.areas[1], 0.5, { instant: true });
+    // the land bears no lettering
+    const lettered = await p.evaluate(async () => {
+      const bad = [], names = chAtlas().regions.filter((R) => R.w).flatMap((R) => R.areas.flatMap((a) => [a.name.en, a.name.es]));
+      for (const R of chAtlas().regions.filter((x) => x.w)) for (const k of [1, 0.5]) {
+        chCentreOn(R.areas[1], k, { instant: true });
         await new Promise((r) => setTimeout(r, 60));
       }
-      const names = [...document.querySelectorAll('.ch-area')].map((g) => [g.textContent, g.getBoundingClientRect()]);
-      const nodes = [...document.querySelectorAll('[data-node], [data-boss], [data-chest], [data-key], [data-portal]')].map((g) => [g.dataset.node || g.dataset.boss || g.dataset.chest || g.dataset.key || g.dataset.portal, g.getBoundingClientRect()]);
-      names.forEach(([t, r]) => nodes.forEach(([id, q]) => { const x = Math.min(r.right, q.right) - Math.max(r.left, q.left), y = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top); if (r.width && q.width && x > 4 && y > 4) bad.push([t, id, Math.round(x), Math.round(y)]); }));
-      return { n: names.length, bad };
+      document.querySelectorAll('#ch-map-world text').forEach((t) => names.includes(t.textContent.trim()) && bad.push(t.textContent));
+      return { names: names.length, drawn: document.querySelectorAll('#ch-map-world [data-node]').length, areas: document.querySelectorAll('.ch-area, .ch-sign').length, bad };
     });
-    ok(at + ' no name covers a place', boxes.n >= 3 && boxes.bad.length === 0, boxes);
+    ok(at + ' no names of areas on the land', lettered.names === 48 && lettered.drawn > 100 && lettered.areas === 0 && !lettered.bad.length, lettered);
     // the first world has no doors
     const doors = await p.evaluate(() => { chSetDev(false); const w1 = chRegion('w1'); return { shown: document.querySelectorAll('[data-region="w1"] [data-key]').length, gates: (w1.gates || []).length, needs: chWorlds()[0].route.filter((id) => chLessonNeeds(chLesson(id)).some((r) => r.type === 'key')), later: chWorlds().slice(1).flatMap((w) => w.route).filter((id) => chLessonNeeds(chLesson(id)).some((r) => r.type === 'key')).length }; });
     ok(at + ' no locked doors in the first world, and the later ones are kept', doors.shown === 0 && doors.needs.length === 0 && doors.later > 0, doors);

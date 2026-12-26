@@ -7,7 +7,7 @@ import { chName, chs } from '../../../shared/language/text.js';
 import { chAtlas, chGeo, chIsWet, chRegion } from './atlas.js';
 import { chAt, chN } from './geometry.js';
 import { chBig, chBossMark, chChestMark, chGateway, chLessonMark, chTreasureMark } from './marks.js';
-import { chAreaShown, chBossShown, chGatewayOpen, chIsOpenLand, chKeyHeld, chLessonShown } from './progress.js';
+import { chBossShown, chGatewayOpen, chIsOpenLand, chKeyHeld, chLessonShown } from './progress.js';
 import { chMapEls, chWorld } from './state.js';
 import { chArtOf } from './world-pictures.js';
 
@@ -34,19 +34,12 @@ export function chPlaceBosses(S) {
     chWorld.spots[b.id] = best;
   });
 }
-// The parts of a region that can be touched or that carry words: names of areas, gates, places, bosses, gateways.
+// The parts of a region that can be touched or that carry words: gates, places, bosses, gateways.
 export function chPaintRegion(R) {
   const S = chWorld.state, A = chAtlas();
   const next = A.regions[R.i + 1];
   const known = (id) => S.st[id] && chLessonShown(R, id, S), open = chIsOpenLand(R, S);
   const o = [];
-  // names of the areas, lettered on the open ground kept free for them; seen from nearby (see .ch-area)
-  R.areas.filter((a) => chAreaShown(R, a, S)).forEach((area) => {
-    const sign = ((chArtOf(R) || {}).signs || [])[area.n - 1], a = sign ? Object.assign({}, area, { x: sign[0], y: sign[1] }) : area;
-    const w = chName(a.name).split(' '), cut = w.map((_, i) => i).slice(1).sort((i, j) => Math.abs(w.slice(0, i).join(' ').length - w.slice(i).join(' ').length) - Math.abs(w.slice(0, j).join(' ').length - w.slice(j).join(' ').length))[0];
-    const lines = cut ? [w.slice(0, cut).join(' '), w.slice(cut).join(' ')] : [w.join(' ')];
-    o.push(`<g class="ch-area" transform="translate(${a.x} ${chN(a.y + (lines.length > 1 ? 4 : 20))})">${lines.map((t, i) => `<text y="${i * 34}" text-anchor="middle" data-no-i18n>${escapeHtml(t)}</text>`).join('')}</g>`);
-  });
   // key gates
   R.edges.filter((e) => e.b.gate && (e.kind === 'road' || e.kind === 'lane')).forEach((e) => {
     const k = e.b.gate;

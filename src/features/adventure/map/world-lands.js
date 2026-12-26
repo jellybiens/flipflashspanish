@@ -5,7 +5,7 @@
 // and what follows what; a place it has and this plan doesn't is put on the road by itself (chAtlas).
 //
 // Everything is written as x, n, x, n ...: x from the middle of the land, n northward from its entrance.
-//   signs           where the names of the three areas are written
+//   signs           the middle of each of the three areas; big scenery and wandering bosses stay clear of it
 //   tall            how far it is to the next gateway;  ox: how far the land lies to the right
 //   at              where each place is;  via: bends in the road between two places ('in', 'boss', 'out' too)
 //   square          up to this height the roads are streets with corners

@@ -6,7 +6,7 @@ import { chCurve } from './geometry.js';
 // coordinates; how it was made and how to change it is in docs/medieval.md.
 //   src, w, h      the picture and its size in picture pixels        x, y, s   its corner, and map units per pixel
 //   sea            the sea round it, from south to north             foot      where the clouds close it at the bottom
-//   north          where its land ends and the sea begins            signs     where the names of the areas stand
+//   north          where its land ends and the sea begins
 //   rest           open spots where a wandering boss can stand
 //   routes         where the paths run between the places, as x, y, x, y …; for the paths the game paints and for the
 //                  arrows. The curriculum alone says which roads there are. An empty one has nothing to show.
@@ -24,7 +24,6 @@ export const CH_ART = {
   w1: {
     src: 'assets/maps/medieval/base.webp', w: 460, h: 568, x: -1288.5, y: -3047.4, s: 7.8,
     sea: ['#1a47ab', '#1a47ab', '#2468b4'], foot: [1350, 1760], north: -2788,
-    signs: [[100, 931], [225, -606], [646, -1893]],
     routes: {
       'words:articles>words:family': [466, -208, 399, -220, 330, -224, 261, -224, 193, -233, 136, -268, 116, -333],
       'words:family>words:connectors': [116, -333, 85, -391, 44, -441, -1, -487, -33, -544],

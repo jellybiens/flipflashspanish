@@ -26,9 +26,9 @@ let chRectKnown = null;
 export const chRect = () => (chRectKnown && chRectKnown.width ? chRectKnown : (chRectKnown = chMapEls.vp.getBoundingClientRect()));
 window.addEventListener('resize', () => (chRectKnown = null));
 export const chWide = () => chRect().width >= 720;
-// The overview is the furthest the map zooms out: the whole width of the land with its clouds. Everything
-// is still drawn at that size. Up and down, the journey is longer than the screen, so it is dragged.
-export const chMinK = () => Math.min(0.26, chRect().width / CH_MAP.land);
+// The overview is the furthest the map zooms out: the whole width of the land with its clouds on a wide screen, and on
+// a phone as much of it as can be seen well. Everything is still drawn, and moves, at that size. Up and down, the journey is longer than the screen, so it is dragged.
+export const chMinK = () => Math.max(CH_MAP.least, Math.min(0.26, chRect().width / CH_MAP.land));
 export const chClampK = (k) => Math.min(2.2, Math.max(chMinK(), k));
 // Keeps the middle of the screen between lo and hi, and the screen itself inside the edges of the
 // land while it fits there; if it doesn't, the land is centred.

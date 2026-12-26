@@ -267,3 +267,9 @@
 - Questions after a meeting point prefer the words and verbs of the road that was taken.
 - The name of the world no longer lies over the map, and the map opens further out.
 - Saved data is unchanged.
+
+## Right meanings, and a calmer map (December 2026)
+- Three verbs had a wrong meaning in Flashcards: llamar is "to call", conocer "to know / to meet", tirar "to throw / to pull". Lists saved on phones are corrected at the next start; a meaning in other words, the order and all scores stay. Adventure had them right already.
+- The small names of areas ("The Royal Forest") no longer lie on the map, in any world.
+- On a phone the map zooms out a little less far, so everything on it keeps moving at every distance.
+- The guides to the Medieval Kingdom say that one road is enough, and that the plan has been carried out.

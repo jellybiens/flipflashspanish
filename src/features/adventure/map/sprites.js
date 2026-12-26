@@ -3,20 +3,19 @@
 import { chReduced } from '../../../shared/dom.js';
 import { chChest } from '../rules/treasure.js';
 import { chN } from './geometry.js';
-import { chMapEls, chMapView } from './state.js';
+import { chMapEls } from './state.js';
 import { chArtOf, chArtState } from './world-pictures.js';
 
 // ---- What moves in a painted world ----
 // All of it is drawn on one small canvas in the size of the picture, which the browser enlarges with hard pixels. So
 // a river costs no more than a flag, and moving or zooming the map costs nothing.
 // One clock for all: it sleeps until the next picture is due, and stops while nothing that moves can be seen
-// (another screen, far away, out of view, the app in the background, reduced motion).
+// (another screen, out of view, the app in the background, reduced motion).
 export const chLife = (() => {
-  const FROM = 0.15; // further out it keeps still
   const REST = 60; // ms between two drawings at least
   const pictures = new Map();
   let lands = [], timer = 0;
-  const awake = () => !document.hidden && !chMapEls.step.hidden && !chReduced() && chMapView.k >= FROM;
+  const awake = () => !document.hidden && !chMapEls.step.hidden && !chReduced();
   const load = (src) => {
     if (pictures.has(src)) return;
     const img = new Image();

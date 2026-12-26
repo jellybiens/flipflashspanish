@@ -183,7 +183,7 @@ export const chArt = (() => {
     // while zooming out, nor any that is only passed through.
     const racing = tiles.size > 0 && (t0 - sizeAt < 80 || t0 - outAt < 90);
     const over = { k: chMinK(), x: 0, y: h / 2 - ((h / 2 - v.y) / v.k) * chMinK() };
-    over.x = w / 2 - 500 * over.k;
+    over.x = w / 2 - ((w / 2 - v.x) / v.k) * over.k;
     const list = [needed(0, v, w, h).filter((k) => floor.includes(k)), racing ? [] : open, floor, racing || open.length ? [] : needed(1, over, w * 0.99, h)];
     const todo = [...new Set(list.flat())].filter((k) => !tiles.has(k) && !asked.has(k));
     if (worker) while (busy < 3 && todo.length) ask(todo.shift());

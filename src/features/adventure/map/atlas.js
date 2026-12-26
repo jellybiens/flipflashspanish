@@ -11,10 +11,11 @@ import { CH_THEMES } from './world-themes.js';
 // ---- One continuous map. Every world is a region on the same coordinate system. ----
 // Positions are worked out from the lesson list; nothing here decides what is open or finished.
 // The journey starts at the bottom (y = 0) and climbs, so y gets smaller on the way.
-// far: further out than this the names of lessons and areas are left out. pick: closer than this, a tap chooses a place; further
-// out it flies down there. land: the width of the land with the clouds on both sides. foot: where the
+// far: further out than this the names of lessons are left out. pick: closer than this, a tap chooses a place; further
+// out it flies down there. least: the furthest it zooms out.
+// land: the width of the land with the clouds on both sides. foot: where the
 // clouds close the land at the bottom.
-export const CH_MAP = { far: 0.34, pick: 0.2, land: 4300, foot: 1750 };
+export const CH_MAP = { far: 0.34, pick: 0.2, least: 0.15, land: 4300, foot: 1750 };
 // Land that is planned but has no lessons yet. It stands beyond the last world.
 const CH_PLANNED = ['ancient', 'cosmic'];
 

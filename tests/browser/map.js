@@ -50,7 +50,7 @@ const shots = process.argv[2];
     hs = await holdSlide(...at, -h * 0.9 > -at[1] + 5 ? -h * 0.9 : -at[1] + 5, 20); await hs.up(); await p.waitForTimeout(400); if ((await st()).k > home.min * 1.001) { hs = await holdSlide(at[0], h - 60, -h * 0.75, 20); await hs.up(); await p.waitForTimeout(400); }
     const over = await st();
     ok(T('sliding on stops at the overview'), Math.abs(over.k - over.min) < 1e-6 && hs.ks.every((k) => k >= over.min - 1e-9) && !over.sheet, [over, hs.ks]);
-    ok(T('the whole land and its clouds fit across'), over.left <= -1560 && over.right >= 2560 && over.right - over.left < 5000, over);
+    ok(T('it shows the whole land, or on a phone as much as can be seen well'), w >= 645 ? over.left <= -1560 && over.right >= 2560 && over.right - over.left < 5000 : over.min === 0.15 && over.right - over.left > 2000, over);
     ok(T('still at the same part of the land'), over.top <= before && over.bottom >= before, [before, over]);
     const ready = await p.evaluate(async () => { const t0 = performance.now(); while (chArt.stats().open && performance.now() - t0 < 6000) await new Promise(requestAnimationFrame); return Math.round(performance.now() - t0); });
     const seen = await p.evaluate(() => { const vis = (sel) => [...chMapEls.world.querySelectorAll(sel)].filter((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).display !== 'none' && r.width > 0 && r.bottom > 0 && r.top < innerHeight; }); const dots = vis('.ch-node').map((n) => n.querySelector('.ch-node-dot').getBoundingClientRect().width); const names = [...document.querySelectorAll('.ch-region-name')].filter((e) => { const r = e.getBoundingClientRect(); return getComputedStyle(e).visibility === 'visible' && r.bottom > 0 && r.top < innerHeight; }).length; return { nodes: dots.length, dot: Math.min(...dots), names, ...chArt.stats() }; });
@@ -91,7 +91,7 @@ const shots = process.argv[2];
     const long = s.b.y1 - s.b.y0 > h / s.k;
     ok(T('dragging down shows the land further up'), long ? up.y < s.y - Math.min((h * 0.35) / s.k, (s.y - end) * 0.6) && !up.sheet && !up.open : Math.abs(up.y - end) < 1, [s.y, up.y, end]);
     await drag(w * 0.4, 0); const side = await st();
-    ok(T('sideways, the land stays in the middle'), Math.abs(side.x - 500) < 700 && side.left < -1000 && side.right > 2000, side);
+    ok(T('sideways, the view stays on the land and its clouds'), w >= 645 ? Math.abs(side.x - 500) < 700 && side.left < -1000 && side.right > 2000 : side.left > -1651 && side.right < 2651 && side.x >= -351, side);
     for (let i = 0; i < 14; i++) await drag(0, h * 0.6);
     const top = await st(); for (let i = 0; i < 14; i++) await drag(0, -h * 0.6);
     const foot = await st();

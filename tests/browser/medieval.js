@@ -81,8 +81,8 @@ const { serve } = require('../support/app.cjs'), shots = process.argv[2];
   ok('the water runs on under the bridges, not over them', one.deck === 0 && two.deck === 0, [one.deck, two.deck]);
   await see(500, -7000, 0.62); await p.waitForTimeout(400);
   r = await p.evaluate(() => chLife.state()); ok('out of view its clock stops', r.on === 0 && !r.running, r);
-  await see(500, -1200, 0.1); await p.waitForTimeout(400);
-  r = await p.evaluate(() => chLife.state()); ok('from afar it keeps still', r.on > 20 && !r.running, r);
+  await p.evaluate(() => chCentreOn({ x: 500, y: -1200 }, 0.01, { instant: true })); await p.waitForTimeout(400);
+  r = await p.evaluate(() => chLife.state()); ok('as far out as one can go, it still moves', r.on > 20 && r.running, r);
 
   // the buttons: round as everywhere, and a little bigger on the busy ground
   r = await p.evaluate(async () => { for (const i of [0, 1]) { const R = chAtlas().regions[i]; chCentreOn(R.stops[1], 0.62, { instant: true }); for (let k = 0; k < 4; k++) await new Promise(requestAnimationFrame); } const q = (id, s) => document.querySelectorAll(`#ch-map-world [data-region="${id}"] ${s}`).length; const dot = document.querySelector('#ch-map-world [data-node="words:articles"] .ch-node-dot').getBBox(), hit = document.querySelector('#ch-map-world [data-node="words:articles"] .ch-node-hit').getBBox(); const box = (id, s) => document.querySelector(`#ch-map-world [data-region="${id}"] .ch-node ${s}`).getBoundingClientRect().width; return { round: q('w1', 'circle.ch-node-dot'), other: q('w1', 'path.ch-node-dot'), ratio: box('w1', '.ch-node-dot') / box('w2', '.ch-node-dot'), hit: box('w1', '.ch-node-hit') / box('w2', '.ch-node-hit') }; });

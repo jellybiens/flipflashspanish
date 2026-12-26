@@ -6,7 +6,6 @@ import { chDev } from '../save.js';
 // In a world that is not open yet only the first two lessons can be made out.
 export const chIsOpenLand = (R, S) => R.i <= S.open;
 export const chLessonShown = (R, id, S) => chIsOpenLand(R, S) || R.w.route.indexOf(id) >= 0 && R.w.route.indexOf(id) < 2;
-export const chAreaShown = (R, a, S) => chIsOpenLand(R, S) || a.n === 1;
 export const chBossShown = (R, b, S) => chIsOpenLand(R, S);
 export const chKeyHeld = (k) => chDev() || chKeyOpens(k);
 export const chGatewayOpen = (R, S) => !!R.w && S.info[R.id].unlocked;

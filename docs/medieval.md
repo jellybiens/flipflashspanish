@@ -69,7 +69,7 @@ because it could be taken for that road's. Places and their names keep their roo
 `chLife` (`map/sprites.js`) draws the `sprites` of a painted world on one small canvas in the size of the picture, above the
 arrows and below the places; no finger can hit it. The browser enlarges it with hard pixels. Moving water (`low`) comes
 first, the bridges are cut out of it, then comes the rest. There is one timer for everything. It sleeps until the next frame
-is due and stops when nothing that moves is in view, when the map is far away or closed, when the app is in the background
+is due and stops when nothing that moves is in view, when the map is closed, when the app is in the background
 and with reduced motion.
 
 | In an entry | What |
