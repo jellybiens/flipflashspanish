@@ -33,7 +33,7 @@ is one word for the saved progress. Another article is always among the tiles, s
 
 `CH_WORLD_DEFS` holds the graph: `intro` (the way in), two `forks` (`lanes`, then the places where they meet) and `offs`
 (side trips, which may end at a treasure `chest:3a` or the checkpoint boss `cp3:w3`).
-The first world also has two bonuses, `bonus:castle` and `bonus:mine`, which follow the rules of a treasure.
+The first world also has two bonuses, `bonus:castle` and `bonus:mine`, and the second has `bonus:skull`; they follow the rules of a treasure.
 
 ## What opens what
 
@@ -68,9 +68,9 @@ the lessons beside it.
 sentence only uses what was taught before its lesson (and, for shortcuts, on the roads it replaces). To read them all:
 `npm test sentences -- all.txt`.
 
-## Saved data, version 6
+## Saved data, version 7
 
-`spanish-flashcards:challenge`. Two changes, each made once, oldest first.
+`spanish-flashcards:challenge`. Three changes, each made once; the newest is told in [pirate.md](pirate.md) (`chReroute`).
 
 ### From version 5: new verb order, sessions of ten
 

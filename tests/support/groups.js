@@ -3,6 +3,6 @@ export const GROUPS = {
   cards: ['flashcards', 'haptics', 'sounds'],
   words: ['answers', 'articles', 'meanings', 'words', 'sentences', 'prompts', 'labels', 'directions'],
   lesson: ['play', 'tiles', 'bank', 'layout', 'notes', 'reminders', 'retry', 'sessions', 'timed', 'first'],
-  world: ['map', 'camera', 'glide', 'lands', 'medieval', 'roads', 'journey'],
+  world: ['map', 'camera', 'glide', 'lands', 'medieval', 'pirate', 'roads', 'journey'],
   pwa: ['offline', 'update', 'single'],
 };

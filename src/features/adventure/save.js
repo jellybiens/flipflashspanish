@@ -2,7 +2,7 @@
 
 import { backUp, KEYS, readSaved, readText, removeSaved, writeSaved, writeText } from '../../services/storage.js';
 
-const CH_VERSION = 6;
+const CH_VERSION = 7;
 function chLoad() {
   const raw = readText(KEYS.adventure);
   let data = readSaved(KEYS.adventure);
@@ -61,6 +61,11 @@ function chLoad() {
   if (!(data.version >= 6) && raw) {
     data.reorder = true;
     backUp(KEYS.adventureBackup5, raw);
+  }
+  // 6 -> 7: the second world has its lessons in another order. See chReroute.
+  if (!(data.version >= 7) && raw) {
+    data.reroute = true;
+    backUp(KEYS.adventureBackup6, raw);
   }
   data.version = CH_VERSION;
   return data;

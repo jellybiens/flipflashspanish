@@ -23,9 +23,21 @@ for (const old of JSON.parse(readFileSync(`${here}/fixtures/old-saves.json`, 'ut
     assert.deepEqual(kept, old.stored, 'what is written back, with the copy of the old save');
   });
 
+test('the new order in the second world shuts nothing that was open, and sends nobody back', () => {
+  const save = (...ids) => ({ [`${P}challenge`]: JSON.stringify({ version: 6, decks: {}, bosses: { 'wb3:w1': { defeated: true, count: 1 } }, lessons: Object.fromEntries(['verbs:1', 'verbs:2', 'verbs:3', 'verbs:4', 'pres-reg', 'verbs:5', 'words:possessives', 'pret-reg', ...ids].map((id) => [id, { done: true, count: 9 }])) }) });
+  const begun = start({ storage: save() });
+  assert.ok(begun.open.includes('tb-1') && !begun.loaded.skipped['verbs:7'], 'a side trip that was open');
+  const words = start({ storage: save('words:home', 'words:size', 'mix:2a', 'words:animals', 'words:demonstratives') });
+  assert.deepEqual(['verbs:7', 'pret-irr2', 'pret-mix', 'mix:2b'].filter((id) => !words.open.includes(id)), [], 'by the road of the words');
+  const verbs = start({ storage: save('verbs:6', 'pret-irr1', 'mix:2a') });
+  assert.ok(verbs.loaded.skipped['verbs:7'] && verbs.open.includes('verbs:7') && verbs.open.includes('pret-irr2'), 'by the road of the verbs');
+  const once = start({ storage: verbs.stored });
+  assert.deepEqual(once.open, verbs.open, 'and only once');
+});
+
 test('the names under which things are saved never change', () => {
   const text = readFileSync(`${here}/../../src/services/storage.js`, 'utf8');
-  assert.deepEqual([...text.matchAll(/'(spanish-flashcards:[\w-]+)'/g)].map((m) => m[1]), ['words', 'progress', 'menu', 'settings', 'verb-cache', 'developer-mode', 'challenge', 'challenge-backup-v2', 'challenge-backup-v4', 'challenge-backup-v5'].map((n) => P + n));
+  assert.deepEqual([...text.matchAll(/'(spanish-flashcards:[\w-]+)'/g)].map((m) => m[1]), ['words', 'progress', 'menu', 'settings', 'verb-cache', 'developer-mode', 'challenge', 'challenge-backup-v2', 'challenge-backup-v4', 'challenge-backup-v5', 'challenge-backup-v6'].map((n) => P + n));
   assert.match(readFileSync(`${here}/../../src/index.html`, 'utf8'), /localStorage\.getItem\('spanish-flashcards:settings'\)/);
 });
 

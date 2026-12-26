@@ -2,7 +2,7 @@
 
 import { chWorldOpen, chWorlds } from '../rules/lessons.js';
 import { chDev } from '../save.js';
-import { CH_MAP, chAtlas } from './atlas.js';
+import { CH_MAP, chAtlas, chReach } from './atlas.js';
 
 // ---- Camera ----
 export const chWorld = { bounds: { x0: 0, y0: 0, x1: 1000, y1: 1000 }, anim: 0, current: null, currentId: null, spots: {}, before: null, state: null, drawn: {}, here: null };
@@ -37,7 +37,11 @@ function chHold(pos, size, k, lo, hi, edgeLo, edgeHi) {
   const mid = min > max ? (edgeLo + edgeHi) / 2 : Math.min(max, Math.max(min, (size / 2 - pos) / k));
   return size / 2 - mid * k;
 }
-export const chHoldX = (pos, size, k) => chHold(pos, size, k, chWorld.bounds.x0, chWorld.bounds.x1, 500 - CH_MAP.land / 2, 500 + CH_MAP.land / 2);
+// Where the land is wider, there is further to go sideways. y: the height that counts, else the middle of the screen
+export function chHoldX(pos, size, k, y = (chRect().height / 2 - chMapView.y) / chMapView.k) {
+  const { mid, more } = chReach(y), shift = more > 0 ? mid - 500 : 0, b = chWorld.bounds;
+  return chHold(pos, size, k, b.x0 - more + shift, b.x1 + more + shift, 500 - CH_MAP.land / 2 - more + shift, 500 + CH_MAP.land / 2 + more + shift);
+}
 export const chHoldY = (pos, size, k) => chHold(pos, size, k, chWorld.bounds.y0, chWorld.bounds.y1, chWorld.bounds.y0 - 500, CH_MAP.foot);
 // How close the map opens: near enough to read the names, far enough to see what lies ahead.
 export const chHomeK = () => Math.max(0.42, Math.min(0.72, chRect().width / 930));

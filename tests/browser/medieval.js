@@ -20,8 +20,8 @@ const { serve } = require('../support/app.cjs'), shots = process.argv[2];
   // the picture
   let r = await p.evaluate(async () => { const a = CH_ART.w1, i = new Image(); i.src = a.src; await i.decode(); return { state: chArtState.w1, size: [i.width, i.height], want: [a.w, a.h] }; });
   ok('the picture loads and has the size the map expects', r.state === 'ready' && r.size.join() === r.want.join(), r);
-  r = await p.evaluate(() => { const R = chAtlas().regions; const L = chArtLayers(chWorld.state), pics = L.flatMap((l) => l.items || []).filter((i) => i.pic); return { pics: pics.map((i) => [i.pic, i.w / i.h]), others: R.slice(1).filter((q) => chArtOf(q)).length, ratio: CH_ART.w1.w / CH_ART.w1.h, drawn: chRegionArt(R[0], chWorld.state).filter((i) => i.sym).length }; });
-  ok('it is used once, for the Medieval Kingdom only, and never stretched', r.pics.length === 1 && r.pics[0][0] === 'w1' && Math.abs(r.pics[0][1] - r.ratio) < 1e-6 && r.others === 0, r);
+  r = await p.evaluate(() => { const R = chAtlas().regions; const L = chArtLayers(chWorld.state), pics = L.flatMap((l) => l.items || []).filter((i) => i.pic); return { pics: pics.map((i) => [i.pic, i.w / i.h]), ratio: CH_ART.w1.w / CH_ART.w1.h, drawn: chRegionArt(R[0], chWorld.state).filter((i) => i.sym).length }; });
+  ok('it is used once and never stretched', r.pics.filter((q) => q[0] === 'w1').length === 1 && r.pics.every((q) => q[0] !== 'w1' || Math.abs(q[1] - r.ratio) < 1e-6), r);
   ok('none of the drawn scenery is left on it', r.drawn === 0, r.drawn);
 
   // the places are where the picture has room for them
@@ -53,7 +53,7 @@ const { serve } = require('../support/app.cjs'), shots = process.argv[2];
     all.filter((i) => i.k0 < 0.3).forEach((i) => { const near = all.find((q) => q.road === i.road && q.k0 === 0.3); at(i).forEach((p) => { if (!near || !at(near).some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 8 && Math.cos(p.a - q.a) > 0.99)) far.push([i.road, Math.round(p.x), Math.round(p.y)]); }); });
     // none lies where another road runs a different way
     const wrong = items.flatMap((i) => at(i).filter((p) => R[0].edges.some((e) => `${e.a.id || e.a.type}>${e.b.id || e.b.type}` !== i.road && chRoute(R[0], e) && ((q) => q.some((c, k) => k && Math.hypot(c.x - p.x, c.y - p.y) < 30 && Math.cos(Math.atan2(c.y - q[k - 1].y, c.x - q[k - 1].x) - p.a) < 0.3))(chAlong({ seg: chRoute(R[0], e) }, 20)))).map((p) => [i.road, Math.round(p.x), Math.round(p.y)]));
-    return { shapes: [...new Set(items.map((i) => shape(i.ops[1].d)))], colours: new Set(['road', 'cut', 'trip'].map((k) => CH_ARROWS.look[k].open[0])).size, far, wrong, others: R.slice(1).filter((q) => chRegionArt(q, S).some((i) => i.road)).length, smooth: chRegionArt(R[1], S).flatMap((i) => i.ops || []).filter((o) => o.stroke === R[1].theme.path).length }; });
+    return { shapes: [...new Set(items.map((i) => shape(i.ops[1].d)))], colours: new Set(['road', 'cut', 'trip'].map((k) => CH_ARROWS.look[k].open[0])).size, far, wrong, others: R.filter((q) => !chArtOf(q)).filter((q) => chRegionArt(q, S).some((i) => i.road)).length, smooth: chRegionArt(R[2], S).flatMap((i) => i.ops || []).filter((o) => o.stroke === R[2].theme.path).length }; });
   ok('all arrows have one shape, and three colours tell the roads apart', r.shapes.length <= 3 && r.colours === 3, r.shapes);
   ok('they keep their spot and their direction at every zoom', !r.far.length, r.far);
   ok('where two roads run together no arrow points the wrong way', !r.wrong.length, r.wrong);
@@ -79,13 +79,17 @@ const { serve } = require('../support/app.cjs'), shots = process.argv[2];
   let one = await drawn(); await p.waitForTimeout(700); let two = await drawn();
   ok('the dragon and the river move', one.dragon[0] > 1500 && one.river[0] > 3000 && one.dragon[1] !== two.dragon[1] && r.state.running, [one, two]);
   ok('the water runs on under the bridges, not over them', one.deck === 0 && two.deck === 0, [one.deck, two.deck]);
-  await see(500, -7000, 0.62); await p.waitForTimeout(400);
+  await see(500, -15000, 0.62); await p.waitForTimeout(400);
   r = await p.evaluate(() => chLife.state()); ok('out of view its clock stops', r.on === 0 && !r.running, r);
   await p.evaluate(() => chCentreOn({ x: 500, y: -1200 }, 0.01, { instant: true })); await p.waitForTimeout(400);
   r = await p.evaluate(() => chLife.state()); ok('as far out as one can go, it still moves', r.on > 20 && r.running, r);
 
   // the buttons: round as everywhere, and a little bigger on the busy ground
-  r = await p.evaluate(async () => { for (const i of [0, 1]) { const R = chAtlas().regions[i]; chCentreOn(R.stops[1], 0.62, { instant: true }); for (let k = 0; k < 4; k++) await new Promise(requestAnimationFrame); } const q = (id, s) => document.querySelectorAll(`#ch-map-world [data-region="${id}"] ${s}`).length; const dot = document.querySelector('#ch-map-world [data-node="words:articles"] .ch-node-dot').getBBox(), hit = document.querySelector('#ch-map-world [data-node="words:articles"] .ch-node-hit').getBBox(); const box = (id, s) => document.querySelector(`#ch-map-world [data-region="${id}"] .ch-node ${s}`).getBoundingClientRect().width; return { round: q('w1', 'circle.ch-node-dot'), other: q('w1', 'path.ch-node-dot'), ratio: box('w1', '.ch-node-dot') / box('w2', '.ch-node-dot'), hit: box('w1', '.ch-node-hit') / box('w2', '.ch-node-hit') }; });
+  r = await p.evaluate(async () => {
+    const q = (id, s) => document.querySelectorAll(`#ch-map-world [data-region="${id}"] ${s}`).length, dot = [], hit = [];
+    for (const id of ['w1', 'w3']) { chCentreOn(chRegion(id).stops[1], 0.62, { instant: true }); for (let k = 0; k < 4; k++) await new Promise(requestAnimationFrame); const box = (s) => document.querySelector(`#ch-map-world [data-region="${id}"] .ch-node ${s}`).getBoundingClientRect().width; dot.push(box('.ch-node-dot')); hit.push(box('.ch-node-hit')); }
+    return { round: q('w1', 'circle.ch-node-dot'), other: q('w1', 'path.ch-node-dot'), ratio: dot[0] / dot[1], hit: hit[0] / hit[1] };
+  });
   ok('its buttons are circles, a quarter bigger than elsewhere', r.round === 21 && r.other === 0 && Math.abs(r.ratio - 1.25) < 0.01 && Math.abs(r.hit - 1.25) < 0.01, r);
 
   r = await p.evaluate(async () => { chCentreOn({ x: 480, y: 1000 }, 0.9, { instant: true }); await new Promise(requestAnimationFrame); const a = CH_ART.w1, v = chMapView; return { bottom: (chRect().height - v.y) / v.k, start: a.routes['start>words:subject'][1] }; });

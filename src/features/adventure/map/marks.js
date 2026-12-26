@@ -56,6 +56,7 @@ const CH_TREASURE = {
   chest: [[-68, -68, 136, 136], [42, -42, 0.75]],
   'bonus:castle': [[-170, -262, 340, 300], [-140, -150]],
   'bonus:mine': [[-95, -120, 190, 150], [0, -128]],
+  'bonus:skull': [[-85, -85, 170, 170], [0, 0, 1.2]],
 };
 export function chTreasureMark(s) {
   const c = chChest(s.id), bonus = s.id.startsWith('bonus:'), state = c.opened ? 'is-opened' : c.open ? 'is-ready' : 'is-locked';

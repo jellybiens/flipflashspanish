@@ -90,8 +90,8 @@ const shots = process.argv[2];
     s = await st(); await drag(0, h * 0.5); const up = await st(); await drag(0, h * 0.3); const end = (await st()).y; // as far as the known land goes
     const long = s.b.y1 - s.b.y0 > h / s.k;
     ok(T('dragging down shows the land further up'), long ? up.y < s.y - Math.min((h * 0.35) / s.k, (s.y - end) * 0.6) && !up.sheet && !up.open : Math.abs(up.y - end) < 1, [s.y, up.y, end]);
-    await drag(w * 0.4, 0); const side = await st();
-    ok(T('sideways, the view stays on the land and its clouds'), w >= 645 ? Math.abs(side.x - 500) < 700 && side.left < -1000 && side.right > 2000 : side.left > -1651 && side.right < 2651 && side.x >= -351, side);
+    await drag(w * 0.4, 0); const side = await st(); side.more = Math.max(0, ...(await p.evaluate(() => Object.values(CH_LANDS).map((l) => (l.wide || 1560) - 1560))));
+    ok(T('sideways, the view stays on the land and its clouds'), w >= 645 ? Math.abs(side.x - 500) < 700 && side.left < -1000 && side.right > 2000 : side.left > -1651 - side.more && side.right < 2651 + side.more && side.x >= -351 - side.more, side); // more: a wide land, such as the Pirate Archipelago
     for (let i = 0; i < 14; i++) await drag(0, h * 0.6);
     const top = await st(); for (let i = 0; i < 14; i++) await drag(0, -h * 0.6);
     const foot = await st();

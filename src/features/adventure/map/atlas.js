@@ -19,6 +19,9 @@ export const CH_MAP = { far: 0.34, pick: 0.2, least: 0.15, land: 4300, foot: 175
 // Land that is planned but has no lessons yet. It stands beyond the last world.
 const CH_PLANNED = ['ancient', 'cosmic'];
 
+// Half the width of a land without its clouds; most are as wide as the first, the plan of a land may say more.
+const CH_WIDTH = 1560;
+
 let chAtlasCache = null;
 // One place on the map: { type, id, x, y }. One stretch of road: { a, b, kind, seg }.
 //   road  the main road    lane  a road of a fork    cut  a shortcut    trip  a side trip    back  its way back
@@ -47,7 +50,7 @@ export function chAtlas() {
   // 1. where the places are and where the roads go, from the bottom up
   regions.forEach((R, ri) => {
     const land = (R.land = CH_LANDS[R.id]);
-    Object.assign(R, { i: ri, ox: land.ox, cx: land.ox + 500, y1: y, org: ri ? y : 250, stops: [], sides: [], edges: [] });
+    Object.assign(R, { i: ri, before: regions[ri - 1] || null, ox: land.ox, cx: land.ox + 500, y1: y, org: ri ? y : 250, stops: [], sides: [], edges: [] });
     R.y0 = y = R.org - land.tall;
     let n = 0, last = { x: 0, n: 205 };
     const gateFor = (id) => {
@@ -188,6 +191,12 @@ export function chNeighbour(R, regions, y) {
   if (up && y - R.y0 < CH_BLEND) return { to: up, mix: 0.5 * (1 - (y - R.y0) / CH_BLEND) };
   if (down && R.y1 - y < CH_BLEND) return { to: down, mix: 0.5 * (1 - (R.y1 - y) / CH_BLEND) };
   return { to: R, mix: 0 };
+}
+// The middle of the land at height y, how far it reaches to both sides, and how much further than an ordinary land.
+export function chReach(y) {
+  const R = chRegionAt(y), n = chNeighbour(R, chAtlas().regions, y), half = (q) => q.land.wide || CH_WIDTH, both = (a, b) => a * (1 - n.mix) + b * n.mix;
+  const reach = both(half(R), half(n.to));
+  return { mid: 500 + both(R.ox, n.to.ox), half: reach, more: reach - CH_WIDTH };
 }
 // Scenery, from large to small: landmarks where the plan wants them, ranges along their lines, woods closely
 // planted, small things here and there in patches, and what floats round the land. Everything keeps clear of

@@ -20,10 +20,12 @@ import { chCurve } from './geometry.js';
 // Bridges and sprites are placed in pixels of the picture, from its top left corner.
 const GLINT = [...Array(24).fill(0), 1, 2, 3, 4, 5]; // a glint on the sea, now and then
 const GRAZE = [...Array(9).fill(0), 1, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 2, 2, 1]; // a sheep: head up, then eating
+const STORM = [...Array(38).fill(-1), 0, 1, 2, 3, 4, 5, ...Array(20).fill(-1)]; // lightning, once in eight seconds
+const SPARK = [0, 1, 2, 1, 0, ...Array(27).fill(-1)]; // sun on the water
 export const CH_ART = {
   w1: {
     src: 'assets/maps/medieval/base.webp', w: 460, h: 568, x: -1288.5, y: -3047.4, s: 7.8,
-    sea: ['#1a47ab', '#1a47ab', '#2468b4'], foot: [1350, 1760], north: -2788,
+    sea: ['#1a47ab', '#1a47ab', '#1a47ab'], foot: [1350, 1760], north: -2788,
     routes: {
       'words:articles>words:family': [466, -208, 399, -220, 330, -224, 261, -224, 193, -233, 136, -268, 116, -333],
       'words:family>words:connectors': [116, -333, 85, -391, 44, -441, -1, -487, -33, -544],
@@ -59,8 +61,8 @@ export const CH_ART = {
       'mix:1b>wb3:w1': [310, -1854, 357, -1915, 418, -1961, 468, -2018, 513, -2080],
       'wb3:w1>pass': [],
     },
-    hidden: [[380, -2640, 660, -2160], [-420, -2010, -90, -1690], [1380, -1640, 1520, -1470], [640, -760, 960, -470]],
-    trails: [[466, 931, 468, 940, 469, 950], [513, -2080, 514, -2115, 514, -2150], [527, -2640, 526, -2715, 525, -2790]],
+    hidden: [[-420, -2010, -90, -1690], [1380, -1640, 1520, -1470], [640, -760, 960, -470]],
+    trails: [[466, 931, 468, 940, 469, 950], [513, -2080, 514, -2115, 514, -2150]],
     bridges: [
       { src: 'assets/maps/medieval/bridges/mine.webp', x: 290, y: 222 },
       { src: 'assets/maps/medieval/bridges/west.webp', x: 185, y: 350 },
@@ -108,14 +110,101 @@ export const CH_ART = {
     ],
     rest: [[700, 143], [1215, -1612], [1192, -29], [-40, -1729], [732, -902], [-462, -200]],
   },
+  w2: {
+    src: 'assets/maps/pirate/base.webp', w: 624, h: 592, x: -1805.6, y: -8162.8, s: 7.8,
+    sea: ['#1a47ab', '#1a47ab', '#1a47ab'], north: -8163, dashes: true,
+    tile: { src: 'assets/maps/pirate/animations/waves.webp', size: 96, ms: 500, not: 'assets/maps/pirate/no-waves.webp' },
+    routes: {
+      'pass>verbs:5': [],
+      'verbs:5>words:possessives': [1270, -3951, 1134, -3986, 1010, -4036, 923, -4128, 844, -4235],
+      'words:possessives>pret-reg': [844, -4235, 743, -4343, 655, -4448, 592, -4564, 545, -4696, 524, -4830, 513, -4968],
+      'pret-reg>words:home': [513, -4968, 370, -4954, 239, -4963, 107, -4987, -20, -5022, -129, -5082],
+      'words:home>words:size': [-129, -5082, -199, -5199, -222, -5324, -191, -5448, -129, -5558, -58, -5667],
+      'words:size>mix:2a': [-58, -5667, -25, -5719, 20, -5784, 64, -5837, 113, -5885, 166, -5927, 222, -5963, 283, -5997, 347, -6026, 421, -6049, 480, -6065],
+      'pret-reg>verbs:6': [513, -4968, 629, -5008, 746, -5068, 862, -5126, 993, -5172, 1108, -5203, 1245, -5240],
+      'verbs:6>pret-irr1': [1245, -5240, 1340, -5362, 1374, -5496, 1342, -5639],
+      'pret-irr1>verbs:7': [1342, -5639, 1292, -5747, 1225, -5846, 1147, -5940, 1064, -6017],
+      'verbs:7>mix:2a': [1064, -6017, 1005, -6078, 952, -6108, 893, -6123, 831, -6128, 769, -6124, 706, -6113, 644, -6096, 577, -6081, 480, -6065],
+      'pret-reg>cut:2a': [513, -4968, 597, -5074, 659, -5199, 698, -5324, 698, -5456, 659, -5589, 613, -5723],
+      'cut:2a>mix:2a': [613, -5723, 609, -5800, 596, -5859, 573, -5918, 539, -5980, 480, -6065],
+      'mix:2a>words:animals': [480, -6065, 541, -6105, 589, -6132, 640, -6155, 695, -6176, 755, -6193, 812, -6220, 867, -6255, 918, -6296, 966, -6343, 1006, -6399, 1051, -6484],
+      'words:animals>words:demonstratives': [1051, -6484, 1040, -6596, 1005, -6696, 949, -6786],
+      'words:demonstratives>mix:2b': [949, -6786, 878, -6860, 761, -6923, 628, -6954],
+      'mix:2a>pret-irr2': [480, -6065, 395, -6090, 332, -6097, 269, -6091, 208, -6084, 150, -6074, 91, -6073, 32, -6080, -23, -6100, -75, -6132, -119, -6174, -168, -6242],
+      'pret-irr2>verbs:8': [-168, -6242, -200, -6403, -179, -6554],
+      'verbs:8>pret-mix': [-179, -6554, -119, -6683, -46, -6785, 41, -6869],
+      'pret-mix>mix:2b': [41, -6869, 160, -6923, 316, -6954, 472, -6962, 628, -6954],
+      'mix:2a>cut:2b': [480, -6065, 511, -6126, 523, -6200, 514, -6279, 498, -6334, 473, -6389, 427, -6460],
+      'cut:2b>mix:2b': [427, -6460, 425, -6572, 441, -6673, 488, -6782, 550, -6876, 628, -6954],
+      'mix:2b>wb3:w2': [628, -6954, 628, -7055, 628, -7157, 628, -7258],
+      'pret-reg>words:colours': [513, -4968, 412, -4875, 330, -4800, 233, -4705, 154, -4608, 86, -4508, -1, -4417, -106, -4376, -238, -4357, -349, -4331],
+      'words:colours>chest:2a': [-349, -4331, -455, -4260, -562, -4197, -682, -4214, -796, -4254],
+      'verbs:6>tb-1': [1245, -5240, 1371, -5235, 1498, -5227, 1621, -5236, 1744, -5278, 1858, -5337, 1949, -5401, 2031, -5490],
+      'tb-1>cp3:w2': [2031, -5490, 2071, -5604, 2079, -5729, 2071, -5854, 2094, -5971, 2157, -6065, 2243, -6135],
+      'pret-irr2>pres-stem': [-168, -6242, -245, -6179, -325, -6131],
+      'pres-stem>prog-irr': [-325, -6131, -420, -6121, -505, -6136],
+      'prog-irr>chest:2b': [-505, -6136, -589, -6127, -648, -6131, -704, -6147, -753, -6172, -815, -6221, -858, -6262, -909, -6322],
+      'words:animals>chest:2c': [1051, -6484, 1221, -6534, 1390, -6650, 1608, -6726, 1648, -6856],
+      'cp3:w2>bonus:skull': [],
+      'wb3:w2>pass': [],
+    },
+    hidden: [],
+    trails: [],
+    bridges: [],
+    sprites: [
+      { id: 'shore-1', src: 'assets/maps/pirate/animations/shore-1.webp', w: 143, h: 106, x: 101, y: 24, ms: 250, low: true },
+      { id: 'shore-2', src: 'assets/maps/pirate/animations/shore-2.webp', w: 226, h: 346, x: 365, y: 24, ms: 250, low: true },
+      { id: 'shore-3', src: 'assets/maps/pirate/animations/shore-3.webp', w: 35, h: 38, x: 330, y: 128, ms: 250, low: true },
+      { id: 'shore-4', src: 'assets/maps/pirate/animations/shore-4.webp', w: 303, h: 98, x: 62, y: 174, ms: 250, cols: 13, n: 16, low: true },
+      { id: 'shore-5', src: 'assets/maps/pirate/animations/shore-5.webp', w: 62, h: 91, x: 303, y: 272, ms: 250, low: true },
+      { id: 'shore-6', src: 'assets/maps/pirate/animations/shore-6.webp', w: 217, h: 116, x: 103, y: 297, ms: 250, low: true },
+      { id: 'shore-7', src: 'assets/maps/pirate/animations/shore-7.webp', w: 98, h: 44, x: 453, y: 396, ms: 250, low: true },
+      { id: 'shore-8', src: 'assets/maps/pirate/animations/shore-8.webp', w: 180, h: 74, x: 303, y: 430, ms: 250, low: true },
+      { id: 'shore-9', src: 'assets/maps/pirate/animations/shore-9.webp', w: 127, h: 68, x: 133, y: 413, ms: 250, low: true },
+      { id: 'shore-10', src: 'assets/maps/pirate/animations/shore-10.webp', w: 106, h: 69, x: 82, y: 453, ms: 250, low: true },
+      { id: 'shore-11', src: 'assets/maps/pirate/animations/shore-11.webp', w: 225, h: 82, x: 166, y: 510, ms: 250, low: true },
+      { id: 'shore-12', src: 'assets/maps/pirate/animations/shore-12.webp', w: 62, h: 49, x: 404, y: 543, ms: 250, low: true },
+      { id: 'palms-1', src: 'assets/maps/pirate/animations/palms-1.webp', w: 36, h: 19, x: 427, y: 139, ms: 500 },
+      { id: 'palms-2', src: 'assets/maps/pirate/animations/palms-2.webp', w: 19, h: 17, x: 331, y: 269, ms: 500 },
+      { id: 'palms-3', src: 'assets/maps/pirate/animations/palms-3.webp', w: 21, h: 20, x: 247, y: 369, ms: 500 },
+      { id: 'palms-4', src: 'assets/maps/pirate/animations/palms-4.webp', w: 19, h: 13, x: 370, y: 130, ms: 500 },
+      { id: 'palms-5', src: 'assets/maps/pirate/animations/palms-5.webp', w: 19, h: 16, x: 480, y: 383, ms: 500 },
+      { id: 'palms-6', src: 'assets/maps/pirate/animations/palms-6.webp', w: 15, h: 12, x: 271, y: 299, ms: 500 },
+      { id: 'palms-7', src: 'assets/maps/pirate/animations/palms-7.webp', w: 16, h: 13, x: 424, y: 328, ms: 500 },
+      { id: 'palms-8', src: 'assets/maps/pirate/animations/palms-8.webp', w: 17, h: 13, x: 447, y: 334, ms: 500 },
+      { id: 'palms-9', src: 'assets/maps/pirate/animations/palms-9.webp', w: 25, h: 16, x: 414, y: 428, ms: 500 },
+      { id: 'palms-10', src: 'assets/maps/pirate/animations/palms-10.webp', w: 16, h: 10, x: 166, y: 410, ms: 500 },
+      { id: 'palms-11', src: 'assets/maps/pirate/animations/palms-11.webp', w: 19, h: 14, x: 130, y: 174, ms: 500 },
+      { id: 'waterfall', src: 'assets/maps/pirate/animations/waterfall.webp', w: 49, h: 34, x: 143, y: 323, ms: 250 },
+      { id: 'cave-glow', src: 'assets/maps/pirate/animations/cave-glow.webp', w: 35, h: 20, x: 95, y: 205, ms: 250 },
+      { id: 'skull-glow', src: 'assets/maps/pirate/animations/skull-glow.webp', w: 104, h: 105, x: 443, y: 174, ms: 250 },
+      { id: 'mist', src: 'assets/maps/pirate/animations/mist.webp', w: 191, h: 121, x: 424, y: 181, ms: 125, cols: 20, n: 64 },
+      { id: 'lightning', src: 'assets/maps/pirate/animations/lightning.webp', w: 129, h: 114, x: 460, y: 136, ms: 125, show: STORM },
+      { id: 'flag-skull', src: 'assets/maps/pirate/animations/flag-skull.webp', w: 18, h: 22, x: 486, y: 181, ms: 125 },
+      { id: 'flag-tower', src: 'assets/maps/pirate/animations/flag-tower.webp', w: 23, h: 24, x: 517, y: 162, ms: 125 },
+      { id: 'flag-town', src: 'assets/maps/pirate/animations/flag-town.webp', w: 16, h: 15, x: 356, y: 388, ms: 125 },
+      { id: 'flag-fort', src: 'assets/maps/pirate/animations/flag-fort.webp', w: 20, h: 26, x: 261, y: 447, ms: 125 },
+      { id: 'ship', src: 'assets/maps/pirate/animations/ship.webp', w: 67, h: 78, x: 478, y: 480, ms: 125 },
+      { id: 'kraken', src: 'assets/maps/pirate/animations/kraken.webp', w: 163, h: 103, x: 239, y: 26, ms: 125, cols: 24, n: 32 },
+      { id: 'lighthouse', src: 'assets/maps/pirate/animations/lighthouse.webp', w: 137, h: 59, x: 440, y: 343, ms: 125, cols: 29, n: 32 },
+      { id: 'chest:2a', src: 'assets/maps/medieval/animations/chest.webp', w: 11, h: 13, x: 124, y: 493, ms: 130, shut: 'chest:2a' },
+      { id: 'chest:2b', src: 'assets/maps/medieval/animations/chest.webp', w: 11, h: 13, x: 110, y: 228, ms: 130, shut: 'chest:2b' },
+      { id: 'chest:2c', src: 'assets/maps/medieval/animations/chest.webp', w: 11, h: 13, x: 438, y: 160, ms: 130, shut: 'chest:2c' },
+      ...[[372, 288, 43], [481, 332, 62], [321, 207, 63], [83, 42, 57], [505, 44, 52], [563, 96, 11], [113, 393, 62], [96, 319, 13], [296, 513, 56], [209, 408, 40], [539, 225, 33], [561, 316, 13], [497, 533, 33], [615, 111, 19], [225, 30, 8], [529, 481, 51], [599, 35, 59], [540, 377, 9], [182, 153, 9], [608, 217, 27], [129, 178, 27], [102, 557, 13], [175, 275, 43], [166, 573, 19], [141, 314, 26], [558, 526, 58], [485, 440, 16], [435, 404, 56], [464, 140, 9]].map(([x, y, from], i) => ({ id: `glint-${i + 1}`, src: 'assets/maps/pirate/animations/glint.webp', w: 5, h: 5, x, y, ms: 125, show: SPARK, from, low: true })),
+    ],
+    rest: [[-1000, -4900], [1900, -4600], [1890, -6000], [-300, -5700], [60, -6900], [1280, -7000], [-1080, -5650]],
+  },
 };
 // A picture that can't be had (no network on the first visit) leaves the drawn land in its place.
 export const chArtState = {};
 export const chArtOf = (R) => (R && CH_ART[R.id] && chArtState[R.id] !== 'failed' ? CH_ART[R.id] : null);
+// Beside a painted world the land that is not open yet stays wholly behind the clouds, and no road leads there.
+export const chHiddenLand = (R) => !!(chArtOf(R) || chArtOf(R.before));
 // A path written as x, y, x, y …, as one smooth curve.
 export const chPathCurve = (p) => chCurve(Array.from({ length: p.length / 2 }, (_, i) => ({ x: p[i * 2], y: p[i * 2 + 1] }))).flatMap((s, i) => (i ? s.slice(1) : s));
+export const chRoadName = (e) => `${e.a.id || e.a.type}>${e.b.id || e.b.type}`;
 // The stretch of road between two places as it is painted, or as it is planned.
 export const chRoute = (R, e) => {
-  const p = ((chArtOf(R) || {}).routes || {})[`${e.a.id || e.a.type}>${e.b.id || e.b.type}`];
+  const p = ((chArtOf(R) || {}).routes || {})[chRoadName(e)];
   return p ? (p.length < 4 ? null : (e.painted = e.painted || chPathCurve(p))) : e.seg;
 };

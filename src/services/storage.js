@@ -14,6 +14,7 @@ export const KEYS = {
   adventureBackup2: 'spanish-flashcards:challenge-backup-v2',
   adventureBackup4: 'spanish-flashcards:challenge-backup-v4',
   adventureBackup5: 'spanish-flashcards:challenge-backup-v5',
+  adventureBackup6: 'spanish-flashcards:challenge-backup-v6',
 };
 
 // The text as it was saved, or null.

@@ -24,7 +24,7 @@ export const chLife = (() => {
     img.onerror = () => pictures.delete(src); // asked for again the next time the map opens
     img.src = src;
   };
-  const last = (q) => (pictures.get(q.src) ? pictures.get(q.src).width / q.w : 1) - 1;
+  const last = (q) => (q.n0 || (pictures.get(q.src) ? pictures.get(q.src).width / q.w : 1)) - 1;
   // Which frame is due; -1: not there at all
   const due = (q, now, moving) => {
     if (q.gift && !(chChest(q.gift).open && !chChest(q.gift).opened)) return -1;
@@ -32,13 +32,25 @@ export const chLife = (() => {
     const all = q.show ? q.show.length : last(q) + 1, at = moving ? (Math.floor(now / q.ms) + (q.from || 0)) % all : 0;
     return q.show ? q.show[at] : at;
   };
+  // small waves on the open sea: one square of water again and again, but not on land and along the shores
+  function waves(g, { w, h, tile }) {
+    const p = pictures.get(tile.src), not = pictures.get(tile.not);
+    if (!p || !not) return;
+    const at = awake() ? Math.floor(performance.now() / tile.ms) % (p.width / tile.size) : 0;
+    for (let y = 0; y < h; y += tile.size) for (let x = 0; x < w; x += tile.size) g.drawImage(p, at * tile.size, 0, tile.size, tile.size, x, y, tile.size, tile.size);
+    g.globalCompositeOperation = 'destination-out';
+    g.drawImage(not, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+  }
   function draw(L) {
-    const { g, art } = L, put = (q) => { const p = pictures.get(q.src); if (p && q.n >= 0) g.drawImage(p, q.n * q.w, 0, q.w, q.h, q.x, q.y, q.w, q.h); };
+    const { g, art } = L, put = (q) => { const p = pictures.get(q.src), c = q.cols || 1e9; if (p && q.n >= 0) g.drawImage(p, (q.n % c) * q.w, Math.floor(q.n / c) * q.h, q.w, q.h, q.x, q.y, q.w, q.h); };
     g.clearRect(0, 0, art.w, art.h);
+    if (art.tile) waves(g, art);
     L.list.filter((q) => q.low).forEach(put);
-    // the bridges are on the picture below: the water leaves them free
+    // bridges and dashed paths are on the picture below: the water leaves them free
     g.globalCompositeOperation = 'destination-out';
     art.bridges.forEach((b) => pictures.get(b.src) && g.drawImage(pictures.get(b.src), b.x, b.y));
+    if (art.paths) g.drawImage(art.paths, 0, 0);
     g.globalCompositeOperation = 'source-over';
     L.list.filter((q) => !q.low).forEach(put);
   }
@@ -75,11 +87,12 @@ export const chLife = (() => {
           c.dataset.life = R.id;
           c.style.cssText = `left:${chN(art.x)}px;top:${chN(art.y)}px;width:${chN(art.w * art.s)}px;height:${chN(art.h * art.s)}px`;
           chMapEls.life.appendChild(c);
-          return { id: R.id, art, g: c.getContext('2d'), list: art.sprites.map((q) => Object.assign({ on: true, n: -1, opened: null }, q)) };
+          return { id: R.id, art, g: c.getContext('2d'), list: art.sprites.map((q) => Object.assign({ on: true, opened: null }, q, { n: -1, n0: q.n })) };
         });
       }
       lands.forEach((L) => {
         L.list.concat(L.art.bridges).forEach((q) => load(q.src));
+        if (L.art.tile) [L.art.tile.src, L.art.tile.not].forEach(load);
         // what is open already stands open; what has just been opened is played once
         L.list.forEach((q) => { if (q.shut) q.opened = !chChest(q.shut).opened ? null : q.opened !== null ? q.opened : q.seen ? performance.now() : -1e6; q.seen = true; });
       });

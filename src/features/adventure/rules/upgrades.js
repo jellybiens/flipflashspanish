@@ -8,7 +8,9 @@ import { CH_OLD_WORLDS } from '../curriculum/worlds.js';
 import { chCategories, chCatProgress } from '../questions/word-boards.js';
 import { chForgetItems } from '../questions/words.js';
 import { chBossDone, chData, chKnown, chSave } from '../save.js';
-import { chCurriculum, chForgetLessons, chGroupRows, chLesson, chLessonProgress, chWorldById, chWorlds } from './lessons.js';
+import {
+  chBehind, chCurriculum, chForgetLessons, chGroupRows, chLesson, chLessonDone, chLessonProgress, chPassed, chWorldById, chWorlds,
+} from './lessons.js';
 
 // ---- Carrying progress over to the road that divides (saved data version 4 -> 5) ----
 // Nothing is taken away and nothing is made up:
@@ -55,6 +57,18 @@ function chCarryOver() {
   if (count || chData.coins || known.size) chData.greet = true; // the map explains itself once (chGreet)
   chSave();
 }
+// ---- Another order in the second world (saved data version 6 -> 7) ----
+// Some of its lessons moved to another road or side trip. What was open stays open, and nobody is sent back: who was
+// past the first meeting point has the lesson that now lies before it as one that was passed by.
+const CH_WAS_AFTER = { 'verbs:7': 'mix:2a', 'pret-mix': 'words:demonstratives', 'tb-1': 'pret-reg', 'pres-stem': 'verbs:7' };
+function chReroute() {
+  const go = chData.reroute;
+  delete chData.reroute;
+  if (!go) return;
+  Object.entries(CH_WAS_AFTER).forEach(([id, before]) => { if (chPassed(before) && !chLessonDone(id)) chData.opened[id] = true; });
+  if (chPassed('mix:2a') && !chBehind('verbs:7')) chData.skipped['verbs:7'] = true;
+  chSave();
+}
 // ---- A new verb order (saved data version 5 -> 6) ----
 // Answers are saved per verb, so none of them moves. What was finished under the old order is worked out
 // with the old order and written down, so every lesson, star, key and open road stays as it was; half-done
@@ -69,7 +83,7 @@ export function chReorder() {
   };
   if (go) use(CH_VERB_RANK_V5);
   chCarryOver();
-  if (!go) return;
+  if (!go) return chReroute();
   chCurriculum().order.forEach((id) => {
     const l = chLesson(id), p = chLessonProgress(l), rec = chData.lessons[id];
     if (p.mastered) chData.mastered[id] = true;
@@ -81,5 +95,6 @@ export function chReorder() {
     }
   });
   use(CH_VERB_RANK);
+  chReroute();
   chSave();
 }

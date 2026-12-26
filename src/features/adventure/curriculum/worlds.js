@@ -17,10 +17,10 @@ export const CH_WORLD_DEFS = [
     offs: [['words:family', ['words:people', 'chest:1a']], ['verbs:4', ['pres-irr', 'cp3:w1', 'bonus:mine']], ['words:food', ['words:age', 'chest:1b']], ['words:numbers', ['chest:1d']], ['verbs:2', ['bonus:castle']]] },
   { id: 'w2', theme: 'pirate', difficulty: 1, intro: ['verbs:5', 'words:possessives', 'pret-reg'],
     forks: [
-      { lanes: [['words:home', 'words:size'], ['verbs:6', 'pret-irr1']], then: ['mix:2a'] },
-      { lanes: [['words:animals', 'words:demonstratives'], ['verbs:7', 'pret-irr2', 'verbs:8']], then: ['pret-mix', 'mix:2b'] },
+      { lanes: [['words:home', 'words:size'], ['verbs:6', 'pret-irr1', 'verbs:7']], then: ['mix:2a'] },
+      { lanes: [['words:animals', 'words:demonstratives'], ['pret-irr2', 'verbs:8', 'pret-mix']], then: ['mix:2b'] },
     ],
-    offs: [['words:home', ['words:colours', 'chest:2a']], ['pret-reg', ['tb-1', 'cp3:w2']], ['verbs:7', ['pres-stem', 'prog-irr', 'chest:2b']]] },
+    offs: [['pret-reg', ['words:colours', 'chest:2a']], ['verbs:6', ['tb-1', 'cp3:w2', 'bonus:skull']], ['pret-irr2', ['pres-stem', 'prog-irr', 'chest:2b']], ['words:animals', ['chest:2c']]] },
   { id: 'w3', theme: 'prehistoric', difficulty: 2, intro: ['verbs:9', 'words:prepositions', 'fut-reg'],
     forks: [
       { lanes: [['words:nature', 'words:looks'], ['verbs:10', 'fut-irr']], then: ['mix:3a'] },

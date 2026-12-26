@@ -98,7 +98,7 @@ const KEY = 'spanish-flashcards:challenge';
   ok('word categories count, whole and in part', m.family === 'complete' && m.food === 5, m);
   ok('tense lessons, keys, coins, XP, items, streak and mastery stay', m.tenses === 'complete,complete,locked' && m.keys === 'foundation' && m.coins === 210 && m.xp === 900 && m.inv === '1,2' && m.mastered === 'true,false' && m.best === 12, m);
   ok('the world that was open is where the journey goes on', m.w2 && !m.w3 && /^(words:possessives|verbs:6|pret-reg)$/.test(m.next), m.next);
-  ok('the old save is kept aside', m.version === 6 && m.backup === 4, m);
+  ok('the old save is kept aside', m.version === 7 && m.backup === 4, m);
   await p.evaluate(() => { chMapEls.step.hidden = true; }); await p.reload(); await p.click('#step-home [data-mode=challenge]'); await p.waitForSelector('#ch-sheet:not([hidden]) h3', { timeout: 4000 }); const hello = await p.innerText('#ch-sheet');
   ok('the map greets them once and says what was kept', /has grown/.test(hello) && /\b\d+ finished lessons, 210 coins/.test(hello) && /Pirate/.test(hello), hello);
   await p.click('#ch-sheet .primary-button'); await p.reload(); await p.click('#step-home [data-mode=challenge]'); await p.waitForTimeout(1200); { const t = await p.evaluate(() => (chMapEls.sheet.hidden ? '' : chMapEls.sheet.innerText)); ok('and not again', !t, t); }

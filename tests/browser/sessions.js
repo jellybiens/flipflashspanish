@@ -107,7 +107,7 @@ const KEY = 'spanish-flashcards:challenge';
     food: chLessonProgress(chLesson(food)), known: chKnown().size, flag: chData.reorder, backup: JSON.parse(localStorage.getItem('spanish-flashcards:challenge-backup-v5')).version,
     group: chGroupRows(1).map((r) => r[0]).join() === CH_VERB_RANK.slice(0, 5).filter((v) => v !== 'haber').join(), next: chLessonSession(chLesson('verbs:4')).filter((i) => !chItemKnown(i)).length, stored: JSON.parse(localStorage.getItem('spanish-flashcards:challenge')).version,
   }), [food[0], others1]);
-  ok('coins, XP, bag, chests, bosses and every answer are still there', m.version === 6 && m.stored === 6 && m.coins === 432 && m.xp === 777 && m.potion === 2 && m.chest && m.boss && m.last === 'verbs:5' && m.known === save.decks.verbs.done.inf.length + save.decks.verbs.done.presente.length, m);
+  ok('coins, XP, bag, chests, bosses and every answer are still there', m.version === 7 && m.stored === 7 && m.coins === 432 && m.xp === 777 && m.potion === 2 && m.chest && m.boss && m.last === 'verbs:5' && m.known === save.decks.verbs.done.inf.length + save.decks.verbs.done.presente.length, m);
   ok('lessons that were complete stay complete, with their star', m.done.slice(0, 5).every((x) => x.complete) && m.star && m.others, m.done.map((x) => [x.complete, x.done, x.total]));
   ok('a verb lesson that was half done counts one session; an untouched one none', !m.done[5].complete && m.done[5].sessions === 1 && !m.done[6].complete && m.done[6].sessions === 0, m.done.slice(5));
   ok('a word lesson that was half done counts one session', !m.food.complete && m.food.sessions === 1 && m.food.done === 15, m.food);

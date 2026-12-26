@@ -94,8 +94,8 @@ So there is no measurable difference. In the app the map is prepared while the m
 
 To look at all lands: `npm test lands -- some-folder`.
 
-The Medieval Kingdom is a painted picture on the same tiles instead: see `docs/medieval.md`. Its plan stays in
-`CH_LANDS`, for the places and in case the picture can't be loaded.
+The Medieval Kingdom and the Pirate Archipelago are painted pictures on the same tiles instead: see `docs/medieval.md` and
+`docs/pirate.md`. Their plans stay in `CH_LANDS`, for the places and in case a picture can't be loaded.
 
 ## The view belongs to the player
 
@@ -107,7 +107,8 @@ The Medieval Kingdom is a painted picture on the same tiles instead: see `docs/m
   place, and goes back when the panel is closed or the lesson starts (`chPlacePanel`, `chLeaveMap`).
 - The map zooms out to 0.15 and no further (`CH_MAP.least`), so that everything in view is big enough to see and keeps
   moving. A screen wide enough for the whole land stops where the land fits.
-- Only the player moves the view: dragging, pinching, the buttons, "Go there" and the list of worlds.
+- Only the player moves the view: dragging, pinching, the buttons, "Go there" and the list of worlds. The one exception:
+  when a new world opens, the map moves up to its first lesson while the clouds draw back.
 - After a drag the map glides on a little (`chGlide`, numbers in `CH_GLIDE`). It is one animation that moves the finished
   pictures and paints nothing anew, by the time that has passed, so it is the same at any frame rate. The next touch, the
   wheel, a button or the edge of the land ends it.
@@ -117,7 +118,7 @@ The Medieval Kingdom is a painted picture on the same tiles instead: see `docs/m
 - No lettering lies on the land, neither for worlds nor for areas. The name of the world stands in the bar at the top, and
   on the gateway that leads to it.
 - An opened chest is grey, open, ticked and labelled "Opened". It is read from `chData.chests`, so it stays that way.
-  In the Medieval Kingdom chests are pixel art with a lid that opens: see `docs/medieval.md`.
+  In the painted worlds chests are pixel art with a lid that opens: see `docs/medieval.md`.
 - The first world has no key doors. Both its roads teach everything the Foundation Key asks for, so a door where they
   meet could never be shut in front of anyone. The key is still earned, and the later worlds keep their doors.
 

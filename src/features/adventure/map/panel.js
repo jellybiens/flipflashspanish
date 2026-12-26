@@ -39,7 +39,7 @@ export function chPlacePanel() {
   if (!wide) return move(into(at.x, 50, r.width - 50), into(at.y, 80 + half, r.height - sh.offsetHeight - half - 34));
   const w = sh.offsetWidth, h = sh.offsetHeight, gap = 20 + (p.type === 'pass' ? 115 : 62) * v.k; // gateways are wider than lessons
   // the camera stops at the edge of the land, so work out where the place really ends up
-  const x = chHoldX(into(at.x, 80, r.width - 80) - p.x * v.k, r.width, v.k) + p.x * v.k, y = chHoldY(into(at.y, 90 + half, r.height - half - 40) - p.y * v.k, r.height, v.k) + p.y * v.k;
+  const x = chHoldX(into(at.x, 80, r.width - 80) - p.x * v.k, r.width, v.k, p.y) + p.x * v.k, y = chHoldY(into(at.y, 90 + half, r.height - half - 40) - p.y * v.k, r.height, v.k) + p.y * v.k;
   move(x, y);
   sh.style.left = `${x + gap + w <= r.width - 10 ? x + gap : Math.max(12, x - gap - w)}px`;
   sh.style.top = `${Math.max(72, Math.min(r.height - h - 16, y - h / 2))}px`;

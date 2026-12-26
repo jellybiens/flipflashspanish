@@ -36,7 +36,7 @@ const KEY = 'spanish-flashcards:challenge';
 
   // the shape of every world
   const g = await p.evaluate(() => chWorlds().map((w) => ({ id: w.id, forks: w.forks.length, bad: w.forks.filter((f) => f.lanes.length < 2 || !chLesson(f.cut) || !chLesson(f.then[0]).after.length || chLesson(f.then[0]).after.join() !== f.lanes.map((l) => l[l.length - 1]).join()).length, mix: w.forks.every((f) => f.then.some((i) => chLesson(i).kind === 'mix')), ends: w.ends.map((e) => e.id.split(':')[0]).sort().join(), off: w.route.concat(w.cuts, w.side).length })));
-  ok('every world: two forks with two roads, a shortcut, an integrated lesson, treasure and an optional boss', g.every((w) => w.forks === 2 && !w.bad && w.mix && w.ends === (w.id === 'w1' ? 'bonus,bonus,chest,chest,chest,cp3' : 'chest,chest,cp3')), g);
+  ok('every world: two forks with two roads, a shortcut, an integrated lesson, treasure and an optional boss', g.every((w) => w.forks === 2 && !w.bad && w.mix && w.ends === ({ w1: 'bonus,bonus,chest,chest,chest,cp3', w2: 'bonus,chest,chest,chest,cp3' }[w.id] || 'chest,chest,cp3')), g);
 
   // at the first fork
   let r = await p.evaluate(() => { const a = st('words:family'); intro(); return [a, st('words:family'), st('verbs:2'), st('cut:1a'), st('mix:1a'), chCutState('cut:1a')]; });

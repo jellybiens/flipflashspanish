@@ -9,7 +9,7 @@ import { chAt, chN } from './geometry.js';
 import { chBig, chBossMark, chChestMark, chGateway, chLessonMark, chTreasureMark } from './marks.js';
 import { chBossShown, chGatewayOpen, chIsOpenLand, chKeyHeld, chLessonShown } from './progress.js';
 import { chMapEls, chWorld } from './state.js';
-import { chArtOf } from './world-pictures.js';
+import { chArtOf, chRoute } from './world-pictures.js';
 
 // Regional and roaming bosses take free ground: regional near the lesson that called them,
 // roaming wherever they have wandered to.
@@ -44,7 +44,7 @@ export function chPaintRegion(R) {
   R.edges.filter((e) => e.b.gate && (e.kind === 'road' || e.kind === 'lane')).forEach((e) => {
     const k = e.b.gate;
     if (!known(e.b.id) || (chWorld.spots['key:' + k] && chWorld.spots['key:' + k].for !== e.b.id)) return;
-    const p = Object.assign(chAt(e.seg, 0.42), { for: e.b.id }), got = chKeyHeld(k);
+    const p = Object.assign(chAt(chRoute(R, e) || e.seg, 0.42), { for: e.b.id }), got = chKeyHeld(k);
     chWorld.spots['key:' + k] = p;
     o.push(`<g class="ch-gate${got ? ' is-open' : ''}" data-key="${k}" tabindex="0" role="button" aria-label="${escapeHtml(chName(CH_PROG.keys[k]) + ': ' + chs(got ? 'gateOpen' : 'gateLocked'))}" transform="translate(${chN(p.x)} ${chN(p.y)})"><path d="M-34 20V-22A34 30 0 0 1 34-22V20H22V-16A22 20 0 0 0-22-16V20Z" fill="#b8b5ad" stroke="#77746c" stroke-width="3"/>${got ? '' : '<path d="M-14 20V-28M0 20V-34M14 20V-28M-21-2H21" stroke="#4d5560" stroke-width="5"/>'}<text y="-34" text-anchor="middle" class="ch-gate-icon">${got ? '\uD83D\uDD11' : '\uD83D\uDD12'}</text></g>`);
   });
@@ -56,8 +56,8 @@ export function chPaintRegion(R) {
     if (main ? !chBossShown(R, b, S) : !b.appears) return;
     o.push(chBossMark(b, chWorld.spots[b.id], (b.kind === 'final' ? 66 : b.kind === 'mini' ? 46 : 40) * (b.kind === 'final' ? 1 : chBig(R)), S));
   });
-  // the gateway out of this region
-  if (next && chIsOpenLand(R, S)) o.push(chGateway(next, R.exit, chGatewayOpen(next, S)));
+  // the gateway out of this region; a painted world has none, the next one opens behind the clouds
+  if (next && chIsOpenLand(R, S) && !chArtOf(R)) o.push(chGateway(next, R.exit, chGatewayOpen(next, S)));
   const g = chMapEls.world.querySelector(`[data-region="${R.id}"]`);
   g.innerHTML = o.join('');
   chWorld.drawn[R.id] = { el: g, near: true };

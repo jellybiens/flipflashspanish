@@ -23,6 +23,7 @@ const shots = process.argv[2];
       Object.keys(L.via).forEach((k) => R.edges.some((e) => `${e.a.id || 'in'}>${e.b.id || 'out'}` === k) || flag('a bend without a road', k));
       // places: on dry ground, off the shore, with room for their names
       P.forEach((s, i) => {
+        if (s.id.startsWith('bonus:') && chArtOf(R)) return; // on a building of the picture
         if (chIsWet(R, s.x, s.y)) flag('a place in the water', s.id);
         else if (geo.edge.hit(s.x, s.y, 38) && s.id !== 'cut:4b') flag('a place on the edge', s.id); // that one is the hub of the cogwheel
         P.slice(i + 1).forEach((t) => Math.hypot(s.x - t.x, s.y - t.y) < 175 && flag('too close', [s.id, t.id]));

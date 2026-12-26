@@ -5,20 +5,23 @@ import { chCurriculum } from '../rules/lessons.js';
 import { chChest } from '../rules/treasure.js';
 import { chData } from '../save.js';
 import { chArrows } from './arrows.js';
-import { chAlong, chAtlas, chAtSea, chCountry, chGeo, chIsWet, chNeighbour, chProps, chRegion, chRegionAt } from './atlas.js';
+import { chAlong, chAtlas, chAtSea, chCountry, chGeo, chIsWet, chProps, chReach, chRegion } from './atlas.js';
 import { chAt, chBlob, chBoxOf, chCurve, chDown, chN, chOp, chProp, chPts, chRoad, chSeg, chWander } from './geometry.js';
 import { chPutTogether } from './picture.js';
 import { chPlaceKnown, chWalkedTo } from './progress.js';
 import { chLife } from './sprites.js';
-import { chWorld } from './state.js';
+import { chDiscovered, chWorld } from './state.js';
 import { chArt } from './tiles.js';
-import { CH_ART, chArtOf, chArtState } from './world-pictures.js';
+import { CH_ART, chArtOf, chArtState, chHiddenLand, chRoadName } from './world-pictures.js';
 
-export const CH_MIST = { from: 520, full: 1750 }; // how far past the gateway the mist begins and closes
+// How far past the end of a land the mist begins and closes; beside a painted world at once, so that nothing of the next
+// one is seen until it opens. (A drawn land reaches a little further down than a painted one.)
+const CH_MIST = { from: 520, full: 1750 }, CH_MIST_PAINTED = { from: 40, full: 740 }, CH_MIST_AFTER = { from: -360, full: 340 };
+export const chMistOver = (R) => (chArtOf(R) ? CH_MIST_PAINTED : chHiddenLand(R) ? CH_MIST_AFTER : CH_MIST);
 // Has the land painted, unless it is painted just so already.
 export function chDrawLand() {
   const A = chAtlas(), S = chWorld.state;
-  chLife.set(A.regions.slice(0, S.shown + 1));
+  chLife.set(A.regions.slice(0, S.open + 1));
   chLoadArt();
   // The picture depends on how far the learner is: walked roads, open side paths, land discovered.
   const at = (x) => (x.state || '-')[0];
@@ -26,13 +29,14 @@ export function chDrawLand() {
   chArt.set(key, () => chArtLayers(S), chWorld.bounds.y0 - 900, 1900);
 }
 export function chLoadArt() {
+  const open = chDiscovered().open;
   Object.keys(CH_ART).forEach((id) => {
-    if (chArtState[id]) return;
+    if (chArtState[id] || chRegion(id).i > open) return; // nothing of a world that is still behind the clouds
     chArtState[id] = 'loading';
     const art = CH_ART[id], R = chRegion(id);
     const load = (src) => new Promise((done, fail) => { const img = new Image(); img.onload = () => done(img); img.onerror = fail; img.src = src; });
     Promise.all([art.src, ...art.bridges.map((b) => b.src)].map(load)).then(([land, ...bridges]) => {
-      const c = chPutTogether(art, R.stops.concat(R.sides).filter((s) => s.id && !s.id.startsWith('bonus:')), land, bridges);
+      const c = chPutTogether(art, R.stops.concat(R.sides).filter((s) => s.id && !s.id.startsWith('bonus:')), land, bridges, Object.fromEntries(R.edges.map((e) => [chRoadName(e), e.kind])));
       return window.createImageBitmap ? createImageBitmap(c) : c;
     }).then((b) => {
       chArtState[id] = 'ready';
@@ -47,15 +51,12 @@ export function chLoadArt() {
 // The land ends in mist on both sides, along an uneven edge that follows the journey.
 function chShores() {
   const A = chAtlas(), out = [];
-  const mid = (y) => {
-    const R = chRegionAt(y), n = chNeighbour(R, A.regions, y);
-    return 500 + R.ox * (1 - n.mix) + n.to.ox * n.mix;
-  };
   [[-1, 0], [1, 0], [-1, 1], [1, 1], [-1, 2], [1, 2]].forEach(([side, layer]) => {
     const pts = [];
     for (let y = 3120; y > A.top - 3000; y -= 260) {
       const wob = Math.sin(y / 610 + side) * 170 + Math.sin(y / 233 + layer + side * 2) * 90 + (chRnd('sh' + side, Math.round(y / 260)) - 0.5) * 220;
-      pts.push({ x: mid(y) + side * (1560 + layer * 190 + wob), y });
+      const { mid, half } = chReach(y);
+      pts.push({ x: mid + side * (half + layer * 190 + wob), y });
     }
     // the same curve in stretches, so a tile only draws the part it shows
     const curve = chCurve(pts);
@@ -88,7 +89,7 @@ function chArtLayers(S) {
   // the sea itself: deeper places, waves, stars
   all.forEach((R) => {
     const rnd = (c, i) => chRnd(R.id + c, i), tall = Math.min(R.y1, R.org + 900) - R.y0;
-    for (let i = 0; i < tall / 170; i++) {
+    for (let i = 0; i < tall / 170 && !chArtOf(R); i++) {
       const x = R.cx - 1700 + rnd('dx', i) * 3400, y = R.y0 + rnd('dy', i) * tall, w = 180 + rnd('dw', i) * 260, h = w * 0.5;
       add({ x0: x - w * 1.3, x1: x + w * 1.3, y0: y - h * 1.3, y1: y + h * 1.3 }, chOp(chBlob(x, y, w, R.id + 'd' + i, h), { fill: i % 2 ? '#ffffff' : '#0a2a44', a: 0.07 }));
     }
@@ -218,7 +219,8 @@ function chRegionArt(R, S) {
   // roads: the trips first, then the shortcuts, the roads of the forks and the main road on top
   const box = (seg, m) => chBoxOf(seg, m);
   const known = (q) => chPlaceKnown(R, S, q), walked = (q) => chWalkedTo(R, S, q);
-  const seen = R.edges.filter((e) => known(e.a) && known(e.b));
+  const cut = chArtOf(R.before); // from a painted world no road leads into the next
+  const seen = R.edges.filter((e) => known(e.a) && known(e.b) && !(cut && e.a.type === 'pass'));
   const draw = (e, svg, m) => { const b = box(e.seg, m); part(svg, b.y0, b.y1, b.x0, b.x1); };
   // where a road runs over water, over lava or over nothing at all, it needs a bridge
   const spans = (e) => {

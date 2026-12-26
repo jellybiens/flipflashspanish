@@ -19,7 +19,7 @@ import { CH_SYMBOLS } from './world-symbols.js';
 export const chArt = (() => {
   const TILE = 512; // px
   const PAD = 1; // px of picture beyond each edge: neighbours overlap, so no seam shows at any zoom
-  const X0 = -2300, X1 = 3300; // the drawn width; beyond it is only cloud
+  const X0 = -2500, X1 = 3750; // the drawn width; beyond it is only cloud
   const KEEP = 76; // sharp tiles kept at once, 1 MB each
   const PER_FRAME = 2; // finished tiles taken in per frame
   const here = chPainter((px) => Object.assign(document.createElement('canvas'), { width: px, height: px }));

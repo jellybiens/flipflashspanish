@@ -64,7 +64,7 @@ The current Adventure spans eight themed worlds:
 | World | Examples of environments |
 |---|---|
 | Medieval Kingdom | Village, royal forest and dragon keep |
-| Pirate Archipelago | Harbour, islands, wrecks and cursed fortress |
+| Pirate Archipelago | Harbour town, islands, wrecks, skull fortress and the Kraken |
 | Prehistoric Wilderness | Fern valley, volcano ridge and mammoth plains |
 | Steampunk Empire | Brick streets, airship docks and clockwork citadel |
 | Sci-Fi Frontier | Landing pads, crystal plain and star station |
@@ -158,4 +158,5 @@ They cover answer validation, challenge mechanics, responsive layout, accessibil
 - [Adventure implementation and progression rules](docs/adventure.md)
 - [World map design and performance](docs/map.md)
 - [The painted Medieval Kingdom](docs/medieval.md)
+- [The painted Pirate Archipelago](docs/pirate.md)
 - [Changelog](CHANGELOG.md)

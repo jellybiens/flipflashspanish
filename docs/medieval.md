@@ -1,8 +1,8 @@
 # The painted Medieval Kingdom
 
 The first world is a pixel-art picture instead of land drawn by the map engine. Lessons, their places, the roads between
-them, unlocking and saved progress know nothing of it: it is only another way of drawing the same world. The other seven
-worlds are drawn as before.
+them, unlocking and saved progress know nothing of it: it is only another way of drawing the same world. The second
+world is painted too: see [pirate.md](pirate.md). The other six are drawn as before.
 
 ## Files
 
@@ -22,7 +22,7 @@ Everything is in one place, `CH_ART.w1` in `src/features/adventure/map/world-pic
 
 - One pixel of the picture is 7.8 map units, both ways; its corner is at (-1288.5, -3047.4).
 - The places stand on clear ground (`at` of `w1` in `CH_LANDS`), and `routes` holds the course of every path between them.
-- Round the island is sea, see-through where the game's own bridge from the Pirate Archipelago arrives.
+- Round the island is sea. No road leads on to the Pirate Archipelago, which lies behind the clouds until it opens.
 - The open sea is see-through towards the edges and the game's own sea carries on from there (`sea`). At the bottom the
   clouds start further down than elsewhere (`foot`), because the harbour lies there.
 
@@ -34,7 +34,7 @@ The background has neither. When the map is first opened, `chPutTogether` (`map/
 `routes` on the land, pixel by pixel in the size of the picture, wider round every place, and puts the `bridges` on top.
 That is done once; the finished picture then goes to the tiles.
 
-- `trails`: paths that belong to no road, at the harbour and through the dragon castle to the exit.
+- `trails`: paths that belong to no road, at the harbour and up to the dragon castle.
 - `hidden`: boxes where no path is painted, because it runs inside a building there.
 - Water stays water: a path never covers it, the bridge does.
 

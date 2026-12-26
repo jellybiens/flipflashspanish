@@ -7,7 +7,7 @@ export const CH_ECON = {
   // A shortcut: two tries for nothing, then a try costs coins (by the difficulty of the world).
   shortcut: { questions: 25, freeTries: 2, price: [30, 45, 60] },
   // Treasure at the end of a side trip, once each: coins (by difficulty) and, for the second of a world, an item.
-  chest: { coins: [40, 50, 60], items: ['potion', 'elimination', 'skip', 'time'], bonus: { 'bonus:castle': 'skip', 'bonus:mine': 'elimination' } },
+  chest: { coins: [40, 50, 60], items: ['potion', 'elimination', 'skip', 'time'], bonus: { 'bonus:castle': 'skip', 'bonus:mine': 'elimination', 'bonus:skull': 'time' } },
   xp: { firstCorrect: 10, repeat: 2, lessonBonus: 50 },
   coins: { session: 10, perNewCorrect: 1, lessonBonus: 25, timeAttack: 40, timeBonusPer10s: 2, replayFactor: 0.25 },
   boss: {

@@ -182,6 +182,7 @@ const CH_S = {
   chest: ['Treasure', 'Tesoro'],
   'bonus:castle': ['Castle bonus', 'Premio del castillo'],
   'bonus:mine': ['Mine bonus', 'Premio de la mina'],
+  'bonus:skull': ['Skull tower bonus', 'Premio de la torre de la calavera'],
   chestWhy: ['A reward for exploring. It can be opened once.', 'Un premio por explorar. Solo se abre una vez.'],
   chestOpen: ['Open it', 'Ábrelo'],
   chestEmpty: ['Opened', 'Abierto'],

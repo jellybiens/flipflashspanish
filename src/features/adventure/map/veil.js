@@ -4,7 +4,7 @@ import { chRnd } from '../../../core/random.js';
 import { chReduced } from '../../../shared/dom.js';
 import { chAtlas } from './atlas.js';
 import { chN, chProp } from './geometry.js';
-import { CH_MIST } from './land.js';
+import { chMistOver } from './land.js';
 import { chMapEls, chWorld } from './state.js';
 import { chArt } from './tiles.js';
 
@@ -17,7 +17,7 @@ export function chVeil(S) {
   chMapEls.veil.dataset.at = S.mist;
   chMapEls.veil.innerHTML = '';
   if (S.mist === null) return;
-  const A = chAtlas(), y0 = S.mist - CH_MIST.from, y1 = S.mist - CH_MIST.full, cx = A.regions[S.shown].ox + 500;
+  const A = chAtlas(), over = chMistOver(A.regions[S.shown]), y0 = S.mist - over.from, y1 = S.mist - over.full, cx = A.regions[S.shown].ox + 500;
   const mist = document.createElement('div');
   mist.className = 'ch-mist';
   const box = (tag, cls, x, y, w, h) => {
@@ -55,16 +55,18 @@ export function chVeil(S) {
   });
   chMapEls.veil.appendChild(mist);
 }
-// When a new world opens, the mist rolls back from where it was.
+// When a new world opens, the mist rolls back from where it was. Says whether one has opened.
 let chMistAt = null;
 export function chLiftMist() {
   const S = chWorld.state, was = chMistAt, m = chMapEls.veil.querySelector('.ch-mist');
   chMistAt = S.mist;
-  if (was === null || S.mist === null || S.mist >= was || !m || chReduced()) return;
+  if (was === null || (S.mist !== null && S.mist >= was)) return false;
+  if (!m || chReduced()) return true;
   m.style.transform = `translateY(${chN(was - S.mist)}px)`;
   void m.getBoundingClientRect();
   m.style.transition = 'transform 2.6s ease-in-out';
   m.style.transform = '';
+  return true;
 }
 
 export const chForgetMist = () => (chMistAt = null);

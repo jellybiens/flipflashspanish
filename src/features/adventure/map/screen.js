@@ -15,8 +15,8 @@ import { chOpenChest } from '../rules/treasure.js';
 import { chCoins } from '../rules/wallet.js';
 import { chData, chGreeted } from '../save.js';
 import { chAtlas, chGeo, chProps } from './atlas.js';
-import { chApplyView, chRecentre } from './camera.js';
-import { CH_MIST, chDrawLand, chLoadArt } from './land.js';
+import { chApplyView, chGoTo, chRecentre } from './camera.js';
+import { chDrawLand, chLoadArt, chMistOver } from './land.js';
 import { chHereFlag } from './marks.js';
 import { chClosePanel, chLeaveMap, chOpenPanel, chPanelSpot } from './panel.js';
 import { chBoardPanel, chBossPanel, chChestPanel, chJourneyPanel, chTravel } from './panels.js';
@@ -49,7 +49,7 @@ function renderChMap() {
   A.regions.forEach((R) => R.exit && (chWorld.spots['to:' + A.regions[R.i + 1].id] = R.exit));
   chPlaceBosses(S);
   S.mist = S.open < A.regions.length - 1 ? A.regions[S.open].y0 : null; // the gateway the mist hangs behind
-  const top = S.mist === null ? A.top + 200 : S.mist - CH_MIST.full - 150;
+  const top = S.mist === null ? A.top + 200 : S.mist - chMistOver(A.regions[S.shown]).full - 150;
   const painted = chArtOf(A.regions[0]); // a painted first world reaches further down than its first lesson
   chWorld.bounds = { x0: A.x0 - 300, x1: A.x1 + 300, y0: top, y1: painted ? painted.foot[0] - 300 : 40 };
   chDrawLand();
@@ -101,7 +101,7 @@ function chGreet() {
 // keep: stay exactly where the camera was (coming back from the shop).
 // The camera belongs to the learner. The first time the map opens it shows where to go on; after that it stays
 // where it was left, whatever has been finished or opened meanwhile. The button with the target, "Go there" and
-// the like are the only things that move it.
+// the like are the only things that move it, and a new world that opens.
 export function chOpenMap(from) {
   const stay = chWorld.placed;
   renderChMap();
@@ -109,12 +109,13 @@ export function chOpenMap(from) {
   chMapEls.scene.classList.remove('is-arriving');
   void chMapEls.scene.getBoundingClientRect();
   if (!stay && !chReduced()) chMapEls.scene.classList.add('is-arriving');
-  chLiftMist();
+  const opened = chLiftMist();
   chPaintRest();
   if (chData.greet && !from) setTimeout(chGreet, chReduced() ? 0 : 700);
   chWorld.placed = true;
   if (stay) chApplyView();
   else chRecentre({ instant: true });
+  if (stay && opened) chGoTo(chWorld.current, { ms: 2600 }); // up to the new world, while the clouds draw back
 }
 
 chWhenLeft(chOpenMap);

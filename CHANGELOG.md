@@ -273,3 +273,10 @@
 - The small names of areas ("The Royal Forest") no longer lie on the map, in any world.
 - On a phone the map zooms out a little less far, so everything on it keeps moving at every distance.
 - The guides to the Medieval Kingdom say that one road is enough, and that the plan has been carried out.
+
+## A new Pirate Archipelago (December 2026)
+- The second world is a pixel-art picture too: a harbour town, a fort, a passage between cliffs, a hidden cave, the skull fortress in purple mist and the Kraken as the last boss. Dashed paths lead over the sea: white, blue for shortcuts, orange for side trips.
+- It moves: waves, palms, flags, a ship, a waterfall, a lighthouse, lightning, and the Kraken.
+- New to find: a third treasure, and a bonus on top of the skull tower once its boss is beaten (a time extension).
+- Some lessons moved to another road, so that both roads at each fork are of equal length. What was open stays open, and nobody is sent back (saved data version 7).
+- The next world stays wholly behind the clouds. When a world boss is beaten the clouds draw back and the map moves up to it; no road or gate joins the painted worlds any more.
