@@ -54,12 +54,13 @@ The connections come from the curriculum alone. The map only says where they run
 
     entry > 1 > 2 > 3 > fork 1 (west 4 5, east 6 7) > 8 > fork 2 (west 9 10 11, east 12 13 14) > 15 > 16 > world boss > exit
 
-- **Forks.** Both lanes must be finished. They can be played in either order.
+- **Forks.** One lane is enough: the level where they meet opens as soon as either is finished. The other stays open to play.
 - **Shortcuts.** `cut:1a` leads from 3 to 8 and `cut:1b` from 8 to 15. Each stands in for both lanes of its fork.
 - **Side trips**, all optional: 4 > `words:people` > `chest:1a`; 9 > `words:age` > `chest:1b`; 13 > `pres-irr` > `cp3:w1`
   (the checkpoint boss); and, new, 6 > `bonus:castle`,
   `cp3:w1` > `bonus:mine` and 11 > `chest:1d`.
-- **World boss.** `wb3:w1` appears when all 16 required levels are finished or passed by a shortcut. It opens the exit.
+- **World boss.** `wb3:w1` appears when the end of the main road is reached: every required level is finished, passed by a
+  shortcut, or on a lane that was left aside. It opens the exit.
 
 A route is called `from>to`, as in the code. The code says `start` and `pass` where `routes.json` has `entry` and `exit` in
 the `from` and `to` fields; the route ids themselves are unchanged.
@@ -214,7 +215,7 @@ required, and what each shortcut stands in for.
 |---|---|
 | Move a level, chest or boss | `at`, the ends of its painted routes, and the expected position in `tests/browser/medieval.js` |
 | Change the course of a path | `routes` in `CH_ART.w1`, and the picture, because the paths are painted into it |
-| Names of areas, spots for roaming bosses | `signs` and `rest` in `CH_ART.w1` |
+| Spots for roaming bosses | `rest` in `CH_ART.w1` |
 | A sprite: place, size, speed, frames | One entry in `sprites` |
 
 **Moves other worlds.** The height of the world (`tall`) sets the exit, and every later world starts from there.
@@ -245,7 +246,7 @@ From back to front:
 
 1. Sea and the picture of the world, then the arrows, all on the same canvas tiles
 2. Sprites (`ch-map-life`)
-3. Buttons, chests, bosses, gateway and names of areas
+3. Buttons, chests, bosses and gateway
 4. Mist and clouds
 
 | Needed for the redesign | Today |

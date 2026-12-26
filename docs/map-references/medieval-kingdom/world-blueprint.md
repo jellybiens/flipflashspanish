@@ -1,8 +1,10 @@
 # Medieval Kingdom: world blueprint
 
 Stage 2 of the world-map redesign: where the scenery, the bridges and everything that moves will be, around the routes of
-`routes.json`. A plan for the artwork, not artwork. **Version 4, approved on 25 December 2026.**
-The game reads none of this.
+`routes.json`. **Version 4, approved on 25 December 2026, and carried out since: this is the plan the live map was made from.**
+The game reads none of these files. What is really there, and how to change it, is in `docs/medieval.md`; it differs in a few things:
+the trees on the south shore stand behind the buttons, there is a lake above the waterfall, the dock is longer, every bridge is a
+picture of its own, and there are more moving waters.
 
 | File | What |
 |---|---|

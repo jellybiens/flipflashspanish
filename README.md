@@ -51,7 +51,7 @@ World bosses open the way into the next world. Checkpoint, regional and roaming 
 
 ### Shortcuts and revision
 
-At a fork, a shortcut can open the route ahead without completing the lessons it bypasses. Those lessons remain available as optional revision and do not award their completion rewards until actually played.
+At a fork, either road is enough to go on; the other stays open. A shortcut can open the route ahead without completing the lessons it bypasses. Those lessons remain available as optional revision and do not award their completion rewards until actually played.
 
 Shortcut attempts are tracked independently. The first two attempts are free; after two consecutive failures, further attempts cost coins. Once the route beyond is opened through the normal path, the shortcut becomes free revision.
 
