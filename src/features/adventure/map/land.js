@@ -5,7 +5,7 @@ import { chCurriculum } from '../rules/lessons.js';
 import { chChest } from '../rules/treasure.js';
 import { chData } from '../save.js';
 import { chArrows } from './arrows.js';
-import { chAlong, chAtlas, chAtSea, chCountry, chGeo, chIsWet, chProps, chReach, chRegion } from './atlas.js';
+import { chAlong, chAtlas, chAtSea, chCountry, chGeo, chIsWet, chProps, chRegion } from './atlas.js';
 import { chAt, chBlob, chBoxOf, chCurve, chDown, chN, chOp, chProp, chPts, chRoad, chSeg, chWander } from './geometry.js';
 import { chPutTogether } from './picture.js';
 import { chPlaceKnown, chWalkedTo } from './progress.js';
@@ -14,9 +14,9 @@ import { chDiscovered, chWorld } from './state.js';
 import { chArt } from './tiles.js';
 import { CH_ART, chArtOf, chArtState, chHiddenLand, chRoadName } from './world-pictures.js';
 
-// How far past the end of a land the mist begins and closes; beside a painted world at once, so that nothing of the next
-// one is seen until it opens. (A drawn land reaches a little further down than a painted one.)
-const CH_MIST = { from: 520, full: 1750 }, CH_MIST_PAINTED = { from: 40, full: 740 }, CH_MIST_AFTER = { from: -360, full: 340 };
+// How far past the end of a land the clouds over the next one begin (line), and how far up one can look (full). Beside a
+// painted world they begin at once, so that nothing of the next one is seen until it opens; else its entrance shows.
+const CH_MIST = { line: 1150, full: 1750 }, CH_MIST_PAINTED = { line: 470, full: 740 }, CH_MIST_AFTER = { line: -440, full: 340 };
 export const chMistOver = (R) => (chArtOf(R) ? CH_MIST_PAINTED : chHiddenLand(R) ? CH_MIST_AFTER : CH_MIST);
 // Has the land painted, unless it is painted just so already.
 export function chDrawLand() {
@@ -48,35 +48,9 @@ export function chLoadArt() {
     });
   });
 }
-// The land ends in mist on both sides, along an uneven edge that follows the journey.
-function chShores() {
-  const A = chAtlas(), out = [];
-  [[-1, 0], [1, 0], [-1, 1], [1, 1], [-1, 2], [1, 2]].forEach(([side, layer]) => {
-    const pts = [];
-    for (let y = 3120; y > A.top - 3000; y -= 260) {
-      const wob = Math.sin(y / 610 + side) * 170 + Math.sin(y / 233 + layer + side * 2) * 90 + (chRnd('sh' + side, Math.round(y / 260)) - 0.5) * 220;
-      const { mid, half } = chReach(y);
-      pts.push({ x: mid + side * (half + layer * 190 + wob), y });
-    }
-    // the same curve in stretches, so a tile only draws the part it shows
-    const curve = chCurve(pts);
-    // (the first land in one stretch: where two meet, a line would show on its dark sea)
-    for (let n = 0, size = 24; n < curve.length; n += size, size = 6) {
-      const part = curve.slice(n, n + size), from = part[0][0], to = part[part.length - 1][3];
-      out.push({ x0: -9e4, x1: 9e4, y0: to.y - 60, y1: from.y + 60, svg: `<path d="${chRoad(part)}V${chN(to.y - 0.5)}H${side * 40000}V${chN(from.y + 0.5)}H${chN(from.x)}Z" fill="#e4ecf1" opacity="${[0.45, 0.6, 1][layer]}"/>` });
-    }
-  });
-  // Below the start and above the last land the ground fades out under a bank of clouds, like the sides.
-  const bank = (id, from, to) => {
-    const up = to < from, clouds = [];
-    for (let row = 0; row < 3; row++)
-      for (let i = -9; i <= 9; i++) clouds.push([500 + i * 250 + chRnd(id + row, i + 10) * 170, from + (to - from) * (0.3 + row * 0.3 + chRnd(id + 'y' + row, i + 10) * 0.14), 1 + chRnd(id + 'k' + row, i + 10) * 0.8, [0.6, 0.8, 0.95][row]]);
-    return { y0: Math.min(from, to) - (up ? 9e4 : 200), y1: Math.max(from, to) + (up ? 200 : 9e4), bank: { from, to, clouds } };
-  };
-  return [{ y0: -9e4, y1: 9e4, items: chArt.ready(out) }, bank('foot', ...((chArtOf(A.regions[0]) || {}).foot || [1050, 1650])), bank('head', A.top + 500, A.top - 100)];
-}
 function chArtLayers(S) {
-  const A = chAtlas(), all = A.regions.slice(0, Math.min(A.regions.length, S.shown + 2)), o = [];
+  const A = chAtlas(), hidden = S.shown > S.open && chHiddenLand(A.regions[S.shown]); // wholly behind the clouds: not drawn at all
+  const known = S.shown + (hidden ? 0 : 1), all = A.regions.slice(0, Math.min(A.regions.length, known + (hidden ? 0 : 1))), o = [];
   const add = (box, ops, clip) => o.push(Object.assign({}, box, { ops: [].concat(ops) }, clip ? { clip } : {}));
   // colours that change from land to land, as one gradient
   const grad = (lands, colour) => {
@@ -142,7 +116,7 @@ function chArtLayers(S) {
   });
   // beaches lie on top, along the inside of the coast
   masses.forEach((m) => coast(m, [{ stroke: tint(m, 'shore'), w: m.lands[0].land.L ? 46 : 62 }, { stroke: '#fff', w: 7, a: 0.45 }], 36, m.shape.d));
-  return [{ y0: -9e4, y1: 9e4, ground: sea }, { y0: -9e4, y1: 9e4, items: o }, ...A.regions.slice(0, S.shown + 1).reverse().map((R) => ({ y0: R.y0 - 700, y1: R.y1 + 700 + (chArtOf(R) ? 700 : 0), items: chRegionArt(R, S) })), ...chShores()];
+  return [{ y0: -9e4, y1: 9e4, ground: sea }, { y0: -9e4, y1: 9e4, items: o }, ...A.regions.slice(0, known).reverse().map((R) => ({ y0: R.y0 - 700, y1: R.y1 + 700 + (chArtOf(R) ? 700 : 0), items: chRegionArt(R, S) }))];
 }
 // Water, cliffs, woods and what else the plan of a land has, as shapes for the picture.
 function chFormArt(R, f, add) {

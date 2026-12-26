@@ -33,15 +33,14 @@ Three ways of drawing the scenery were built and measured in the same set-up:
 | Moving, normal view | 25 | 24 | 73 | **10** |
 | Moving, overview | 72 | 25 | 46 | **9** |
 
-- **Tiles** (`chArt`): ground, rivers, roads, trees, shores and clouds are painted once onto 512px pictures by a worker,
+- **Tiles** (`chArt`): ground, rivers, roads, trees and shores are painted once onto 512px pictures by a worker,
   so the page never waits for them. Moving and zooming then only moves finished pictures.
 - **Sizes**: each size has twice the detail of the last. Size 0 covers the whole known land and shows until something
   sharper is ready; size 1 is exactly the overview and is prepared in advance; closer sizes are painted for what is in
   view. Sizes that are only passed through while zooming are skipped.
 - **Memory**: about 45 to 65 MB on phones, just under 100 MB on a large desktop window; old tiles are dropped.
 - **Elements**: places, bosses, gates and gateways stay real, focusable elements on top, about 150 for a new
-  player instead of 1,770. Regions out of view are left out of the drawing. The mist is a few pictures that drift by
-  themselves.
+  player instead of 1,770. Regions out of view are left out of the drawing.
 - **One source**: the scenery is still described by the same shapes (`src/features/adventure/map/world-symbols.js`), in the same coordinates.
 - **Without workers** the page paints the tiles itself, a few milliseconds a frame.
 
@@ -97,6 +96,21 @@ To look at all lands: `npm test lands -- some-folder`.
 The Medieval Kingdom and the Pirate Archipelago are painted pictures on the same tiles instead: see `docs/medieval.md` and
 `docs/pirate.md`. Their plans stay in `CH_LANDS`, for the places and in case a picture can't be loaded.
 
+## Clouds
+
+`map/clouds.js`. Pixel-art clouds lie round the whole map and over every world that is still to come.
+
+- **One pattern repeats:** seven clouds (`map/cloud-shapes.js`, text of 5 KB, so they are there at once and without a network), laid
+  out on 256 x 192 pixels. A cloud of the pattern is there if it lies beyond the edge, so the edge may have any shape (`EDGES`)
+  and there are no seams. It is painted in squares of one pattern, only near the screen; far ones are let go.
+- One pixel is 7.8 map units, as in the painted worlds. A darker layer lies behind, and the two sway against each other.
+- **Colours:** `clouds` of a land in `CH_LANDS` names them from south to north, such as `[[0, 'white'], [4550, 'storm']]`; between
+  two places they change step by step. Without it they are white. The names are in `CH_CLOUD_COLOURS`: three shades each, so a
+  new colour needs no new art.
+- When a world opens, the clouds over it part to the west and the east (`chLiftMist`), and the map moves up between them.
+
+Checked by `tests/browser/clouds.js`.
+
 ## The view belongs to the player
 
 - The first time the map opens after starting the app it shows where to go on, from far enough to see what lies ahead
@@ -108,7 +122,7 @@ The Medieval Kingdom and the Pirate Archipelago are painted pictures on the same
 - The map zooms out to 0.15 and no further (`CH_MAP.least`), so that everything in view is big enough to see and keeps
   moving. A screen wide enough for the whole land stops where the land fits.
 - Only the player moves the view: dragging, pinching, the buttons, "Go there" and the list of worlds. The one exception:
-  when a new world opens, the map moves up to its first lesson while the clouds draw back.
+  when a new world opens, the map moves up to its first lesson between the clouds that part.
 - After a drag the map glides on a little (`chGlide`, numbers in `CH_GLIDE`). It is one animation that moves the finished
   pictures and paints nothing anew, by the time that has passed, so it is the same at any frame rate. The next touch, the
   wheel, a button or the edge of the land ends it.

@@ -16,9 +16,7 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
 .ch-map-life { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
 .ch-sprites { position: absolute; image-rendering: pixelated; }
 .ch-map-veil { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; pointer-events: none; }
-.ch-map-veil canvas, .ch-mist-fade, .ch-mist-full { position: absolute; }
-.ch-mist-full { background: #e4ecf1; }
-.ch-mist-fade { background: linear-gradient(to top, rgba(228, 236, 241, 0), rgba(228, 236, 241, 0.6) 45%, rgba(228, 236, 241, 0.94) 80%, #e4ecf1); }
+.ch-map-veil canvas { position: absolute; image-rendering: pixelated; }
 #ch-map-names { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; visibility: hidden; opacity: 0; transition: opacity 0.35s, visibility 0s 0.35s; }
 #ch-map-names.is-far { visibility: visible; opacity: 1; transition: opacity 0.35s; }
 .ch-map-ui { cursor: default; }
@@ -110,10 +108,10 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
 .ch-gateway { cursor: pointer; outline: none; }
 .ch-gateway-icon { font-size: 34px; }
 .ch-gateway.is-selected circle, .ch-gateway:focus-visible circle { stroke: #1f3f9c; stroke-width: 11; }
-.ch-drift { animation: ch-drift 26s ease-in-out infinite alternate; }
-.ch-drift-1 { animation-duration: 34s; animation-direction: alternate-reverse; }
-.ch-drift-2 { animation-duration: 42s; }
-@keyframes ch-drift { from { transform: translateX(-70px); } to { transform: translateX(70px); } }
+/* the clouds sway a little, the layer behind them the other way */
+.ch-drift { animation: ch-drift 8s ease-in-out infinite alternate; will-change: transform; }
+.ch-drift.is-back { animation-direction: alternate-reverse; }
+@keyframes ch-drift { from { transform: translateX(-31px); } to { transform: translateX(31px); } }
 /* zoomed out: names of lands instead of names of lessons */
 .is-far .ch-node-label { display: none; }
 [data-grow='1'] .ch-grow { transform: scale(1.25); }

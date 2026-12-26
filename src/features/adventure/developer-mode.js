@@ -1,6 +1,6 @@
 // Developer Mode: everything open, played in a copy that is never saved.
 
-import { chForgetMist } from './map/veil.js';
+import { chForgetMist } from './map/clouds.js';
 import { chPlayCopy, chRememberDev } from './save.js';
 
 export function chSetDev(on) {

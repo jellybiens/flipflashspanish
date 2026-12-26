@@ -280,3 +280,9 @@
 - New to find: a third treasure, and a bonus on top of the skull tower once its boss is beaten (a time extension).
 - Some lessons moved to another road, so that both roads at each fork are of equal length. What was open stays open, and nobody is sent back (saved data version 7).
 - The next world stays wholly behind the clouds. When a world boss is beaten the clouds draw back and the map moves up to it; no road or gate joins the painted worlds any more.
+
+## Pixel-art clouds (December 2026)
+- The clouds round the map and over the worlds still to come are pixel art, in the style of the painted worlds. A small pattern repeats, a darker layer lies behind, and the two sway against each other.
+- Every world can have clouds in its own colours. Those of the Pirate Archipelago turn a little purple further up, and dark round the Kraken; all others are white.
+- When a world opens, its clouds part to the west and the east, and the map moves up between them.
+- The land no longer goes blank for a moment when something new has opened.

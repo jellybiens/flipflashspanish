@@ -3,12 +3,6 @@ export function chPainter(newCanvas) {
   let layers = [], symbols = {}, zoom = 1, near = 1;
   const pictures = {};
   const paths = new WeakMap();
-  const cloud = new Path2D();
-  [[0, 0, 150, 42], [-70, -26, 78, 44], [30, -44, 92, 56], [104, -14, 66, 34]].forEach(([x, y, rx, ry]) => {
-    const o = new Path2D();
-    o.ellipse(x, y, rx, ry, 0, 0, 7);
-    cloud.addPath(o);
-  });
   // a shape: { d, m, fill, stroke, w, cap, join, dash, a (opacity), line (of the stroke) }
   // a colour, or a gradient from south to north { from, to, stops }
   const colour = (g, c) => {
@@ -43,17 +37,6 @@ export function chPainter(newCanvas) {
     }
     g.restore();
   };
-  const clouds = (g, list) => {
-    g.fillStyle = '#fff';
-    list.forEach(([x, y, k, a]) => {
-      g.save();
-      g.translate(x, y);
-      g.scale(k, k);
-      g.globalAlpha = a;
-      g.fill(cloud);
-      g.restore();
-    });
-  };
   // a painted world: hard pixels when it is enlarged, smooth when it is made smaller
   const picture = (g, i) => {
     const b = pictures[i.pic];
@@ -81,14 +64,6 @@ export function chPainter(newCanvas) {
     if (l.ground) {
       g.fillStyle = colour(g, l.ground);
       g.fillRect(-4e4, l.ground.to - 3e4, 8e4, 6e4 + l.ground.from - l.ground.to);
-    } else if (l.bank) {
-      const { from, to } = l.bank, c = g.createLinearGradient(0, from, 0, to);
-      [[0, 0], [0.6, 0.85], [1, 1]].forEach(([at, a]) => c.addColorStop(at, `rgba(228, 236, 241, ${a})`));
-      g.fillStyle = c;
-      g.fillRect(-4e4, Math.min(from, to), 8e4, Math.abs(to - from));
-      g.fillStyle = '#e4ecf1';
-      g.fillRect(-4e4, to < from ? to - 3e4 : to - 0.5, 8e4, 3e4 + 0.5);
-      clouds(g, l.bank.clouds);
     }
   };
   return {
@@ -98,7 +73,6 @@ export function chPainter(newCanvas) {
     },
     picture: (id, b) => (pictures[id] = b),
     items: (g, list) => list.forEach((i) => item(g, i)),
-    clouds,
     // px: side of the tile. x, y: its corner in the world. s: px per unit. k: the zoom it is for
     bake({ px, x, y, s, k }) {
       const c = newCanvas(px), g = c.getContext('2d', { alpha: false }), u = px / s;

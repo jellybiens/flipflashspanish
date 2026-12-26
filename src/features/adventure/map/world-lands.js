@@ -21,6 +21,7 @@
 //                   zone { p, c, bag }     other country        rail, line { p, c, w }   dent { x, n, r } a crater
 //                   gear { x, n, r }       a cogwheel in the ground
 //   set             landmarks: [symbol, x, n, size];  adrift: what floats in the sea
+//   clouds          colours of the clouds round it, as [n, name] from south to north (CH_CLOUD_COLOURS); white if not said
 //   gate            the building behind the boss; the road runs through it
 //   deck            what bridges are made of: [side, floor, planks];  stones: shortcuts cross water on these
 export const CH_LANDS = {
@@ -59,6 +60,7 @@ export const CH_LANDS = {
   // Kraken's dark water. The islands are those of the painted picture; this is drawn when the picture can't be had.
   w2: {
     signs: [[-150, 1350], [-350, 2650], [1700, 3550]],
+    clouds: [[0, 'white'], [2500, 'white'], [3400, 'lilac'], [4050, 'lilac'], [4550, 'storm'], [5900, 'storm']],
     tall: 5900, ox: 126, wide: 2350, sea: ['#58bcd3', '#55c0d6', '#3f87a0'], shoal: '#a6e4e6', shore: '#f3e2ab', cliff: ['#c79f66', '#9d7747'], drop: 18, rough: 5,
     at: { 'verbs:5': [644, 1161], 'verbs:6': [619, 2450], 'pret-reg': [-113, 2178], 'words:home': [-755, 2292], 'pret-irr1': [716, 2849], 'verbs:7': [438, 3227], 'mix:2a': [-146, 3275], 'words:animals': [425, 3694], 'words:demonstratives': [323, 3996], 'pret-irr2': [-794, 3452], 'verbs:8': [-805, 3764], 'pret-mix': [-585, 4079], 'mix:2b': [2, 4164], 'cut:2a': [-13, 2933], 'cut:2b': [-199, 3670], 'words:colours': [-975, 1541], 'tb-1': [1405, 2700], 'pres-stem': [-951, 3341], 'prog-irr': [-1131, 3346], 'chest:2a': [-1422, 1464], 'chest:2b': [-1535, 3532], 'chest:2c': [1022, 4066], 'cp3:w2': [1617, 3345], 'wb3:w2': [2, 4468], 'words:possessives': [218, 1445], 'words:size': [-684, 2877], 'bonus:skull': [1671, 3930] },
     via: {},
@@ -97,6 +99,7 @@ export const CH_LANDS = {
   // A green valley with a winding river, the road round the rim of a crater, and wide plains with a waterhole.
   w3: {
     signs: [[-160, 500], [110, 990], [-140, 1940]],
+    clouds: [[0, 'storm'], [1100, 'white']],
     tall: 3350, ox: -50, start: true, sea: ['#62b9cf', '#6cb3c2', '#7cc0d4'], shoal: '#b7e3e6', shore: '#eedfa9', cliff: ['#a98558', '#836340'], drop: 30,
     at: { 'verbs:9': [-260, 390], 'words:prepositions': [-480, 640], 'fut-reg': [-110, 800], 'words:nature': [-430, 1040], 'words:looks': [-510, 1390], 'verbs:10': [390, 1040], 'fut-irr': [510, 1390], 'cut:3a': [0, 1300], 'mix:3a': [40, 1770], 'words:farming': [-700, 960], 'chest:3a': [-920, 1070], 'tb-2': [170, 690], 'cp3:w3': [430, 610],
       'words:body': [-420, 1920], 'words:questions': [-680, 2200], 'verbs:11': [340, 1930], 'pret-soft': [640, 2060], 'verbs:12': [700, 2320], 'cut:3b': [30, 2130], 'fut-mix': [330, 2560], 'mix:3b': [-20, 2690], 'wb3:w3': [-60, 2930], 'cmp-pret-fut': [890, 2010], 'ta-pret': [1120, 2130], 'chest:3b': [980, 2330], 'words:tens': [-690, 1880] },

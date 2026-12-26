@@ -16,13 +16,13 @@ import { chCoins } from '../rules/wallet.js';
 import { chData, chGreeted } from '../save.js';
 import { chAtlas, chGeo, chProps } from './atlas.js';
 import { chApplyView, chGoTo, chRecentre } from './camera.js';
+import { chClouds, chLiftMist } from './clouds.js';
 import { chDrawLand, chLoadArt, chMistOver } from './land.js';
 import { chHereFlag } from './marks.js';
 import { chClosePanel, chLeaveMap, chOpenPanel, chPanelSpot } from './panel.js';
 import { chBoardPanel, chBossPanel, chChestPanel, chJourneyPanel, chTravel } from './panels.js';
 import { chPaintRegion, chPlaceBosses } from './places.js';
-import { chDiscovered, chMapEls, chMapView, chWorld } from './state.js';
-import { chLiftMist, chVeil } from './veil.js';
+import { chDiscovered, chMapEls, chMapView, chRect, chWorld } from './state.js';
 import { chArtOf } from './world-pictures.js';
 
 // Works out the state of everything once, then draws the land; regions fill in as they are seen.
@@ -56,7 +56,7 @@ function renderChMap() {
   chMapEls.world.innerHTML =
     // from the top of the map down, so nearer things stand in front
     A.regions.slice(0, S.shown + 1).reverse().map((R) => `<g data-region="${R.id}"></g>`).join('');
-  chVeil(S);
+  chClouds.set(S);
   const names = [{ x: chWorld.current.x, y: chWorld.current.y, svg: `<g class="ch-here-top">${chHereFlag(-6)}</g>` }];
   chMapEls.names.innerHTML = names.map((n) => n.svg).join('');
   chWorld.names = names.map((n, i) => ({ x: n.x, y: n.y, el: chMapEls.names.children[i] }));
@@ -109,13 +109,16 @@ export function chOpenMap(from) {
   chMapEls.scene.classList.remove('is-arriving');
   void chMapEls.scene.getBoundingClientRect();
   if (!stay && !chReduced()) chMapEls.scene.classList.add('is-arriving');
-  const opened = chLiftMist();
+  const v = chMapView, r = chRect(), opened = chLiftMist([-v.x / v.k, -v.y / v.k, (r.width - v.x) / v.k, (r.height - v.y) / v.k]);
   chPaintRest();
   if (chData.greet && !from) setTimeout(chGreet, chReduced() ? 0 : 700);
   chWorld.placed = true;
   if (stay) chApplyView();
   else chRecentre({ instant: true });
-  if (stay && opened) chGoTo(chWorld.current, { ms: 2600 }); // up to the new world, while the clouds draw back
+  if (!stay || !opened) return;
+  // up to the new world, between the clouds that part; but not if the learner has moved the map meanwhile
+  const at = `${v.x} ${v.y} ${v.k}`;
+  setTimeout(() => { if (`${v.x} ${v.y} ${v.k}` === at && !chMapEls.step.hidden) chGoTo(chWorld.current, { ms: 2600 }); }, chReduced() ? 0 : 700);
 }
 
 chWhenLeft(chOpenMap);

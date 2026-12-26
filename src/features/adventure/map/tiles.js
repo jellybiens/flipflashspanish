@@ -133,6 +133,8 @@ export const chArt = (() => {
     for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) out.push([id(z, c, r), Math.hypot(c - mc, r - mr)]);
     return out.sort((a, b) => a[1] - b[1]).map((t) => t[0]);
   }
+  const old = [];
+  const clearOld = () => old.splice(0).forEach((c) => c.remove());
   // Sizes follow the screen: size 1 is exactly the overview. All start again when its width changes.
   function measure(d) {
     const now = (chMinK() * d) / 2;
@@ -142,7 +144,10 @@ export const chArt = (() => {
     version++;
     asked.clear();
     arrived.splice(0).forEach((a) => a.b.close());
-    [...tiles.keys()].forEach(drop);
+    // what was in view stays below until the new picture is there
+    clearOld();
+    tiles.forEach(({ c }) => (c.hidden ? c.remove() : (old.push(c), (c.style.zIndex = -1))));
+    tiles.clear();
     floor = [];
     const u = span(0);
     for (let r = Math.floor(reach[0] / u); r <= Math.floor(reach[1] / u); r++) for (let c = 0; c * u < X1 - X0; c++) floor.push(id(0, c, r));
@@ -172,6 +177,7 @@ export const chArt = (() => {
     lastK = v.k;
     const now = needed(size, v, w, h), open = now.filter((k) => !tiles.has(k));
     now.forEach((k) => tiles.has(k) && (tiles.get(k).used = clock));
+    if (!open.length) clearOld();
     // Until the sharp ones are all there, whatever else covers the view stays; then only they and the
     // floor are left for the browser to move.
     tiles.forEach((t) => {
@@ -230,7 +236,6 @@ export const chArt = (() => {
       return parts;
     },
     items: (g, list) => (allSymbols(), here.set(world), here.items(g, list)),
-    clouds: here.clouds,
     stats: () => ({ worker: !!worker, tiles: tiles.size, floor: floor.length, mb: Math.round((tiles.size * Math.pow(TILE + 2 * PAD, 2) * 4) / 1048576), size, shown: [...tiles.values()].filter((t) => !t.c.hidden).length, open: base ? needed(size, chMapView, chRect().width, chRect().height).filter((k) => !tiles.has(k)).length : world ? 1 : 0 }),
   };
 })();

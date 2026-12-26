@@ -4,6 +4,7 @@ import { chReduced } from '../../../shared/dom.js';
 import { chName } from '../../../shared/language/text.js';
 import { CH_MAP, chAtlas, chRegionAt } from './atlas.js';
 import { chPaintRegion } from './places.js';
+import { chClouds } from './clouds.js';
 import { chLife } from './sprites.js';
 import { chClampK, chForgetRect, chHoldX, chHoldY, chHomeK, chMapEls, chMapView, chMinK, chRect, chWorld } from './state.js';
 import { chArt } from './tiles.js';
@@ -40,6 +41,7 @@ export function chApplyView() {
   if (grow !== chWorld.grow) g.dataset.grow = chWorld.grow = grow;
   const top = -v.y / v.k, bottom = (r.height - v.y) / v.k;
   chLife.view(-v.x / v.k, top, (r.width - v.x) / v.k, bottom);
+  if (chWorld.state) chClouds.view(-v.x / v.k, top, (r.width - v.x) / v.k, bottom);
   if (chWorld.state)
     chAtlas().regions.forEach((R) => {
       if (R.i > chWorld.state.shown) return;
