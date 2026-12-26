@@ -1,10 +1,10 @@
 <div class="setup-step home-menu" id="step-home">
   <div class="home-modes" role="group" aria-label="Choose a mode">
-    <button type="button" class="mode-card" data-mode="challenge" style="--mode: var(--accent-purple)">
-      <span class="mode-icon" aria-hidden="true">🏆</span>
+    <button type="button" class="mode-card" data-mode="learn" style="--mode: var(--accent-green)">
+      <span class="mode-icon" aria-hidden="true">💡</span>
       <span class="mode-text">
-        <span class="mode-title">Adventure</span>
-        <span class="mode-sub">Test your knowledge, complete levels and unlock new vocabulary.</span>
+        <span class="mode-title">Learn</span>
+        <span class="mode-sub">Discover new Spanish step by step, with short guided lessons.</span>
       </span>
     </button>
     <button type="button" class="mode-card" data-mode="flashcards" style="--mode: var(--accent-blue)">
@@ -14,19 +14,20 @@
         <span class="mode-sub">Practise remembering Spanish words using traditional flip cards.</span>
       </span>
     </button>
-    <button type="button" class="mode-card" data-mode="learn" style="--mode: var(--accent-green)">
-      <span class="mode-icon" aria-hidden="true">💡</span>
+    <button type="button" class="mode-card" data-mode="challenge" style="--mode: var(--accent-purple)">
+      <span class="mode-icon" aria-hidden="true">🏆</span>
       <span class="mode-text">
-        <span class="mode-title">Learn</span>
-        <span class="mode-sub">A guided way to understand and learn Spanish.</span>
+        <span class="mode-title">Adventure</span>
+        <span class="mode-sub">Test your knowledge, complete levels and unlock new vocabulary.</span>
       </span>
     </button>
   </div>
-  <button type="button" class="dev-switch" id="dev-switch" role="switch" aria-checked="false">
-    <span class="dev-switch-text">
-      <span class="dev-switch-title">Developer Mode</span>
-      <span class="dev-switch-sub">See and test the whole adventure. Adventure progress is not saved while it is on.</span>
-    </span>
-    <span class="dev-track" aria-hidden="true"></span>
+  <button type="button" class="secondary-button options-link" id="options-button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="8" cy="17" r="2" />
+    </svg>
+    Options
   </button>
 </div>

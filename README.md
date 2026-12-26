@@ -6,6 +6,10 @@ Flip Flash Spanish is designed to run as a static web app. Its source lives in `
 
 ## Learning modes
 
+### Learn
+
+Learn teaches new Spanish before it asks for it: guided lessons, building sentences, an everyday conversation, words by topic with pictures, a verb a few forms at a time, and an overview of the whole course. Every answer comes with the reason why. What you finish can be revised in Flashcards. It is a first version: part of the course is still marked "Coming soon". See `docs/learn.md`.
+
 ### Flashcards
 
 Use Flashcards for independent study and revision. Explore Spanish verbs, nouns, adjectives and grammar categories, practise conjugations and review material at your own pace.
@@ -110,7 +114,7 @@ For the best offline experience, visit the app and any screens or fonts you need
 
 ## Developer Mode
 
-Developer Mode is available from the main menu for testing Adventure content. It reveals the map and unlocks lessons, encounters and word levels in a temporary progress context.
+Developer Mode is a switch in Options, for testing Adventure content. It reveals the map and unlocks lessons, encounters and word levels in a temporary progress context.
 
 Use it to inspect later worlds, test branches or play individual lessons without advancing your genuine Adventure save. Turning it off restores the normal progress context. Flashcards are unaffected.
 
@@ -155,6 +159,7 @@ They cover answer validation, challenge mechanics, responsive layout, accessibil
 ## Further documentation
 
 - [Architecture: folders, rules and how to add things](docs/architecture.md)
+- [Learn: what is in it and how to add to it](docs/learn.md)
 - [Adventure implementation and progression rules](docs/adventure.md)
 - [World map design and performance](docs/map.md)
 - [The painted Medieval Kingdom](docs/medieval.md)

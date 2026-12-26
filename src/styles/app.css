@@ -5,6 +5,7 @@
 @import '../features/flashcards/menus.css';
 @import '../features/flashcards/results.css';
 @import '../features/settings/settings.css';
+@import '../features/learn/learn.css';
 @import './theme-characters.css';
 @import '../features/adventure/lessons/lessons.css';
 @import '../features/adventure/map/map.css';

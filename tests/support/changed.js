@@ -14,10 +14,10 @@ import { GROUPS } from './groups.js';
 
 const ROUND = ['first', 'flashcards', 'offline', 'update', 'single'];
 // where a function that nearly everything runs through is looked at most closely
-const HOME = [[/adventure\/map\//, 'world'], [/adventure\/lessons\//, 'lesson'], [/flashcards\/|settings\/|services\/(haptics|sounds)/, 'cards'], [/adventure\/(rules|curriculum)\//, 'world'], [/adventure\/questions\/|core\/|data\//, 'words'], [/shared\/|app\//, 'cards']];
+const HOME = [[/adventure\/map\//, 'world'], [/adventure\/lessons\//, 'lesson'], [/flashcards\/|settings\/|learn\/|services\/(haptics|sounds|speech)/, 'cards'], [/adventure\/(rules|curriculum)\//, 'world'], [/adventure\/questions\/|core\/|data\//, 'words'], [/shared\/|app\//, 'cards']];
 const COMMON = 9; // reached by more tests than this: only those of its own group
 // what is not code
-const STYLES = [[/adventure\/map\/|shop/, ['map', 'camera', 'medieval']], [/adventure\/lessons\//, ['layout', 'bank', 'tiles', 'notes', 'timed']], [/flashcards\/|settings\//, ['flashcards', 'haptics', 'reminders']], [/styles\/|src\/index\.html|app\//, ['layout', 'camera', 'flashcards', 'reminders']]];
+const STYLES = [[/adventure\/map\/|shop/, ['map', 'camera', 'medieval']], [/adventure\/lessons\//, ['layout', 'bank', 'tiles', 'notes', 'timed']], [/features\/learn\//, ['learn', 'menus']], [/flashcards\/|settings\//, ['flashcards', 'haptics', 'reminders']], [/styles\/|src\/index\.html|app\//, ['layout', 'camera', 'flashcards', 'reminders']]];
 const OPTIONS = { ecmaVersion: 'latest', sourceType: 'module' };
 
 // A file as its top-level pieces: name -> { text without comments and spaces, the words in it, fn }.

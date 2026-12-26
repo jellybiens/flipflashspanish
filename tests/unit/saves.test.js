@@ -37,7 +37,7 @@ test('the new order in the second world shuts nothing that was open, and sends n
 
 test('the names under which things are saved never change', () => {
   const text = readFileSync(`${here}/../../src/services/storage.js`, 'utf8');
-  assert.deepEqual([...text.matchAll(/'(spanish-flashcards:[\w-]+)'/g)].map((m) => m[1]), ['words', 'progress', 'menu', 'settings', 'verb-cache', 'developer-mode', 'challenge', 'challenge-backup-v2', 'challenge-backup-v4', 'challenge-backup-v5', 'challenge-backup-v6'].map((n) => P + n));
+  assert.deepEqual([...text.matchAll(/'(spanish-flashcards:[\w-]+)'/g)].map((m) => m[1]), ['words', 'progress', 'menu', 'settings', 'verb-cache', 'developer-mode', 'learn', 'challenge', 'challenge-backup-v2', 'challenge-backup-v4', 'challenge-backup-v5', 'challenge-backup-v6'].map((n) => P + n));
   assert.match(readFileSync(`${here}/../../src/index.html`, 'utf8'), /localStorage\.getItem\('spanish-flashcards:settings'\)/);
 });
 

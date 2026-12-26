@@ -8,11 +8,16 @@ in Settings. Checked by `tests/browser/sounds.js`.
 | `right` | a right answer, a little higher each time in a row | 0.4 s |
 | `wrong` | a wrong answer | 0.3 s |
 | `streak5`, `streak10`, `streak15` | every fifth right answer in a row | 0.5 to 1.3 s |
-| `lesson` | a session is won | 2.2 s |
+| `lesson` | a session is won, or an activity in Learn is finished | 2.2 s |
 | `fail` | a lesson, shortcut, review or Time Attack is lost ("Half-step march") | 0.95 s |
 | `failBoss` | lost to a checkpoint, regional or roaming boss ("Goodnight") | 1.75 s |
 | `failWorld` | lost to the boss of a world ("Curtain") | 1.9 s |
 | `treasure` | a chest opens | 1.45 s |
+
+## Spanish read aloud
+
+Learn reads Spanish aloud with the voice of the device itself (`src/services/speech.js`), only when a speaker is tapped.
+It does not follow the switch for sounds. A device without a Spanish voice says so on the screen.
 
 ## Kept for later: "Tumble"
 

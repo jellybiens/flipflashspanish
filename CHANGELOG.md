@@ -286,3 +286,10 @@
 - Every world can have clouds in its own colours. Those of the Pirate Archipelago turn a little purple further up, and dark round the Kraken; all others are white.
 - When a world opens, its clouds part to the west and the east, and the map moves up between them.
 - The land no longer goes blank for a moment when something new has opened.
+
+## Learn, a first version (December 2026)
+- Learn opens: two guided lessons, two sets of sentences to build, a conversation at a café, four topics with pictures, the verb hablar, and an overview of the course in nine sections. What isn't there yet says "Coming soon".
+- Wrong answers can be tried again and come with an explanation. Spanish can be heard with the voice of the device, also slowly.
+- Finished words can be revised in Flashcards, as the same cards with the same history. Flashcards has a new choice "From Learn" once there are any.
+- Options moved from Flashcards to the main menu, and Developer Mode into Options.
+- Learn saves under a name of its own; all other saved data is unchanged.

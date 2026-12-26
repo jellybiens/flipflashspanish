@@ -98,7 +98,7 @@ const shots = process.argv[2];
   await p.evaluate(() => { Sounds.lesson(); Sounds.treasure(); Sounds.correct(1); }); await is('  but never late, over something new', 'lesson right', 2600);
   await p.evaluate(() => { chStart(chOpenBoss(chBossById('wb3:w1'))); }); await p.evaluate(() => { chState.session.streak = 0; const s = chState.session; s.queue.splice(0, s.queue.length, s.q.id); }); await put(true); await p.waitForFunction(() => chEl.play.hidden); await is('a boss beaten', 'lesson', 300);
   await lesson('immediate'); await put(false); await is('Immediate Feedback, a wrong word', 'wrong'); await put(true); await is('then the right words', '');
-  await p.evaluate(() => { chExit(); showScreen('setup'); showSetupStep(el.stepHome); }); await p.locator('[data-mode="flashcards"]').tap(); await p.locator('#options-button').tap(); await is('menus', '');
+  await p.evaluate(() => { chExit(); showScreen('setup'); showSetupStep(el.stepHome); }); await p.locator('#options-button').tap(); await is('menus', '');
 
   const sw = p.locator('#sound-switch');
   ok('on by default', (await sw.getAttribute('aria-checked')) === 'true');

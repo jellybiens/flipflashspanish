@@ -2,6 +2,7 @@
 
 import { chPick } from '../../core/text.js';
 import { verbs, verbTenses } from '../../core/words.js';
+import { learnedIds, ownCard } from './learned.js';
 import { VERB_DECK_IDS } from './progress.js';
 import { state } from './state.js';
 import { vocabCards } from './word-decks.js';
@@ -49,9 +50,19 @@ function toVerbCard(entry, mode = 'all') {
   };
 }
 
+// The cards of what was finished in Learn, taken from the decks where they already are.
+function learnedCards(from) {
+  const known = new Map(['nouns', 'adjectives', 'grammar'].flatMap((kind) => vocabCards(kind, null)).map((card) => [card.id, card]));
+  return learnedIds(from).map((id) => {
+    const row = id.startsWith('inf:') && verbs.find((r) => `inf:${r[0]}` === id);
+    return row ? toVerbCard(row, 'presente') : known.get(id) || (id.startsWith('learn:') ? ownCard(id) : null);
+  }).filter(Boolean);
+}
+
 // Converts the selected vocabulary category into the unified card model
 // shared by the swipe/deck system, regardless of card type.
 export function buildSourceCards(category, tense = 'all') {
+  if (category === 'learn') return learnedCards(state.learnedFrom);
   let cards = [];
   if (category === 'verbs' || category === 'all') {
     // Only verbs that have an imperative make an Imperativo deck.

@@ -7,6 +7,7 @@ const SETUP_STEPS = [
   el.stepChMap,
   el.stepChShop,
   el.stepLearn,
+  el.stepLearnPage,
   el.stepCategory,
   el.stepVerbs,
   el.stepVocab,

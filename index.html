@@ -38,8 +38,8 @@
         root.setAttribute('data-theme', theme);
       })();
     </script>
-    <script type="module" crossorigin src="./app/index-VsDPfchp.js"></script>
-    <link rel="stylesheet" crossorigin href="./app/index-DLzyID8a.css">
+    <script type="module" crossorigin src="./app/index-CdhAeQlT.js"></script>
+    <link rel="stylesheet" crossorigin href="./app/index-By2Cblhh.css">
   </head>
   <body>
     <div class="dev-badge" id="dev-badge" role="status" hidden data-no-i18n>DEVELOPER MODE</div>
@@ -51,11 +51,11 @@
 
         <div class="setup-step home-menu" id="step-home">
           <div class="home-modes" role="group" aria-label="Choose a mode">
-            <button type="button" class="mode-card" data-mode="challenge" style="--mode: var(--accent-purple)">
-              <span class="mode-icon" aria-hidden="true">🏆</span>
+            <button type="button" class="mode-card" data-mode="learn" style="--mode: var(--accent-green)">
+              <span class="mode-icon" aria-hidden="true">💡</span>
               <span class="mode-text">
-                <span class="mode-title">Adventure</span>
-                <span class="mode-sub">Test your knowledge, complete levels and unlock new vocabulary.</span>
+                <span class="mode-title">Learn</span>
+                <span class="mode-sub">Discover new Spanish step by step, with short guided lessons.</span>
               </span>
             </button>
             <button type="button" class="mode-card" data-mode="flashcards" style="--mode: var(--accent-blue)">
@@ -65,20 +65,21 @@
                 <span class="mode-sub">Practise remembering Spanish words using traditional flip cards.</span>
               </span>
             </button>
-            <button type="button" class="mode-card" data-mode="learn" style="--mode: var(--accent-green)">
-              <span class="mode-icon" aria-hidden="true">💡</span>
+            <button type="button" class="mode-card" data-mode="challenge" style="--mode: var(--accent-purple)">
+              <span class="mode-icon" aria-hidden="true">🏆</span>
               <span class="mode-text">
-                <span class="mode-title">Learn</span>
-                <span class="mode-sub">A guided way to understand and learn Spanish.</span>
+                <span class="mode-title">Adventure</span>
+                <span class="mode-sub">Test your knowledge, complete levels and unlock new vocabulary.</span>
               </span>
             </button>
           </div>
-          <button type="button" class="dev-switch" id="dev-switch" role="switch" aria-checked="false">
-            <span class="dev-switch-text">
-              <span class="dev-switch-title">Developer Mode</span>
-              <span class="dev-switch-sub">See and test the whole adventure. Adventure progress is not saved while it is on.</span>
-            </span>
-            <span class="dev-track" aria-hidden="true"></span>
+          <button type="button" class="secondary-button options-link" id="options-button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+              <circle cx="16" cy="7" r="2" />
+              <circle cx="8" cy="17" r="2" />
+            </svg>
+            Options
           </button>
         </div>
 
@@ -123,20 +124,20 @@
             <button
               type="button"
               class="option-card"
+              id="learned-card"
+              data-category="learn"
+              aria-pressed="false"
+              hidden
+            ></button>
+            <button
+              type="button"
+              class="option-card"
               data-category="all"
               aria-pressed="false"
             >
               Everything
             </button>
           </div>
-          <button type="button" class="secondary-button options-link" id="options-button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
-              <circle cx="16" cy="7" r="2" />
-              <circle cx="8" cy="17" r="2" />
-            </svg>
-            Options
-          </button>
         </div>
 
         <div class="setup-step ch-map-step" id="step-ch-map" hidden>
@@ -162,11 +163,15 @@
           <div id="ch-shop-body"></div>
         </div>
 
-        <div class="setup-step mode-placeholder" id="step-learn" hidden>
-          <span class="mode-icon is-large" aria-hidden="true" style="--mode: var(--accent-green)">💡</span>
-          <h2>Learn</h2>
-          <p class="mode-soon">Coming soon</p>
-          <p class="mode-note">Guided lessons are on their way.</p>
+        <div class="setup-step ln-menu" id="step-learn" hidden></div>
+        <div class="setup-step ln-page" id="step-learn-page" hidden>
+          <header class="ln-head">
+            <button type="button" class="ln-close" id="ln-back">&larr; Back</button>
+            <div class="ln-bar" id="ln-bar" role="progressbar" aria-label="Lesson progress" aria-valuemin="0"><i></i></div>
+            <span class="ln-count" id="ln-count"></span>
+          </header>
+          <div class="ln-body" id="ln-body"></div>
+          <footer class="ln-foot" id="ln-foot"></footer>
         </div>
 
         <div class="setup-step options-menu" id="step-options" hidden>
@@ -220,6 +225,16 @@
             <p class="opt-status">Explanations after an answer, such as another gender or translation. Your progress is not affected.</p>
             <button type="button" class="secondary-button" id="reminders-reset" style="margin-top: 12px">Show hidden reminders again</button>
             <p class="opt-status" id="reminders-status" role="status" aria-live="polite"></p>
+          </section>
+          <section>
+            <h2>Testing</h2>
+            <button type="button" class="dev-switch in-options" id="dev-switch" role="switch" aria-checked="false">
+              <span class="dev-switch-text">
+                <span class="dev-switch-title">Developer Mode</span>
+                <span class="dev-switch-sub">See and test the whole adventure. Adventure progress is not saved while it is on.</span>
+              </span>
+              <span class="dev-track" aria-hidden="true"></span>
+            </button>
           </section>
           <section class="data-section">
             <h2>Data</h2>

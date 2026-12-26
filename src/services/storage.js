@@ -10,6 +10,7 @@ export const KEYS = {
   settings: 'spanish-flashcards:settings',
   verbCache: 'spanish-flashcards:verb-cache',
   developerMode: 'spanish-flashcards:developer-mode',
+  learn: 'spanish-flashcards:learn',
   adventure: 'spanish-flashcards:challenge',
   adventureBackup2: 'spanish-flashcards:challenge-backup-v2',
   adventureBackup4: 'spanish-flashcards:challenge-backup-v4',

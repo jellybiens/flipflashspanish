@@ -38,9 +38,9 @@ const shots = process.argv[2];
     const T = (n) => (h ? n : 'off: ' + n);
     // menus, settings, screens
     await p.evaluate(() => { showScreen('setup'); showSetupStep(el.stepHome); });
-    await tap('[data-mode="flashcards"]'); await tap('#options-button');
+    await tap('#options-button');
     await tap('#opt-mode [data-value="dark"]'); await tap('#opt-mode [data-value="light"]'); await tap('#opt-lang [data-value="es"]'); await tap('#opt-lang [data-value="en"]'); await tap('#opt-theme [data-value="lavender"]'); await tap('#opt-theme [data-value="classic"]');
-    await tap('#open-customise'); await tap('#setup-back-button'); await tap('#setup-back-button');
+    await tap('#open-customise'); await tap('#setup-back-button'); await tap('#setup-back-button'); await tap('[data-mode="flashcards"]');
     await is(T('menus, options, themes and Back'), '');
     // flashcards
     await tap('[data-category="verbs"]'); await tap('#go-button'); await p.waitForTimeout(500);

@@ -9,6 +9,7 @@ export const el = {
   stepChMap: document.getElementById('step-ch-map'),
   stepChShop: document.getElementById('step-ch-shop'),
   stepLearn: document.getElementById('step-learn'),
+  stepLearnPage: document.getElementById('step-learn-page'),
   stepCategory: document.getElementById('step-category'),
   stepVocab: document.getElementById('step-vocab'),
   categoryGrid: document.getElementById('vv-categories'),

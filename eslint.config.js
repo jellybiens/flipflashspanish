@@ -4,7 +4,7 @@ import { importX } from 'eslint-plugin-import-x';
 
 // Which folder may use which. Everything points one way: app -> features -> shared -> services -> core -> data.
 const LAYERS = ['data', 'core', 'services', 'shared', 'features', 'app'];
-const FEATURES = ['settings', 'flashcards', 'adventure'];
+const FEATURES = ['settings', 'flashcards', 'learn', 'adventure'];
 const zones = LAYERS.slice(0, -1).map((name, i) => ({
   target: `./src/${name}`,
   from: LAYERS.slice(i + 1).map((l) => `./src/${l}`),

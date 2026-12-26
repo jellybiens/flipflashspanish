@@ -3,6 +3,7 @@
 import './swipe.js';
 import { el, selectOption, setRadio, wireRadioGroup } from '../../shared/dom.js';
 import { showSetupStep, whenShown } from '../../shared/navigation.js';
+import { learnedIds } from './learned.js';
 import { applyMenuPrefs, saveMenuPrefs } from './menu-prefs.js';
 import { returnToLastMenu, startSession } from './session.js';
 import { choose, state } from './state.js';
@@ -12,7 +13,7 @@ import { renderCategoryGrid, toggleCategory, toggleSelectAll } from './words-men
 
 function onCategorySelect(event) {
   const button = event.currentTarget;
-  choose({ category: button.dataset.category });
+  choose({ category: button.dataset.category, learnedFrom: null, returnTo: null });
   applyMenuPrefs(state.category);
 
   // Verbs and the nouns / adjectives each get a one-page menu of radio /
@@ -95,6 +96,13 @@ el.replayButton.addEventListener('click', startSession);
 // from (choices kept); returnToLastMenu() also cancels any in-flight swipe
 // and resets the deck.
 el.sessionBackButton.addEventListener('click', returnToLastMenu);
+
+// Words from Learn have a card of their own as soon as there are any.
+whenShown(el.stepCategory, () => {
+  const card = document.getElementById('learned-card'), count = learnedIds(null).length;
+  card.hidden = !count;
+  card.textContent = `From Learn (${count})`;
+});
 
 whenShown(el.stepVerbs, syncVerbsMenu);
 

@@ -1,6 +1,7 @@
 // What is known in each deck, and what still needs practice.
 
 import { verbs, verbTenses } from '../../core/words.js';
+import { LEARN_DECK_ID, learnDeckIds } from './learned.js';
 import { loadProgress, saveProgress, VERB_DECK_IDS } from './progress.js';
 import { state } from './state.js';
 import { VOCAB_KINDS, vocabCardId, vocabDeckId } from './word-decks.js';
@@ -17,6 +18,7 @@ function deckValidIds(deckId) {
       ),
     );
   }
+  if (deckId === LEARN_DECK_ID) return learnDeckIds();
   const match = /^spanish-(nouns|adjectives|grammar):(.+)$/.exec(deckId);
   if (!match) return [];
   const kind = match[1];

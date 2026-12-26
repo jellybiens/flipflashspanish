@@ -6,10 +6,10 @@ switch in Options is off or the device cannot vibrate. Haptics never carry infor
 
 | Call | Strength | Pattern (ms) | When |
 |---|---|---|---|
-| `select` | light | 12 | A word chosen, taken back or moved |
+| `select` | light | 12 | A word chosen, taken back or moved, also in Learn |
 | `confirm` | light | 20 | A flashcard swiped, an item bought or used |
 | `success` | medium | 15, 50, 25 | A right answer, with or without a streak |
-| `error` | medium | 35 | A purchase refused |
+| `error` | medium | 35 | A purchase refused, or a wrong answer in Learn (it costs nothing) |
 | `warning` | medium | 70 | A wrong answer (always a heart), or out of time |
 | `complete` | strong | 25, 60, 55 | A lesson finished |
 | `celebrate` | strong | 35, 60, 35, 60, 90 | A boss beaten (with the world it opens), or a key earned |

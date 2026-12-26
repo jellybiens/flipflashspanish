@@ -8,6 +8,7 @@
 .dev-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.15s; }
 .dev-switch[aria-checked='true'] .dev-track { background: #b4530a; }
 .dev-switch[aria-checked='true'] .dev-track::after { transform: translateX(20px); }
+.dev-switch.in-options { margin-top: 0; }
 .haptic-switch { margin-top: 0; border-style: solid; }
 .haptic-switch[aria-checked='true'] .dev-track { background: var(--accent-blue); }
 .haptic-switch:disabled { opacity: 0.65; }

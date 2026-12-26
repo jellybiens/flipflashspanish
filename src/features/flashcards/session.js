@@ -6,10 +6,10 @@ import { showScreen, showSetupStep } from '../../shared/navigation.js';
 import { colorForIndex } from './card-faces.js';
 import { applyCardToSlot, renderNextPreview, setGlow, updateProgressAndAria } from './cards.js';
 import { assignStartSides, buildSourceCards } from './deck.js';
-import { saveMenuPrefs } from './menu-prefs.js';
+import { applyMenuPrefs, saveMenuPrefs } from './menu-prefs.js';
 import { syncPronounButtons } from './pronouns.js';
 import { verbIdsInScope, verbMatchesRegularity, vocabKnownIds, vocabPracticeIds } from './scores.js';
-import { activeSlot, beginDeck, clearDeck, state } from './state.js';
+import { activeSlot, beginDeck, choose, clearDeck, state } from './state.js';
 import { isVocabKind } from './word-decks.js';
 
 // The cards for what was chosen in the menu.
@@ -101,13 +101,23 @@ export function startSession() {
   active.root.focus();
 }
 
+// The words of one lesson from Learn, straight away; afterwards back to where it was asked.
+export function reviseLearned(from, returnTo) {
+  choose({ category: 'learn', learnedFrom: from, returnTo });
+  applyMenuPrefs('learn');
+  startSession();
+}
+
 // "Start another session" goes back to the last menu used to start a deck
 // (the verbs menu, or the show-first menu for other categories), keeping
 // the choices made, so a second round - or switching to "Improve" - is
 // one tap away.
 export function returnToLastMenu() {
+  const { returnTo } = state;
   clearDeck();
+  choose({ returnTo: null });
   showScreen('setup');
+  if (returnTo) return showSetupStep(returnTo);
   // Showing the verbs menu also refreshes its "Improve (N)" count.
   if (state.category === 'verbs') showSetupStep(el.stepVerbs);
   else if (isVocabKind(state.category))

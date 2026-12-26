@@ -14,6 +14,8 @@ export const state = {
   thirdPair: ['él', 'ellos'], // the pronouns showing in the shared third-person row
   imperativePronoun: 'tú', // the pronoun the Imperativo row is showing
   practiceMode: 'all', // 'all' | 'practice' | 'known'
+  learnedFrom: null, // words from Learn: of which lesson (null: all that are finished)
+  returnTo: null, // where the cards go back to, when they weren't started from a menu here
   customiseFrom: null, // the menu that "Customise verbs" was opened from
   regularity: 'both', // 'regular' | 'both' | 'irregular' (verbs only)
   confident: [], // cards swiped right this session
@@ -43,7 +45,8 @@ export function nextSlot() {
   return state.slots[1 - state.activeIndex];
 }
 
-// What to practise: any of category, selectedCategories, language, tense, practiceMode, regularity, customiseFrom.
+// What to practise: any of category, selectedCategories, language, tense, practiceMode, regularity, customiseFrom,
+// learnedFrom, returnTo.
 export const choose = (choices) => Object.assign(state, choices);
 
 // A new deck lies ready: the first card on top, nothing sorted yet.

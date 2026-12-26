@@ -9,9 +9,9 @@ renderer.
 |---|---|---|
 | `src/data/` | Words, verbs, sentences, the curriculum. No behaviour | nothing else |
 | `src/core/` | Spanish rules, checking, scoring, questions. No page, no storage | data |
-| `src/services/` | Everything that talks to the device: saving, sounds, haptics | core, data |
+| `src/services/` | Everything that talks to the device: saving, sounds, haptics, reading aloud | core, data |
 | `src/shared/` | Pieces of interface and helpers that several features use | services, core, data |
-| `src/features/` | `settings`, `flashcards`, `adventure`. Never each other | all of the above |
+| `src/features/` | `settings`, `flashcards`, `learn`, `adventure`. Never each other | all of the above |
 | `src/app/` | Starting up, moving between features, the phone's back button | everything |
 
 `npm run lint` enforces these rules and refuses imports that go round in circles. Code in `data` and `core` cannot name
@@ -21,12 +21,13 @@ anything of the browser.
 
 ## What is saved, and who changes what
 
-- Only `services/storage.js` touches the storage of the device. It holds the ten names under which things are saved.
+- Only `services/storage.js` touches the storage of the device. It holds the names under which things are saved.
   **They never change**: they are the progress of everyone who uses the app.
 - `core/words.js` holds the words in use. It starts with the built-in ones; `services/words.js` puts the saved ones in
   their place before anything else runs, and is the only one that changes them.
 - Settings are changed with `changeSetting(name, value)`, which also saves them.
 - The flashcards on the table (`state`) are changed only by the named actions in `features/flashcards/state.js`.
+- What was done in Learn is changed only by `features/learn/progress.js`.
 - The journey (`chData`) belongs to `features/adventure/save.js`, which also brings older saves up to date. Only that file
   and `rules/` change it. In the same way `lessons/` owns the session on the screen (`chState`), and `map/` what the map
   shows (`chWorld`).
@@ -35,7 +36,7 @@ anything of the browser.
 
 A feature never calls another one. Where something has to happen elsewhere, the part below offers a place to leave a
 function: `whenShown(step, fn)` when a screen opens, `whenMoved(fn)` after every move (the back button listens to it), and
-`chWhenLeft(fn)` when a lesson is left (the map listens to it).
+`chWhenLeft(fn)` when a lesson is left (the map listens to it). `app/revision.js` ties Learn to Flashcards in the same way.
 
 ## Adventure
 
