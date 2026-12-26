@@ -3,6 +3,7 @@
 import { conjugateVerb } from '../core/conjugator.js';
 import { adjectiveCategories, nounCategories, useWords, verbs, verbTenses, wordDataIsValid } from '../core/words.js';
 import { DEFAULT_ADJECTIVE_CATEGORIES } from '../data/adjectives.js';
+import { WRONG_VERB_MEANINGS } from '../data/english-verbs.js';
 import { DEFAULT_NOUN_CATEGORIES } from '../data/nouns.js';
 import { DEFAULT_VERB_TENSES } from '../data/verb-tenses.js';
 import { DEFAULT_VERBS } from '../data/verbs.js';
@@ -35,6 +36,15 @@ function correctVerbs(data) {
   return any;
 }
 
+// Gives the built-in verbs that came with a wrong meaning the right one, unless somebody has worded it differently.
+function correctMeanings(data) {
+  const right = new Map(DEFAULT_VERBS.map((row) => [row[0], row[1]]));
+  const rows = data.verbs.concat((Array.isArray(data.removedVerbs) ? data.removedVerbs : []).map((r) => (r && r.row) || []));
+  const wrong = rows.filter((row) => Object.hasOwn(WRONG_VERB_MEANINGS, row[0]) && WRONG_VERB_MEANINGS[row[0]] === row[1]);
+  wrong.forEach((row) => (row[1] = right.get(row[0])));
+  return wrong.length > 0;
+}
+
 // previousNouns, previousAdjectives: the older lists, when newer ones have just taken their place
 /** @returns {{ data: any, source: string, previousNouns?: any, previousAdjectives?: any }} */
 function loadWordData() {
@@ -52,7 +62,8 @@ function loadWordData() {
       saved.adjectiveCategories = DEFAULT_ADJECTIVE_CATEGORIES;
       saved.adjectiveVersion = ADJECTIVE_DATA_VERSION;
     }
-    if (correctVerbs(saved) || Object.keys(stale).length) writeSaved(KEYS.words, saved);
+    const corrected = [correctVerbs(saved), correctMeanings(saved)].some(Boolean);
+    if (corrected || Object.keys(stale).length) writeSaved(KEYS.words, saved);
     return { data: saved, source: 'storage', ...stale };
   }
   // nothing saved, unreadable or blocked: the built-in words

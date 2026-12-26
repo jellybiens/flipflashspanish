@@ -64,6 +64,24 @@ test('wrong forms of verbs that people added are written again, once, and nothin
   assert.equal(start({ storage: once.stored }).stored[`${P}words`], once.stored[`${P}words`], 'nothing left to correct');
 });
 
+test('wrong meanings that verbs came with are put right, once; other wordings and scores stay', () => {
+  const was = JSON.parse(start({}).stored[`${P}words`]), row = (data, es) => data.verbs.find((r) => r[0] === es);
+  assert.deepEqual(['llamar', 'conocer', 'tirar'].map((es) => row(was, es)[1]), ['to call', 'to know / to meet', 'to throw / to pull']);
+  const right = JSON.parse(JSON.stringify(was));
+  row(was, 'llamar')[1] = 'to be called';
+  row(was, 'conocer')[1] = 'to be acquainted with'; // somebody's own
+  right.verbs.find((r) => r[0] === 'conocer')[1] = 'to be acquainted with';
+  was.verbs = was.verbs.filter((r) => r[0] !== 'tirar');
+  right.verbs = right.verbs.filter((r) => r[0] !== 'tirar');
+  was.removedVerbs = [{ row: ['tirar', 'to pull'], tenses: null }];
+  right.removedVerbs = [{ row: ['tirar', 'to throw / to pull'], tenses: null }];
+  const progress = JSON.stringify({ version: 1, decks: { 'spanish-verbs': { confident: ['llamar'], needsPractice: ['conocer'] } } });
+  const once = start({ storage: { [`${P}words`]: JSON.stringify(was), [`${P}progress`]: progress } });
+  assert.deepEqual(JSON.parse(once.stored[`${P}words`]), right);
+  assert.equal(once.stored[`${P}progress`], progress);
+  assert.equal(start({ storage: once.stored }).stored[`${P}words`], once.stored[`${P}words`], 'nothing left to correct');
+});
+
 test('new word categories take the place of older ones, and known words stay known', () => {
   const was = JSON.parse(start({}).stored[`${P}words`]);
   const word = was.nounCategories[0].nouns[0], id = `noun:${word[0]}|${word[1]}`;

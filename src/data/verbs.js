@@ -150,7 +150,7 @@ export const DEFAULT_VERBS = [
   ],
   [
     'llamar',
-    'to be called',
+    'to call',
     'llamo',
     'llamas',
     'llama',
@@ -500,7 +500,7 @@ export const DEFAULT_VERBS = [
   ],
   [
     'conocer',
-    'to meet up',
+    'to know / to meet',
     '*conozco',
     'conoces',
     'conoce',
@@ -1500,7 +1500,7 @@ export const DEFAULT_VERBS = [
   ],
   [
     'tirar',
-    'to pull',
+    'to throw / to pull',
     'tiro',
     'tiras',
     'tira',

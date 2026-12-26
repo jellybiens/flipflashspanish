@@ -25,14 +25,13 @@ export const CH_VERB_MEANING = {
   hacer: ['to make / to do', 'to do / to make'],
   poder: ['to be able', 'can / to be able to'],
   decir: ['to say', 'to say / to tell'],
-  llamar: ['to be called', 'to call'],
-  conocer: ['to meet up', 'to know / to meet'],
   dejar: ['to leave', 'to leave / to let'],
   mirar: ['to watch', 'to look at / to watch'],
   ganar: ['to win', 'to win / to earn'],
   probar: ['to taste', 'to try / to taste'],
   quedar: ['to remain / stay / arrange', 'to stay / to remain / to arrange'],
-  tirar: ['to pull', 'to throw / to pull'],
 };
+// Meanings the list came with that were wrong. Lists saved on phones still have them: see services/words.js.
+export const WRONG_VERB_MEANINGS = { llamar: 'to be called', conocer: 'to meet up', tirar: 'to pull' };
 // Verbs that make unnatural questions in a given tense ("I am knowing", "Be able!").
 export const CH_THIRD_ONLY = ['gustar', 'costar', 'suceder', 'significar'];

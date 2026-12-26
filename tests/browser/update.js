@@ -44,7 +44,10 @@ const LAST_SINGLE_PAGE = '41b9baa'; // the last release that was one big index.h
     dir = next;
     await p.reload(); await p.waitForTimeout(300);
     ok(`${name}: the next start shows the new version`, await p.evaluate(() => document.querySelectorAll('script[src*="app/"]').length === 1 && globalThis.chOpenMap !== undefined), await page());
-    ok(`${name}: progress and settings are as they were`, (await p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()))) === saved && (await p.evaluate(() => document.documentElement.dataset.theme)) === 'pirate');
+    // The one thing an update changes: three verbs had a wrong meaning in the saved list.
+    const right = [['llamar', 'to be called', 'to call'], ['conocer', 'to meet up', 'to know / to meet'], ['tirar', 'to pull', 'to throw / to pull']];
+    const kept = JSON.stringify(JSON.parse(saved).map(([k, v]) => [k, k === 'spanish-flashcards:words' ? right.reduce((t, [es, was, now]) => t.replace(`["${es}","${was}"`, `["${es}","${now}"`), v) : v]));
+    ok(`${name}: progress and settings are as they were`, (await p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()))) === kept && (await p.evaluate(() => document.documentElement.dataset.theme)) === 'pirate');
     for (let i = 0; i < 60; i++) { const k = await caches_(); if (k.length === 1 && k[0] !== was[0]) break; await p.waitForTimeout(150); }
     const now = await caches_();
     ok(`${name}: the old copy is cleared, other sites' data is not`, now.length === 1 && now[0] !== was[0] && (await p.evaluate(async () => (await caches.has('someone-else')) && localStorage.getItem('someone-else') === 'x')), now);
