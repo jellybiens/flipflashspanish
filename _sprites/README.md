@@ -1,0 +1,18 @@
+# The pixel art of the arcade lessons
+
+Sprites that will take the place of the drawn figures in the medieval tests. **Work in progress; the game does not use them yet.**
+The folder begins with `_` so that the website leaves it out.
+
+- `knights/`: the man and the woman, standing. The player will choose between them. The man's walk is approved.
+- `walk/`: 16 pictures side by side for each knight, 96 x 104 each. `meta.json`: the size, the row of the ground (`foot`), and how far
+  the world moves for each picture (`step`), so that the feet stay in place. 14 pictures a second is the pace of the test page.
+- `enemies/`: the enemies, standing. The archer still has to draw his bow, which comes with his moves.
+- `source/`: what came from Retro Diffusion, before the changes by hand.
+- `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,
+  `python3 make/walk.py woman`. `node make/page.mjs page.html` makes a page to watch the walk in the game's scenery.
+
+Size: one pixel of a sprite is 68/94 of a unit of the scene, so a knight is 68 units high.
+
+What was learned with the walk, for the moves that follow: the bodies are half turned to the viewer, so the legs are too. The far leg stands
+further forward and 2 pixels higher, and the near hip stays under the body when that leg is back. The sword arm swings against the near leg.
+Nothing may touch the ground but the feet, the backpack stays in every picture, and there are no gaps in the outline and no loose pixels.
