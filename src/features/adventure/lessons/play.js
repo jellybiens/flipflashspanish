@@ -7,15 +7,17 @@ import { settings } from '../../../services/settings.js';
 import { Sounds } from '../../../services/sounds.js';
 import { chs } from '../../../shared/language/text.js';
 import { showScreen } from '../../../shared/navigation.js';
+import { chScene } from '../arcade/scene.js';
 import { CH_ECON } from '../curriculum/economy.js';
 import { chBossById } from '../rules/bosses.js';
+import { chLesson } from '../rules/lessons.js';
 import { chOpenBoss, chOpenLesson } from '../rules/sessions.js';
 import { chConsume, chInv } from '../rules/wallet.js';
 import { chData, chFirstSessionDone } from '../save.js';
 import { chFeedbackFor, chHoldMs, chNoteText, chShowNote } from './feedback.js';
 import { chCelebrate, chHushCheer, chRenderHud, chRenderItems } from './hud.js';
 import { chFitNotes, chShowMarks } from './marks.js';
-import { chBoss, chClock, chEl, chState, chTimed } from './state.js';
+import { chBoss, chClock, chEl, chIsArcade, chState, chTimed } from './state.js';
 import { chShowSummary } from './summary.js';
 import { chFitTiles, chRefuse, chRenderTiles, chSlideTiles } from './tiles.js';
 import { chShutTips, chTip } from './tips.js';
@@ -54,6 +56,9 @@ export function chStart(meta) {
   }
   chEl.end.hidden = true;
   chEl.play.hidden = false;
+  chEl.screen.classList.toggle('is-arcade', chIsArcade());
+  if (chIsArcade()) chScene.start(chEl.scene, { world: (chLesson(meta.lesson) || {}).world });
+  else chScene.stop();
   showScreen('challenge');
   chRenderHud();
   chAsk();
@@ -264,6 +269,7 @@ export function chExit() {
   clearInterval(chState.tick);
   chState.token++;
   chState.locked = true;
+  chScene.stop();
   if (chState.session && chState.session.status === 'playing' && chState.meta && chState.meta.onLeave) chState.meta.onLeave();
   chState.session = null;
   showScreen('setup');

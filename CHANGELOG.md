@@ -305,3 +305,7 @@
 ## A finished lesson is kept at once (December 2026)
 - How a lesson, shortcut or boss ended is saved at the last answer, not when the summary opens. Leaving or closing the app
   in between no longer loses the lesson, its coins or its XP. It is saved and paid once.
+
+## Arcade lessons, on trial (December 2026)
+- Developer Mode has a second switch, "Arcade lessons": lessons with a game scene above a more compact question. For now the
+  scene is empty. Nobody else sees a difference, and bosses and Time Attacks stay as they are.

@@ -6,7 +6,7 @@ import { chReduced, escapeHtml } from '../../../shared/dom.js';
 import { chs } from '../../../shared/language/text.js';
 import { CH_ECON, CH_ITEM_ORDER } from '../curriculum/economy.js';
 import { chCoins, chInv } from '../rules/wallet.js';
-import { chClock, chEl, chState, chTimed } from './state.js';
+import { chClock, chEl, chIsArcade, chState, chTimed } from './state.js';
 
 const CH_HEART =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.6 5 6 5c2 0 3.4 1.1 4 2.2h4c.6-1.1 2-2.2 4-2.2 3.4 0 5.1 3.4 3.6 6.8C19.5 16.4 12 21 12 21z"/></svg>';
@@ -34,7 +34,7 @@ export function chRenderItems() {
   const s = chState.session;
   const q = s && s.q;
   const live = s && s.status === 'playing' && !chState.locked;
-  chEl.items.innerHTML = CH_ITEM_ORDER.filter((id) => (id !== 'time' || chTimed()) && (id !== 'potion' || s.mode !== 'time'))
+  chEl.items.innerHTML = CH_ITEM_ORDER.filter((id) => (id !== 'time' || chTimed()) && (id !== 'potion' || s.mode !== 'time') && (!chIsArcade() || chInv(id) > 0)) // in the sky of the arcade scene only what one has
     .map((id) => {
       const it = CH_ECON.items[id];
       const n = chInv(id);

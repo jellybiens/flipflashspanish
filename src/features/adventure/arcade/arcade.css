@@ -1,0 +1,43 @@
+/* ---- Lessons as an arcade game (on trial in Developer Mode) ----
+   The scene has one height for the whole lesson. The question below is packed closer; when it is long, the words scroll. */
+.is-arcade .ch-play { --scene: clamp(120px, calc(130px + (100dvh - 568px) * 0.565), 330px); --ask-text: 1.4rem; position: relative; max-height: 900px; }
+.is-arcade .ch-play .ch-top { height: 40px; padding-right: 74px; } /* room for the coins */
+.is-arcade .ch-play .ch-lives { margin: 0 auto; }
+.ch-scene { position: relative; overflow: hidden; border-radius: 14px; background: #a9dcf6; }
+.ch-scene[hidden] { display: none; }
+.is-arcade .ch-play .ch-scene { height: var(--scene); }
+.ar-stage { position: absolute; left: 0; top: 0; height: 160px; overflow: hidden; transform-origin: 0 0; }
+.ar-layer { position: absolute; left: 0; background-repeat: repeat-x; will-change: transform; }
+
+/* coins in the top bar; streak, items and progress lie on the scene */
+.is-arcade .ch-play .ch-subbar { display: contents; }
+.is-arcade .ch-play .ch-coins { position: absolute; right: 0; top: 0; line-height: 40px; }
+.is-arcade .ch-play .ch-items { position: absolute; z-index: 2; left: 6px; top: 52px; gap: 6px; flex-wrap: nowrap; }
+.is-arcade .ch-play .ch-item { width: 44px; height: 44px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+.is-arcade .ch-play .ch-item:disabled { opacity: 0.62; }
+.is-arcade .ch-play .ch-streak { position: absolute; z-index: 2; right: 6px; top: 52px; min-width: 0; padding: 4px 9px; border-radius: 999px; background: rgba(20, 30, 45, 0.62); color: #fff; font-size: 0.9rem; }
+.is-arcade .ch-play .ch-progress { position: absolute; z-index: 2; left: 10px; right: 10px; top: calc(46px + var(--scene) - 21px); gap: 8px; color: #fff; font-size: 0.8rem; line-height: 16px; text-shadow: 0 1px 2px #000; }
+.is-arcade .ch-play .ch-bar { height: 8px; background: rgba(20, 14, 8, 0.6); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.is-arcade .ch-play .ch-bar-fill { background: #ffd24a; }
+
+.is-arcade .ch-play .ch-question { padding: 4px 4px 0; }
+.is-arcade .ch-play .ch-dir { margin: 0 0 2px; font-size: 0.75rem; }
+.is-arcade .ch-play .ch-ask { min-height: calc(var(--ask-text) * 2.4 + 4px); justify-content: center; }
+.is-arcade .ch-play .ch-notes { flex: 0 0 auto; }
+.is-arcade .ch-play .ch-instruction { display: none; }
+.is-arcade .ch-play .ch-built { --pad: 4px; }
+.is-arcade .ch-play .ch-tiles { min-height: 0; }
+.is-arcade .ch-play .ch-tile-actions button { min-height: 50px; padding-block: 4px; }
+.is-arcade .ch-play .ch-tile-actions:has(#ch-check[hidden]) { display: flex; min-height: 50px; } /* the button has its place, also where there is nothing to check */
+@media (max-height: 760px) { .is-arcade .ch-play .ch-built { min-height: calc(var(--tile) + 12px); } .is-arcade .ch-play .ch-dir { display: none; } }
+@media (min-width: 720px) and (min-height: 640px) { .is-arcade .ch-play { max-height: 860px; } }
+/* sideways: the scene and the question on the left, the words on the right */
+@media (max-height: 480px) and (min-width: 560px) {
+  .is-arcade .ch-play { --ask-text: 1.25rem; grid-template: 'top top' 40px 'scene built' auto 'scene tiles' minmax(0, 1fr) 'ask tiles' auto 'ask say' auto 'ask act' auto / minmax(0, 1fr) minmax(0, 1fr); }
+  .is-arcade .ch-play .ch-scene { grid-area: scene; height: auto; min-height: 0; }
+  .is-arcade .ch-play .ch-question { grid-area: ask; height: 78px; padding: 0 4px; display: grid; align-items: center; box-sizing: border-box; }
+  .is-arcade .ch-play .ch-built { align-self: start; max-height: 106px; }
+  .is-arcade .ch-play .ch-coins { display: block; }
+  .is-arcade .ch-play .ch-progress { grid-area: scene; position: relative; align-self: end; inset: auto; margin: 0 10px 5px; }
+  .is-arcade .ch-play .ch-streak { right: calc(50% + 11px); }
+}

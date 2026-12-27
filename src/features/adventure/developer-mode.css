@@ -9,6 +9,8 @@
 .dev-switch[aria-checked='true'] .dev-track { background: #b4530a; }
 .dev-switch[aria-checked='true'] .dev-track::after { transform: translateX(20px); }
 .dev-switch.in-options { margin-top: 0; }
+.dev-switch.in-options + .dev-switch.in-options { margin-top: 12px; }
+.dev-switch[hidden] { display: none; }
 .haptic-switch { margin-top: 0; border-style: solid; }
 .haptic-switch[aria-checked='true'] .dev-track { background: var(--accent-blue); }
 .haptic-switch:disabled { opacity: 0.65; }

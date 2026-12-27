@@ -38,8 +38,8 @@
         root.setAttribute('data-theme', theme);
       })();
     </script>
-    <script type="module" crossorigin src="./app/index-BIsmg2ak.js"></script>
-    <link rel="stylesheet" crossorigin href="./app/index-By2Cblhh.css">
+    <script type="module" crossorigin src="./app/index-By1R4mdr.js"></script>
+    <link rel="stylesheet" crossorigin href="./app/index-EN5m6EI1.css">
   </head>
   <body>
     <div class="dev-badge" id="dev-badge" role="status" hidden data-no-i18n>DEVELOPER MODE</div>
@@ -232,6 +232,13 @@
               <span class="dev-switch-text">
                 <span class="dev-switch-title">Developer Mode</span>
                 <span class="dev-switch-sub">See and test the whole adventure. Adventure progress is not saved while it is on.</span>
+              </span>
+              <span class="dev-track" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="dev-switch in-options" id="arcade-switch" role="switch" aria-checked="false" hidden>
+              <span class="dev-switch-text">
+                <span class="dev-switch-title">Arcade lessons</span>
+                <span class="dev-switch-sub">On trial: play lessons as a small game. Not for bosses and Time Attacks.</span>
               </span>
               <span class="dev-track" aria-hidden="true"></span>
             </button>
@@ -778,6 +785,7 @@
             <div class="ch-timer" id="ch-timer" hidden data-no-i18n></div>
             <div class="ch-streak" id="ch-streak" aria-live="off"></div>
           </div>
+          <div class="ch-scene" id="ch-scene" aria-hidden="true" hidden></div>
           <div class="ch-subbar">
             <div class="ch-items" id="ch-items"></div>
             <div class="ch-coins" id="ch-coins" data-no-i18n></div>

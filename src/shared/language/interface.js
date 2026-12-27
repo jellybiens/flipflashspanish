@@ -87,6 +87,8 @@ const UI_ES = {
   'Flashcards': 'Tarjetas',
   'Adventure': 'Aventura',
   'Developer Mode': 'Modo desarrollador',
+  'Arcade lessons': 'Lecciones arcade',
+  'On trial: play lessons as a small game. Not for bosses and Time Attacks.': 'De prueba: las lecciones como un pequeño juego. No en jefes ni contrarreloj.',
   'See and test the whole adventure. Adventure progress is not saved while it is on.': 'Mira y prueba toda la aventura. El progreso de la aventura no se guarda mientras está activado.',
   'Learn': 'Aprender',
   'Choose a mode': 'Elige un modo',

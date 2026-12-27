@@ -165,4 +165,5 @@ They cover answer validation, challenge mechanics, responsive layout, accessibil
 - [The painted Medieval Kingdom](docs/medieval.md)
 - [The painted Pirate Archipelago](docs/pirate.md)
 - [Making a painted world, step by step](docs/new-world.md)
+- [Lessons as an arcade game (on trial)](docs/arcade.md)
 - [Changelog](CHANGELOG.md)

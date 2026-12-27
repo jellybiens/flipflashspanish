@@ -8,5 +8,6 @@
 @import '../features/learn/learn.css';
 @import './theme-characters.css';
 @import '../features/adventure/lessons/lessons.css';
+@import '../features/adventure/arcade/arcade.css';
 @import '../features/adventure/map/map.css';
 @import '../features/adventure/developer-mode.css';

@@ -88,9 +88,16 @@ export function chPlayCopy(on) {
   return true;
 }
 
-export const chWasDev = () => readText(KEYS.developerMode) === '1';
-
-export const chRememberDev = (on) => (on ? writeText(KEYS.developerMode, '1') : removeSaved(KEYS.developerMode));
+// '1': Developer Mode. '2': with the arcade lessons on trial as well.
+export const chWasDev = () => ['1', '2'].includes(readText(KEYS.developerMode));
+let chArcadeOn = readText(KEYS.developerMode) === '2';
+export const chRememberDev = (on) => (on ? writeText(KEYS.developerMode, chArcadeOn ? '2' : '1') : removeSaved(KEYS.developerMode));
+// Lessons as an arcade game (arcade/scene.js): on trial, so only in Developer Mode and only when it is asked for.
+export const chArcade = () => chDev() && chArcadeOn;
+export function chKeepArcade(on) {
+  chArcadeOn = on;
+  chRememberDev(chDev());
+}
 export function chSave() {
   if (chDev()) return; // Developer Mode never saves
   writeSaved(KEYS.adventure, chData);
