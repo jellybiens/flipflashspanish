@@ -1,0 +1,31 @@
+"""looks for faults in the finished walks. Run in _sprites: python3 make/check.py"""
+from PIL import Image
+W,H,N=96,104,16;N4=((1,0),(-1,0),(0,1),(0,-1));bad=0
+dark=lambda q:q[3] and max(q[:3])<30
+for who in('man','woman'):
+    a=Image.open(f'walk/{who}.png')
+    for i in range(N):
+        p=a.crop((i*W,0,i*W+W,H)).load();out=[]
+        px=[(x,y) for x in range(1,W-1) for y in range(1,H-1)]
+        if any(p[x,y][3] for x in range(W) for y in range(H) if x in(0,W-1) or y in(0,H-1)):out.append('touches the edge')
+        out+=[f'gap in the outline {q}' for q in px if p[q][3] and max(p[q][:3])>=40 and any(not p[q[0]+i,q[1]+j][3] for i,j in N4)]
+        # parts: everything hangs together, and there are no pin holes
+        def groups(ok,near):
+            left={(x,y) for x in range(W) for y in range(H) if ok(p[x,y])}
+            while left:
+                st=[left.pop()];g=list(st)
+                while st:
+                    x,y=st.pop()
+                    for i,j in near:
+                        if (x+i,y+j) in left:left.remove((x+i,y+j));st.append((x+i,y+j));g.append((x+i,y+j))
+                yield g
+        N8=[(i,j) for i in(-1,0,1) for j in(-1,0,1) if i or j]
+        out+=[f'loose piece {g[0]}' for g in list(groups(lambda q:q[3],N8))[1:]]
+        out+=[f'pin hole {g[0]}' for g in groups(lambda q:not q[3],N4) if len(g)<4]
+        # below the face: a pixel alone among four equal ones (the light on the shoulder plate may)
+        out+=[f'lone pixel {q}' for q in px if q[1]>34 and p[q][3] and min(p[q][:3])<200 and p[q[0]+1,q[1]][3] and len({p[q[0]+i,q[1]+j] for i,j in N4})==1 and p[q]!=p[q[0]+1,q[1]] and not(dark(p[q]) and any(dark(p[q[0]+i,q[1]+j]) for i in(-1,1) for j in(-1,1)))]
+        # the hem: nothing brown right above gold on the tunic
+        out+=[f'leg over the hem {q}' for q in px if 41<q[0]<60 and 64<q[1]<73 and p[q][3] and 90<p[q][0]<140 and p[q][0]>p[q][1]>p[q][2] and p[q[0],q[1]+1][0]>200 and p[q[0],q[1]+1][2]<140]
+        for o in out:print(who,i+1,o)
+        bad+=len(out)
+print('faults:',bad);raise SystemExit(bad>0)

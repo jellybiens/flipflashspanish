@@ -9,7 +9,8 @@ The folder begins with `_` so that the website leaves it out.
 - `enemies/`: the enemies, standing. The archer still has to draw his bow, which comes with his moves.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
 - `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,
-  `python3 make/walk.py woman`. `node make/page.mjs page.html` makes a page to watch the walk in the game's scenery.
+  `python3 make/walk.py woman`. `make/man.py` and `make/woman.py` hold what is drawn again by hand. `python3 make/check.py` looks for gaps,
+  loose pixels, pin holes and legs over the hem: run it after every change, and look at the whole figure too. `node make/page.mjs page.html` makes a page to watch the walk in the game's scenery.
 
 Size: one pixel of a sprite is 68/94 of a unit of the scene, so a knight is 68 units high.
 

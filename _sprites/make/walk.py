@@ -1,16 +1,18 @@
 """the walk: 16 pictures, the legs drawn here. Run in _sprites: python3 make/walk.py man (or woman)"""
 from body import *
+import man
+from woman import again,dead,lone
 S=6;TAU=math.pi*2
 BLK=(4,1,2,255);T=[(55,27,22,255),(94,53,38,255),(120,72,44,255)];B=[(80,42,30,255),(119,72,42,255),(149,93,51,255)]
 TF=[(43,20,18,255),(68,36,28,255),(86,50,34,255)];BF=[(62,33,26,255),(94,54,36,255),(119,72,42,255)]
 CAPE=(78,45,90,255)
-HIPIN=3.2;HIP=48.3;GAP=9;STEP=9;STANCE=.55;LIFT=2.6;HIPY=66.5;L1=13.1;L2=13.1;ANK=5.6
+INSET=0;HIPIN=3.2;HIP=48.3;GAP=9;STEP=9;STANCE=.55;LIFT=2.6;HIPY=66.5;L1=13.1;L2=13.1;ANK=5.6
 KEYS=[(.625,-10.8,9,58),(.75,-4,8.2,42),(.875,7.6,6.6,-6)]   # the man of the example, first to third picture after the push: ankle from the hip, its height, turn of the foot
 SHIFT=4   # the picture of the upper body in which the sword arm is back, for the moment the near foot lands
 if WHO=='woman':
     T=[(74,38,28,255),(112,68,42,255),(135,84,48,255)];B=[(60,31,24,255),(101,53,39,255),(135,84,48,255)]
     TF=[(56,28,22,255),(84,48,32,255),(104,62,38,255)];BF=[(48,24,20,255),(76,40,30,255),(101,60,37,255)]
-    CAPE=(73,46,95,255);HIP=49;SHIFT=3
+    CAPE=(73,46,95,255);INSET=1.8;HIP=49;SHIFT=3
     KEYS=[(.625,-11.2,11,64),(.75,-4,9.6,46),(.875,7.6,7,-6)]   # as in the female example: the heel comes up higher behind
 TOEX,HEELX=6,-4
 def ankle_of(x,a):
@@ -43,7 +45,7 @@ def leg(p,hx,bob,tr,bt,up):
     h=max(h,low) if p%1>.5 else h
     def F(lx,ly):
         X,Y=rot(lx+1,ly+ANK,a);return hx+X0+X,FL-1-h+Y
-    ax,ay=F(-1,-ANK);HX,HY=hx+(HIPIN*min(1,max(0,-X0/9)) if not up else 0),HIPY+bob-up*.7
+    ax,ay=F(-1,-ANK);HX,HY=hx+(0 if up else INSET)+(HIPIN*min(1,max(0,-X0/9)) if not up else 0),HIPY+bob-up*.7
     dx,dy=ax-HX,ay-HY;d=min(math.hypot(dx,dy),L1+L2-.05);t=math.atan2(dy,dx);k=math.acos((L1*L1+d*d-L2*L2)/(2*L1*d))
     kx,ky=HX+L1*math.cos(t-k),HY+L1*math.sin(t-k)
     lx=HX+(ax-HX)*L1/(L1+L2);kx=lx+(kx-lx)*.72
@@ -90,7 +92,7 @@ def parts(g):
     metal=lambda q:q[3] and min(q[:3])>120 and max(q[:3])-min(q[:3])<40
     gold=lambda q:q[3] and q[0]>170 and not metal(q)
     cape=lambda q:q[3] and q[2]>=q[0]+4 and lum(q)<240
-    purple=lambda q:q[3] and q[2]>q[1]+30 and not cape(q);HEM=71
+    purple=lambda q:q[3] and q[2]>q[1]+30 and not cape(q);HEM=0
     keep=set()
     for y in range(TOP,H):
         for x in range(28,W):
@@ -133,7 +135,7 @@ def parts(g):
             if cape(q) and x>=27:low.setdefault(y,x)
     for q in tail:back.putpixel(q,p[q])
     end=max((y for y in low if y<82),default=78)
-    right=0
+    side=sorted(max(e) for y in range(70,82) if (e:=[x for x in range(56,72) if cape(p[x,y])])) if WHO=='woman' else 0;side=side and side[len(side)//2]
     for y in range(66,end+1):
         if y not in low:
             if WHO=='man' or y-1 not in low:continue
@@ -141,7 +143,7 @@ def parts(g):
         a=low[y]
         for x in range(a,50):back.putpixel((x,y),CAPE)
         if WHO=='woman':
-            e=[x for x in range(56,72) if cape(p[x,y])];right=max(e) if e else right
+            right=side
             if right:
                 for x in range(50,right+1):back.putpixel((x,y),CAPE)
                 back.putpixel((right+1,y),BLK)
@@ -206,9 +208,6 @@ def touch(im,i):
     p=im.load();C=(0,0,0,0);L=(225,231,238,255);V=(118,72,128,255)
     near=lambda q,c:q[3] and sum(abs(q[k]-c[k]) for k in range(3))<60
     for d in range(-3,4):
-        if i in(0,1) and near(p[62,82+d],L) and dark(p[61,82+d]) and dark(p[62,81+d]):
-            p[62,81+d]=C;p[62,82+d]=BLK;p[63,82+d]=BLK;p[62,83+d]=L;LOG['hand']=LOG.get('hand',0)+1;break
-    for d in range(-3,4):
         if i in(2,3) and dark(p[18,14+d]) and p[18,15+d][3] and not dark(p[18,15+d]) and not near(p[18,15+d],V):
             p[18,14+d]=C;p[17,15+d]=C;p[18,15+d]=BLK;p[18,16+d]=V;LOG['hand']=LOG.get('hand',0)+1;break
 _t=touch
@@ -218,8 +217,6 @@ def touch(im,i):
         if i in(10,11) and dark(p[21,8+d]) and near2(p[20,8+d]) and dark(p[20,7+d]) and not p[21,7+d][3]:
             p[20,7+d]=(0,0,0,0);p[20,8+d]=BLK;p[21,8+d]=BLK;p[19,8+d]=(0,0,0,0);LOG['hand']=LOG.get('hand',0)+1;break
 near2=lambda q:q[3] and min(q[:3])>110
-def pack(g):
-    return {(x,y):g.getpixel((x,y)) for x in range(18,34) for y in range(38,68) if g.getpixel((x,y))[3]}
 def shorter(g,k,dx,dy):
     """turns the sword a little towards us: a piece of the blade is left out, so that its tip stays off the ground"""
     metal=lambda q:q[3] and min(q[:3])>140 and max(q[:3])-min(q[:3])<40
@@ -251,27 +248,16 @@ def hers(g):
     edge=[(x,y) for x in range(1,40) for y in range(1,24) if p[x,y][3] and not dark(p[x,y]) and any(not p[x+i,y+j][3] for i,j in((1,0),(-1,0),(0,1),(0,-1)))]
     for q in edge:p[q]=BLK
 if WHO=='woman':
-    for g in G:hers(g)
+    for k,g in enumerate(G):hers(g);again(g,k)
     for k,v in {1:(3,3),2:(5,7),3:(5,8),4:(5,7),5:(3,3)}.items():shorter(G[k],k,*v)
 def nopin(im):   # white dots on the brown of the blanket roll
     p=im.load()
     for x in range(16,32):
         for y in range(36,60):
             if p[x,y][3] and min(p[x,y][:3])>170:p[x,y]=(135,84,48,255)
+if WHO=='man':
+    for k,g in enumerate(G):man.again(g,k)
 PP=[parts(g) for g in G]
-if WHO=='woman':   # the backpack, which the drawing forgets while the arm is back
-    P7={**pack(G[0]),**pack(G[7])}
-    for g,(bk,fr) in zip(G,PP):
-        for q,c in P7.items():
-            if not(is_leg(c) or dark(c)):continue
-            x,y=q;o=fr.getpixel(q)
-            arm=any((n:=g.getpixel((x+i,y+j)))[3] and not is_leg(n) and not dark(n) for i in(-1,0,1) for j in(-1,0,1))
-            if not o[3] or (x<31 and (is_leg(o) or dark(o)) and not arm):fr.putpixel(q,c)
-        for x in range(16,31):   # what was left of the pack as it was first drawn
-            for y in range(38,64):
-                o=fr.getpixel((x,y))
-                if o[3] and (x,y) not in P7 and (is_leg(o) or dark(o)) and not any((n:=g.getpixel((x+i,y+j)))[3] and not is_leg(n) and not dark(n) for i in(-1,0,1) for j in(-1,0,1)) and not any((x+i,y+j) in P7 for i in(-1,0,1) for j in(-1,0,1)):fr.putpixel((x,y),(0,0,0,0))
-
 out=Image.new('RGBA',(W*N,H),(0,0,0,0));info=[]
 for i in range(N):
     t=i/N
@@ -280,6 +266,6 @@ for i in range(N):
     im.alpha_composite(Image.new('RGBA',(W,H),(0,0,0,0)))
     def put(l,dy):
         s=Image.new('RGBA',(W,H),(0,0,0,0));s.paste(l,(0,dy));im.alpha_composite(s)
-    put(bk,bob);im.alpha_composite(leg(t+.5,HIP+GAP/2,bob,TF,BF,2));im.alpha_composite(leg(t,HIP-GAP/2,bob,T,B,0));put(fr,bob);tidy(im);touch(im,i) if WHO=='man' else nopin(im);out.paste(im,(i*W,0))
+    put(bk,bob);im.alpha_composite(leg(t+.5,HIP+GAP/2,bob,TF,BF,2));im.alpha_composite(leg(t,HIP-GAP/2,bob,T,B,0));put(fr,bob);tidy(im);(touch(im,i),dead(im,CAPE,58),lone(im),man.last(im,i)) if WHO=='man' else (nopin(im),dead(im),lone(im));out.paste(im,(i*W,0))
 out.save(f'walk/{WHO}.png');json.dump(dict(w=W,h=H,n=N,foot=FLOOR,step=4*STEP/N*68/94),open('walk/meta.json','w'))
 print(WHO,LOG)
