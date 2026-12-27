@@ -1,9 +1,11 @@
 // The buttons, tiles and keys of a session, tied to the page.
 
 import { CH } from '../../../core/session.js';
+import { chSpreadRows } from '../arcade/rows.js';
+import { chScene } from '../arcade/scene.js';
 import { chFitNotes, chHideMarkTip } from './marks.js';
 import { chCheck, chEdited, chExit, chPickTile, chRetry, chUnpick, chUseItem } from './play.js';
-import { chEl, chState } from './state.js';
+import { chEl, chIsArcade, chState } from './state.js';
 import { chFitTiles, chMoreBelow, chRenderTiles } from './tiles.js';
 import { chCloseTip, chSetReminder } from './tips.js';
 
@@ -66,13 +68,18 @@ chEl.built.addEventListener('keydown', (e) => {
   }
 });
 chEl.check.addEventListener('click', chCheck);
+chEl.check.addEventListener('keydown', (e) => e.repeat && e.preventDefault()); // a key that is held down presses once
+chEl.play.addEventListener('click', (e) => !e.target.closest('button') && chScene.hurry(true)); // a tap anywhere on the scene
 chEl.tiles.addEventListener('scroll', chMoreBelow, { passive: true });
-window.addEventListener('resize', () => {
+const chFitAll = () => {
   if (chEl.play.hidden || chEl.screen.hidden) return;
   chFitNotes();
   chFitTiles();
+  if (chIsArcade()) chSpreadRows(chEl.tiles);
   chMoreBelow();
-});
+};
+window.addEventListener('resize', chFitAll);
+if (document.fonts) document.fonts.addEventListener('loadingdone', chFitAll); // words may be wider in the real letters
 chEl.items.addEventListener('click', (e) => {
   const b = e.target.closest('.ch-item');
   if (b && !b.disabled) chUseItem(b.dataset.item);
@@ -106,7 +113,7 @@ document.addEventListener('keydown', (e) => {
   } else if (e.key === 'Backspace' && !chState.locked) {
     e.preventDefault();
     if (CH.undo(chState.session)) chEdited();
-  } else if (e.key === 'Enter' && !chEl.check.hidden && !chEl.check.disabled && document.activeElement === document.body) {
+  } else if (e.key === 'Enter' && !e.repeat && (chState.press || (!chEl.check.hidden && !chEl.check.disabled)) && document.activeElement === document.body) {
     e.preventDefault();
     chCheck();
   }

@@ -169,7 +169,8 @@ body:has(.challenge-screen:not([hidden]) > .ch-end:not([hidden])) { overflow: hi
 body:has(.challenge-screen:not([hidden]) > .ch-play:not([hidden])) { overflow: hidden; }
 .is-dev .challenge-screen:has(> .ch-play:not([hidden])) { padding-top: calc(22px + env(safe-area-inset-top)); }
 .ch-play { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; max-height: 740px; gap: 6px; }
-.ch-play > * { flex: none; margin: 0; }
+.ch-play > *, .ch-ground > * { flex: none; margin: 0; }
+.ch-ground { display: contents; } /* what lies in the ground in the arcade lessons: one block there */
 .ch-play .back-button { position: static; }
 .ch-play .ch-top { height: 44px; } /* the same with or without a clock */
 .ch-play .ch-streak { line-height: 1.2; }

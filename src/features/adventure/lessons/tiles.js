@@ -2,8 +2,9 @@
 
 import { chReduced, escapeHtml } from '../../../shared/dom.js';
 import { chs } from '../../../shared/language/text.js';
+import { chSpreadRows } from '../arcade/rows.js';
 import { chRenderItems } from './hud.js';
-import { chEl, chState } from './state.js';
+import { chEl, chIsArcade, chState } from './state.js';
 
 // Shows the answer built so far and the tiles still available.
 export function chRenderTiles() {
@@ -26,9 +27,12 @@ export function chRenderTiles() {
       return tile(t, '', `${chState.locked ? ' disabled' : ''} data-n="${n}"`); // data-n: keys 1 to 9 pick the tiles in order
     })
     .join('');
+  if (chIsArcade()) chSpreadRows(chEl.tiles);
   const empty = !q.built.length;
-  chEl.check.textContent = chs('checkAnswer');
-  chEl.check.disabled = chState.locked || empty;
+  if (!chState.press) {
+    chEl.check.textContent = chs('checkAnswer');
+    chEl.check.disabled = chState.locked || empty;
+  }
   chRenderItems();
   // a long answer scrolls inside its own box: keep the newest word in view
   chEl.built.scrollTop = chEl.built.scrollHeight;

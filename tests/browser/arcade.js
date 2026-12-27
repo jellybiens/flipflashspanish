@@ -36,19 +36,27 @@ const URL = require('../support/app.cjs').url;
     p = await open(w, h);
     r = await p.evaluate(() => {
       chData.inv = { potion: 2, elimination: 1, skip: 30, time: 1 };
-      const box = (id) => document.getElementById(id).getBoundingClientRect(), bad = [], heights = new Set(), tops = new Set(); let n = 0, rows = 99;
+      const box = (id) => document.getElementById(id).getBoundingClientRect(), bad = [], roads = new Set(), tops = new Set(); let n = 0, rows = 99, covered = 0, off = 0, lone = 0; const gaps = [], tall = new Set();
       for (const id of ['mix:4b', 'mix:8b', 'cut:5a', 'words:subject', 'all-mix', 'pres-irr']) {
         chStart(chOpenLesson(id)); const s = chState.session; if (!chEl.tip.hidden) chCloseTip();
         s.lives = 2; chRenderTiles();
         for (let i = 0; i < 20; i++) {
           n++; chData.inv.skip = 5; s.q.built = s.answerMode === 'build' ? [] : s.q.built;
           const at = (when) => {
-            const sc = box('ch-scene'), act = document.querySelector('.ch-tile-actions').getBoundingClientRect(), ask = box('ch-prompt'), built = box('ch-built'), tiles = box('ch-tiles');
-            heights.add(Math.round(sc.height)); tops.add(Math.round(act.top)); rows = Math.min(rows, tiles.height / 50);
             const side = innerWidth > 560 && innerHeight <= 480;
-            if (act.bottom > innerHeight || tiles.bottom > act.top + 1 || built.bottom > tiles.top + 1 || (!side && (ask.top < sc.bottom || ask.bottom > built.top)) || (side && (ask.top < sc.bottom - 1 || ask.bottom > innerHeight)) || document.documentElement.scrollWidth > innerWidth) bad.push([id, when, s.q.prompt, [sc.bottom, ask.top, ask.bottom, built.top, built.bottom, tiles.top, tiles.bottom, act.top, act.bottom].map(Math.round).join()]);
+            const road = box('ch-ground').top, knight = document.querySelector('.ar-knight').getBoundingClientRect(), act = document.querySelector('.ch-tile-actions').getBoundingClientRect(), ask = box('ch-prompt'), built = box('ch-built'), tiles = box('ch-tiles');
+            roads.add(Math.round(road)); if (when === 'empty' && built.right > knight.left && knight.top < built.bottom - 4) covered++; tops.add(Math.round(act.top)); rows = Math.min(rows, (tiles.height + 8) / 46);
+            if (act.bottom > innerHeight || (side ? tiles.right > act.left : tiles.bottom > act.top + 1) || built.bottom > tiles.top + 1 || built.bottom > road || ask.bottom > road || [...document.querySelectorAll('#ch-tiles .ch-tile:not(.is-removed)')][0].getBoundingClientRect().top < road + CH_CHALLENGES.gap.size[1] * chStage.k - 3 * chStage.k || (side ? ask.right > built.left : ask.bottom > built.top) || ask.top < box('ch-bar').bottom - 1 || document.documentElement.scrollWidth > innerWidth) bad.push([id, when, s.q.prompt, [road, ask.top, ask.bottom, built.top, built.bottom, tiles.top, tiles.bottom, act.top, act.bottom].map(Math.round).join()]);
           };
+          document.querySelectorAll('#ch-tiles .ch-tile').forEach((e) => e.getAnimations().forEach((m) => m.finish())); // a word too long for its place has just been broken, and the others glide
           at('empty');
+          {
+            const rows = new Map(), area = box('ch-tiles'); document.querySelectorAll('#ch-tiles .ch-tile').forEach((e) => { const q = e.getBoundingClientRect(), y = Math.round(q.top); rows.set(y, [...(rows.get(y) || []), q]); });
+            const all = [...rows.values()], len = (l) => l[l.length - 1].right - l[0].left;
+            all.forEach((l) => { l.slice(1).forEach((q, j) => gaps.push(q.left - l[j].right)); off = Math.max(off, Math.abs((l[0].left + l[l.length - 1].right - area.left - area.right) / 2)); });
+            if (all.length > 1 && Math.min(...all.map(len)) < 0.3 * Math.max(...all.map(len))) lone++;
+            const a = document.querySelector('#ch-tiles .ch-tile').getBoundingClientRect(); tall.add(Math.round(a.height));
+          }
           if (s.answerMode === 'build') { const used = new Set(); s.q.built = s.q.accepted[0].map((x) => s.q.tiles.find((t) => t.text === x && !used.has(t.id) && used.add(t.id)).id); chRenderTiles(); at('full'); s.q.built = []; chRenderTiles(); }
           document.querySelector('[data-item="skip"]').click();
           if (chState.session.status !== 'playing') break;
@@ -56,13 +64,15 @@ const URL = require('../support/app.cjs').url;
         chExit();
       }
       chStart(chOpenLesson('mix:1a')); chState.session.lives = 2; chRenderTiles();
-      const items = [...document.querySelectorAll('.ch-item')].map((e) => { const q = e.getBoundingClientRect(), t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return [q.width >= 43.5 && q.height >= 43.5, !!t && !!t.closest('.ch-item'), q.bottom < box('ch-scene').bottom && q.top >= box('ch-scene').top].join(); });
+      const items = [...document.querySelectorAll('.ch-item')].map((e) => { const q = e.getBoundingClientRect(), t = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); return [q.width >= 43.5 && q.height >= 43.5, !!t && !!t.closest('.ch-item'), q.bottom < box('ch-ground').top && q.top >= 0].join(); });
       document.querySelector('[data-item="potion"]').click(); const healed = chState.session.lives;
       chData.inv = {}; chRenderTiles(); const none = document.querySelectorAll('.ch-item').length;
-      return { n, bad: bad.slice(0, 3), all: bad.length, heights: [...heights], tops: tops.size, rows: Math.round(rows * 10) / 10, items, healed, none, scene: Math.round(box('ch-scene').height / innerHeight * 100) };
+      return { n, bad: bad.slice(0, 3), all: bad.length, roads: [...roads], covered, off, lone, tall: [...tall], gap: [Math.min(...gaps), Math.max(...gaps)], full: ['left', 'top', 'right', 'bottom'].map((k) => Math.round(box('ch-scene')[k])).join(), tops: tops.size, rows: Math.round(rows * 10) / 10, items, healed, none };
     });
     ok(`${w}x${h}: nothing overlaps or leaves the screen in ${r.n} questions, and the button never moves`, !r.all && r.tops === 1, r);
-    ok(`${w}x${h}: the scene keeps one height (${r.heights} px)`, r.heights.length === 1 && r.heights[0] >= 100, r);
+    ok(`${w}x${h}: the scene fills the screen and the road never moves (${r.roads} px)`, r.full === `0,0,${w},${h}` && r.roads.length === 1, r);
+    ok(`${w}x${h}: the knight stands clear of the empty answer (${r.covered} of ${r.n} not), with room for two rows of words`, r.covered <= r.n * 0.05 && r.rows >= 1.9, r);
+    ok(`${w}x${h}: the words stand in tidy rows, in the middle, neither crowded nor scattered`, r.off < 2 && r.gap[0] >= 5 && r.gap[1] <= 18.5 && r.lone <= r.n * 0.05, r);
     ok(`${w}x${h}: items are one tap away, big enough, and only there when one has them`, r.items.length === 3 && r.items.every((x) => x === 'true,true,true') && r.healed === 3 && r.none === 0, r);
     await p.context().close();
   }

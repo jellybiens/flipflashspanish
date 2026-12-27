@@ -22,6 +22,11 @@ export const Haptics = (() => {
     success: play([15, 50, 25]), // a right answer
     error: play(35), // refused, nothing lost
     warning: play(70), // a heart lost, or out of time
+    // what one does in the arcade lessons, from a touch to a fall
+    press: play(18),
+    hit: play(32),
+    blow: play([28, 30, 48]),
+    hurt: play([60, 40, 90]),
     // strong
     complete: play([25, 60, 55]), // a lesson finished
     celebrate: play([35, 60, 35, 60, 90]), // a boss beaten (and the world it opens) or a key earned

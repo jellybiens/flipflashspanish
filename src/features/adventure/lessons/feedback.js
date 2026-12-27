@@ -5,7 +5,7 @@ import { CH } from '../../../core/session.js';
 import { chCap } from '../../../core/text.js';
 import { chs } from '../../../shared/language/text.js';
 import { CH_PRAISE, chHushCheer } from './hud.js';
-import { chEl, chState, chTimed } from './state.js';
+import { chEl, chIsArcade, chState, chTimed } from './state.js';
 import { chReminderOff, chShowTip, chTipQueue } from './tips.js';
 
 export function chFeedbackFor(res) {
@@ -18,7 +18,8 @@ export function chFeedbackFor(res) {
     chEl.feedback.className = 'ch-feedback is-bad';
     chEl.built.classList.add('is-wrong');
   } else {
-    chEl.feedback.textContent = `${chs('wrongAnswer')} ${chs('correctAnswer')}: ${chCap(res.correctText)}`;
+    // in the arcade lessons a window says the rest (after the last heart the summary does)
+    chEl.feedback.textContent = chIsArcade() && chState.session.status === 'playing' ? chs('wrongAnswer') : `${chs('wrongAnswer')} ${chs('correctAnswer')}: ${chCap(res.correctText)}`;
     chEl.feedback.className = 'ch-feedback is-bad';
     chEl.built.classList.add('is-wrong');
   }
@@ -27,10 +28,12 @@ export function chFeedbackFor(res) {
 // Nor after the last right answer, which leads straight to the summary, or once the learner has asked not to.
 export const chNoteText = (res) => (res.q && res.q.note && !res.late && !chTimed() && chState.session.status !== 'won' && !chReminderOff(res.q.note) ? chs(res.q.note.key, ...res.q.note.args) : '');
 export const chHoldMs = (res) => (res.correct ? CH.FEEDBACK_MS.correct : res.late ? 1500 : CH.FEEDBACK_MS.wrong);
-// The explanation comes in a window, once the answer has been seen and cheered. The next question waits for it.
+// The explanation comes in a window (in the arcade lessons after every wrong answer, also when there is no more to say than
+// the right one), once the answer has been seen and cheered. The next question waits for it.
 export function chShowNote(res) {
   chHushCheer();
-  const card = { id: chReminderId(res.q.note), note: chNoteText(res), good: res.correct, title: res.correct ? chEl.feedback.textContent : chs('wrongAnswer'), answer: res.correct ? '' : `${chs('correctAnswer')}: ${chCap(res.correctText)}` };
+  const note = chNoteText(res), q = res.q, own = !res.correct && q.built && q.built.map((id) => q.tiles.find((t) => t.id === id).text).join(' ');
+  const card = { id: note && chReminderId(q.note), note, own: own ? `${chs('yourAnswer')}: ${chCap(own)}` : '', good: res.correct, title: res.correct ? chEl.feedback.textContent : chs('wrongAnswer'), answer: res.correct ? '' : `${chs('correctAnswer')}: ${chCap(res.correctText)}` };
   if (chEl.tip.hidden) chShowTip(card);
   else chTipQueue.push(card);
 }

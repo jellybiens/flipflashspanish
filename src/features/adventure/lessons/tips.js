@@ -5,7 +5,7 @@ import { changeSetting, settings } from '../../../services/settings.js';
 import { escapeHtml } from '../../../shared/dom.js';
 import { chs } from '../../../shared/language/text.js';
 import { chData, chTipSeen } from '../save.js';
-import { chEl, chState, chTimed } from './state.js';
+import { chEl, chIsArcade, chState, chTimed } from './state.js';
 
 export const chReminderOff = (note) => settings.remindersOff.includes(chReminderId(note));
 export function chTip(id, force) {
@@ -16,12 +16,12 @@ export function chTip(id, force) {
   chShowTip(id);
 }
 // One window for tips and for what there is to learn from an answer; they wait for each other.
-export const chTipQueue = []; // ids of tips, or { title, good, note }
+export const chTipQueue = []; // ids of tips, or { title, good, own, answer, note }
 export function chShowTip(what) {
-  const note = what.note ? what : null;
+  const note = typeof what === 'object' ? what : null;
   chEl.tip.innerHTML = note
-    ? `<div class="ch-tip-card is-note"><h3 class="${note.good ? 'is-good' : 'is-bad'}">${escapeHtml(note.title)}</h3>${note.answer ? `<p class="ch-tip-answer">${escapeHtml(note.answer)}</p>` : ''}<p id="ch-tip-text">${escapeHtml(note.note)}</p><button type="button" class="primary-button" data-tip-close>${escapeHtml(chs('next'))}</button><button type="button" class="ch-tip-off" data-tip-off="${note.id}">${escapeHtml(chs('tipOff'))}</button></div>`
-    : `<div class="ch-tip-card"><p id="ch-tip-text">${escapeHtml(chs(what))}</p><button type="button" class="primary-button" data-tip-close>${escapeHtml(chs('gotIt'))}</button></div>`;
+    ? `<div class="ch-tip-card is-note"><h3 class="${note.good ? 'is-good' : 'is-bad'}">${escapeHtml(note.title)}</h3>${chIsArcade() && note.own ? `<p>${escapeHtml(note.own)}</p>` : ''}${note.answer ? `<p class="ch-tip-answer">${escapeHtml(note.answer)}</p>` : ''}${note.note ? `<p id="ch-tip-text">${escapeHtml(note.note)}</p>` : ''}<button type="button" class="primary-button" data-tip-close>${escapeHtml(chs('next'))}</button>${note.note ? `<button type="button" class="ch-tip-off" data-tip-off="${note.id}">${escapeHtml(chs('tipOff'))}</button>` : ''}</div>`
+    : `<div class="ch-tip-card"><p id="ch-tip-text">${escapeHtml(chs(what === 'tipImmediate' && chIsArcade() ? 'tipWords' : what))}</p><button type="button" class="primary-button" data-tip-close>${escapeHtml(chs('gotIt'))}</button></div>`;
   chEl.tip.classList.toggle('is-note', !!note);
   chEl.tip.hidden = false;
   chState.tipSince = Date.now();

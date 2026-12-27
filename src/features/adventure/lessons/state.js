@@ -25,11 +25,11 @@ export const chEl = {
   tiles: document.getElementById('ch-tiles'),
   check: document.getElementById('ch-check'),
   feedback: document.getElementById('ch-feedback'),
-  scene: document.getElementById('ch-scene'),
+  scene: document.getElementById('ch-scene'), ground: document.getElementById('ch-ground'), act: document.getElementById('ch-act'),
   play: document.getElementById('ch-play'),
   end: document.getElementById('ch-end'),
 };
-export const chState = { session: null, meta: null, token: 0, timer: null, tick: null, deadline: 0, startedAt: 0, locked: true, ended: null }; // ended: how the session ended, once it is written down
+export const chState = { session: null, meta: null, token: 0, timer: null, tick: null, deadline: 0, startedAt: 0, locked: true, ended: null, press: null }; // ended: how the session ended, once it is written down. press: what the button does instead of checking
 export const chBoss = () => !!(chState.meta && chState.meta.mode === 'boss');
 export const chTimed = () => !!(chState.meta && (chState.meta.mode === 'boss' || chState.meta.mode === 'time'));
 // Bosses and Time Attacks keep the plain screen.

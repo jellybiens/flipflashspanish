@@ -328,6 +328,11 @@ CH.onTrack = (q, words) => {
     return w.length <= l.length && chSameWords(w, l.slice(0, w.length));
   });
 };
+// How many words are still missing, on the shortest way.
+CH.wordsLeft = (q) => {
+  const w = CH.builtWords(q), n = w.length;
+  return Math.min(...q.accepted.filter((a) => a.length >= n && chSameWords(chLower(w), chLower(a.slice(0, n)))).map((a) => a.length - n));
+};
 CH.isComplete = (q, words) => q.accepted.some((a) => chSameWords(chLower(words), chLower(a)));
 // Marks a question finished and updates lives, streak and the queue. correct = no mistakes.
 CH._resolve = (s, q, correct, late) => {
@@ -422,6 +427,13 @@ CH.place = (s, tid) => {
     CH.emit(s, 'challengeDone', { status: 'lost' });
   }
   return { placed: false, hit: false, miss: true, out: !!tile.out, later: clock && !tile.out, tile, status: s.status };
+};
+// For the lessons as an arcade game: there a wrong word ends the question. It has had its heart, and is asked again later.
+CH.endMissed = (s, tid) => {
+  const q = s.q;
+  if (!q || q.answered || !q.missed || s.status !== 'playing') return null;
+  q.built.push(tid); // to be seen in what one wrote
+  return { ...CH._resolve(s, q, false, true), late: false };
 };
 // Whether some right answer needs this tile. All of them are looked at, whatever has been placed so far, because
 // words can be taken back; of a word that stands on several tiles as many are kept as an answer uses.

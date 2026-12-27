@@ -1,10 +1,12 @@
 // The summary after a session: how it went, what it brought, and where to go next.
 
 import { CH } from '../../../core/session.js';
+import { chCap } from '../../../core/text.js';
 import { settings } from '../../../services/settings.js';
 import { escapeHtml } from '../../../shared/dom.js';
 import { tr } from '../../../shared/language/interface.js';
 import { chs } from '../../../shared/language/text.js';
+import { chMakeCharacter } from '../arcade/character.js';
 import { chLesson } from '../rules/lessons.js';
 import { chCutState } from '../rules/shortcuts.js';
 import { chCoins } from '../rules/wallet.js';
@@ -50,8 +52,17 @@ function chSummaryNotes(meta, r, won, boss) {
   return notes;
 }
 
-// end: { won, timeout, boss, timed, left, elapsed }
-export function chShowSummary(s, meta, { won, timeout, boss, timed, left, elapsed }) {
+// Of an arcade lesson: the character as they came out of it, what they got past, and what was too much.
+const chHero = (won) => `<div class="ar-end${won ? '' : ' is-down'}">${chMakeCharacter(won ? 'cheer' : 'collapse').outerHTML}</div>`;
+function chTale(s, tale, won) {
+  const es = settings.lang === 'es' ? 1 : 0, right = !won && s.q && s.q.correctText;
+  return (won || !tale.felledBy ? '' : `<p class="ch-note ar-felled">${escapeHtml(chs('felledBy', tale.felledBy[es]))}</p>`) +
+    (right ? `<p class="ch-note ar-right">${escapeHtml(chs('correctAnswer'))}: <strong>${escapeHtml(chCap(right))}</strong></p>` : '') +
+    (tale.beaten.length ? `<div class="ar-beaten" role="group" aria-label="${escapeHtml(chs('gotPast'))}">${tale.beaten.map((b) => `<span class="ar-past" role="img" aria-label="${escapeHtml(b.name[es])}: ${b.n}">${b.picture}<b>\u00d7${b.n}</b></span>`).join('')}</div>` : '');
+}
+
+// end: { won, timeout, boss, timed, left, elapsed, tale }. tale: of an arcade lesson
+export function chShowSummary(s, meta, { won, timeout, boss, timed, left, elapsed, tale }) {
   const r = meta.result || {}, rewards = chRewards(r), notes = chSummaryNotes(meta, r, won, boss);
   const heading = boss ? (won ? chs('bossVictory') : timeout ? chs('timeUp') : chs('bossDefeat')) : won ? 'Session complete!' : timeout ? chs('timeUp') : 'Game over';
   const icon = boss ? (won ? '\uD83C\uDFC6' : timeout ? '\u231B' : '\uD83D\uDC80') : won ? '\uD83C\uDF89' : timeout ? '\u231B' : '\uD83D\uDC94';
@@ -66,11 +77,13 @@ export function chShowSummary(s, meta, { won, timeout, boss, timed, left, elapse
   const at = (chState.sendoff = (chState.sendoff === undefined ? Math.floor(Math.random() * 12) : chState.sendoff + 1) % 12) % lines.length;
   const [es, en] = lines[at];
   chEl.end.innerHTML =
-    `<div class="ch-end-body"><div class="ch-end-head"><div class="ch-end-icon" aria-hidden="true">${icon}</div>` +
+    `<div class="ch-end-body"><div class="ch-end-head"><div class="ch-end-icon" aria-hidden="true">${tale ? chHero(won) : icon}</div>` +
     `<h2 data-no-i18n>${escapeHtml(heading === 'Session complete!' || heading === 'Game over' ? tr(heading) : heading)}</h2>` +
     `<p class="ch-where" data-no-i18n>${escapeHtml(meta.title || '')}</p>` +
     (won || timeout ? '' : `<p class="ch-note">${escapeHtml(tr('You ran out of lives. Your earlier progress is safe.'))}</p>`) +
-    `</div><div class="ch-end-info"><div class="ch-stats" data-no-i18n>${stats.join('')}</div>` +
+    `</div><div class="ch-end-info">` +
+    (tale ? `<div data-no-i18n>${chTale(s, tale, won)}</div>` : '') +
+    `<div class="ch-stats" data-no-i18n>${stats.join('')}</div>` +
     (rewards.length ? `<div class="ch-rewards">${rewards.join('')}</div>` : '') +
     notes.map((t) => `<p class="ch-note">${escapeHtml(tr(t))}</p>`).join('') +
     `</div></div><div class="ch-end-actions" data-no-i18n>` +

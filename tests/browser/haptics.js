@@ -26,7 +26,7 @@ const shots = process.argv[2];
   // name -> pattern, by playing each one
   const B = await p.evaluate(() => { const o = {}; for (const k in Haptics) if (typeof Haptics[k] === 'function') { bz.length = 0; Haptics[k](); o[k] = bz[0]; } bz.length = 0; return o; });
   const total = (v) => v.split(',').reduce((a, x) => a + +x, 0), on = (v) => v.split(',').filter((_, i) => i % 2 === 0).reduce((a, x) => a + +x, 0);
-  ok('seven different patterns, all under a third of a second', new Set(Object.values(B)).size === 7 && Object.values(B).every((v) => total(v) < 333), B);
+  ok('eleven different patterns, all under a third of a second', new Set(Object.values(B)).size === 11 && Object.values(B).every((v) => total(v) < 333), B);
   ok('light < medium < strong', Math.max(on(B.select), on(B.confirm)) < Math.min(on(B.success), on(B.error), on(B.warning)) && Math.max(on(B.success), on(B.error), on(B.warning)) < on(B.complete) && on(B.complete) < on(B.celebrate), B);
   const got = async (wait = 80) => { await p.waitForTimeout(wait); return (await p.evaluate(() => bz.splice(0))).map((v) => Object.keys(B).find((k) => B[k] === v) || v).join(' '); };
   const is = async (n, want, wait) => { const g = await got(wait); ok(`${n}: ${want || 'silent'}`, g === want, g); };

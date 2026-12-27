@@ -307,5 +307,8 @@
   in between no longer loses the lesson, its coins or its XP. It is saved and paid once.
 
 ## Arcade lessons, on trial (December 2026)
-- Developer Mode has a second switch, "Arcade lessons": lessons with a game scene above a more compact question. For now the
-  scene is empty. Nobody else sees a difference, and bosses and Time Attacks stay as they are.
+- Developer Mode has a second switch, "Arcade lessons": a game scene fills the screen, with the question in the sky and the
+  words in the ground. A knight meets gaps, goblins in three sizes, spike traps, archers, wolves, fire wizards and slingshots.
+  After a right answer one does it oneself, beside the knight: slash, dash, jump, parry, run or cover; a bad moment costs
+  nothing. Word by word every right word is a part of that, and a wrong one ends the encounter. After a wrong one the knight gets hurt, and a window shows the right answer. Without hearts they collapse, and the
+  summary tells what they got past. Nobody else sees a difference, and bosses and Time Attacks stay as they are.

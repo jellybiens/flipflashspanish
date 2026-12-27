@@ -11,11 +11,16 @@ switch in Options is off or the device cannot vibrate. Haptics never carry infor
 | `success` | medium | 15, 50, 25 | A right answer, with or without a streak |
 | `error` | medium | 35 | A purchase refused, or a wrong answer in Learn (it costs nothing) |
 | `warning` | medium | 70 | A wrong answer (always a heart), or out of time |
+| `press` | light | 18 | Arcade lessons: an action button pressed or held, each tap of the run, a word that moves the action on, taking off |
+| `hit` | light | 32 | Arcade lessons: a cut, a stone or fire on the shield, landing |
+| `blow` | medium | 28, 30, 48 | Arcade lessons: the last blow, an arrow sent back |
+| `hurt` | strong | 60, 40, 90 | Arcade lessons: the moment the knight is hit |
 | `complete` | strong | 25, 60, 55 | A lesson finished |
 | `celebrate` | strong | 35, 60, 35, 60, 90 | A boss beaten (with the world it opens), or a key earned |
 
 - Check has no buzz of its own: the result gives it.
 - The last right answer gives `success`; the summary, about a second later, gives `complete` or `celebrate`.
+- In the arcade lessons an action has its own, in step with the picture: a wrong answer gives `warning` at once and `hurt` when it hits. A moment badly chosen gives `error`: it costs nothing.
 - Out of hearts: only the last wrong answer buzzes, not the summary.
 - `npm test haptics` plays all of this through, with haptics on and off.
 

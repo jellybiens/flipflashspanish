@@ -5,6 +5,7 @@ import { chCap } from '../../../core/text.js';
 import { Haptics } from '../../../services/haptics.js';
 import { settings } from '../../../services/settings.js';
 import { Sounds } from '../../../services/sounds.js';
+import { chReduced } from '../../../shared/dom.js';
 import { chs } from '../../../shared/language/text.js';
 import { showScreen } from '../../../shared/navigation.js';
 import { chScene } from '../arcade/scene.js';
@@ -44,6 +45,7 @@ export function chStart(meta) {
   chShutTips();
   chState.meta = meta;
   meta.result = null;
+  chUnpress();
   chState.ended = null;
   Sounds.prepare();
   const made = meta.makeSession();
@@ -57,7 +59,7 @@ export function chStart(meta) {
   chEl.end.hidden = true;
   chEl.play.hidden = false;
   chEl.screen.classList.toggle('is-arcade', chIsArcade());
-  if (chIsArcade()) chScene.start(chEl.scene, { world: (chLesson(meta.lesson) || {}).world });
+  if (chIsArcade()) chScene.start(chEl.scene, { world: (chLesson(meta.lesson) || {}).world, press: chPress, act: chAct, ground: chEl.ground, layer: chEl.act, pad: chEl.tiles, words: chState.session.answerMode === 'immediate' });
   else chScene.stop();
   showScreen('challenge');
   chRenderHud();
@@ -65,7 +67,8 @@ export function chStart(meta) {
   if (meta.tutorial) chTip('tipAnswer');
   if (chState.session.answerMode === 'immediate') chTip(chState.session.mode === 'time' ? 'tipTime' : 'tipImmediate', true);
 }
-function chAsk() {
+// other: only the question is another one (a skipped one); what stands in the way stays.
+function chAsk(other) {
   const s = chState.session;
   const q = CH.nextQuestion(s);
   if (!q) return chFinish();
@@ -90,6 +93,8 @@ function chAsk() {
   chRenderTiles();
   chFitTiles();
   chRenderItems();
+  if (chScene.on() && !chReduced()) [chEl.prompt, chEl.built, chEl.tiles].forEach((e) => e.animate([{ opacity: 0 }, {}], 260));
+  if (!other) chScene.next(chHardness());
   // Drop focus on a new question so a stray key press can't re-trigger the last button.
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
@@ -111,7 +116,7 @@ function chAfterResult(res) {
   // one buzz for the whole result; "late" lost its heart earlier, when the wrong word was tapped
   if (res.correct) {
     Haptics.success();
-    if (s.status === 'won') Sounds.lesson(); // the last answer: only the fanfare, and it plays on into the summary
+    if (s.status === 'won' && !chScene.on()) Sounds.lesson(); // the last answer: only the fanfare, and it plays on into the summary
     else Sounds.correct(s.streak);
   } else if (res.late) Haptics.select();
   else {
@@ -125,6 +130,7 @@ function chAfterResult(res) {
   if (s.streak === 3 && s.status !== 'won') chTip('tipStreak');
   const token = chState.token;
   clearTimeout(chState.timer);
+  if (chScene.on()) return void chPlayOut(res);
   const go = () => token === chState.token && chState.session === s && chMoveOn(); // not if the session was left or restarted
   const read = chNoteText(res) && CH.FEEDBACK_MS.correct > 100; // (tests that play whole lessons turn the waiting off)
   const wait = () => {
@@ -135,12 +141,77 @@ function chAfterResult(res) {
   };
   chState.timer = setTimeout(wait, read ? (res.milestone ? 1500 : 550) : chHoldMs(res));
 }
+// Where this question stands among those of the lesson, by its length: 0 the shortest, 1 the longest.
+function chHardness() {
+  const s = chState.session, long = (i) => `${i.es || ''}${i.en || ''}`.length, mine = s.items.get(s.q.id);
+  if (!mine || s.items.size < 2) return 0.5;
+  return [...s.items.values()].filter((i) => long(i) < long(mine)).length / (s.items.size - 1);
+}
+// The button as Continue. A press right after it has changed was meant for what it said before.
+const PRESS_GUARD = 250;
+function chPress() {
+  const b = chEl.check;
+  chUnpress();
+  b.textContent = chs('goOn');
+  b.hidden = b.disabled = false;
+  const since = performance.now();
+  return new Promise((done) => (chState.press = () => {
+    if (performance.now() - since < PRESS_GUARD) return;
+    chUnpress();
+    b.disabled = true;
+    Haptics.select();
+    done();
+  }));
+}
+// The learner's move is up in the scene: its hint stands where the button was. Enter does what a finger would (fire).
+function chAct(move) {
+  if (!move) return chUnpress();
+  const { hint, fire } = move;
+  const since = performance.now();
+  chEl.check.hidden = true;
+  chEl.check.parentElement.dataset.hint = chs(hint);
+  chState.press = () => performance.now() - since >= PRESS_GUARD && fire();
+}
+function chUnpress() {
+  chState.press = null;
+  if (!chEl.check.parentElement.dataset.hint) return;
+  delete chEl.check.parentElement.dataset.hint;
+  chEl.check.hidden = !!chState.session && chState.session.answerMode === 'immediate';
+  chEl.check.disabled = true;
+}
+// The arcade lessons: the scene shows what has been decided, and the next question comes when it is done.
+async function chPlayOut(res) {
+  const s = chState.session, token = chState.token, here = () => token === chState.token && chState.session === s;
+  const quick = CH.FEEDBACK_MS.correct <= 100, note = !quick && !res.cut && chNoteText(res); // quick: tests that play whole lessons; cut: the last heart went in the middle of a sentence, and as in the plain lessons nothing is explained
+  const closed = () => new Promise((f) => (chEl.tip.hidden ? f() : (chState.waiting = f)));
+  const explain = () => {
+    if (here()) chShowNote(res);
+    return closed();
+  };
+  const lost = s.status === 'lost';
+  await chScene.result(res, { quick, lost, explain: !res.correct && !res.late && !lost ? explain : null });
+  if (!here()) return;
+  chUnpress(); // also when the scene has broken off
+  if (!chScene.on() && !quick) await new Promise((f) => setTimeout(f, chHoldMs(res))); // the scene is gone: as without one
+  if (!here()) return;
+  if (lost) await chScene.end(false, quick);
+  if (!here()) return;
+  if (note && (res.correct || lost)) await explain();
+  else await closed();
+  if (!here()) return;
+  if (!lost && s.status === 'won') await chScene.end(true, quick);
+  if (here()) chMoveOn();
+}
 export function chPickTile(id) {
   if (chState.locked) return;
   const s = chState.session;
   const res = CH.place(s, id);
   if (!res) return;
   chHushCheer();
+  // in the arcade lessons a wrong word is the end of it, and every right one is a part of the action
+  const ended = res.miss && chScene.on() && CH.endMissed(s, id);
+  if (ended) return chAfterResult(ended);
+  if (res.hit && chScene.on()) chScene.word(CH.wordsLeft(s.q), CH.FEEDBACK_MS.correct <= 100);
   if (res.miss) {
     Haptics.warning();
     Sounds.wrong();
@@ -159,6 +230,7 @@ export function chPickTile(id) {
       chRenderTiles();
       const token = chState.token;
       clearTimeout(chState.timer);
+      if (chScene.on()) return void chPlayOut({ correct: false, cut: true, q: s.q });
       chState.timer = setTimeout(() => token === chState.token && chFinish(), 1100);
     }
     return;
@@ -180,6 +252,7 @@ export function chUnpick(id) {
   if (CH.unplace(chState.session, id)) chEdited();
 }
 export function chCheck() {
+  if (chState.press) return chState.press();
   if (chState.locked) return;
   const res = CH.check(chState.session);
   if (res) chAfterResult(res);
@@ -204,7 +277,7 @@ export function chUseItem(id) {
   chEl.feedback.className = 'ch-feedback is-good';
   if (id === 'skip') {
     chRenderHud();
-    if (s.status === 'playing') chAsk();
+    if (s.status === 'playing') chAsk(true);
     else chFinish(true);
     return;
   }
@@ -234,21 +307,23 @@ function chFinish(skipped) {
   chShutTips();
   const s = chState.session;
   const meta = chState.meta;
+  const arcade = chScene.on(), tale = arcade && chScene.tale();
   chState.locked = true;
   clearTimeout(chState.timer);
   clearInterval(chState.tick);
+  chScene.stop();
   chEl.play.hidden = true;
   chEl.end.hidden = false;
   const r = meta.result || {};
   // Out of hearts stays silent here: the last wrong answer has just buzzed.
   if (won) {
     (boss || (r.keys && r.keys.length) ? Haptics.celebrate : Haptics.complete)();
-    if (skipped) Sounds.lesson(); // otherwise the last answer started it
+    if (skipped || arcade) Sounds.lesson(); // otherwise the last answer started it
   } else {
     if (timeout) Haptics.warning();
     Sounds.fail(meta.bossId && (chBossById(meta.bossId) || { kind: 'gone' }).kind);
   }
-  chShowSummary(s, meta, end);
+  chShowSummary(s, meta, { ...end, tale });
   chEl.end.querySelector('button:not(:disabled)').focus({ preventScroll: true });
 }
 export function chRetry() {
@@ -270,6 +345,7 @@ export function chExit() {
   chState.token++;
   chState.locked = true;
   chScene.stop();
+  chUnpress();
   if (chState.session && chState.session.status === 'playing' && chState.meta && chState.meta.onLeave) chState.meta.onLeave();
   chState.session = null;
   showScreen('setup');
