@@ -14,7 +14,7 @@ function chLoad() {
   // A shortcut left after a mistake, or cut off by closing the app, counts as a failed try.
   Object.values(data.cuts).forEach((c) => c && c.risk && ((c.fails = (c.fails | 0) + 1), delete c.risk));
   Object.keys(data.decks).forEach((k) => (!data.decks[k] || typeof data.decks[k] !== 'object') && delete data.decks[k]);
-  // What to do with the words is written on the screen until the first session has been finished (chFinish).
+  // What to do with the words is written on the screen until the first session has been finished (chRecord).
   if (typeof data.firstDone !== 'boolean') data.firstDone = [data.lessons, data.bosses].some((x) => Object.keys(x).length > 0) || Object.values(data.decks).some((d) => d && d.done && Object.values(d.done).some((l) => Array.isArray(l) && l.length > 0));
   if (typeof data.coins !== 'number' || !isFinite(data.coins) || data.coins < 0) data.coins = 0;
   // 1 -> 2: stars are gone, the gerund branch is "progresivo".

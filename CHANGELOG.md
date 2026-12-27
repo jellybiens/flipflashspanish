@@ -301,3 +301,7 @@
 - A finished lesson also opens the lessons that lead into it, so a road that was left aside can be walked from both ends.
 - Saved data is unchanged; what was open stays open.
 - A guide says how a painted world is made: `docs/new-world.md`.
+
+## A finished lesson is kept at once (December 2026)
+- How a lesson, shortcut or boss ended is saved at the last answer, not when the summary opens. Leaving or closing the app
+  in between no longer loses the lesson, its coins or its XP. It is saved and paid once.

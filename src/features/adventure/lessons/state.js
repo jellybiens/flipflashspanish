@@ -26,7 +26,7 @@ export const chEl = {
   play: document.getElementById('ch-play'),
   end: document.getElementById('ch-end'),
 };
-export const chState = { session: null, meta: null, token: 0, timer: null, tick: null, deadline: 0, startedAt: 0, locked: true };
+export const chState = { session: null, meta: null, token: 0, timer: null, tick: null, deadline: 0, startedAt: 0, locked: true, ended: null }; // ended: how the session ended, once it is written down
 export const chBoss = () => !!(chState.meta && chState.meta.mode === 'boss');
 export const chTimed = () => !!(chState.meta && (chState.meta.mode === 'boss' || chState.meta.mode === 'time'));
 export const chClock = (ms) => {

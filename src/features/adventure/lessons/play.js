@@ -42,6 +42,7 @@ export function chStart(meta) {
   chShutTips();
   chState.meta = meta;
   meta.result = null;
+  chState.ended = null;
   Sounds.prepare();
   const made = meta.makeSession();
   chState.session = CH.createSession(made.items, made.pool, { fallback: made.fallback, onCorrect: meta.onCorrect, onWrong: meta.onWrong }, { mode: meta.mode || 'normal', answerMode: chTimed() ? 'immediate' : meta.answerMode || 'build' });
@@ -101,6 +102,7 @@ function chAfterResult(res) {
   chRenderTiles();
   chFeedbackFor(res);
   chRenderHud();
+  if (s.status !== 'playing') chRecord();
   // one buzz for the whole result; "late" lost its heart earlier, when the wrong word was tapped
   if (res.correct) {
     Haptics.success();
@@ -148,6 +150,7 @@ export function chPickTile(id) {
     }
     if (s.status === 'lost') {
       chState.locked = true;
+      chRecord();
       chRenderTiles();
       const token = chState.token;
       clearTimeout(chState.timer);
@@ -203,10 +206,26 @@ export function chUseItem(id) {
   if (id === 'elimination') chRenderTiles();
   chRenderHud();
 }
+// Writes down how the session ended: completion, coins, XP. At the last answer, before anything is shown of it, so that
+// leaving meanwhile loses nothing. Only once for a session, however often it is asked for.
+function chRecord() {
+  if (chState.ended) return chState.ended;
+  const s = chState.session, timed = chTimed(), now = Date.now();
+  chState.ended = {
+    won: s.status === 'won', timeout: s.status === 'timeout', boss: chBoss(), timed,
+    left: timed ? Math.max(0, Math.round((chState.deadline - now) / 1000)) : 0,
+    elapsed: Math.round((now - chState.startedAt) / 1000),
+  };
+  chFirstSessionDone();
+  const { won, timeout, left, elapsed } = chState.ended, meta = chState.meta;
+  if (meta.onFinish) meta.onFinish(s, won, { timeout, secondsLeft: left, secondsTaken: elapsed });
+  return chState.ended;
+}
+// Shows the summary of a session that has ended.
 function chFinish(skipped) {
+  const end = chRecord(), { won, timeout, boss } = end;
   chHushCheer(true);
   chSlideTiles(null); // no word is left flying over the summary
-  chFirstSessionDone();
   chShutTips();
   const s = chState.session;
   const meta = chState.meta;
@@ -215,13 +234,6 @@ function chFinish(skipped) {
   clearInterval(chState.tick);
   chEl.play.hidden = true;
   chEl.end.hidden = false;
-  const boss = chBoss();
-  const won = s.status === 'won';
-  const timeout = s.status === 'timeout';
-  const elapsed = Math.round((Date.now() - chState.startedAt) / 1000);
-  const timed = chTimed();
-  const left = timed ? Math.max(0, Math.round((chState.deadline - Date.now()) / 1000)) : 0;
-  if (meta.onFinish) meta.onFinish(s, won, { timeout, secondsLeft: left, secondsTaken: elapsed }); // saves progress before the summary reads it
   const r = meta.result || {};
   // Out of hearts stays silent here: the last wrong answer has just buzzed.
   if (won) {
@@ -231,7 +243,7 @@ function chFinish(skipped) {
     if (timeout) Haptics.warning();
     Sounds.fail(meta.bossId && (chBossById(meta.bossId) || { kind: 'gone' }).kind);
   }
-  chShowSummary(s, meta, { won, timeout, boss, timed, left, elapsed });
+  chShowSummary(s, meta, end);
   chEl.end.querySelector('button:not(:disabled)').focus({ preventScroll: true });
 }
 export function chRetry() {
