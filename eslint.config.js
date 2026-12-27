@@ -48,6 +48,8 @@ export default [
   { files: ['src/features/adventure/map/**'], rules: { 'no-restricted-syntax': ['error', ...journey, ...playing] } },
   // pure code: no page, no storage, nothing of the browser
   { files: ['src/core/**', 'src/data/**'], languageOptions: { globals: Object.fromEntries(Object.keys(globals.browser).map((g) => [g, 'off'])) } },
+  // the audio studio is a page of its own, not a part of the game
+  { files: ['_audio-studio/**'], languageOptions: { globals: globals.browser } },
   { files: ['src/sw.js'], languageOptions: { globals: globals.serviceworker } },
   { files: ['src/**/*.worker.js'], languageOptions: { globals: globals.worker } },
   // the tests run code inside the page, where the app's names exist

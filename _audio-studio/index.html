@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flip Flash audio studio</title>
+<meta name="claude:search" content="A sound studio for a retro medieval adventure game. Listen to several versions of every sound effect, play whole encounters with the sounds you picked, mark favourites, final choices and rejects, write what should change, and copy a report. Pixel landscape at the top, wooden and earthy colours. Also: sound board, audio audition tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+  <svg class="scene" viewBox="0 0 360 120" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#fff" d="M96 66h44v8H96zM106 60h22v6h-22zM270 54h54v8h-54zM282 47h28v7h-28z"/>
+    <path fill="#a6c9db" d="M0 92h24V80h16V68h16V58h20v10h16v12h18v10h30V78h18V66h18V54h24v12h18v12h20v10h24V76h18V66h22v10h18v12h20v30H0z"/>
+    <path fill="#8d8fae" d="M196 40h8v6h6v-6h8v6h6v-6h8v44h-36zM176 58h8v6h6v-6h6v26h-20zM232 58h6v6h6v-6h8v26h-20z"/>
+    <path fill="#5b5c7c" d="M208 56h10v12h-10zM206 74h14v14h-14z"/>
+    <path fill="#5d9a45" d="M0 96h360v24H0z"/><path fill="#2f6b3b" d="M16 78h26v8H16zM20 68h18v10H20zM24 58h10v10H24zM306 80h30v8h-30zM311 70h20v10h-20zM316 60h10v10h-10z"/><path fill="#4a3426" d="M26 86h6v14h-6zM318 88h6v12h-6z"/>
+    <path fill="#7cc653" d="M0 104h360v4H0z"/><path fill="#d9ad6a" d="M0 108h360v12H0z"/><path fill="#b98a4c" d="M20 112h14v3H20zM92 115h20v3H92zM170 111h12v3h-12zM248 114h22v3h-22zM330 111h12v3h-12z"/>
+  </svg>
+  <h1>Flip Flash audio studio</h1>
+</header>
+<nav class="worlds" id="worlds" aria-label="World"></nav>
+<nav class="tabs" id="tabs" aria-label="Part of the studio">
+  <button type="button" data-tab="sounds">Sounds</button><button type="button" data-tab="encounters">Encounters</button><button type="button" data-tab="music">Music</button><button type="button" data-tab="report">My choices</button>
+</nav>
+<main>
+  <section id="sounds">
+    <div class="jump"><select id="jump" aria-label="Kind of sound"></select><button type="button" id="next" aria-label="Next kind of sound">Next</button></div>
+    <p class="key"><span><svg><use href="#i-yes"/></svg>use this one</span><span><svg><use href="#i-fav"/></svg>favourite</span><span><svg><use href="#i-no"/></svg>rejected</span><span><svg><use href="#i-note"/></svg>needs a change</span></p>
+    <div id="events"></div>
+  </section>
+  <section id="encounters" hidden>
+    <p class="lead">Whole encounters, with the sounds you chose. Where you haven’t chosen yet you hear a favourite, or else the first one you haven’t rejected.</p>
+    <div id="scenes"></div>
+  </section>
+  <section id="music" hidden>
+    <p class="lead">The tunes are not written yet. This short one is only here to try the player and to see how fast your phone makes music.</p>
+    <div class="player">
+      <h2>Test tune</h2>
+      <div class="bar"><i id="song-at"></i></div>
+      <p id="song-note" role="status">Not playing</p>
+      <div class="row"><button type="button" id="song-play" class="main">Play</button><button type="button" id="song-restart">Restart</button><button type="button" id="song-stop">Stop</button><button type="button" id="song-loop" aria-pressed="true">Loop: on</button></div>
+    </div>
+    <h2>What will be here</h2>
+    <ul id="plan"></ul>
+  </section>
+  <section id="report" hidden>
+    <p class="lead" id="count"></p>
+    <button type="button" id="copy" class="main">Copy the report</button> <span id="copied" role="status"></span>
+    <pre id="text" tabindex="0"></pre>
+  </section>
+</main>
+<footer>
+  <div id="levels" hidden>
+    <label for="v-master">All<input type="range" id="v-master" min="0" max="1" step="0.05"></label>
+    <label for="v-effects">Effects<input type="range" id="v-effects" min="0" max="1" step="0.05"></label>
+    <label for="v-music">Music<input type="range" id="v-music" min="0" max="1" step="0.05"></label>
+  </div>
+  <p id="saved" role="status"></p>
+  <div class="row"><button type="button" id="under" aria-pressed="false">Music under it</button><button type="button" id="stop">Stop</button><button type="button" id="mute" aria-pressed="false">Mute</button><button type="button" id="show-levels" aria-expanded="false" aria-controls="levels">Volume</button></div>
+</footer>
+<svg hidden><defs>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-yes" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.4" d="M4 13l5.5 5.5L20 6"/></symbol>
+  <symbol id="i-fav" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21C5 15.600 2.500 12.500 2.500 8.800 2.500 6 4.700 4 7.200 4 9.200 4 11 5 12 6.800 13 5 14.800 4 16.800 4c2.500 0 4.700 2 4.700 4.800 0 3.700-2.500 6.800-9.500 12.200z"/></symbol>
+  <symbol id="i-no" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3.4" d="M5.500 5.500l13 13m0-13l-13 13"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path fill="currentColor" d="M4 20l1-5L16 4l4 4L9 19z"/></symbol>
+</defs></svg>
+<script type="module" src="studio.js"></script>
+</body>
+</html>
