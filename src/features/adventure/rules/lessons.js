@@ -67,6 +67,8 @@ export function chCurriculum() {
     });
     return w;
   });
+  order.forEach((id) => (lessons[id].next = []));
+  order.forEach((id) => lessons[id].after.forEach((a) => lessons[a].next.push(id)));
   chCurCache = { lessons, order, worlds };
   return chCurCache;
 }
@@ -149,11 +151,13 @@ function chLessonNeeds(l) {
   const req = [];
   if (chData.opened[l.id] || chBossDone(`wb3:${w.id}`)) return req; // open before, or in a world already won
   if (!chWorldOpen(w)) req.push({ type: 'world', world: chWorlds()[w.n - 2] });
-  if (l.after.length) req.push({ type: 'lesson', ids: l.after }); // any one of them: where roads meet, each leads on
+  if (l.after.length) req.push({ type: 'lesson', ids: l.after, back: l.next }); // any one of them: where roads meet, each leads on
   if (w.n > 1) [...new Set(l.tenses.flatMap((t) => CH_PROG.tenses[t].keys))].forEach((key) => req.push({ type: 'key', key })); // no doors in the first world (see gateFor)
   return req;
 }
-const chReqMet = (r) => chDev() || (r.type === 'lesson' ? r.ids.some(chPassed) : r.type === 'key' ? chKeyOpens(r.key) : false);
+// A lesson can be reached from both sides: once the one before it is passed, or, on a road that was left aside, once one
+// that follows it is done.
+const chReqMet = (r) => chDev() || (r.type === 'lesson' ? r.ids.some(chPassed) || r.back.some(chLessonDone) : r.type === 'key' ? chKeyOpens(r.key) : false);
 export function chLessonStatus(id) {
   const l = chLesson(id);
   const progress = chLessonProgress(l);

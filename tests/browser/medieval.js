@@ -34,30 +34,16 @@ const { serve } = require('../support/app.cjs'), shots = process.argv[2];
   r = await p.evaluate(() => { const R = chAtlas().regions[0]; return R.stops.concat(R.sides).filter((s) => !/^bonus:|^chest:1d/.test(s.id) /* these stand inside a building */).map((s) => [s.id, sandAt(s.x, s.y)]).filter((x) => x[1] < 0.6); });
   ok('and stands on a painted path', !r.length, r);
 
-  // the arrows: on the painted paths, along every road, and no smooth road left
+  // the paths: one for every road, on the ground, and no smooth road or arrow over the picture
   r = await p.evaluate(() => {
-    const R = chAtlas().regions[0], S = chWorld.state, items = chRegionArt(R, S).filter((i) => i.road), roads = (k) => new Set(items.filter((i) => i.k0 <= k && i.k1 > k).map((i) => i.road));
-    const name = (e) => `${e.a.id || e.a.type}>${e.b.id || e.b.type}`, plan = CH_ART.w1.routes, all = R.edges.map(name);
+    const A = chAtlas().regions, R = A[0], S = chWorld.state, name = (e) => `${e.a.id || e.a.type}>${e.b.id || e.b.type}`, plan = CH_ART.w1.routes, all = R.edges.map(name);
     const off = [], ends = [];
     R.edges.forEach((e) => { const seg = chRoute(R, e); if (!seg) return; const all = chAlong({ seg }, 20), p = all.filter((q) => !CH_ART.w1.hidden.some(([x0, y0, x1, y1]) => q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1)), on = p.filter((q) => sandAt(q.x, q.y, 2) > 0.3).length; if (on / p.length < 0.6) off.push([name(e), Math.round((on / p.length) * 100)]); [[all[0], e.a], [all[all.length - 1], e.b]].forEach(([q, s]) => s.id && Math.hypot(q.x - s.x, q.y - s.y) > 40 && ends.push([name(e), s.id])); });
-    return { long: items.flatMap((i) => i.ops).filter((o) => o.w > 25).length, missing: all.filter((n) => !plan[n]), extra: Object.keys(plan).filter((n) => !all.includes(n)), near: all.filter((n) => plan[n].length && !roads(1).has(n)), wide: [roads(1).size, items.filter((i) => i.k1 > 1 && i.k0 <= 1).reduce((n, i) => n + i.n, 0), items.filter((i) => i.k0 <= 0.1).reduce((n, i) => n + i.n, 0)], off, ends };
+    return { missing: all.filter((n) => !plan[n]), extra: Object.keys(plan).filter((n) => !all.includes(n)), off, ends, over: chRegionArt(R, S).filter((i) => !i.pic).length, smooth: chRegionArt(A[2], S).flatMap((i) => i.ops || []).filter((o) => o.stroke === A[2].theme.path).length };
   });
   ok('every road of the curriculum has its painted path, and only those', !r.missing.length && !r.extra.length && !r.ends.length, r);
-  ok('the arrows follow the painted paths', !r.off.length, r.off);
-  ok('each road shows arrows, with no smooth road over the picture', !r.near.length && r.long === 0, r);
-  ok('there are far fewer of them from afar', r.wide[1] > 50 && r.wide[2] < r.wide[1] / 2, r.wide);
-  r = await p.evaluate(() => { const R = chAtlas().regions, S = chWorld.state, items = chArrows(R[0], S).filter((i) => i.k1 > 1), shape = (d) => { const n = d.split('M')[1].match(/-?[\d.]+/g).map(Number), l = (a, b) => Math.round(Math.hypot(n[a] - n[b], n[a + 1] - n[b + 1])); return [l(0, 2), l(2, 4), l(0, 4)].join(); };
-    const at = (i) => i.ops[1].d.split('M').slice(1).map((d) => { const n = d.match(/-?[\d.]+/g).map(Number); return { x: (n[0] + n[4] + 2 * n[2]) / 4, y: (n[1] + n[5] + 2 * n[3]) / 4, a: Math.atan2(n[3] - (n[1] + n[5]) / 2, n[2] - (n[0] + n[4]) / 2) }; });
-    const all = chArrows(R[0], S), far = [];
-    // the ones seen from afar are some of those seen from nearby, and point the same way
-    all.filter((i) => i.k0 < 0.3).forEach((i) => { const near = all.find((q) => q.road === i.road && q.k0 === 0.3); at(i).forEach((p) => { if (!near || !at(near).some((q) => Math.hypot(p.x - q.x, p.y - q.y) < 8 && Math.cos(p.a - q.a) > 0.99)) far.push([i.road, Math.round(p.x), Math.round(p.y)]); }); });
-    // none lies where another road runs a different way
-    const wrong = items.flatMap((i) => at(i).filter((p) => R[0].edges.some((e) => `${e.a.id || e.a.type}>${e.b.id || e.b.type}` !== i.road && chRoute(R[0], e) && ((q) => q.some((c, k) => k && Math.hypot(c.x - p.x, c.y - p.y) < 30 && Math.cos(Math.atan2(c.y - q[k - 1].y, c.x - q[k - 1].x) - p.a) < 0.3))(chAlong({ seg: chRoute(R[0], e) }, 20)))).map((p) => [i.road, Math.round(p.x), Math.round(p.y)]));
-    return { shapes: [...new Set(items.map((i) => shape(i.ops[1].d)))], colours: new Set(['road', 'cut', 'trip'].map((k) => CH_ARROWS.look[k].open[0])).size, far, wrong, others: R.filter((q) => !chArtOf(q)).filter((q) => chRegionArt(q, S).some((i) => i.road)).length, smooth: chRegionArt(R[2], S).flatMap((i) => i.ops || []).filter((o) => o.stroke === R[2].theme.path).length }; });
-  ok('all arrows have one shape, and three colours tell the roads apart', r.shapes.length <= 3 && r.colours === 3, r.shapes);
-  ok('they keep their spot and their direction at every zoom', !r.far.length, r.far);
-  ok('where two roads run together no arrow points the wrong way', !r.wrong.length, r.wrong);
-  ok('the other worlds keep their roads', r.others === 0 && r.smooth > 5, r);
+  ok('the paths are painted where they are planned', !r.off.length, r.off);
+  ok('nothing lies over the picture, and the drawn worlds keep their roads', r.over === 0 && r.smooth > 5, r);
 
   // what moves on the picture
   const see = (x, y, k) => p.evaluate(async ([x, y, k]) => { chCentreOn({ x, y }, k, { instant: true }); for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame); }, [x, y, k]);
@@ -97,18 +83,32 @@ const { serve } = require('../support/app.cjs'), shots = process.argv[2];
   if (shots) for (const [n, x, y, k] of [['whole', 500, -1000, 0.1], ['village', 500, -200, 0.62], ['lake', 760, -800, 0.62], ['keep', 590, -2200, 0.62]]) { await p.evaluate(async ([x, y, k]) => { chCentreOn({ x, y }, k, { instant: true }); do await new Promise(requestAnimationFrame); while (chArt.stats().open); }, [x, y, k]); await p.waitForTimeout(300); await p.screenshot({ path: `${shots}/medieval_${n}.png` }); }
   await p.context().close();
 
-  // the arrows tell how far the learner is
+  // a path is bright once one of its ends is done and the other can be reached, and dark before that
   p = await open();
-  r = await p.evaluate(() => {
-    const R = chAtlas().regions[0], look = () => { chOpenMap(); return Object.fromEntries(chArrows(R, chWorld.state).map((i) => [i.road, i.state])); };
+  r = await p.evaluate(async () => {
+    const a = CH_ART.w1, R = chAtlas().regions[0], get = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; }, land = await get(a.src), decks = await Promise.all(a.bridges.map((q) => get(q.src)));
+    // how bright the middle of every path is on the picture the map would show now
+    const look = (shut) => {
+      chOpenMap();
+      const g = chPutTogether(a, R.stops.concat(R.sides).filter((s) => s.id && !s.id.startsWith('bonus:')), land, decks, shut || chShutRoads(R)).getContext('2d'), out = {};
+      R.edges.forEach((e) => { const seg = chRoute(R, e); if (!seg) return; const list = chAlong({ seg }, 12).slice(6, -6).map((q) => [...g.getImageData(Math.floor((q.x - a.x) / a.s), Math.floor((q.y - a.y) / a.s), 1, 1).data]).map((d) => d[0] + d[1] + d[2]).sort((x, y) => x - y); out[`${e.a.id || e.a.type}>${e.b.id || e.b.type}`] = [chRoadOpen(e), list[list.length >> 1]]; });
+      return out;
+    };
     const win = (id) => { for (let k = 0; k < 8 && !chLessonDone(id); k++) { const m = chOpenLesson(id), x = m.makeSession(), s = CH.createSession(x.items, x.pool, { onCorrect: m.onCorrect, onWrong: m.onWrong }, {}); while (s.status === 'playing') { const q = CH.nextQuestion(s); if (!q) break; CH._resolve(s, q, true); } m.onFinish(s, true, {}); } };
-    const a = look(); ['words:subject', 'verbs:1', 'words:articles'].forEach(win); const b = look(); win('cut:1a'); const c = look();
-    return { a, b, c };
+    const out = [look()]; ['words:subject', 'verbs:1', 'words:articles'].forEach(win); out.push(look()); win('cut:1a'); out.push(look()); win('mix:1a'); out.push(look());
+    // round by the left instead, without the shortcut
+    chData.lessons = {}; chData.skipped = {}; ['words:subject', 'verbs:1', 'words:articles', 'words:family', 'words:connectors'].forEach(win); out.push(look()); win('mix:1a'); out.push(look());
+    const t0 = performance.now(); chPutTogether(a, [], land, decks); return { out, ms: performance.now() - t0, all: look(new Set()) };
   });
-  const A = (x, k) => r[x][k];
-  ok('at first only the way in is lit', A('a', 'start>words:subject') === 'open' && A('a', 'words:subject>verbs:1') === 'shut' && A('a', 'words:articles>cut:1a') === 'shut', r.a);
-  ok('at the fork both roads and the shortcut are lit, and the way there is quiet', A('b', 'words:subject>verbs:1') === 'done' && A('b', 'words:articles>words:family') === 'open' && A('b', 'words:articles>verbs:2') === 'open' && A('b', 'words:articles>cut:1a') === 'open' && A('b', 'cut:1a>mix:1a') === 'shut', r.b);
-  ok('a shortcut that is passed leads on', A('c', 'words:articles>cut:1a') === 'done' && A('c', 'cut:1a>mix:1a') === 'done' && A('c', 'words:articles>words:family') === 'open', r.c);
+  const lit = (n, k) => r.out[n][k][0], [none, fork, cut, met, left, back] = r.out.map((x) => Object.keys(x).filter((k) => x[k][0]));
+  ok('at first only the way in is bright', none.join() === 'start>words:subject', none);
+  ok('at the fork both roads and the shortcut are bright, and nothing beyond', fork.sort().join() === ['start>words:subject', 'words:subject>verbs:1', 'verbs:1>words:articles', 'words:articles>words:family', 'words:articles>verbs:2', 'words:articles>cut:1a'].sort().join(), fork);
+  ok('the shortcut leads on to the place where the roads meet, and nothing else opens yet', lit(2, 'cut:1a>mix:1a') && !['words:connectors>mix:1a', 'words:basic>mix:1a', 'words:family>words:connectors', 'verbs:2>words:basic', 'mix:1a>words:food'].some((k) => lit(2, k)), cut);
+  ok('round by the left, the shortcut and the road on the right stay dark on their far side', lit(4, 'words:connectors>mix:1a') && lit(4, 'words:articles>cut:1a') && !lit(4, 'cut:1a>mix:1a') && !lit(4, 'words:basic>mix:1a'), left);
+  ok('until the lesson where they meet is done', lit(5, 'cut:1a>mix:1a') && lit(5, 'words:basic>mix:1a') && !lit(5, 'verbs:2>words:basic'), back);
+  ok('from there the next roads open, and the ones that lead back', ['words:connectors>mix:1a', 'words:basic>mix:1a', 'mix:1a>words:food', 'mix:1a>verbs:3', 'mix:1a>cut:1b'].every((k) => lit(3, k)), met);
+  { const bad = r.out.flatMap((x) => Object.entries(x)).filter(([k, [on, light]]) => (on ? light < r.all[k][1] - 40 : light > r.all[k][1] - 90)).map(([k, v]) => [k, v, r.all[k][1]]); ok('on the picture a shut path or bridge is much darker than the same one open', !bad.length, bad.slice(0, 5)); }
+  ok(`the picture is put together quickly (${Math.round(r.ms)} ms)`, r.ms < 400, r.ms);
   await p.context().close();
 
   // the two bonuses and the treasure in the ruin: open after what stands before them, and pay once

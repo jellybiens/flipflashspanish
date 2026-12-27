@@ -13,11 +13,14 @@ const start = (input) => {
 };
 const undated = (text) => text.replace(/"updatedAt":"[^"]*"/g, '"updatedAt":""');
 
+// since roads can be walked backwards: a lesson after this one is done in these saves
+const OPENED = Object.fromEntries(['version 2, seven groups done', 'version 4, half way', 'version 5, before the new verb order, a shortcut left after a mistake'].map((name) => [name, ['mix:1a']]));
 for (const old of JSON.parse(readFileSync(`${here}/fixtures/old-saves.json`, 'utf8')))
   test(`Adventure save: ${old.name}`, () => {
     const now = start({ storage: { [`${P}challenge`]: old.saved } });
     assert.deepEqual(now.loaded, old.loaded, 'the journey');
-    assert.deepEqual(now.open, old.open, 'the lessons that are open');
+    assert.deepEqual(old.open.filter((id) => !now.open.includes(id)), [], 'what was open stays open');
+    assert.deepEqual(now.open.filter((id) => !old.open.includes(id)), OPENED[old.name] || [], 'and only what leads into a finished lesson is new');
     assert.deepEqual(now.title, old.title, 'the title');
     const kept = Object.fromEntries(Object.entries(now.stored).filter(([k]) => k.includes('challenge')));
     assert.deepEqual(kept, old.stored, 'what is written back, with the copy of the old save');

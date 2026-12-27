@@ -7,7 +7,7 @@ the places are in `CH_LANDS.w2` (`map/world-lands.js`).
 - **Files:** `assets/maps/pirate/`: `base.webp` (624 x 592), `no-waves.webp`, and the moving parts in `animations/`.
 - **Position:** one pixel is 7.8 map units; the corner is at (-1805.6, -8162.8). The land is wider than others (`wide`), so the
   clouds at the sides and the limits of the view stand further out there (`chReach` in `map/atlas.js`).
-- **Paths** are dashed lines over the sea (`dashes: true`): white for the road, blue for a shortcut, orange for a side trip.
+- **Paths** are dashed lines over the sea (`dashes: true`), all in one light blue, and darker while they are shut.
   Moving water leaves them free.
 - **Small waves** on the open sea are one square of 96 x 96 pixels, repeated (`tile`). `no-waves.webp` says where there are none.
 - **Sprites** may have their frames in rows (`cols`, `n`), and `-1` in `show` means that nothing is there for that time.

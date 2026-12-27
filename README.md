@@ -164,4 +164,5 @@ They cover answer validation, challenge mechanics, responsive layout, accessibil
 - [World map design and performance](docs/map.md)
 - [The painted Medieval Kingdom](docs/medieval.md)
 - [The painted Pirate Archipelago](docs/pirate.md)
+- [Making a painted world, step by step](docs/new-world.md)
 - [Changelog](CHANGELOG.md)

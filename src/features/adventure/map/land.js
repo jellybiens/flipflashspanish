@@ -2,13 +2,11 @@
 
 import { chRnd } from '../../../core/random.js';
 import { chCurriculum } from '../rules/lessons.js';
-import { chChest } from '../rules/treasure.js';
 import { chData } from '../save.js';
-import { chArrows } from './arrows.js';
 import { chAlong, chAtlas, chAtSea, chCountry, chGeo, chIsWet, chProps, chRegion } from './atlas.js';
-import { chAt, chBlob, chBoxOf, chCurve, chDown, chN, chOp, chProp, chPts, chRoad, chSeg, chWander } from './geometry.js';
+import { chBlob, chBoxOf, chCurve, chDown, chN, chOp, chProp, chPts, chRoad, chSeg, chWander } from './geometry.js';
 import { chPutTogether } from './picture.js';
-import { chPlaceKnown, chWalkedTo } from './progress.js';
+import { chPlaceKnown, chPlaceOpen, chRoadOpen } from './progress.js';
 import { chLife } from './sprites.js';
 import { chDiscovered, chWorld } from './state.js';
 import { chArt } from './tiles.js';
@@ -23,10 +21,22 @@ export function chDrawLand() {
   const A = chAtlas(), S = chWorld.state;
   chLife.set(A.regions.slice(0, S.open + 1));
   chLoadArt();
-  // The picture depends on how far the learner is: walked roads, open side paths, land discovered.
+  Object.keys(chArtParts).forEach(chPaintRoads);
+  // The picture depends on how far the learner is: which roads are open, land discovered.
   const at = (x) => (x.state || '-')[0];
   const key = JSON.stringify([S.shown, S.open, A.regions.map((R) => (chArtOf(R) ? 1 : 0)).join(''), chCurriculum().order.map((id) => at(S.st[id])).join(''), Object.values(S.bosses).map((b) => (b.defeated ? 'd' : b.appears ? 'a' : '-')).join(''), A.regions.map((R) => (R.w && S.info[R.id].unlocked ? 1 : 0)).join(''), Object.keys(chData.chests).join()]);
   chArt.set(key, () => chArtLayers(S), chWorld.bounds.y0 - 900, 1900);
+}
+// The paths of a painted world are part of its picture. It is put together again when one of them has opened.
+const chArtParts = {}; // of each: its land and bridges, and which roads were shut when it was last put together
+export const chShutRoads = (R) => new Set([...R.edges.filter((e) => !chRoadOpen(e)).map(chRoadName), ...R.stops.concat(R.sides).filter((s) => s.id && !chPlaceOpen(s)).map((s) => s.id)]);
+async function chPaintRoads(id) {
+  const parts = chArtParts[id], { R, land, bridges } = parts, shut = chShutRoads(R), key = [...shut].join();
+  if (parts.key === key) return;
+  parts.key = key;
+  const c = chPutTogether(CH_ART[id], R.stops.concat(R.sides).filter((s) => s.id && !s.id.startsWith('bonus:')), land, bridges, shut);
+  const b = window.createImageBitmap ? await createImageBitmap(c) : c;
+  if (parts.key === key) chArt.picture(id, b); // else it has changed meanwhile, and the newer one is on its way
 }
 export function chLoadArt() {
   const open = chDiscovered().open;
@@ -36,11 +46,10 @@ export function chLoadArt() {
     const art = CH_ART[id], R = chRegion(id);
     const load = (src) => new Promise((done, fail) => { const img = new Image(); img.onload = () => done(img); img.onerror = fail; img.src = src; });
     Promise.all([art.src, ...art.bridges.map((b) => b.src)].map(load)).then(([land, ...bridges]) => {
-      const c = chPutTogether(art, R.stops.concat(R.sides).filter((s) => s.id && !s.id.startsWith('bonus:')), land, bridges, Object.fromEntries(R.edges.map((e) => [chRoadName(e), e.kind])));
-      return window.createImageBitmap ? createImageBitmap(c) : c;
-    }).then((b) => {
+      chArtParts[id] = { R, land, bridges };
+      return chPaintRoads(id);
+    }).then(() => {
       chArtState[id] = 'ready';
-      chArt.picture(id, b);
       chLife.tick(true);
     }).catch(() => {
       chArtState[id] = 'failed';
@@ -171,14 +180,14 @@ function chFormArt(R, f, add) {
   }
   if (f.is === 'line') lines([{ stroke: '#000', w: f.w, a: 0.15, m: chDown(12, 5) }, { stroke: f.c[0], w: f.w }, { stroke: f.c[1], w: f.w * 0.6, m: chDown(-f.w * 0.12) }], f.w + 20);
 }
-// A painted world: its picture, and the arrows on its paths.
-function chPictureArt(R, S) {
+// A painted world: its picture, with its paths.
+function chPictureArt(R) {
   const art = chArtOf(R), w = art.w * art.s, h = art.h * art.s;
-  return [{ pic: R.id, x: art.x, y: art.y, w, h, x0: art.x, x1: art.x + w, y0: art.y, y1: art.y + h }, ...chArrows(R, S)];
+  return [{ pic: R.id, x: art.x, y: art.y, w, h, x0: art.x, x1: art.x + w, y0: art.y, y1: art.y + h }];
 }
 // What a region looks like, as parts for the picture. Each says where it lies, so a tile draws only its own.
 function chRegionArt(R, S) {
-  if (chArtOf(R)) return chPictureArt(R, S);
+  if (chArtOf(R)) return chPictureArt(R);
   const land = R.land, geo = chGeo(R), th = R.theme, o = [], props = chProps(R);
   const part = (svg, y0, y1, x0 = -9e4, x1 = 9e4) => o.push({ y0, y1, x0, x1, svg });
   const add = (box, ops, clip) => o.push({ x0: box.x0, x1: box.x1, y0: box.y0, y1: box.y1, ops: [].concat(ops), ...(clip ? { clip } : {}) });
@@ -192,7 +201,7 @@ function chRegionArt(R, S) {
   geo.forms.filter(flat).concat(geo.forms.filter((f) => !flat(f) && f.is !== 'rail')).forEach((f) => chFormArt(R, f, add));
   // roads: the trips first, then the shortcuts, the roads of the forks and the main road on top
   const box = (seg, m) => chBoxOf(seg, m);
-  const known = (q) => chPlaceKnown(R, S, q), walked = (q) => chWalkedTo(R, S, q);
+  const known = (q) => chPlaceKnown(R, S, q);
   const cut = chArtOf(R.before); // from a painted world no road leads into the next
   const seen = R.edges.filter((e) => known(e.a) && known(e.b) && !(cut && e.a.type === 'pass'));
   const draw = (e, svg, m) => { const b = box(e.seg, m); part(svg, b.y0, b.y1, b.x0, b.x1); };
@@ -216,29 +225,25 @@ function chRegionArt(R, S) {
     add(chBoxOf(pts, 50), [chOp(d, { stroke: '#000', w, a: 0.16, m: chDown(16, 5), ...flat }), chOp(d, { stroke: deck[0], w: w + 12, ...flat }), chOp(d, { stroke: deck[1], w, ...flat }), chOp(d, { stroke: deck[2], w, dash: [3.5, 12], ...flat })]);
   });
   const trips = seen.filter((e) => e.kind === 'trip' || e.kind === 'back'), cuts = seen.filter((e) => e.kind === 'cut'), main = seen.filter((e) => e.kind === 'road' || e.kind === 'lane');
-  trips.forEach((e) => {
-    const open = e.b.type === 'lesson' ? S.st[e.b.id].state !== 'locked' : e.b.type === 'chest' ? chChest(e.b.id).open : S.bosses[e.b.id].appears;
-    draw(e, `<path class="ch-lane${(e.kind === 'back' ? walked(e.a) : open) ? ' is-open' : ''}" d="${chSeg(e.seg)}"/>`, 16);
-  });
+  trips.forEach((e) => draw(e, `<path class="ch-lane${chRoadOpen(e) ? ' is-open' : ''}" d="${chSeg(e.seg)}"/>`, 16));
   cuts.forEach((e) => {
-    const open = e.a.cut ? walked(e.a) : S.st[e.b.id].state !== 'locked', d = chSeg(e.seg);
-    if (land.stones) return draw(e, `<path d="${d}" fill="none" stroke="#7d8a92" stroke-width="40" stroke-linecap="round" stroke-dasharray="0.1 50"/><path d="${d}" fill="none" stroke="${open ? '#f4f1e6' : '#b9c2c5'}" stroke-width="30" stroke-linecap="round" stroke-dasharray="0.1 50"/>`, 30); // stones in the water
+    const open = chRoadOpen(e), d = chSeg(e.seg);
+    if (land.stones) return draw(e, `<path d="${d}" fill="none" stroke="#7d8a92" stroke-width="40" stroke-linecap="round" stroke-dasharray="0.1 50"/><path d="${d}" fill="none" stroke="${open ? '#f4f1e6' : '#8e9a9f'}" stroke-width="30" stroke-linecap="round" stroke-dasharray="0.1 50"/>`, 30); // stones in the water
     draw(e, `<path d="${d}" fill="none" stroke="${th.edge}" stroke-width="25" stroke-linecap="round" stroke-opacity="0.75"/>`, 26);
     bridge(e, 26);
     draw(e, `<path class="ch-cutroad${open ? ' is-open' : ''}" d="${d}"/>`, 26);
   });
   const line = (e, stroke, w) => draw(e, `<path d="${chSeg(e.seg)}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, 30);
-  main.forEach((e) => line(e, th.edge, 42));
-  main.forEach((e) => line(e, th.path, 32));
-  main.forEach((e) => bridge(e, 38));
-  main.forEach((e) => {
-    const done = walked(e.a), n = Math.max(2, Math.round(chAlong(e).length / 5));
-    if (done) draw(e, `<path d="${chSeg(e.seg)}" class="ch-walked"/>`, 20);
-    for (let i = 1; i <= n; i++) {
-      const t = i / (n + 1), a = chAt(e.seg, t), b = chAt(e.seg, Math.min(1, t + 0.02));
-      part(`<path class="ch-arrow${done ? ' is-done' : ''}" d="M-6 -8L6 0L-6 8" transform="translate(${chN(a.x)} ${chN(a.y)}) rotate(${((Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI).toFixed(0)})"/>`, a.y - 14, a.y + 14, a.x - 14, a.x + 14);
-    }
-  });
+  const roads = (list) => {
+    list.forEach((e) => line(e, th.edge, 42));
+    list.forEach((e) => line(e, th.path, 32));
+    list.forEach((e) => bridge(e, 38));
+  };
+  // roads that are not open yet lie in the dark, below the open ones; the shade is one piece, so it is as dark everywhere
+  const shut = main.filter((e) => !chRoadOpen(e));
+  roads(shut);
+  if (shut.length) add(chBoxOf(shut.flatMap((e) => e.seg), 40), chOp(shut.map((e) => chSeg(e.seg)).join(''), { stroke: '#17202e', w: 43, a: 0.5 }));
+  roads(main.filter((e) => !shut.includes(e)));
   // a railway runs over the roads it crosses
   geo.forms.filter((f) => f.is === 'rail').forEach((f) => part(`<path d="${f.d}" fill="none" stroke="#a8916c" stroke-width="44" opacity="0.8"/><path d="${f.d}" fill="none" stroke="#6b4a2c" stroke-width="38" stroke-dasharray="9 15"/><path d="${f.d}" fill="none" stroke="#50565f" stroke-width="25"/><path d="${f.d}" fill="none" stroke="#b9a27c" stroke-width="15"/><path d="${f.d}" fill="none" stroke="#6b4a2c" stroke-width="15" stroke-dasharray="9 15"/>`, chBoxOf(f.pts, 60).y0, chBoxOf(f.pts, 60).y1));
   // scenery

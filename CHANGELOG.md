@@ -293,3 +293,11 @@
 - Finished words can be revised in Flashcards, as the same cards with the same history. Flashcards has a new choice "From Learn" once there are any.
 - Options moved from Flashcards to the main menu, and Developer Mode into Options.
 - Learn saves under a name of its own; all other saved data is unchanged.
+
+## Paths that show the way (December 2026)
+- The arrows on the paths are gone. A path is in full colour once a lesson at one of its ends is done, and darker
+  before that, in every world.
+- The paths of the Pirate Archipelago are dashed lines in one light blue.
+- A finished lesson also opens the lessons that lead into it, so a road that was left aside can be walked from both ends.
+- Saved data is unchanged; what was open stays open.
+- A guide says how a painted world is made: `docs/new-world.md`.

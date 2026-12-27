@@ -7,21 +7,23 @@ import { chPathCurve } from './world-pictures.js';
 
 // From the middle of a path outwards, in pixels of the picture: sand, a lighter rim, a dark edge.
 const CH_SAND = [[2.55, [253, 224, 162]], [3.55, [250, 207, 115]], [4.65, [192, 131, 24]]];
+const SHUT = { land: 0.42, light: 0.6 }; // a path that is not open yet: how much of the land shows through, and how bright it is
 const PLACE = 3.45; // how much wider the sand is round a place
 
-// Paths over the sea are dashed lines: white for the road, blue for a shortcut, orange for a side trip.
-const CH_DASH = { cut: '#5fdcff', trip: '#ffa94d', back: '#ffa94d', road: '#ffffff', lane: '#ffffff' };
-function chDash(art, c, g, kinds) {
-  const paths = Object.assign(document.createElement('canvas'), { width: art.w, height: art.h }), free = paths.getContext('2d'), rim = [], line = [];
+// Paths over the sea are dashed lines, all in one light blue; darker while they are shut.
+const CH_DASH = { open: '#a6e6ff', shut: '#4676b4', rim: '#0b2a66' };
+function chDash(art, c, g, shut) {
+  const paths = Object.assign(document.createElement('canvas'), { width: art.w, height: art.h }), free = paths.getContext('2d'), dark = [], rim = [], line = [];
   Object.entries(art.routes).filter(([, p]) => p.length > 3).forEach(([name, p]) => {
+    const closed = shut.has(name), parts = closed ? [[dark, 1, CH_DASH.shut]] : [[rim, 2, CH_DASH.rim], [line, 1, CH_DASH.open]];
     let run = 0, last = null;
     chAlong({ seg: chPathCurve(p) }, art.s / 2).forEach((q) => {
       if (last) run += Math.hypot(q.x - last.x, q.y - last.y) / art.s;
       last = q;
-      if (run % 8 < 3.5) [[rim, 2, '#0b2a66'], [line, 1, CH_DASH[kinds[name]] || CH_DASH.road]].forEach(([list, r, colour]) => list.push([Math.round((q.x - art.x) / art.s - 0.5) - r + 1, Math.round((q.y - art.y) / art.s - 0.5) - r + 1, r * 2, colour]));
+      if (run % 8 < 3.5) parts.forEach(([list, r, colour]) => list.push([Math.round((q.x - art.x) / art.s - 0.5) - r + 1, Math.round((q.y - art.y) / art.s - 0.5) - r + 1, r * 2, colour]));
     });
   });
-  rim.concat(line).forEach(([x, y, size, colour]) => {
+  dark.concat(rim, line).forEach(([x, y, size, colour]) => {
     g.fillStyle = colour;
     [g, free].forEach((q) => q.fillRect(x, y, size, size));
   });
@@ -29,29 +31,44 @@ function chDash(art, c, g, kinds) {
   return c;
 }
 // places: where the sand is wider. Gives a canvas.
-// kinds: of each road (road, lane, cut, trip), for the dashed paths over water
-export function chPutTogether(art, places, land, bridges, kinds = {}) {
+// shut: the names of the roads and places that are not open yet; they are darker
+export function chPutTogether(art, places, land, bridges, shut = new Set()) {
   const { w, h } = art, c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d', { willReadFrequently: true });
   g.drawImage(land, 0, 0);
-  if (art.dashes) return chDash(art, c, g, kinds);
-  const img = g.getImageData(0, 0, w, h), px = img.data, far = new Float32Array(w * h).fill(99), reach = CH_SAND[2][0] + 0.5;
-  const stamp = (p, wider = 0) => {
+  if (art.dashes) return chDash(art, c, g, shut);
+  const img = g.getImageData(0, 0, w, h), px = img.data, open = new Float32Array(w * h).fill(99), closed = open.slice(), reach = CH_SAND[2][0] + 0.5;
+  const stamp = (far, p, wider = 0) => {
     const x = (p.x - art.x) / art.s - 0.5, y = (p.y - art.y) / art.s - 0.5, r = Math.ceil(reach + wider);
     for (let j = Math.max(0, Math.round(y) - r); j <= Math.min(h - 1, Math.round(y) + r); j++)
       for (let i = Math.max(0, Math.round(x) - r); i <= Math.min(w - 1, Math.round(x) + r); i++) far[j * w + i] = Math.min(far[j * w + i], Math.hypot(i - x, j - y) - wider);
   };
-  Object.values(art.routes).concat(art.trails).filter((p) => p.length > 3).forEach((p) => chAlong({ seg: chPathCurve(p) }, art.s / 2).forEach((q) => stamp(q)));
-  places.forEach((p) => stamp(p, PLACE));
+  // a path that belongs to no road is as open as the place where it begins
+  const from = ([x, y]) => (places.find((p) => Math.hypot(p.x - x, p.y - y) < 2) || {}).id;
+  const roads = Object.entries(art.routes).concat(art.trails.map((p) => [from(p), p])).filter(([, p]) => p.length > 3).map(([name, p]) => ({ far: shut.has(name) ? closed : open, pts: chAlong({ seg: chPathCurve(p) }, art.s / 2) }));
+  roads.forEach(({ far, pts }) => pts.forEach((q) => stamp(far, q)));
+  places.forEach((p) => stamp(shut.has(p.id) ? closed : open, p, PLACE));
   const inside = (i, j) => art.hidden.some(([x0, y0, x1, y1]) => { const x = art.x + (i + 0.5) * art.s, y = art.y + (j + 0.5) * art.s; return x > x0 && x < x1 && y > y0 && y < y1; });
-  far.forEach((d, n) => {
-    if (d > reach) return;
-    const k = n * 4, i = n % w, j = (n / w) | 0, sand = CH_SAND.find((q) => d - chRnd('sand', n) * 0.5 < q[0]);
+  open.forEach((near, n) => {
+    if (near > reach && closed[n] > reach) return;
+    const k = n * 4, i = n % w, j = (n / w) | 0, rough = chRnd('sand', n) * 0.5, look = (d) => CH_SAND.find((q) => d - rough < q[0]);
+    const lit = look(near), sand = lit || look(closed[n]);
     // water runs on under the bridges
     if (!sand || px[k + 2] > px[k] + 40 || inside(i, j)) return;
-    px.set(sand[1], k);
+    px.set(lit ? sand[1] : sand[1].map((v, q) => (v * (1 - SHUT.land) + px[k + q] * SHUT.land) * SHUT.light), k);
     px[k + 3] = 255;
   });
   g.putImageData(img, 0, 0);
-  bridges.forEach((b, i) => g.drawImage(b, art.bridges[i].x, art.bridges[i].y));
+  // a bridge is as open as the road that runs over it
+  bridges.forEach((b, i) => {
+    const { x, y } = art.bridges[i], mx = art.x + (x + b.width / 2) * art.s, my = art.y + (y + b.height / 2) * art.s, off = ({ pts }) => Math.min(...pts.map((q) => Math.hypot(q.x - mx, q.y - my)));
+    const near = roads.map((r) => ({ d: off(r), r })).sort((p, q) => p.d - q.d)[0];
+    if (near.r.far === open) return g.drawImage(b, x, y);
+    const t = Object.assign(document.createElement('canvas'), { width: b.width, height: b.height }), q = t.getContext('2d');
+    q.drawImage(b, 0, 0);
+    q.globalCompositeOperation = 'source-atop';
+    q.fillStyle = `rgba(20, 24, 20, ${1 - SHUT.light})`;
+    q.fillRect(0, 0, t.width, t.height);
+    g.drawImage(t, x, y);
+  });
   return c;
 }

@@ -1,6 +1,6 @@
 // Draws one square of the map. Runs in the worker (painter.worker.js), or in the page where that is not possible.
 export function chPainter(newCanvas) {
-  let layers = [], symbols = {}, zoom = 1, near = 1;
+  let layers = [], symbols = {}, zoom = 1;
   const pictures = {};
   const paths = new WeakMap();
   // a shape: { d, m, fill, stroke, w, cap, join, dash, a (opacity), line (of the stroke) }
@@ -47,7 +47,6 @@ export function chPainter(newCanvas) {
   };
   const item = (g, i) => {
     if (i.pic) return picture(g, i);
-    if (i.k1 && (near < i.k0 || near >= i.k1)) return; // for another size on screen
     if (i.clip) {
       g.save();
       g.clip(pathOf(i, i.clip));
@@ -73,11 +72,10 @@ export function chPainter(newCanvas) {
     },
     picture: (id, b) => (pictures[id] = b),
     items: (g, list) => list.forEach((i) => item(g, i)),
-    // px: side of the tile. x, y: its corner in the world. s: px per unit. k: the zoom it is for
-    bake({ px, x, y, s, k }) {
+    // px: side of the tile. x, y: its corner in the world. s: px per unit
+    bake({ px, x, y, s }) {
       const c = newCanvas(px), g = c.getContext('2d', { alpha: false }), u = px / s;
       zoom = s;
-      near = k;
       g.fillStyle = '#e4ecf1';
       g.fillRect(0, 0, px, px);
       g.setTransform(s, 0, 0, s, -x * s, -y * s);

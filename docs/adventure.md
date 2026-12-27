@@ -39,8 +39,9 @@ The first world also has two bonuses, `bonus:castle` and `bonus:mine`, and the s
 
 - A lesson opens when the lesson before it is **passed**: done, or bypassed by a shortcut. **Where two roads meet, one of
   them is enough**, whichever it is.
-- The lessons of the other road are then **left aside** (`chLeft`). They stay as they were: open one after the other, worth
-  their full reward, counted as not done. Nothing waits for them: not the world boss, not a key gate further on.
+- **A finished lesson also opens the lessons that lead into it** (`back` in `chLessonNeeds`). So a road that was left aside can be
+  walked from both ends: whoever finished "My family" can go back to "Connectors" and "First adjectives", and from there on down.
+- The lessons of the other road are then **left aside** (`chLeft`): worth their full reward, counted as not done. Nothing waits for them: not the world boss, not a key gate further on.
 - "Start" stands at the furthest open lesson of the road (`S.next`), never at one that was left aside.
 - Questions after a meeting point ask first about what the learner's own road taught (`questions/met.js`). Only when that is
   not enough does the rest come in. "Imperative: mixed", say, has nothing else to ask of someone who took the words road.

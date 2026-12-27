@@ -44,15 +44,15 @@ const shots = process.argv[2];
   ok('the picture has the size the map expects, and so has everything that moves', r.state === 'ready' && r.size === r.want && !r.sizes.length, r);
   ok('it lies above the Medieval Kingdom and below the next world, with every place on it', !r.over && r.next && !r.out.length, r);
   ok('every road has its course in the picture, and there are no others', !r.routes.length && !r.spare.length, r);
-  // dashed paths: the colours tell the roads apart
+  // dashed paths, all in one light blue, and darker while they are shut
   r = await p.evaluate(async () => {
-    const a = CH_ART.w2, R = chRegion('w2'), land = new Image(); land.src = a.src; await land.decode();
-    const c = chPutTogether(a, [], land, [], Object.fromEntries(R.edges.map((e) => [`${e.a.id || e.a.type}>${e.b.id || e.b.type}`, e.kind]))), g = c.getContext('2d'), out = {};
-    const want = { cut: '95,220,255', trip: '255,169,77', road: '255,255,255', lane: '255,255,255' };
-    R.edges.filter((e) => a.routes[`${e.a.id || e.a.type}>${e.b.id || e.b.type}`].length > 3).forEach((e) => { const p = chAlong({ seg: chRoute(R, e) }, 4); let on = 0; p.forEach((q) => { const d = g.getImageData(Math.floor((q.x - a.x) / a.s), Math.floor((q.y - a.y) / a.s), 1, 1).data; if ([...d].slice(0, 3).join() === want[e.kind]) on++; }); out[`${e.a.id}>${e.b.id}`] = Math.round(on / p.length * 100); });
-    return out;
+    const a = CH_ART.w2, R = chRegion('w2'), land = new Image(), name = (e) => `${e.a.id || e.a.type}>${e.b.id || e.b.type}`, roads = R.edges.filter((e) => a.routes[name(e)].length > 3); land.src = a.src; await land.decode();
+    // how much of every path has this colour, in percent
+    const share = (shut, colour) => { const g = chPutTogether(a, [], land, [], shut).getContext('2d'); return roads.map((e) => { const p = chAlong({ seg: chRoute(R, e) }, 4); return Math.round((p.filter((q) => [...g.getImageData(Math.floor((q.x - a.x) / a.s), Math.floor((q.y - a.y) / a.s), 1, 1).data].slice(0, 3).join() === colour).length / p.length) * 100); }); };
+    return { open: share(new Set(), '166,230,255'), shut: share(new Set(roads.map(name)), '70,118,180') };
   });
-  ok('all paths are dashed lines in the colour of their kind', Object.values(r).length > 25 && Object.values(r).every((v) => v > 20 && v < 75), r);
+  ok('all paths are dashed lines in one light blue', r.open.length > 25 && r.open.every((v) => v > 20 && v < 75), r.open);
+  ok('and darker while they are shut', r.shut.every((v) => v > 20 && v < 75), r.shut);
   // it moves, and the water leaves the paths free
   await see(p, 626, -5700, 0.24);
   const drawn = () => p.evaluate(() => { const L = chLife.state(); return { on: L.on, running: L.running, frames: { ...L.frames } }; });

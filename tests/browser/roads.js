@@ -49,6 +49,35 @@ const KEY = 'spanish-flashcards:challenge';
   ok('then the shortcut is free revision', r[2].revision && r[2].price === 0, r[2]);
   await p.context().close();
 
+  // backwards: a lesson that is done opens the ones that lead into it, on the roads that were left aside. In every world.
+  p = await open();
+  r = await p.evaluate(() => {
+    const done = (id) => (chData.lessons[id] = { done: true, count: 9 }), bad = [];
+    chWorlds().forEach((w) => {
+      w.route.slice(0, w.route.indexOf(w.forks[0].lanes[0][0])).forEach(done);
+      w.forks.forEach((f) => {
+        const [mine, other] = f.lanes; mine.forEach(done);
+        const last = other[other.length - 1], first = other[0], before = st(last);
+        if (other.length > 1 && before !== 'locked') bad.push([last, 'open before', before]);
+        if (st(first) !== 'available' || st(f.then[0]) !== 'available') bad.push([first, st(first), f.then[0], st(f.then[0])]);
+        done(f.then[0]);
+        if (st(last) !== 'available') bad.push([last, 'after', f.then[0], st(last)]);
+        if (other.length > 2 && st(other[1]) !== 'locked') bad.push([other[1], 'too early']);
+        // down the road, from its end to its beginning
+        other.slice(1).reverse().forEach((id, i) => { done(id); const next = other[other.length - 2 - i]; if (st(next) !== 'available') bad.push([next, 'from', id, st(next)]); });
+        f.then.slice(1).forEach(done);
+      });
+      chData.bosses[`wb3:${w.id}`] = { defeated: true, count: 1 };
+    });
+    return { bad };
+  });
+  ok('in every world a finished lesson opens the roads that lead into it, one lesson at a time', !r.bad.length, r.bad);
+  await p.context().close();
+  p = await open();
+  r = await p.evaluate(() => { intro(); play('cut:1a'); play('mix:1a'); const next = (chOpenMap(), chWorld.currentId), a = ['words:connectors', 'words:basic'].map((i) => st(i)), coins = chCoins(), res = play('words:basic'); return { a, next, paid: chCoins() - coins, res: res.newlyComplete, after: (chOpenMap(), chWorld.currentId), later: st('words:numbers') }; });
+  ok('by the shortcut to the meeting point: both roads back are open, are paid in full, and Start stays ahead', r.a.every((x) => /^available/.test(x)) && r.res && r.paid >= 35 && ['words:food', 'verbs:3'].includes(r.next) && ['words:food', 'verbs:3'].includes(r.after) && r.later === 'locked', r);
+  await p.context().close();
+
   // by the shortcut
   p = await open();
   r = await p.evaluate(() => {

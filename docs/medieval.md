@@ -30,9 +30,9 @@ Everything is in one place, `CH_ART.w1` in `src/features/adventure/map/world-pic
 
 ## Paths and bridges
 
-The background has neither. When the map is first opened, `chPutTogether` (`map/picture.js`) paints the sandy paths of
+The background has neither. When the map is opened, `chPutTogether` (`map/picture.js`) paints the sandy paths of
 `routes` on the land, pixel by pixel in the size of the picture, wider round every place, and puts the `bridges` on top.
-That is done once; the finished picture then goes to the tiles.
+The finished picture then goes to the tiles.
 
 - `trails`: paths that belong to no road, at the harbour and up to the dragon castle.
 - `hidden`: boxes where no path is painted, because it runs inside a building there.
@@ -44,30 +44,23 @@ To move a path, change its points in `routes`. The background can stay, as long 
 
 The picture is painted onto the same image tiles as all other land (`chPainter`, see `docs/map.md`), with hard pixels when it is
 enlarged and smoothly when it is made smaller. So it moves and zooms as one with the map, and costs nothing while it does.
-It is sent to the painting worker once.
+It is sent to the painting worker when it is ready, and again when a road has opened.
 
 If the land or a bridge can't be loaded (first visit without a network), `chArtOf` answers no and the drawn land takes its place.
 
-## Arrows
+## Open and shut paths
 
-`chArrows` puts small arrows on the paths, on the tiles. They all have one smooth shape and turn
-with the path; the colour tells the roads apart:
-
-| | Open | Done | Shut |
-|---|---|---|---|
-| Road | gold | white | grey |
-| Shortcut | blue | pale blue | grey |
-| Side trip, treasure | orange | sand | grey |
-
-`routes` says where each stretch runs, as `from>to` and points. The names come from the curriculum; a stretch that is not in
-the list follows the planned road. `chArrowSpots` gives every arrow one spot. Further out only every second or fourth is left
-and it is bigger, so none moves or turns while zooming. There is none where another road runs close by in another direction,
-because it could be taken for that road's. Places and their names keep their room.
+The paths show the way by themselves; there are no arrows. A path is in full colour once the place at one of its ends is done
+and the other can be reached (`chRoadOpen` in `map/progress.js`), and darker with the land showing through before that
+(`SHUT` in `map/picture.js`). So a shortcut that is open but not done stays dark on its far side until the lesson there is done.
+A bridge is as dark as the road that runs over it, and a trail as the place where it begins. The picture is put together
+again when a road has opened (`chPaintRoads` in `map/land.js`), in about 20 ms; what was in view stays until it is ready.
+The drawn worlds follow the same rule, with a shade over the roads that are shut.
 
 ## What moves
 
 `chLife` (`map/sprites.js`) draws the `sprites` of a painted world on one small canvas in the size of the picture, above the
-arrows and below the places; no finger can hit it. The browser enlarges it with hard pixels. Moving water (`low`) comes
+paths and below the places; no finger can hit it. The browser enlarges it with hard pixels. Moving water (`low`) comes
 first, the bridges are cut out of it, then comes the rest. There is one timer for everything. It sleeps until the next frame
 is due and stops when nothing that moves is in view, when the map is closed, when the app is in the background
 and with reduced motion.
@@ -101,6 +94,8 @@ Phone screen, 3x pixels, processor four times slower, everything open: 17 ms a f
 tiles. Standing still, a frame takes about 33 to 37 ms with the animations and 32 ms without. All pictures together are 111 KB.
 
 ## Another painted world
+
+How a world is made, from the plan of its lessons to the release: [new-world.md](new-world.md). In short:
 
 1. Make a picture of the land with clear ground for its paths and places, without either, and fade out the sea.
 2. Put the places in `CH_LANDS`, and add an entry to `CH_ART` with the paths, bridges and what moves.

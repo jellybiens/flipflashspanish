@@ -47,9 +47,6 @@ export const chArt = (() => {
   // the few classes painted parts use
   const line = (stroke, w, opacity, more) => Object.assign({ fill: 'none', stroke, 'stroke-width': w, 'stroke-linecap': 'round', opacity }, more);
   const LOOK = {
-    'ch-walked': line('#f0a92e', 14, 1),
-    'ch-arrow': line('#6d5a35', 4, 0.55, { 'stroke-linejoin': 'round' }),
-    'ch-arrow is-done': line('#fff', 4, 0.95, { 'stroke-linejoin': 'round' }),
     'ch-lane': line('#6d5a35', 9, 0.6, { 'stroke-dasharray': '1 17' }),
     'ch-lane is-open': line('#fff', 9, 1, { 'stroke-dasharray': '1 17' }),
     'ch-cutroad': line('#efe2c4', 14, 0.7, { 'stroke-dasharray': '15 20' }),
@@ -101,7 +98,7 @@ export const chArt = (() => {
   }
 
   // ---- Tiles ----
-  let world = null, made = '', base = 0, reach = [0, 0], clock = 0, due = 0, floor = [], size = 1, dense = 1;
+  let world = null, made = '', base = 0, reach = [0, 0], clock = 0, due = 0, floor = [], size = 1;
   let sizeAt = 0; // when the view came to need this size
   let lastK = 0, outAt = -1e9; // when it last zoomed out
   const tiles = new Map(), asked = new Set(), arrived = [];
@@ -119,7 +116,7 @@ export const chArt = (() => {
   };
   function ask(key) {
     const [z, col, row] = key.split(':').map(Number), u = span(z), pad = (PAD * u) / TILE;
-    const tile = { px: TILE + 2 * PAD, x: X0 + col * u - pad, y: row * u - pad, s: TILE / u, k: TILE / u / dense };
+    const tile = { px: TILE + 2 * PAD, x: X0 + col * u - pad, y: row * u - pad, s: TILE / u };
     if (!worker) return add(key, here.bake(tile));
     asked.add(key);
     busy++;
@@ -140,7 +137,6 @@ export const chArt = (() => {
     const now = (chMinK() * d) / 2;
     if (Math.abs(now - base) < 1e-6) return;
     base = now;
-    dense = d;
     version++;
     asked.clear();
     arrived.splice(0).forEach((a) => a.b.close());
