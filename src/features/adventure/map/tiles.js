@@ -109,7 +109,7 @@ export const chArt = (() => {
   const span = (z) => TILE / (base * Math.pow(2, z)); // world units a tile covers
   function add(key, c) {
     const [z, col, row] = key.split(':').map(Number), u = span(z), pad = (PAD * u) / TILE;
-    c.style.cssText = `left:${X0 + col * u - pad}px;top:${row * u - pad}px;width:${u + 2 * pad}px;height:${u + 2 * pad}px;z-index:${z}`;
+    c.style.cssText = `left:${X0 + col * u - pad}px;top:${row * u - pad}px;width:${u + 2 * pad}px;height:${u + 2 * pad}px;z-index:${2 * z}`;
     tiles.set(key, { c, z, used: clock });
     chMapEls.art.appendChild(c);
   }
@@ -144,9 +144,10 @@ export const chArt = (() => {
     version++;
     asked.clear();
     arrived.splice(0).forEach((a) => a.b.close());
-    // what was in view stays below until the new picture is there
-    clearOld();
-    tiles.forEach(({ c }) => (c.hidden ? c.remove() : (old.push(c), (c.style.zIndex = -1))));
+    // What was in view stays, above the coarse floor, until the new sharp picture is there. When it starts again before that (a picture of a world
+    // arrives), the half-finished one goes and what lies below stays.
+    const keep = !old.length;
+    tiles.forEach(({ c }) => (c.hidden || !keep ? c.remove() : (old.push(c), (c.style.zIndex = 1))));
     tiles.clear();
     floor = [];
     const u = span(0);

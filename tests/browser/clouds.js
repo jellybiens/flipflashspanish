@@ -55,8 +55,21 @@ const URL = require('../support/app.cjs').url;
   // the land stays in view while it is painted anew
   p = await open(1);
   await see(p, 500, -1500, 0.4); await p.waitForFunction(() => !chArt.stats().open);
-  r = await p.evaluate(async () => { const count = () => [...chMapEls.art.children].filter((c) => !c.hidden).length, seen = [count()]; chMapEls.step.hidden = true; chData.lessons['verbs:5'] = { done: true, count: 9 }; chOpenMap(); for (let i = 0; i < 400; i++) { await new Promise(requestAnimationFrame); seen.push(count()); if (i > 5 && !chArt.stats().open) break; } await new Promise((r) => setTimeout(r, 500)); return { least: Math.min(...seen), below: [...chMapEls.art.children].filter((c) => c.style.zIndex === '-1').length }; });
+  r = await p.evaluate(async () => { const count = () => [...chMapEls.art.children].filter((c) => !c.hidden).length, seen = [count()]; chMapEls.step.hidden = true; chData.lessons['verbs:5'] = { done: true, count: 9 }; chOpenMap(); for (let i = 0; i < 400; i++) { await new Promise(requestAnimationFrame); seen.push(count()); if (i > 5 && !chArt.stats().open) break; } await new Promise((r) => setTimeout(r, 500)); return { least: Math.min(...seen), below: [...chMapEls.art.children].filter((c) => c.style.zIndex === '1').length }; });
   ok('the land stays in view while it is painted anew', r.least > 0 && r.below === 0, r);
+  await p.context().close();
+
+  // also when a picture arrives while that is going on, as when a new world opens
+  p = await open(0);
+  await see(p, 510, -2500, 0.3); await p.waitForTimeout(600); await p.waitForFunction(() => !chArt.stats().open);
+  r = await p.evaluate(async () => {
+    const covered = () => { const x = innerWidth / 2, y = innerHeight * 0.7; return [...chMapEls.art.children].some((c) => { const q = c.getBoundingClientRect(); return !c.hidden && q.left <= x && q.right >= x && q.top <= y && q.bottom >= y; }); }, seen = [covered()];
+    const picture = await createImageBitmap(new ImageData(4, 4));
+    chMapEls.step.hidden = true; chData.bosses['wb3:w1'] = { defeated: true, count: 1 }; chOpenMap();
+    for (let i = 0; i < 40; i++) { await new Promise(requestAnimationFrame); if (i === 1) chArt.picture('test', picture); seen.push(covered()); }
+    return { start: seen[0], blank: seen.filter((s) => !s).length };
+  });
+  ok('and when a picture arrives meanwhile', r.start && r.blank === 0, r);
   await p.context().close();
 
   // colours
