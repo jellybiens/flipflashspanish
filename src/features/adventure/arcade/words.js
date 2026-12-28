@@ -13,7 +13,7 @@ async function chCuts(c, at, was) {
   const n = c.def.cuts || 3, [from, to] = chDue(n, at, was), [w, h] = c.def.size;
   if (from === to) {
     c.buzz('press');
-    c.pose('guard'); // raises the sword for the next one
+    c.pose('ready'); // raises the sword for the next one
     return c.rest(180);
   }
   for (let i = from; i < to; i++) {
@@ -21,7 +21,7 @@ async function chCuts(c, at, was) {
     c.pose('idle');
     c.pose('attack');
     c.it('ouch');
-    c.spark(c.x() + w / 2 + a * w, c.def.top + h / 2 + b * h, turn);
+    c.spark(c.x() + w / 2 + a * w, c.top + h / 2 + b * h, turn);
     c.punch(i === n - 1 ? 2 : 1);
     await c.rest(300);
   }
@@ -36,7 +36,7 @@ async function chRunUp(c, at, was) {
 }
 // The arrow hangs in the air and comes nearer with every word; the last one sends it back.
 async function chNear(c, at) {
-  const from = c.x(), way = c.def.room - 14;
+  const from = c.from(), way = from - c.shield();
   c.pose('guard');
   if (!c.air()) {
     c.it('shot');
@@ -48,7 +48,7 @@ async function chNear(c, at) {
   c.pose('parry');
   c.punch(1);
   c.land();
-  await c.back(u, from + 12, 104);
+  await c.back(u);
 }
 // Three stones, spread over the words like the cuts.
 async function chShield(c, at, was) {
@@ -60,8 +60,9 @@ async function chShield(c, at, was) {
   }
   for (let i = from; i < to; i++) {
     c.it(`fire${i}`);
-    await c.shoot(c.x() + 4 + i * 21, c.x() - c.def.room + 17, 104, 340);
-    c.clink(c.x() - c.def.room + 17, 104);
+    await c.shoot(i, c.shield(), 340, null, 14);
+    c.clink();
+    c.pose('shielded');
     c.punch(0.5);
     await c.rest(90);
   }
@@ -71,8 +72,7 @@ async function chMarch(c, at, was) {
   const way = c.def.ahead;
   c.it('cast');
   c.pose('march');
-  await Promise.all([c.walk(c.at - way * (1 - at), Math.max(420, way * (at - was) * 15)), c.fire(way * (1 - was), 400).then(() => { c.burst(); c.punch(0.5); })]);
-  c.it('');
+  await Promise.all([c.walk(c.at - way * (1 - at), Math.max(420, way * (at - was) * 15)), c.shoot(0, c.shield(), 400).then(() => { c.burst(); c.punch(0.5); })]);
   if (at < 1) c.pose('cover');
 }
 export const CH_WORDS = { slashes: chCuts, leap: chRunUp, dash: chRunUp, parry: chNear, cover: chShield, duel: chMarch };

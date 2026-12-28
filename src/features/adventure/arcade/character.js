@@ -1,28 +1,69 @@
-// Who walks through the arcade lessons: for now a plain knight. Everything outside this file only knows the names of the
-// poses, so another character can take over: one drawing of 48 by 56 with the feet at 24, 54, and in arcade.css how each
-// part moves in each pose ([data-pose] .k-arm and so on).
+// Who walks through the arcade lessons: a knight, a man or a woman (Options). Everything outside this file only knows the names of the poses, so another character
+// can take over: a sheet with the same moves, made by _sprites/make/pack.py.
 
-export const CH_CHARACTER = { width: 48, height: 56, feet: [24, 54] };
-export const CH_POSES = ['idle', 'walk', 'jump', 'fall', 'sunk', 'climb', 'recover', 'stumble', 'cheer', 'attack', 'dodge', 'hurt', 'down', 'lying', 'spent', 'kneel', 'rise', 'guard', 'parry', 'cover', 'march', 'notice'];
+import { settings } from '../../../services/settings.js';
+import { chFigure, chLasts, chLoadSheet, chMoves } from './sprites.js';
 
-const chPart = (name, ...rects) => `<g class="k-${name}">${rects.map(([fill, ...boxes]) => boxes.map((b) => { const [x, y, w, h] = b.split(' '); return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`; }).join('')).join('')}`;
-const chKnight = () =>
-  '<svg viewBox="0 0 48 56" shape-rendering="crispEdges"><g class="k-all">' +
-  chPart('leg k-back', ['#3b4658', '18 34 6 14'], ['#262f3d', '18 47 9 7']) + '</g>' +
-  chPart('leg k-front', ['#5c6b82', '25 34 6 14'], ['#8896ab', '26 38 4 4'], ['#333f52', '25 47 9 7']) + '</g>' +
-  '<g class="k-torso">' +
-  chPart('shield', ['#22365e', '30 21 7 14', '31 35 5 2'], ['#e9c04e', '32 24 3 8']) + '</g>' +
-  chPart('chest', ['#2f5fae', '16 19 16 15'], ['#4b80d3', '16 19 12 3'], ['#f2d061', '22 23 5 6'], ['#5a3a22', '16 31 16 3'], ['#e9c04e', '23 31 4 3']) + '</g>' +
-  chPart('head', ['#d8373b', '12 2 9 4', '10 5 6 7'], ['#a8202b', '10 10 3 5'], ['#c3ccd9', '16 5 17 14'], ['#eef3f9', '18 6 8 2'], ['#8b98ab', '16 16 17 3', '16 5 2 11'], ['#1c2430', '24 10 9 4'], ['#ffffff', '28 11 2 2']) + '</g>' +
-  chPart('arm', ['#8b98ab', '18 20 6 7'], ['#c3ccd9', '18 20 6 3', '19 26 5 6'], ['#6b4a2c', '19 31 5 5']) +
-  chPart('sword', ['#5a3a22', '16 32 8 3'], ['#e9c04e', '24 28 3 11'], ['#dfe7f0', '27 32 17 3', '44 33 2 1'], ['#ffffff', '27 32 16 1']) + '</g></g>' +
-  '</g></g>' +
-  '<g class="k-stars"><rect x="8" y="0" width="3" height="3" fill="#ffe26a"/><rect x="24" y="-4" width="3" height="3" fill="#fff"/><rect x="38" y="1" width="3" height="3" fill="#ffe26a"/></g></svg>';
+export const CH_CHARACTER = { width: 40, height: 68, feet: [20, 68] };
 
-export function chMakeCharacter(pose = 'idle') {
-  const e = document.createElement('div');
+const HOP = [0, 8, 12, 8, 0]; // how high the hop of the cheer is, in pixels
+// once: the moves it begins with; then: what goes round after that (standing still and breathing, if nothing is said); steps: goes with the way, so many units a picture
+const CH_DOES = {
+  idle: { then: ['idle'], still: 0 },
+  walk: { steps: 1.6277, then: ['walk'] },
+  run: { steps: 3.5165, then: ['run'] },
+  march: { steps: 2.2363, then: ['march'] },
+  jump: { once: ['jump'], still: 4 },
+  // the jump that falls short: off the ground, against the far edge, hanging there, and up
+  fall: { once: [(m) => m.jump.slice(0, 4), 'fall'], stay: true, still: 5 },
+  sunk: { once: ['edge'], then: ['hang'] },
+  hang: { then: ['hang'] },
+  climb: { once: ['climb'], stay: true },
+  dash: { once: ['dash'], still: 3 },
+  attack: { once: ['one'], still: 3 },
+  attack2: { once: ['two'], still: 3 },
+  ready: { then: ['ready'] }, // the sword is held for the next blow
+  guard: { once: ['raise'], then: ['hold'] },
+  cover: { once: ['raise'], then: ['hold'] },
+  shielded: { once: ['hit'], then: ['hold'] },
+  parry: { once: [(m) => m.parry.slice(1)], still: 1 },
+  stumble: { once: [(m) => m.beaten.slice(0, 2)] },
+  notice: { once: ['look'], still: 2 },
+  hurt: { once: ['hurt'], then: ['dazed'] },
+  // on the back, kicking at what has the boots
+  kick: { then: [(m) => [[m.hurt[3][0], 190], [m.hurt[4][0], 80], [m.hurt[3][0], 240], [m.hurt[4][0], 70]]] },
+  lying: { then: ['dazed'] },
+  rise: { once: ['up'] },
+  cheer: { then: [(m) => [...m.hop, ...m.hop].map(([f, ms], i) => [f, ms, HOP[i % 5]]), 'wave', 'wave', 'wave'] },
+  collapse: { once: ['beaten'], then: ['breath'] },
+};
+// what one hears as a pose begins (noises.js); the feet are heard by the way: how far it is from one step to the next
+const NOISES = { jump: 'jump', fall: 'fall', sunk: 'hurt', climb: 'climb', dash: 'dash', attack: 'sword', parry: 'parry', stumble: 'stumble', hurt: 'hurt', rise: 'rise', cheer: 'cheer', collapse: 'collapse' };
+const FEET = { walk: 'step', run: 'run', march: 'march' };
+const SHIELD = ['guard', 'cover', 'shielded', 'march'];
+export const chPoseNoise = (pose, before) => (SHIELD.includes(pose) && !SHIELD.includes(before) ? 'shield-up' : NOISES[pose]);
+export const chFeet = (pose) => FEET[pose] && { noise: FEET[pose], every: (CH_DOES[pose].steps * chMoves(chWho(), pose).length) / 2 };
+export const CH_POSES = Object.keys(CH_DOES);
+export const chWho = () => (settings.knight === 'woman' ? 'woman' : 'man');
+
+// way(): how far the world has moved; the feet go with it
+export function chMakeCharacter(pose = 'idle', way = () => 0) {
+  const e = document.createElement('div'), up = document.createElement('div'), sheet = chWho(), fig = chFigure(sheet);
   e.className = 'ar-knight';
-  e.dataset.pose = pose;
-  e.innerHTML = chKnight();
+  up.className = 'ar-lift';
+  up.append(fig.e);
+  e.append(up);
+  const list = (names) => chMoves(sheet, ...names.map((n) => (typeof n === 'function' ? n(chMoves.of(sheet)) : n)));
+  let blow = 0;
+  e.chPose = (name) => {
+    const up = SHIELD.includes(e.dataset.pose) && name === 'cover'; // the shield is up already
+    e.dataset.pose = name;
+    const d = CH_DOES[name === 'attack' && blow++ % 2 ? 'attack2' : name] || CH_DOES.idle;
+    fig.play(d.once && !up ? list(d.once) : [], { then: d.stay ? null : list(d.then || ['idle']), still: d.still, steps: d.steps && { size: d.steps, at: way } });
+  };
+  e.chUp = up;
+  e.chPose(pose);
   return e;
 }
+export const chLoadCharacter = () => chLoadSheet(chWho());
+export const chPoseLasts = (...moves) => chLasts(chMoves(chWho(), ...moves));

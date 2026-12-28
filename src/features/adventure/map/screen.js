@@ -10,7 +10,7 @@ import { chBossById, chBosses, chBossesAvailable, chWorldInfo } from '../rules/b
 import {
   chCurriculum, chLeft, chLesson, chLessonDone, chLessonProgress, chLessonStatus, chWorldById, chWorlds,
 } from '../rules/lessons.js';
-import { chOpenBoss, chOpenLesson } from '../rules/sessions.js';
+import { chOpenBoss, chOpenEndless, chOpenLesson } from '../rules/sessions.js';
 import { chOpenChest } from '../rules/treasure.js';
 import { chCoins } from '../rules/wallet.js';
 import { chData, chGreeted } from '../save.js';
@@ -149,6 +149,9 @@ chMapEls.sheet.addEventListener('click', (e) => {
   }
   if ((b = hit('[data-start-lesson]'))) {
     const meta = chOpenLesson(b.dataset.startLesson);
+    if (meta) (chLeaveMap(), chStart(meta));
+  } else if ((b = hit('[data-start-endless]'))) {
+    const meta = chOpenEndless(b.dataset.startEndless);
     if (meta) (chLeaveMap(), chStart(meta));
   } else if ((b = hit('[data-start-boss]'))) {
     const boss = chBossById(b.dataset.startBoss);

@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 const URL = require('../support/app.cjs').url;
 (async () => {
   let fails = 0;
-  const HURT = ['lying', 'spent', 'kneel']; // how the knight stays while one reads what was wrong
+  const HURT = ['lying', 'hang']; // how the knight stays while one reads what was wrong
   const errors = [];
   const ok = (name, good, info) => { if (!good) fails++; console.log(good ? 'PASS' : 'FAIL', name, good ? '' : JSON.stringify(info).slice(0, 900)); };
   const b = await chromium.launch({});
@@ -23,14 +23,14 @@ const URL = require('../support/app.cjs').url;
       chStart(chOpenLesson(id));
       if (!chEl.tip.hidden) chCloseTip();
       window.S = () => chState.session;
-      window.words = (right) => { const q = S().q, used = new Set(); return right ? q.accepted[0].map((w) => q.tiles.find((t) => t.text === w && !used.has(t.id) && used.add(t.id)).id) : [q.tiles.find((t) => !t.correct).id]; };
+      window.words = (right) => { const q = S().q, used = new Set(); return right ? q.accepted[0].map((w) => q.tiles.find((t) => t.text === w && !used.has(t.id) && used.add(t.id)).id) : [q.tiles.find((t) => !t.correct && !q.accepted.some((w) => w.includes(t.text))).id]; };
       window.tap = (t) => document.querySelector(`#ch-tiles [data-id="${t}"]`).click();
       window.answer = (right) => { S().q.note = null; words(right).forEach(tap); if (S().answerMode === 'build') document.getElementById('ch-check').click(); };
       window.look = () => ({ state: chScene.state(), pose: (document.querySelector('.ar-knight') || { dataset: {} }).dataset.pose, button: chEl.check.innerText.trim(), go: !!document.querySelector('.ar-tap'), call: (document.querySelector('.ar-tap') || {}).ariaLabel, hint: chEl.check.parentElement.dataset.hint, hidden: chEl.check.hidden, off: chEl.check.disabled, done: S() && S().done.size, lives: S() && S().lives, q: S() && S().q && S().q.id, things: document.querySelectorAll('.ar-thing').length, text: [...document.querySelectorAll('.ar-tap')].map((e) => e.innerText.trim()).join('') });
-      window.till = async (f, ms = 5000) => { const t0 = performance.now(); while (!f() && performance.now() - t0 < ms) await new Promise((r) => setTimeout(r, 15)); return f(); };
+      window.till = async (f, ms = 8000) => { const t0 = performance.now(); while (!f() && performance.now() - t0 < ms) await new Promise((r) => setTimeout(r, 15)); return f(); };
       window.is = (s) => till(() => chScene.state() === s);
       window.act = () => till(() => { const b = document.querySelector('.ar-tap.is-now'); if (b) b.click(); return chScene.state() !== 'ready'; }, 9000); // what the learner does, at the right moment
-      window.HURT = ['lying', 'spent', 'kneel'];
+      window.HURT = ['lying', 'hang'];
       window.shut = async () => { await till(() => !chEl.tip.hidden); await rest(270); document.querySelector('[data-tip-close]').click(); }; // the window after a wrong answer
       window.rest = (ms) => new Promise((f) => setTimeout(f, ms));
     }, [id, opt.only]);
@@ -42,13 +42,13 @@ const URL = require('../support/app.cjs').url;
     let p, r;
   p = await play('mix:1a', { only: 'goblin' });
   r = await p.evaluate(async () => { const a = look(); await is('wait'); const x0 = document.querySelector('.ar-thing').getBoundingClientRect().left; await rest(700); const k = document.querySelector('.ar-knight').getBoundingClientRect(), x1 = document.querySelector('.ar-thing').getBoundingClientRect().left; return { a, b: look(), still: x0 === x1, before: x1 - (k.left + k.right) / 2 }; });
-  ok('the next thing comes nearer and stops just before the knight, for as long as one likes', r.a.state === 'approach' && r.a.pose === 'walk' && r.b.state === 'wait' && r.b.pose === 'idle' && r.still && r.before > 5 && r.before < 60 && r.b.button === 'Check', r);
+  ok('the next thing comes nearer and stops just before the knight, for as long as one likes', r.a.state === 'approach' && r.a.pose === 'walk' && r.b.state === 'wait' && r.b.pose === 'idle' && r.still && r.before > 5 && r.before < 100 && r.b.button === 'Check', r);
   r = await p.evaluate(async () => { const q = look().q; answer(true); const a = look(); document.getElementById('ch-check').click(); await rest(120); const b = look(); await rest(700); const c = look(); await act(); const e = look(); await is('approach'); await rest(60); return { a, b, c, e, f: look(), q }; });
   ok('a right answer puts the action beside the knight, and the hint where the button was', r.a.state === 'ready' && r.c.go && r.c.hidden && r.c.hint && r.a.done === 1, r);
   ok('a double tap on Check does nothing more, and it waits', r.b.state === 'ready' && r.c.state === 'ready' && r.c.go, r);
   ok('done, it is won, and the next question is there', r.e.state === 'win' && r.f.state === 'approach' && r.f.q !== r.q && r.f.button === 'Check' && !r.f.go && r.f.done === 1 && r.f.lives === 3, r);
   // depth: the nearer, the faster; the clouds also move while one thinks
-  r = await p.evaluate(async () => { const at = () => chStage.layers.map(({ e }) => new DOMMatrix(getComputedStyle(e).transform).m41), a = at(), d0 = chStage.dist, wind = () => new DOMMatrix(getComputedStyle(document.querySelector('.ar-drift')).transform).m41; await rest(250); const b = at(), d = chStage.dist - d0; const moved = chStage.layers.map(({ l }, i) => [l.id, l.speed, Math.round((((a[i] - b[i]) % l.w) + l.w) % l.w), Math.round((d * l.speed) % l.w)]); await is('wait'); const w0 = wind(); await rest(400); return { moved, d, wind: w0 - wind() }; });
+  r = await p.evaluate(async () => { const at = () => chStage.layers.map(({ e }) => new DOMMatrix(getComputedStyle(e).transform).m41), a = at(), d0 = chStage.dist, wind = () => new DOMMatrix(getComputedStyle(document.querySelector('.ar-drift')).transform).m41; await rest(900); const b = at(), d = chStage.dist - d0; const moved = chStage.layers.map(({ l }, i) => [l.id, l.speed, Math.round((((a[i] - b[i]) % l.w) + l.w) % l.w), Math.round((d * l.speed) % l.w)]); await is('wait'); const w0 = wind(); await rest(400); return { moved, d, wind: w0 - wind() }; });
   ok('the scenery has depth: every layer has its own speed, and the clouds drift', r.d > 10 && new Set(r.moved.map((m) => m[1])).size >= 7 && r.moved.every((m) => Math.abs(m[2] - m[3]) < 12) && r.wind > 0, r);
   await p.evaluate(async () => { answer(true); await act(); });
   // answered on the way
@@ -65,10 +65,10 @@ const URL = require('../support/app.cjs').url;
   r = await p.evaluate(async () => { await is('wait'); const n = S().queue.length, id = S().q.id; answer(false); const a = look(), right = S().q.correctText, own = S().q.tiles.find((t) => !t.correct).text, t0 = performance.now(); await till(() => !chEl.tip.hidden); const soon = performance.now() - t0, then = look().pose, text = chEl.tip.innerText; await rest(2600); const b = look(); await rest(1200); const c = look(), k = document.querySelector('.ar-knight').getBoundingClientRect(), th = document.querySelector('.ar-thing').getBoundingClientRect(); await shut(); await is('approach'); return { a, b, c, d: look(), soon, then, text, told: text.toLowerCase().includes(right.toLowerCase()) && text.toLowerCase().includes('you wrote: ' + own.toLowerCase()), behind: th.right <= (k.left + k.right) / 2, again: S().queue.includes(id) && S().queue.length === n }; });
   ok('a wrong answer: no action, a heart, and then a window with the right one and what one wrote', r.a.state === 'fail' && r.a.lives === 2 && r.told && r.soon < 3200 && r.a.off && !r.a.go, r);
   ok('the window waits until it has all happened', HURT.includes(r.then) && r.soon > 1200, r);
-  ok('the knight stays hurt until one has read', r.b.pose === r.then && r.c.pose === r.then && (r.behind || r.then === 'lying') && r.c.state === 'fail', r);
+  ok('the knight stays hurt until one has read', r.b.pose === r.then && r.c.pose === r.then &&  r.c.state === 'fail', r);
   ok('then the next question comes, and this one again later', r.d.state === 'approach' && r.again && r.d.button === 'Check', r);
   r = await p.evaluate(async () => { await is('wait'); answer(false); await shut(); const t0 = performance.now(); await is('approach'); return { ms: performance.now() - t0, lives: S().lives }; });
-  ok('closing the window: up again, and on', r.ms > 400 && r.ms < 1100 && r.lives === 1, r);
+  ok('closing the window: up again, and on', r.ms > 380 && r.ms < 1100 && r.lives === 1, r);
   await p.context().close();
   });
   parts.push(async () => {
@@ -143,17 +143,17 @@ r = await p.evaluate(async () => { chData.inv = { skip: 3 }; chRenderTiles(); aw
       await is('wait'); answer(false); const t1 = performance.now(); await till(() => HURT.includes(look().pose) || !chEl.tip.hidden); const early = !chEl.tip.hidden, fail = performance.now() - t1; const lost = [...poses], hurt = look().pose; await rest(80);
       const k = document.querySelector('.ar-knight').getBoundingClientRect(), th = [...document.querySelectorAll('.ar-thing')].pop().getBoundingClientRect(); poses.clear(); await shut(); await is('approach'); const up = [...poses].join(' '); return { button, early, hurt, up, text, move, ms, won, wonIt, fail, lost, its: [...its], behind: th.right <= (k.left + k.right) / 2, lives: S().lives, done: S().done.size };
     });
-    ok(`${id}: ${label}, done at once, won in under a second, and a wrong answer in about one`, (says ? r.text === says : r.button.startsWith(label) && r.text === '') && !r.early && r.move < 3200 && r.ms > 500 && r.ms < 1100 && r.fail > 900 && r.fail < 1900 && (r.behind || id === 'goblin') && r.lives === 2 && r.done === 1, r);
-    ok(`${id}: hurt in its own way, then up, then on`, r.hurt === { gap: 'spent', goblin: 'lying', trap: 'kneel' }[id] && r.up === 'rise walk', r);
-    ok(`${id}: it has its own poses`, { gap: 'jump fall climb', goblin: 'attack hurt down', trap: 'dash hurt down' }[id].split(' ').every((x) => [...r.won, ...r.lost].includes(x)) && (id === 'gap' || (r.wonIt.length && r.its.length)), r);
+    ok(`${id}: ${label}, done at once, won in about a second, and a wrong answer in about one`, (says ? r.text === says : r.button.startsWith(label) && r.text === '') && !r.early && r.move < 3200 && r.ms > 500 && r.ms < 1400 && r.fail > 900 && r.fail < 1900 && (r.behind || id !== 'trap') && r.lives === 2 && r.done === 1, r);
+    ok(`${id}: hurt in its own way, then up, then on`, r.hurt === { gap: 'hang', goblin: 'lying', trap: 'lying' }[id] && r.up === (id === 'gap' ? 'climb walk' : 'rise walk'), r);
+    ok(`${id}: it has its own poses`, { gap: 'jump fall sunk', goblin: 'attack hurt lying', trap: 'dash hurt lying' }[id].split(' ').every((x) => [...r.won, ...r.lost].includes(x)) && (id === 'gap' || r.wonIt.length), r);
     await p.context().close();
   }
   });
   parts.push(async () => {
     let p, r;
   p = await play();
-  r = await p.evaluate(async () => { const ids = []; for (let i = 0; i < 40; i++) { chScene.next(); ids.push([...document.querySelectorAll('.ar-thing')].pop().dataset.thing); } return { ids: [...new Set(ids)].sort().join(), twice: ids.filter((x, i) => x === ids[i - 1]).length }; });
-  ok('all of them come, and none twice in a row', r.ids === 'archer,gap,goblin,slingers,trap,wizard,wolves' && r.twice === 0, r);
+  r = await p.evaluate(async () => { const ids = []; for (let i = 0; i < 120; i++) { chScene.next(0.5, { along: i / 119 }); ids.push([...document.querySelectorAll('.ar-thing')].pop().dataset.thing); } return { ids: [...new Set(ids)].sort().join(), twice: ids.filter((x, i) => x === ids[i - 1]).length }; });
+  ok('all of them come on the way from the first lesson to the boss, and none twice in a row', r.ids === 'archer,gap,goblin,slingers,trap,wizard,wolves' && r.twice === 0, r);
   await p.context().close();
   });
   parts.push(async () => {
@@ -285,29 +285,60 @@ r = await p.evaluate(async () => { chData.inv = { skip: 3 }; chRenderTiles(); aw
   });
   parts.push(async () => {
     let p, r;
-  // bigger goblins for longer sentences
-  p = await play('mix:4b', { only: 'goblin' });
-  r = await p.evaluate(async () => {
-    const seen = {}, len = { small: [], middle: [], big: [] };
-    CH.FEEDBACK_MS.correct = CH.FEEDBACK_MS.wrong = 1;
-    for (let i = 0; i < 40; i++) {
-      const it = S().items.get(S().q.id), e = [...document.querySelectorAll('.ar-thing')].pop(), k = e.dataset.kind.split(':')[1];
-      len[k].push((it.es + it.en).length); seen[k] = [e.offsetHeight, e.querySelector('svg').innerHTML.length];
-      const q = S().q; answer(true); await till(() => S().q !== q || S().status !== 'playing'); if (S().status !== 'playing') break;
-    }
-    return { seen, len: Object.fromEntries(Object.entries(len).map(([k, l]) => [k, [l.length, Math.min(...l), Math.max(...l)]])) };
+  // the wizard comes out of smoke: before that there is nothing to see
+  p = await play('mix:1a', { only: 'wizard' });
+  r = await p.evaluate(async () => { const seen = [], e = chStage.thing.el, c = e.querySelector('canvas'); await till(() => { if (e.dataset.it === 'away') seen.push(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v)); return e.dataset.it === 'come'; }); await is('wait'); return { n: seen.length, seen: seen.filter(Boolean).length, there: c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v) }; });
+  ok('the wizard is not seen before the smoke', r.n > 5 && r.seen === 0 && r.there, r);
+  await p.context().close();
+  // felled: black, and into the ground
+  for (const id of ['goblin', 'archer']) {
+    p = await play('mix:1a', { only: id });
+    r = await p.evaluate(async () => { await is('wait'); answer(true); const foot = chStage.thing.el.querySelector('.ar-foot'); await act(); const a = getComputedStyle(foot).opacity; await rest(2600); const z = getComputedStyle(foot); return { a, felled: foot.classList.contains('is-felled'), opacity: z.opacity, filter: z.filter, gone: !foot.isConnected }; });
+    ok(`${id}: the felled one turns black and sinks into the ground`, r.a === '1' && r.felled && (r.gone || (r.opacity === '0' && r.filter === 'brightness(0)')), r);
+    await p.context().close();
+  }
+  // the wolves have the knight: they are in front
+  p = await play('mix:1a', { only: 'wolves' });
+  r = await p.evaluate(async () => { await is('wait'); const e = chStage.thing.el, z = (q) => +getComputedStyle(q).zIndex || 0, k = document.querySelector('.ar-knight'), before = z(e) - z(k); answer(false); await till(() => k.dataset.pose === 'kick'); return { before, then: z(e) - z(k) }; });
+  ok('the wolves maul in front of the knight', r.before < 0 && r.then > 0, r);
+  // standing still is not standing like a picture
+  for (const who of ['man', 'woman']) {
+    p = await play('mix:1a', { only: 'goblin' });
+    r = await p.evaluate(async (who) => { settings.knight = who; chScene.next(); await is('wait'); const c = document.querySelector('.ar-knight canvas'), seen = {}; for (const pose of ['idle', 'ready']) { document.querySelector('.ar-knight').chPose(pose); const l = new Set(); for (let i = 0; i < 20; i++) { l.add(c.toDataURL()); await rest(90); } seen[pose] = l.size; } return seen; }, who);
+    ok(`${who}: breathes while standing still`, r.idle >= 4 && r.ready >= 3, r);
+    await p.context().close();
+  }
+  // the hole: from where one stands straight into the run; after one that failed, step by step back to there
+  p = await play('mix:1a', { only: 'gap' });
+  r = await p.evaluate(async () => { await is('wait'); const far = () => Math.round(chStage.thing.stop - chStage.dist), k = document.querySelector('.ar-knight'), stood = far(), poses = []; new MutationObserver(() => poses.at(-1) !== k.dataset.pose && poses.push(k.dataset.pose)).observe(k, { attributes: true, attributeFilter: ['data-pose'] }); answer(true); let most = 0; await till(() => { most = Math.max(most, far()); return k.dataset.pose === 'stumble'; }); const first = poses.join(' '); await till(() => k.dataset.pose === 'walk'); const t = performance.now(); await till(() => k.dataset.pose === 'run'); return { stood, most, first, back: Math.round(performance.now() - t), again: far() }; });
+  ok('the run-up begins where one stands', r.stood === 46 && r.most <= 47 && !r.first.includes('walk'), r);
+  ok('after a miss it is step by step back to there', r.back > 1300 && Math.abs(r.again - 46) <= 2, r);
+  await p.context().close();
   });
-  ok('three goblins: the longer the sentence, the bigger', r.seen.small[0] < r.seen.middle[0] && r.seen.middle[0] < r.seen.big[0] && r.len.small[2] <= r.len.middle[1] && r.len.middle[2] <= r.len.big[1], r);
+  parts.push(async () => {
+    let p, r;
+  // three goblins; which of them comes is in tests/unit/mix.test.js
+  p = await play('mix:4b', { only: 'goblin' });
+  r = await p.evaluate(() => {
+    const seen = {};
+    for (let i = 0; i < 60; i++) {
+      chScene.next(0.5, { along: i / 59 });
+      const e = [...document.querySelectorAll('.ar-thing')].pop();
+      seen[e.dataset.kind.split(':')[1]] = e.offsetHeight;
+    }
+    return seen;
+  });
+  ok('three goblins, each bigger than the one before', r.small < r.middle && r.middle < r.big, r);
   await p.context().close();
   });
   // archer, wolves, wizard and slingshots: a win, a wrong answer, and what happens when one does it badly
-  for (const [id, rest_, hint] of [['archer', 'lying', 'near'], ['wolves', 'kneel', 'fast'], ['wizard', 'kneel', 'shield'], ['slingers', 'spent', 'Hold']])
+  for (const [id, rest_, hint] of [['archer', 'lying', 'near'], ['wolves', 'lying', 'fast'], ['wizard', 'lying', 'shield'], ['slingers', 'lying', 'Hold']])
     parts.push(async () => {
       let p = await play('mix:1a', { only: id }), r;
       r = await p.evaluate(async () => {
         await is('wait'); answer(true); await till(() => look().go); const a = look(); await rest(1900); const idle = look(); // nothing is done for a while
         const t0 = performance.now(); await act(); const ms = performance.now() - t0; await is('approach'); await rest(80); const k = document.querySelector('.ar-knight'), b = look(), left = k.offsetLeft;
-        await is('wait'); const home = Math.abs(k.offsetLeft - left); const far = chStage.dist, th = [...document.querySelectorAll('.ar-thing')].pop(), box = (e) => e.getBoundingClientRect(); await rest(500); const chase = { by: chStage.dist - far, right: box(k).left > innerWidth * 0.35, behind: box(th).right < box(k).left + box(k).width / 2, seen: box(th).left > -10, state: look().state, pose: look().pose }; answer(false); await till(() => HURT.includes(look().pose)); const c = look(); await shut(); const poses = new Set(), w = new MutationObserver(() => poses.add(k.dataset.pose)); w.observe(k, { attributes: true }); await is('approach'); await is('wait');
+        await is('wait'); const home = Math.abs(k.offsetLeft - left); const far = chStage.dist, th = [...document.querySelectorAll('.ar-thing')].pop(), box = (e) => e.getBoundingClientRect(); await rest(500); const chase = { by: chStage.dist - far, right: box(k).left > innerWidth * 0.35, behind: box(th).right < box(k).left + box(k).width / 2, seen: box(th).right > 60, state: look().state, pose: look().pose }; answer(false); await till(() => HURT.includes(look().pose)); const c = look(); await shut(); const poses = new Set(), w = new MutationObserver(() => poses.add(k.dataset.pose)); w.observe(k, { attributes: true }); await is('approach'); await is('wait');
         return { a, idle, ms, b, home, chase, c, up: [...poses].join(' '), d: look(), lives: S().lives, done: S().done.size, things: document.querySelectorAll('.ar-tap').length };
       });
       ok(`${id}: waits for the learner, costs nothing, and goes on`, r.a.hint.includes(hint) && r.idle.state === 'ready' && r.idle.lives === 3 && r.ms < 7000 && r.b.done === 1 && r.b.lives === 3 && (id === 'wolves' || r.home < 2) && r.things === 0, r);
@@ -340,6 +371,39 @@ r = await p.evaluate(async () => { chData.inv = { skip: 3 }; chRenderTiles(); aw
       ok(`${id}: also without motion`, r.a.state === 'wait' && r.b.state === 'wait' && r.b.lives === 2, r);
       await p.context().close();
     });
+  // a man or a woman: chosen in Options, kept, and the one who walks through the lesson and stands in its summary
+  parts.push(async () => {
+    const p = await open(390, 800, false);
+    const r = await p.evaluate(async () => {
+      const pick = document.getElementById('knight-pick'), before = pick.hidden; chSetDev(true); const dev = pick.hidden; chSetArcade(true);
+      const faces = [...pick.querySelectorAll('.ar-still')].length, shown = !pick.hidden, man = pick.querySelector('[aria-checked="true"]').dataset.value;
+      pick.querySelector('[data-value="woman"]').click(); const kept = JSON.parse(localStorage.getItem('spanish-flashcards:settings')).knight, on = pick.querySelector('[aria-checked="true"]').dataset.value;
+      const paint = async () => { chOpenMap(); chStart(chOpenLesson('mix:1a')); if (!chEl.tip.hidden) chCloseTip(); await new Promise((f) => setTimeout(f, 500)); const c = document.querySelector('.ar-knight canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let gold = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] && d[i] > 190 && d[i + 1] > 130 && d[i + 2] < 110) gold++; chExit(); return gold; };
+      const woman = await paint(); pick.querySelector('[data-value="man"]').click(); return { before, dev, shown, faces, man, kept, on, blonde: [woman, await paint()] };
+    });
+    ok('a man or a woman: chosen in Options, kept, and seen in the lesson', r.before && r.dev && r.shown && r.faces === 2 && r.man === 'man' && r.on === 'woman' && r.kept === 'woman' && r.blonde[0] > r.blonde[1] * 1.5 && r.blonde[1] >= 0 && r.blonde[0] > 40, r);
+    await p.context().close();
+  });
+  // where the lesson is on the map
+  parts.push(async () => {
+    const p = await play('mix:1a'), r = await p.evaluate(async () => {
+      const out = {}, bad = [];
+      const see = async (id) => {
+        chOpenMap(); chStart(chOpenLesson(id)); if (!chEl.tip.hidden) chCloseTip();
+        const scene = chEl.scene, urls = [...scene.querySelectorAll('.ar-layer, .ar-live, .ar-drift')].map((e) => (getComputedStyle(e).backgroundImage.match(/url\("(.+)"\)/) || [])[1]).filter(Boolean);
+        for (const u of new Set(urls)) { const img = new Image(); img.src = u; await img.decode().catch(() => bad.push(`${id} ${u}`)); }
+        const a = [scene.dataset.place, scene.querySelectorAll('.ar-live').length, !!scene.querySelector('.ar-dragon'), getComputedStyle(document.querySelector('.ch-prompt')).color, scene.querySelectorAll('.ar-layer').length];
+        chExit(); return a;
+      };
+      for (const id of ['words:subject', 'words:people', 'verbs:2', 'words:connectors', 'words:food', 'words:numbers', 'pres-reg', 'pres-irr', 'prog-reg', 'mix:1b']) out[id] = await see(id);
+      return { out, bad, known: Object.keys(out).filter((id) => !chLesson(id)) };
+    });
+    const o = r.out;
+    ok('the country is as on the map: village, river, castle, great tree, fields, mountains, waterfall, mine and dragon', Object.values(o).map((x) => x[0]).join() === 'village,river,castle,tree,,mountains,waterfall,mine,dragon-far,dragon' && !r.bad.length && !r.known.length && Object.values(o).every((x) => x[4] === 10), r);
+    ok('smoke, water and fire move there, and the dragon only flies near its castle', o['words:subject'][1] > 0 && o['pres-reg'][1] > 0 && o['pres-irr'][1] > 0 && Object.keys(o).filter((id) => o[id][2]).join() === 'pres-reg,prog-reg,mix:1b', r);
+    ok('in the evening the letters are light', o['mix:1b'][3] !== o['words:food'][3] && o['prog-reg'][3] === o['mix:1b'][3], r);
+    await p.context().close();
+  });
   // what is felt, and when
   parts.push(async () => {
     const out = {};

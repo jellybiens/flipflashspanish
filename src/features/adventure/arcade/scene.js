@@ -14,16 +14,20 @@ import { chs } from '../../../shared/language/text.js';
 import { Haptics } from '../../../services/haptics.js';
 import { settings } from '../../../services/settings.js';
 import { chAction } from './actions.js';
-import { CH_CHARACTER, chMakeCharacter } from './character.js';
-import { CH_ARROW, CH_SHOTS, CH_SIGNS, CH_STONE, chKindOf, chNextChallenge } from './challenges.js';
-import { CH_STAGE, chLayerImage, chThemeOf } from './themes.js';
+import { CH_CHARACTER, chFeet, chLoadCharacter, chMakeCharacter, chPoseLasts, chPoseNoise } from './character.js';
+import { CH_SHOTS, CH_SIGNS } from './challenges.js';
+import { chNextChallenge } from './mix.js';
+import { chHear, chPrepareNoises } from './noises.js';
+import { CH_PIXEL, chFigure, chLasts, chMoves } from './sprites.js';
+import { CH_STAGE, chDragon, chLayerImage, chLayerLife, chThemeOf } from './themes.js';
+import { chLoadThings, chMakeThing, chThingIcon } from './things.js';
 import { CH_WORDS } from './words.js';
 
-const APPROACH_MS = 2700, AHEAD = 120, RUSH_MS = 320, LAND_MS = 200, COAST_MS = 1300, CHEER_MS = 1100, COLLAPSE_MS = 1500, AFTER_MS = 600, RISE_MS = 650, STEADY = 0.42; // AHEAD: how far out of sight things start; STEADY: how much of the approach is at full speed
+const PACE_MS = 36, APPROACH_MS = [1800, 5400], RUNNING = 0.055, AHEAD = 20, RUSH_MS = 320, LAND_MS = 200, COAST_MS = 1300, CHEER_MS = 1500, COLLAPSE_MS = 1700, AFTER_MS = 600, STEADY = 0.68; // PACE_MS: how long the way to the next thing takes, for one unit, but not less or more than APPROACH_MS; RUNNING: units in a millisecond from which on one runs; AHEAD: how far out of sight things start; STEADY: how much of the approach is at full speed
 const FEET = 127; // where the road is walked on
 
 // dist: how far the world has moved by. thing: what stands in the way now. ends: running steps, to end them early. shift: how far the character is ahead of where they belong
-const chStage = { box: null, el: null, cam: null, layer: null, act: null, k: 1, sky: 0, zoom: 1, since: 0, marks: new Set(), leave: null, ground: null, width: 0, shift: 0, watch: null, state: 'stopped', dist: 0, thing: null, passed: [], beaten: {}, felledBy: null, last: '', world: '', press: null, run: 0, move: null, frame: 0, ends: new Set(), layers: [], knight: null };
+const chStage = { pace: 1, feet: null, stepped: 0, box: null, el: null, cam: null, layer: null, act: null, k: 1, sky: 0, zoom: 1, since: 0, marks: new Set(), leave: null, ground: null, width: 0, shift: 0, watch: null, state: 'stopped', dist: 0, thing: null, passed: [], beaten: {}, felledBy: null, recent: [], where: {}, press: null, run: 0, move: null, frame: 0, ends: new Set(), layers: [], knight: null };
 
 // Sets off gently, then even, then slower and slower, down to nothing. off: how much of the time setting off takes.
 const chSlowing = (off) => (u) => {
@@ -37,8 +41,8 @@ const chFrom = (v) => (u) => v * u * (1 - u) * (1 - u) + u * u * (3 - 2 * u);
 async function chCatchUp(quick, to = chStage.thing.stop) {
   const far = to - chStage.dist;
   if (far <= 0) return;
-  const ms = quick ? 0 : Math.max(RUSH_MS, Math.min(1100, far * 7));
-  if (!quick && far > 40) chPose('run');
+  const ms = quick ? 0 : Math.max(RUSH_MS, Math.min(1500, far * 10));
+  if (!quick) chPose(far > 12 ? 'run' : 'walk');
   await chTravel(to, ms, chFrom(Math.min(2.8, (chStage.speed * ms) / far)));
 }
 const chEven = (u) => u;
@@ -48,34 +52,40 @@ function chSetState(state) {
   chStage.state = state;
   chStage.since = performance.now();
   chStage.box.dataset.state = state;
+  if (state === 'wait') chSound(chHeard('here'), chStage.thing.def.voice);
 }
-// Changes something, and lets every part glide from where it is now into what it does next, also from one animation into another.
-function chBlend(parts, ms, change) {
-  if (chStage.quiet || chStage.hurry) return change();
-  const was = [...parts].map((e) => { const s = getComputedStyle(e); return [e, { transform: s.transform, transformOrigin: s.transformOrigin }]; });
-  change();
-  was.forEach(([e, from]) => {
-    if (e.chGlide) e.chGlide.cancel();
-    e.chGlide = e.animate([from, {}], { duration: ms, easing: 'ease-out' }); // to nothing: to whatever the style says by then
-  });
-}
-const GLIDE = { attack: 90, parry: 70, hurt: 130, jump: 150, dash: 130, stumble: 130, fall: 180, lying: 450, spent: 450, kneel: 450, rise: 550, collapse: 200 }, GLIDE_MS = 240;
+// What one hears. Not when it is all over in no time.
+const chSound = (name, up) => name && !chStage.hurry && chHear(name, up);
+const chHeard = (it) => (chStage.thing.def.hear || {})[it];
 function chPose(pose) {
-  const { knight } = chStage;
-  if (knight.dataset.pose !== pose) chBlend(knight.querySelectorAll('g'), GLIDE[pose] || GLIDE_MS, () => (knight.dataset.pose = pose));
+  const { knight } = chStage, was = knight.dataset.pose;
+  if (was === pose) return;
+  knight.chPose(pose);
+  chSound(pose === 'attack' && chStage.state === 'win' ? 'sword-heavy' : chPoseNoise(pose, was));
+  chStage.feet = chFeet(pose);
+}
+// The feet, by how far one has come. While one thinks and the wolves are behind, only for a while.
+function chTread(dist) {
+  const { feet, thing, state, since } = chStage;
+  if (!feet) return;
+  const n = Math.floor(dist / feet.every);
+  if (n === chStage.stepped) return;
+  chStage.stepped = n;
+  if (!(state === 'wait' && thing && thing.def.chase && performance.now() - since > 2000)) chSound(feet.noise);
 }
 // What stands in the way does something else.
-function chDo(it, again) {
-  const { el } = chStage.thing;
+function chDo(it, again, hear = chHeard(it)) {
+  const { el, def } = chStage.thing;
   if (el.dataset.it === it && !again) return;
-  chBlend(el.querySelectorAll('svg, [class^="t-"]'), 130, () => {
-    if (again) { el.dataset.it = ''; void el.offsetWidth; }
-    el.dataset.it = it;
-  });
+  el.chDo(it);
+  chSound(hear, def.voice);
 }
+// How far the character is above the road, and from the usual place.
+const chLift = (high = 0, off = 0) => (chStage.knight.chUp.style.transform = high || off ? `translate(${off.toFixed(2)}px, ${(-high).toFixed(2)}px)` : '');
 function chDraw() {
   const { dist, thing, layers } = chStage, now = performance.now(), dt = now - chStage.drawn;
   if (dt > 4) Object.assign(chStage, { speed: dt < 80 ? Math.max(0, (dist - chStage.was) / dt) : 0, was: dist, drawn: now });
+  chTread(dist + chStage.shift);
   layers.forEach(({ e, l }) => (e.style.transform = `translateX(${-((dist * l.speed) % l.w)}px)`));
   if (thing) thing.el.style.transform = `translateX(${thing.x - dist}px)`;
   // what lies behind goes on out of the picture
@@ -93,12 +103,9 @@ function chTick() {
   const u = Math.min(1, (performance.now() - m.since) / m.ms);
   chStage.dist = m.from + (m.to - m.from) * m.ease(u);
   chDraw();
-  // the steps grow slower with the world
-  if (m.pace) {
-    const pace = u < STEADY ? 1 : Math.max(0.35, Math.round((1 - (u - STEADY) / (1 - STEADY)) * 5) / 5);
-    if (pace !== m.paced) chStage.knight.getAnimations({ subtree: true }).forEach((a) => (a.playbackRate = pace));
-    m.paced = pace;
-  }
+  if (m.each) m.each(u);
+  // a long way is run, and walked at the end
+  if (m.gait && ['walk', 'run'].includes(chStage.knight.dataset.pose)) chPose(chStage.speed > (chStage.knight.dataset.pose === 'run' ? RUNNING * 0.75 : RUNNING) ? 'run' : 'walk');
   if (u < 1) chStage.frame = requestAnimationFrame(chTick);
 }
 // Waits, but not longer than until somebody is in a hurry.
@@ -108,8 +115,8 @@ const chWait = (ms) => new Promise((done) => {
   chStage.ends.add(end);
 });
 // Moves the world by so much. Resolves when it is there.
-async function chTravel(to, ms, ease, pace) {
-  const move = (chStage.move = { from: chStage.dist, to, ms, ease, pace, since: performance.now() });
+async function chTravel(to, ms, ease, more) {
+  const move = (chStage.move = { from: chStage.dist, to, ms, ease, ...more, since: performance.now() });
   if (!chStage.quiet && ms) {
     if (!chStage.frame) chStage.frame = requestAnimationFrame(chTick);
     await chWait(ms);
@@ -130,24 +137,24 @@ function chImpact(kind) {
 }
 // The steps of a win or a fail, one after the other. run: it stops when the scene has gone on to something else.
 async function chSteps(steps, run) {
-  const { thing, knight } = chStage, across = thing.def.room + thing.def.size[0] + thing.def.past;
+  const { thing } = chStage;
   for (const s of steps) {
     if (run !== chStage.run) return;
     chPose(s.pose);
-    if (s.it) chDo(s.it);
+    if (s.it) chDo(s.it, false, s.hear);
     if (s.buzz && !chStage.hurry) chImpact(s.buzz);
-    const y = s.y || [0], ms = chStage.hurry ? 0 : s.ms;
-    if (ms && !chStage.quiet) {
-      const up = knight.animate(y.map((v) => ({ transform: `translateY(${v}px)` })), { duration: ms, easing: 'linear', fill: 'forwards' });
-      await Promise.all([chTravel(thing.stop + across * s.to, ms, chEven), chWait(ms)]);
-      up.cancel();
-    } else {
-      await chTravel(thing.stop + across * s.to, 0, chEven);
+    const ms = chStage.hurry ? 0 : s.ms, lift = (u) => chLift(s.high && s.high(u), s.off && s.off(u));
+    if (ms && !chStage.quiet) await chTravel(thing.stop + s.to, ms, s.way || chEven, { each: lift });
+    else {
+      await chTravel(thing.stop + s.to, 0, chEven);
       if (ms) await chWait(Math.min(ms, 350)); // without motion: the poses, one after the other
     }
     if (run !== chStage.run) return;
-    knight.style.transform = `translateY(${y[y.length - 1]}px)`;
-    if (s.land && !chStage.hurry) chImpact('hit');
+    lift(1);
+    if (s.land && !chStage.hurry) {
+      chImpact('hit');
+      chSound('land');
+    }
   }
 }
 // The stage keeps its own measure and is made bigger or smaller as a whole.
@@ -155,11 +162,13 @@ function chFitStage() {
   const { box, el, ground } = chStage, w = box.clientWidth, sky = ground.getBoundingClientRect().top - box.getBoundingClientRect().top;
   if (!w || sky <= 0) return;
   // as big as the sky allows, with room to see what is coming
-  const k = Math.min(w / 185, sky * 0.0071, 2.6);
+  const above = box.clientHeight <= 480 && w >= 560 ? 115 : 256; // the question and the answer need so much; the character stays below them
+  const k = Math.min(w / 185, sky * 0.0071, 2.6, Math.max(0.9, (sky - above) / 60));
   chStage.width = w / k;
   Object.assign(chStage, { k, sky });
   ground.style.setProperty('--hole', `${CH_STAGE.hole * k}px`); // the words begin below it
   el.style.width = `${chStage.width}px`;
+  el.style.setProperty('--wide', `${chStage.width}px`);
   el.style.transform = `translateY(${sky - CH_STAGE.grass * k}px) scale(${k})`;
   chStage.knight.style.left = `${chPlace() - CH_CHARACTER.feet[0]}px`;
   // a phone that is turned: what stands in the way stays where it was before the character
@@ -214,32 +223,30 @@ function chRun(dt, lead, speed, hard = 1) {
 }
 // The character walks on, hears something and looks back, and runs faster and faster to the other side, while it comes in on
 // the left. So they run until there is an answer.
-const LEAD = 8, STROLL_MS = 1100, NOTICE_MS = 550, SPURT_MS = 1500;
+const CHASE = 0.12, LEAD = 8, STROLL_MS = 1100, NOTICE_MS = 780, SPURT_MS = 1500;
 async function chChased(run) {
   const { thing } = chStage;
-  let t = 0, paced = 0;
+  let t = 0;
   thing.loose = true;
   thing.lead = chPlace() + 30;
-  thing.el.dataset.it = 'chase';
   if (chStage.quiet) return chRun(1000, LEAD, 0);
   chRun(0, thing.lead, 0);
   await chLoop((dt) => {
     if (run !== chStage.run) return false;
-    t += dt;
+    t += dt * chStage.pace;
     if (thing.done) t = Math.max(t, STROLL_MS + NOTICE_MS + SPURT_MS); // there is a word already: off they run
     const u = Math.max(0, Math.min(1, (t - STROLL_MS - NOTICE_MS) / SPURT_MS)), hard = u * u * (3 - 2 * u);
-    if (t < STROLL_MS) chRun(dt, thing.lead, 0.065, 0);
+    if (t < STROLL_MS) chRun(dt, thing.lead, 0.04, 0);
     else if (!u) {
+      if (chStage.knight.dataset.pose !== 'notice') chSound('wolf-growl');
       chPose('notice');
       chRun(dt, thing.lead, 0, 0);
     } else {
+      if (chStage.knight.dataset.pose !== 'run') chSound('wolf-bark');
       chPose('run');
-      const pace = 0.5 + Math.round(hard * 4) / 8;
-      if (pace !== paced) chStage.knight.getAnimations({ subtree: true }).forEach((a) => (a.playbackRate = pace));
-      paced = pace;
       // every right word is a lead
       const lead = LEAD + (chFar() - LEAD) * (thing.done || 0);
-      chRun(dt, thing.lead + (lead - thing.lead) * Math.min(1, dt * 0.0035 * hard), 0.03 + 0.11 * hard, hard);
+      chRun(dt, thing.lead + (lead - thing.lead) * Math.min(1, dt * 0.0035 * hard), 0.03 + 0.08 * hard, hard);
     }
     return true;
   });
@@ -250,15 +257,68 @@ const chAway = (run) => chLoop((dt) => {
   const { thing } = chStage;
   if (run !== chStage.run || chStage.hurry || thing.lead >= chFar()) return false;
   chPose('run');
-  chRun(dt, thing.lead + (chFar() + 8 - thing.lead) * Math.min(1, dt * 0.005), 0.17);
+  chRun(dt, thing.lead + (chFar() + 8 - thing.lead) * Math.min(1, dt * 0.005), CHASE);
   return true;
 });
-// A wrong answer: it catches up.
-const chCaught = (run) => chLoop((dt) => {
-  if (run !== chStage.run || chStage.hurry) return false;
-  chRun(dt, chStage.thing.lead - dt * 0.09 - Math.max(0, chStage.thing.lead) * dt * 0.006, 0.12);
-  return chStage.thing.lead > -16;
-});
+// A wrong answer: they come in, the grey one leaps over the character, turns and has the boots, and the dark one has the cape. They pull and shake, and are off.
+// The places are measured from where the character was caught.
+async function chMaul(run) {
+  chStage.thing.el.classList.add('is-front'); // over the character, not behind
+  const { thing } = chStage, here = () => run === chStage.run && !chStage.hurry, near = LEAD + 10;
+  await chLoop((dt) => {
+    if (!here()) return false;
+    const by = thing.lead > near ? -Math.min(thing.lead - near, dt * 0.09 + (thing.lead - near) * dt * 0.006) : Math.min(near - thing.lead, dt * 0.04);
+    chRun(dt, thing.lead + by, 0.11);
+    return Math.abs(thing.lead - near) > 0.5;
+  });
+  const [dark, grey] = thing.el.chFigures, { figures } = thing.def, half = thing.def.size[0] / 2, go = 0.2 * CH_PIXEL;
+  const place = (n, x) => x + thing.def.past + thing.lead + half - figures[n][1];
+  const m = (f, ...l) => chMoves(f.sheet, ...l), leap = (f, up) => m(f, 'leap').map(([q, ms, y]) => [q, ms, y * up]), LEAP_MS = chLasts(m(dark, 'leap'));
+  const off = (f, n, x) => f.play([], { then: m(f, 'run'), way: [[0, place(n, x)], [1700, place(n, x + 1700 * go)]] }); // away, at once
+  if (here()) {
+    const shake = [...chMoves.of(grey.sheet).shake.slice(0, 2), ...chMoves.of(grey.sheet).shake.slice(2), ...chMoves.of(grey.sheet).shake.slice(2)], bite = m(grey, 'bite'), growl = m(grey, 'growl')[0][0];
+    const pull = [...bite, ...shake, ...bite, ...shake], PULL = chLasts(pull), turn = LEAP_MS + 230, end = turn + PULL;
+    const step = chMoves.of(grey.sheet).run;
+    grey.play([...leap(grey, 1.6), ...step.slice(3, 6), [growl, 230 - chLasts(step.slice(3, 6))], ...pull, [growl, 90]], { then: step, flip: [turn - 100, end + 90],
+      way: [[0, place(1, -61)], [LEAP_MS, place(1, 2)], [turn - 100, place(1, 6)], [turn, place(1, -2)], [end + 90, place(1, -2)], [end + 1790, place(1, -2 + 1700 * go)]] });
+    const comes = [...step.slice(5), ...step, ...step].slice(0, 13), late = turn - 40 - chLasts(comes);
+    dark.play([...comes.slice(0, -1), [comes[12][0], comes[12][1] + late], ...pull.slice(4), ...pull.slice(0, 4), ...leap(dark, 1.9)], { then: step,
+      way: [[0, place(0, -99)], [250, place(0, -85)], [turn - 40, place(0, -76)], [end - 40, place(0, -76)], [end - 40 + LEAP_MS, place(0, -76 + LEAP_MS * go * 1.15)], [end + 1800, place(0, -76 + (1840) * go * 1.15)]] });
+    // on for as long as it takes to be caught, and then down and back, pulled to and fro
+    const HURT = chPoseLasts('hurt'), from = chStage.shift, BITE = 250;
+    let t = 0, hit = false, torn = false;
+    await chLoop((dt) => {
+      if (!here()) return false;
+      t += dt;
+      if (t < BITE) {
+        chStage.dist += dt * 0.11;
+        thing.x += dt * 0.11;
+        chDraw();
+        return true;
+      }
+      if (!hit) {
+        hit = true;
+        chSound('wolf-bite');
+        chPose('hurt');
+        chImpact('hurt');
+      }
+      if (t >= turn && !torn) {
+        torn = true;
+        chSound('wolf-maul');
+      }
+      if (t > BITE + HURT) chPose('kick');
+      const pulled = t > turn && t < end ? [0, 1.6, -1.2, 2, -1.8, 0.8][Math.floor((t - turn) / 85) % 6] : 0;
+      chShift(from - 24 * Math.min(1, (t - BITE) / HURT) + pulled);
+      return t < end + 260;
+    });
+  }
+  if (run !== chStage.run) return;
+  if (chStage.hurry) {
+    off(grey, 1, -2);
+    off(dark, 0, -76);
+  }
+  thing.stop = chStage.dist;
+}
 // Got away: slower and slower, back to a walk and to where the character belongs.
 async function chCoast(run) {
   let t = 0;
@@ -267,8 +327,8 @@ async function chCoast(run) {
     if (run !== chStage.run || chStage.hurry || t >= COAST_MS) return false;
     t += dt;
     const u = chGently(Math.min(1, t / COAST_MS));
-    if (u > 0.7) chPose('walk');
-    chStage.dist += dt * (0.17 - 0.05 * u);
+    if (u > 0.8) chPose('walk');
+    chStage.dist += dt * (CHASE - (CHASE - 0.045) * u);
     chShift(chStage.shift * Math.exp(-dt * 0.005 * u));
     chDraw();
     return true;
@@ -333,12 +393,27 @@ function chFleeting(name, html, u, v, ms) {
   setTimeout(mark.away, ms);
   return e;
 }
+// A small picture that flies through the stage: at a place on it, for as long as it is there.
+function chSprite(sheet, move, u, v, flip) {
+  const e = document.createElement('div'), f = chFigure(sheet);
+  e.className = 'ar-fly';
+  e.append(f.e);
+  f.play([], { then: chMoves(sheet, move) });
+  let du = u - chPlace();
+  const mark = {
+    f, still: true,
+    lay() { e.style.transform = `translate(${chPlace() + du}px, ${v}px)${flip ? ' scaleX(-1)' : ''}`; },
+    to(u2, v2) { du = u2 - chPlace(); v = v2; mark.lay(); },
+    away() { chStage.marks.delete(mark); e.remove(); },
+  };
+  chStage.marks.add(mark);
+  chStage.el.append(e);
+  mark.lay();
+  return mark;
+}
 // Something flies from one place to another. up: how high its arc is. each: called in every picture; false ends it.
-async function chFly(name, html, u, to, v, ms, here, each, up = 0) {
-  const e = document.createElement('div'), since = performance.now();
-  e.className = name;
-  e.innerHTML = html;
-  const mark = chOver(e, u, v);
+async function chFly({ sheet, move }, u, to, v, ms, here, each, up = 0, flip = false) {
+  const since = performance.now(), mark = chSprite(sheet, move, u, v, flip);
   for (let q = 0; q < 1 && here(); q = (performance.now() - since) / ms) {
     mark.to(u + (to - u) * q, v - up * 4 * q * (1 - q));
     if (each && each(q) === false) break;
@@ -348,10 +423,7 @@ async function chFly(name, html, u, to, v, ms, here, each, up = 0) {
 }
 // What was let go at the first word, and comes nearer with the next ones (chStage.air): to(u, ms) moves it.
 function chHang(u) {
-  const [draw, size, name, v] = CH_SHOTS[chStage.thing.def.shot], e = document.createElement('div');
-  e.className = `${name} is-near`;
-  e.innerHTML = chPicture(draw, size);
-  const mark = chOver(e, u, v), air = {
+  const shot = CH_SHOTS[chStage.thing.def.shot], { v } = shot, mark = chSprite(shot.sheet, shot.move, u, v), air = {
     u,
     async to(to, ms) {
       const from = air.u, since = performance.now();
@@ -369,63 +441,90 @@ function chLand() {
   if (chStage.air) chStage.air.away();
   chStage.air = null;
 }
+// The middle of what stands in the way, on the stage; i: of the so-and-so-many-th of them.
+const chMiddleOf = (i = 0) => { const { thing } = chStage; return chPlace() + thing.def.room + thing.def.size[0] / 2 + thing.stop - chStage.dist + (thing.def.each ? (i - 1) * thing.def.each : 0); };
 // After a wrong answer: what it shoots, or has shot already, hits.
 async function chHit(same) {
   const { thing, air } = chStage, shot = CH_SHOTS[thing.def.shot], to = chPlace() + 12;
   if (!shot) return;
   if (air) {
     await air.to(to, 200);
+    chSound(shot.hits);
     return chLand();
   }
   chDo('shot');
-  const u = chPlace() + thing.def.room + thing.stop - chStage.dist;
-  await chFly(shot[2], chPicture(shot[0], shot[1]), u, to, shot[3], 300, same);
+  await chWait(shot.wait);
+  await Promise.all(Array.from({ length: thing.def.shots || 1 }, (_, i) => {
+    const u = chMiddleOf(i) + shot.from;
+    return chFly(shot, u, to, shot.v, 160 + (u - to) * 2.6, () => same() && !chStage.hurry, null, thing.def.shots ? 8 + i * 5 : 0).then(() => same() && chSound(shot.hits));
+  }));
+  if (shot.sheet === 'mage' && same() && !chStage.hurry) chBoom(chPlace() + 14, shot.v);
+}
+function chBoom(u, v) {
+  const mark = chSprite('mage', 'burst', u, v);
+  mark.f.play(chMoves('mage', 'burst'), { then: [[-1, 1000]] });
+  setTimeout(mark.away, 300);
 }
 // What an action (actions.js) or a word (words.js) may do.
 function chMakeMove(run, gone) {
-  const { thing, knight } = chStage, here = () => run === chStage.run && !!chStage.box;
+  const { thing } = chStage, here = () => run === chStage.run && !!chStage.box, shot = CH_SHOTS[thing.def.shot], middle = (i) => chMiddleOf(i) + shot.from;
   const only = (f) => (...args) => (here() ? f(...args) : undefined);
   return {
     def: thing.def, at: thing.stop, gone,
-    x: () => chPlace() + thing.def.room,
-    // so that the same one can start again
-    pose: only((pose, calm) => { chPose(pose); if (!calm) void knight.offsetWidth; }),
+    x: () => chPlace() + thing.def.room, top: FEET - thing.def.size[1],
+    // where the shield is, and from where it shoots
+    shield: () => chPlace() + 22, from: (i) => middle(i),
+    pose: only(chPose),
     it: only((it) => chDo(it, true)),
     buzz: only((kind) => Haptics[kind]()),
-    say: only((key) => { Haptics.error(); chFleeting('ar-say', chs(key), chPlace() - 4, 64, 700); }),
+    hear: only(chSound),
+    say: only((key) => { Haptics.error(); chSound('too-early'); chFleeting('ar-say', chs(key), chPlace() - 4, 64, 700); }),
     spark: only((u, v, turn) => { Haptics.hit(); chFleeting('ar-spark', '<i></i>', u, v, 260).style.setProperty('--turn', `${turn}deg`); }),
     punch: only(chJolt),
     walk: (to, ms) => (here() ? chTravel(to, ms, chEven) : Promise.resolve()),
     frame: chFrame,
-    hop: only((y, ms) => { knight.animate(y.map((v) => ({ transform: `translateY(${v}px)` })), { duration: ms, easing: 'ease-in-out' }); knight.style.transform = `translateY(${y[y.length - 1]}px)`; }),
     // an arrow goes back to where it came from
-    async back(u, to, v) {
+    async back(u) {
       if (!here()) return;
+      const to = middle() + 6;
       Haptics.blow();
-      chFleeting('ar-spark', '<i></i>', u, v, 260).style.setProperty('--turn', '-60deg');
-      await chFly('ar-back', chPicture(CH_ARROW, [28, 8]), u, to, v, 140 + (to - u) * 3, here);
+      chFleeting('ar-spark', '<i></i>', u, shot.v, 260).style.setProperty('--turn', '-60deg');
+      await chFly(shot, u, to, shot.v - 2, 140 + (to - u) * 3, here, null, 0, true);
     },
-    arrow: (u, to, v, ms, each) => chFly('ar-arrow', chPicture(CH_ARROW, [28, 8]), u, to, v, ms, here, each),
-    // a stone comes flying
-    shoot: (u, to, v, ms, each) => chFly('ar-stone', chPicture(CH_STONE, [4, 4]), u, to, v, ms, here, each, 12 + ms / 80),
-    clink: only((u, v) => {
+    // from the so-and-so-many-th of them, when it has let go
+    async shoot(i, to, ms, each, up = 0) {
+      await chWait(shot.wait);
+      if (here()) await chFly(shot, middle(i), to, shot.v, ms, here, each, up);
+    },
+    clink: only(() => {
+      const u = chPlace() + 22, { v } = shot;
       Haptics.hit();
+      chSound('stone-shield');
       chFleeting('ar-spark is-small', '<i></i>', u, v, 220).style.setProperty('--turn', '-70deg');
-      chFleeting('ar-stone is-off', chPicture(CH_STONE, [4, 4]), u, v, 420);
+      const mark = chSprite(shot.sheet, shot.move, u, v);
+      mark.f.play([], { then: chMoves(shot.sheet, shot.move), way: [[0, 0, 0], [130, 9, -14], [260, 17, -16], [420, 26, 6]] });
+      setTimeout(mark.away, 420);
     }),
-    // fire from so far away bursts on the shield
-    fire: (far, ms) => { const [draw, size, name, v] = CH_SHOTS.fire; return chFly(name, chPicture(draw, size), chPlace() + thing.def.room + far - 4, chPlace() + 17, v, ms, here); },
-    burst: only(() => { Haptics.hit(); chFleeting('ar-burst', '<i></i>', chPlace() + 16, 105, 260); }),
+    burst: only(() => { Haptics.hit(); chSound('fire-shield'); chBoom(chPlace() + 24, shot.v); }),
     go: only((to) => { chStage.dist = to; chDraw(); }),
     aim: only(chHang), air: () => chStage.air && chStage.air.to, land: only(chLand),
     // it runs after them: so much further, and so far behind
     // for what runs after them: how far behind it is, how far is out of sight, and on they run
     lead: () => thing.lead,
-    nearer: () => chLoop((dt) => here() && thing.lead > LEAD + 12 && (chRun(dt, thing.lead + (LEAD - thing.lead) * Math.min(1, dt * 0.007), 0.14), true)),
+    nearer: () => chLoop((dt) => here() && thing.lead > LEAD + 12 && (chRun(dt, thing.lead + (LEAD - thing.lead) * Math.min(1, dt * 0.007), CHASE), true)),
     far: chFar,
-    chase: only((dt, lead) => { chRun(dt, lead, 0.17); thing.stop = chStage.dist; }),
+    chase: only((dt, lead) => { chRun(dt, lead, CHASE); thing.stop = chStage.dist; }),
     rest: (ms) => new Promise((f) => setTimeout(f, ms)),
     stop: only(() => { chStage.move = null; }),
+    // a cord that burns down where the words were: so long there is
+    fuse: only((ms) => {
+      const e = document.createElement('div');
+      e.className = 'ar-fuse';
+      e.innerHTML = `<i style="animation-duration:${ms}ms"></i>`;
+      return Object.assign(chOnPad(e, 0), { cord: true });
+    }),
+    // an arrow or a stone that was not stopped
+    struck: only(() => chSound(shot.hits)),
     // where to jump from: a light on the road that ends at the edge
     zone: only((w) => { thing.el.style.setProperty('--zone', `${w}px`); thing.el.classList.toggle('has-zone', w > 0); }),
     enter: (fire) => (chStage.fire = fire),
@@ -446,6 +545,7 @@ function chMakeMove(run, gone) {
         if (!here() || t - since < 120 || t - last < 90) return; // a press is a pointerdown and a click
         last = t;
         Haptics.press(); // what the press does may have a stronger one
+        if (fast) chSound('press');
         hit();
       };
       if (hold) {
@@ -472,19 +572,23 @@ function chSwipe(ev) {
   if (b) b.chHit();
 }
 // The learner's move, from the first button to the last.
-async function chMove(run) {
+// pace: in an endless run a bad moment is the end of it, and there is so much less time. Says whether it is done.
+async function chMove(run, pace) {
   const { thing } = chStage;
-  let leave;
+  let leave, done;
   const gone = new Promise((f) => (leave = f));
   chStage.leave = leave;
+  chSound('ready');
   chStage.act({ hint: thing.def.hint || 'goOn', fire: () => chStage.fire && chStage.fire() });
-  chLook(1.22, 420);
+  chLook(thing.def.zoom && thing.def.zoom[2] ? thing.def.zoom[2] : 1.22, 420);
   try {
-    await chAction(chMakeMove(run, gone), chStage.quiet);
+    done = (await chAction({ ...chMakeMove(run, gone), pace: pace || 1, strict: !!pace }, chStage.quiet)) !== false;
   } finally {
     chStage.fire = chStage.leave = null;
+    chStage.marks.forEach((m) => m.cord && m.away());
     if (run === chStage.run) chStage.act(null);
   }
+  return done;
 }
 // Whatever hangs over the scene is gone, and an action that was going on is over.
 function chClearOver() {
@@ -511,6 +615,16 @@ async function chParts(thing) {
     await CH_WORDS[thing.def.play](c, at, was);
   }
 }
+// Up again, each in its own way.
+async function chRise(run) {
+  const { thing } = chStage;
+  chStage.hurry = false; // that was for the fall
+  chLook(1, 650);
+  if (!thing || !thing.def.rest) return;
+  if (thing.def.up) return chSteps(thing.def.up, run);
+  chPose('rise');
+  await chWait(chPoseLasts('up'));
+}
 // Something in here went wrong: the lesson goes on without a picture.
 function chGiveUp(error) {
   console.error('arcade', error);
@@ -519,7 +633,7 @@ function chGiveUp(error) {
 const chSafely = (fn) => async (...args) => {
   if (!chStage.box) return;
   try {
-    await fn(...args);
+    return await fn(...args);
   } catch (error) {
     chGiveUp(error);
   }
@@ -527,28 +641,34 @@ const chSafely = (fn) => async (...args) => {
 
 const chCount = (def) => (chStage.beaten[def.key] = { def, n: (chStage.beaten[def.key] || { n: 0 }).n + 1 });
 const chPicture = (draw, size) => `<svg viewBox="0 0 ${size.join(' ')}" shape-rendering="crispEdges" aria-hidden="true">${draw}</svg>`;
-const chIcon = (def) => (def.icon ? chPicture(def.icon, [36, 32]) : chPicture(def.draw, def.view || def.size));
 
 export const chScene = {
   // For the summary: what was got past, how often, and what was too much. As it was when the scene was last there.
   tale: () => ({
-    beaten: Object.values(chStage.beaten).map(({ def, n }) => ({ n, name: def.name, picture: chIcon(def) })),
+    beaten: Object.values(chStage.beaten).map(({ def, n }) => ({ n, name: def.name, picture: chThingIcon(def) })),
     felledBy: chStage.felledBy && chStage.felledBy.name,
   }),
   on: () => !!chStage.box,
   state: () => chStage.state,
   // press(): Continue on the button; resolves when it is pressed
   // act({ hint, fire }): the learner's move has begun; fire is what the Enter key does. act(null): it is over
+  // lesson: where it is on the map decides what the country looks like
+  // along, many: how far along its road, and how many questions: what one meets (mix.js)
   // layer: an element over everything, for what can be touched in the scene
   // ground: the element that lies in the ground; the scene has its road along the top of it
   // words: every word is judged, and tells the scene (word)
-  start(box, { world, press, act, ground, layer, pad, words }) {
+  dark: (world, lesson) => chThemeOf(world, lesson).dark, // is it evening there?
+  start(box, { world, lesson, along, many, press, act, ground, layer, pad, words }) {
     chScene.stop();
     try {
-      const theme = chThemeOf(world);
+      const theme = chThemeOf(world, lesson);
       box.innerHTML = `<div class="ar-cam"><div class="ar-stage">${theme.layers.map(() => '<div class="ar-layer"></div>').join('')}</div></div>`;
       box.style.background = theme.sky;
-      Object.assign(chStage, { box, cam: box.firstChild, el: box.firstChild.firstChild, ground, layer, pad, words, air: null, world, press, act, going: false, speed: 0, was: 0, drawn: 0, zoom: 1, shift: 0, dist: 0, last: '', passed: [], beaten: {}, felledBy: null, hurry: false, quiet: chReduced(), knight: chMakeCharacter() });
+      box.dataset.place = theme.place;
+      Object.assign(chStage, { box, cam: box.firstChild, el: box.firstChild.firstChild, ground, layer, pad, words, air: null, where: { world, place: theme.place, along, many }, recent: [], hurry: false, press, act, going: false, speed: 0, was: 0, drawn: 0, zoom: 1, shift: 0, dist: 0, passed: [], beaten: {}, felledBy: null, quiet: chReduced(), knight: chMakeCharacter('idle', () => chStage.dist + chStage.shift) });
+      chLoadCharacter();
+      chLoadThings();
+      chPrepareNoises();
       chStage.layers = theme.layers.map((l, i) => {
         const e = chStage.el.children[i];
         e.style.cssText = `top:${l.y}px;height:${l.deep ? CH_STAGE.deep : l.h - 2}px;right:-${l.w}px;background-size:${l.w}px ${l.h}px`;
@@ -559,8 +679,10 @@ export const chScene = {
           e.innerHTML = `<div class="ar-drift" style="right:-${l.w}px;background:${chLayerImage(l).replace(/"/g, '&quot;')} 0 0/${l.w}px ${l.h}px repeat-x;--w:${-l.w}px;animation-duration:${l.drift}s"></div>`;
           e.style.backgroundImage = 'none';
         }
+        e.append(...chLayerLife(l, Math.max(innerWidth, innerHeight)));
         return { e, l };
       });
+      if (theme.dragon && !chStage.quiet) chStage.layers.find(({ l }) => l.id === 'hills').e.before(chDragon(theme.dragon));
       chStage.knight.style.top = `${FEET - CH_CHARACTER.feet[1]}px`;
       chStage.el.append(chStage.knight);
       box.hidden = layer.hidden = false;
@@ -574,42 +696,53 @@ export const chScene = {
     }
   },
   // A new question is on the screen: the next thing comes. hard: 0 to 1, how hard it is in this lesson.
-  next: chSafely(async (hard = 0.5) => {
+  // pace: how much faster than usual. along: how far one has come, where that changes on the way
+  next: chSafely(async (hard = 0.5, { pace = 1, along } = {}) => {
+    if (along !== undefined) chStage.where.along = along;
+    chStage.pace = pace;
     const run = ++chStage.run;
     chClearOver();
     chLook(1, 1200);
     chLeaveThing();
     chFitStage();
     chStage.hurry = false;
-    chStage.knight.style.transform = '';
-    const id = chNextChallenge(chStage.world, chStage.last), def = chKindOf(id, hard), el = document.createElement('div');
-    chStage.last = id;
-    el.className = 'ar-thing';
-    el.dataset.thing = id;
-    el.dataset.kind = def.key;
-    el.style.cssText = `top:${def.top}px;width:${def.size[0]}px;height:${def.size[1]}px`;
-    el.innerHTML = chPicture(def.draw, def.view || def.size);
+    chLift();
+    const { id, def } = chNextChallenge({ ...chStage.where, hard, recent: chStage.recent }), el = chMakeThing(id, def);
+    chStage.recent = [id, ...chStage.recent].slice(0, 3);
     const x = chStage.dist + chStage.width + AHEAD, stop = x - (chPlace() - chStage.shift) - def.room;
-    chStage.thing = { id, def, el, x, stop, halt: stop - (def.ahead || (chStage.words && def.runup) || 0) };
-    if (def.appears) el.dataset.it = 'away';
+    chStage.thing = { id, def, el, x, stop, halt: stop - (def.ahead || (chStage.words ? def.runup : def.takeoff) || 0) };
+    if (def.appears) chDo('away');
     chStage.el.insertBefore(el, chStage.knight);
     chDraw();
     chSetState('approach');
     chPose('walk');
     if (def.chase) {
       chChased(run);
-      await chWait(chStage.quiet ? APPROACH_MS : STROLL_MS + NOTICE_MS + SPURT_MS);
+      await chWait(chStage.quiet ? APPROACH_MS[0] : (STROLL_MS + NOTICE_MS + SPURT_MS) / pace);
       if (run === chStage.run) chSetState('wait');
       return;
     }
     chSettle();
-    const going = chStage.going, { halt } = chStage.thing, ms = APPROACH_MS * Math.max(1, (halt - chStage.dist) / 260);
+    const going = chStage.going, { halt } = chStage.thing, ms = Math.max(APPROACH_MS[0], Math.min(APPROACH_MS[1], (halt - chStage.dist) * PACE_MS)) / pace;
     chStage.going = false;
     setTimeout(() => run === chStage.run && chAppear(), chStage.quiet ? 0 : ms * 0.6);
-    if ((await chTravel(halt, ms, chSlowing(going ? 0.001 : 0.16), true)) && run === chStage.run) {
+    if ((await chTravel(halt, ms, chSlowing(going ? 0.001 : 0.16), { gait: true })) && run === chStage.run) {
       chSetState('wait');
       chPose('idle');
     }
+  }),
+  // An encounter without a question: the learner's move at once, and now it counts. Says whether it was in time; then comes
+  // result, with fought.
+  fight: chSafely(async (pace) => {
+    const { thing } = chStage, run = ++chStage.run;
+    if (!thing) return false;
+    chAppear();
+    chSetState('ready');
+    await chCatchUp(false, thing.halt);
+    if (!thing.def.chase) chPose('idle');
+    const won = await chMove(run, pace);
+    if (run === chStage.run && !won) chClearOver();
+    return won;
   }),
   // Where every word is judged: a right one. left: how many are still to come. It does an equal part of what is left to do.
   word: chSafely(async (left, quick) => {
@@ -622,8 +755,9 @@ export const chScene = {
   }),
   // A question has been judged. Resolves when the next one may come. quick: for tests that play whole lessons.
   // lost: that was the last heart, so nobody gets up again (end comes next).
+  // fought: the learner has made the move already
   // explain: shows what was wrong, and resolves when it has been read; without it there is Continue
-  result: chSafely(async (res, { quick, explain, lost } = {}) => {
+  result: chSafely(async (res, { quick, explain, lost, fought } = {}) => {
     const { thing } = chStage;
     if (!thing) return;
     if (res.correct && thing.busy) await thing.busy; // the words have done it
@@ -633,18 +767,19 @@ export const chScene = {
     chStage.hurry = !!quick;
     if (thing.def.chase) thing.stop = chStage.dist; // it is where it is
     if (res.correct) {
-      if (!chStage.words) {
+      if (!chStage.words && !fought) {
         chSetState('ready');
         await chCatchUp(quick, thing.halt);
         if (!same()) return;
         if (!thing.def.chase) chPose('idle');
         if (!quick) await chMove(run);
-      } else if (thing.def.chase && !quick && !chStage.quiet) await chAway(run);
-      if (same() && (thing.def.ahead || chStage.words)) await chCatchUp(quick);
+      } else if (!fought && thing.def.chase && !quick && !chStage.quiet) await chAway(run);
       if (!same()) return;
       chSetState('win');
+      await chCatchUp(quick);
+      if (!same()) return;
       if (!quick) {
-        chLook(1.34, 260);
+        chLook(thing.def.zoom ? thing.def.zoom[0] : 1.34, 260);
         chFleeting('ar-say is-good', `<span lang="es">${thing.def.action[0]}</span>`, chPlace() + 24, 56, 800);
       }
       if (thing.def.chase && !quick && !chStage.quiet) await chCoast(run);
@@ -653,7 +788,7 @@ export const chScene = {
       chLook(1, 1200);
       chCount(thing.def);
       // on the move already: it goes on without a halt
-      if (!thing.def.chase) chStage.going = thing.def.win[thing.def.win.length - 1].to === 1;
+      if (!thing.def.chase) chStage.going = !!thing.def.goes;
       if (!quick && !chStage.going) {
         chPose('idle'); // a moment to breathe
         await chWait(LAND_MS);
@@ -667,38 +802,35 @@ export const chScene = {
     if (lost) chStage.felledBy = thing.def;
     const read = quick || lost || explain ? null : chStage.press().then(() => same() && chScene.hurry());
     await chCatchUp(quick, thing.def.ahead ? thing.halt : thing.stop);
-    if (same() && !quick) chLook(1.2, 260);
-    if (same() && !quick && !chStage.quiet && thing.def.shot) await chHit(same);
+    if (same() && !quick) chLook(thing.def.zoom ? thing.def.zoom[1] : 1.12, 260);
+    if (same() && !quick && !chStage.quiet && thing.def.shot && !fought) await chHit(same);
     if (same() && thing.def.ahead) {
       thing.loose = true; // it is where it is
       thing.stop = chStage.dist;
     }
-    if (same() && !quick && !chStage.quiet && thing.def.chase) {
-      await chCaught(run);
-      if (same()) thing.stop = chStage.dist;
-    }
+    if (same() && !quick && !chStage.quiet && thing.def.chase) await chMaul(run);
     if (same()) await chSteps(thing.def.fail, run);
     if (!same() || lost) return;
-    chLook(1.1, 500);
+    chLook(1.06, 500);
     // stays hurt while one reads, and only then gets up and walks on
     const { rest } = thing.def;
-    chPose(rest || 'recover');
+    chPose(rest);
     if (explain && !quick) {
       await chWait(AFTER_MS);
       if (same()) await explain();
     } else await read;
-    if (!same() || quick || !rest) return;
-    chStage.hurry = false; // that was for the fall
-    chPose('rise');
-    chLook(1, RISE_MS);
-    await chWait(RISE_MS);
+    if (!same() || quick) return;
+    await chRise(run);
   }),
   end: chSafely(async (won, quick) => {
     chStage.run++;
     chLook(won ? 1.25 : 1.4, won ? 400 : 1100);
+    chStage.hurry = !!quick;
+    if (!won && !quick) await chRise(chStage.run); // up once more, but that was too much
+    if (!chStage.box) return;
+    chLift();
     chSetState(won ? 'cheer' : 'collapse');
     chPose(won ? 'cheer' : 'collapse');
-    chStage.hurry = !!quick;
     if (!quick) await chWait(won ? CHEER_MS : COLLAPSE_MS);
   }),
   // Whatever is moving gets there at once.

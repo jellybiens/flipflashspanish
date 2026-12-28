@@ -29,6 +29,15 @@ has; the character on the road; and in the ground the words, what there is to sa
 `themes.js`. Everything is measured in units; the grass begins at 120. A theme has a sky and layers that repeat, each with its
 own speed, the nearer the faster; clouds also drift by themselves. Until a world has its own, it uses the first.
 
+All of it is pixel art, and so is what walks in it: `_sprites/` holds the pictures and the scripts that make them, and
+`make/pack.py` there puts them into `assets/arcade/` and `sprite-data.js`. One pixel is 68/94 of a unit.
+
+Where a lesson is on the map changes the country (`CH_WHERE` in `themes.js`): the village, the river, the castle in its moat, the
+great tree, the mountains, the waterfall, the mine, and the land of the dragon in the evening. A place only has the layers in
+which it differs. The castle of the dragon is seen from the mountains, small, and grows from place to place; near it
+a dragon flies past now and then. A lesson that isn't in the list has the open fields. Where the sky is dark, the letters are
+light (`is-evening`).
+
 ## What happens (`scene.js`)
 
 | State | What one sees |
@@ -52,7 +61,7 @@ own speed, the nearer the faster; clouds also drift by themselves. Until a world
 
 | In the way | Action |
 |---|---|
-| Goblin | Tap the cuts around it, or pull a finger through them. Small, normal or big by the length of the sentence among those of the lesson, with two, three or four cuts |
+| Goblin | Tap the cuts around it, or pull a finger through them. Small, normal or big by the place on the map and the length of the sentence, with two, three or four cuts |
 | Spikes | They go up and down: press while they are down |
 | Gap | A run-up: press at the edge, where the road is lit |
 | Archer | Press when it is near: the shield swipes it back |
@@ -62,6 +71,37 @@ own speed, the nearer the faster; clouds also drift by themselves. Until a world
 
 The button lies in the ground where the words were, and the words are away meanwhile. A press at the wrong moment only says so, and after two of them there is more time. The buttons carry a sign and say
 what to do (`call`). Enter does the same. With reduced motion there is one press and nothing to time.
+
+## What comes where (`mix.js`)
+
+Everything in the way has a stretch of the road where it is at home: `most` in `challenges.js`, 0 at the first lesson of a world and 1
+at its boss. Little goblins and slingshots are at home near the start, spikes, archers, wolves and middle goblins half way, big
+goblins and wizards near the boss; gaps are everywhere. Elsewhere each is a rare guest, less rare the more questions a lesson has.
+`never` names places where it does not come: no wolves or spikes in the village, no wolves at the castle. Never the same twice in a
+row, and what came just before that is less likely.
+
+Who is felled (`sinks`) turns black and sinks into the ground; the wizard goes the way he came, in smoke; the others run.
+
+At the hole one stops so far away (`takeoff`) that the run-up starts right there; only after a miss at the edge does one walk back.
+
+## The endless runs
+
+Left and right of the boss of a world, once it is beaten (`rules/endless.js`). In Developer Mode they are open at once.
+
+- **Endless questions**: everything the world has, thirty at a time and then on (`chEndlessItems`), until the hearts are gone.
+- **Endless battle**: no questions (`lessons/endless.js`). What comes goes from the start of the road to its end in the first 30, then
+  anything. Each is 3% faster than the one before, up to 2.6 times. Here a bad moment counts (`strict` in `actions.js`): too early, too
+  late, or the cord above the button has burned down, and it costs a heart.
+
+There are no items, so that everyone has the same chances. The furthest one got is in the journey (`endless`, only there after a first
+run); walking out keeps it too. A painted world says where they lie (`endless` in `world-pictures.js`), elsewhere the map finds room.
+
+## What one hears (`noises.js`)
+
+Steps, blows, enemies, words and items, worked out in the app like all sounds (`synth.js`), and only in the arcade lessons. They were
+picked from the audio studio (`_audio-studio/`), which has other versions of each. A pose has its noise in `character.js`; what stands in
+the way has its own in `hear`, and `voice` makes it higher or lower: the big goblin growls, the little one squeaks. They follow the
+switch for sounds. Moving a word and opening an explanation are silent: those are still to be chosen.
 
 ## Where every word is judged (`words.js`)
 
@@ -77,5 +117,5 @@ A skipped question leaves what stands in the way, and what has been done to it.
 
 ## Adding something in the way
 
-An entry in `challenges.js`, with a drawing and the steps of a win and a fail. What a pose looks like is in `arcade.css`, by the
-part of the body. The character is `character.js`; nothing else knows that it is a knight.
+An entry in `challenges.js`, with its figures and the steps of a win and a fail. A figure plays the moves of its sheet (`sprites.js`);
+what a pose of the character looks like is in `character.js`; nothing else knows that it is a knight. Man or woman is `settings.knight`.

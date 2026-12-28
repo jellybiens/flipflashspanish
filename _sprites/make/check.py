@@ -1,5 +1,6 @@
 """looks for faults in the finished walks and the attack. Run in _sprites: python3 make/check.py"""
 from PIL import Image
+import os
 N4=((1,0),(-1,0),(0,1),(0,-1))
 dark=lambda q:q[3] and max(q[:3])<30
 SHEETS=(('walk/man',96,104,16),('walk/woman',96,104,16),('attack/man',160,128,16),('attack/woman',160,128,16),('jump/man',160,128,11),('jump/woman',160,128,11),('run/man',160,128,12),('run/woman',160,128,12),('hurt/man',208,128,13),('hurt/woman',208,128,13),('more/man',208,128,25),('more/woman',208,128,25),('last/man',208,128,30),('last/woman',208,128,30),('fall/man',208,128,14),('fall/woman',208,128,14))
@@ -60,13 +61,14 @@ def scene(n):      # the layers of the scenery and the spikes: loose pixels, and
     if n=='spikes':im=Image.open('traps/spikes.png').convert('RGBA')
     else:im=Image.open(f'scenery/{n}.png').convert('RGBA')
     p=im.load();W,H=im.size;loose=[(x,y) for x in range(W) for y in range(H) if p[x,y][3] and not any(p[(x+i)%W,y+j][3] for i in(-1,0,1) for j in(-1,0,1) if (i or j) and 0<=y+j<H)]
+    if 'live-' in n:loose=[]       # sparks, spray and smoke are loose
     for q in loose:print(n,'loose pixel',q);bad+=1
     if any(0<p[x,y][3]<255 for x in range(W) for y in range(H)):print(n,'half seen pixels');bad+=1
-    if n!='spikes':
+    if n!='spikes' and 'live-' not in n:
         d=lambda x:sum(p[x,y]!=p[(x+1)%W,y] for y in range(H));D=sorted(d(x) for x in range(W-1))
         if d(W-1)>D[int(len(D)*.97)]:print(n,'a seam',d(W-1),D[int(len(D)*.97)]);bad+=1
     return bad
 if __name__=='__main__':      # the sheets side by side
     from multiprocessing import Pool
-    with Pool() as p:e=p.map_async(enemy,['archer','small','middle','big','grey','dark','slinger','mage'],1);z=p.map_async(scene,['spikes','sky','high','clouds','peaks','hills','wood','forest','road','roadside','soil']);bad=sum(p.map(check,SHEETS,1))+sum(e.get())+sum(z.get())
+    with Pool() as p:e=p.map_async(enemy,['archer','small','middle','big','grey','dark','slinger','mage'],1);z=p.map_async(scene,['spikes','sky','high','clouds','peaks','hills','wood','forest','road','roadside','soil',*('places/'+f[:-4] for f in sorted(os.listdir('scenery/places')) if f.endswith('.png'))]);bad=sum(p.map(check,SHEETS,1))+sum(e.get())+sum(z.get())
     print('faults:',bad);raise SystemExit(bad>0)

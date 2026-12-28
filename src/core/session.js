@@ -482,6 +482,25 @@ CH.eliminate = (s) => {
   q.eliminated = true;
   return true;
 };
+// More questions for a session that has no end.
+CH.addItems = (s, items) => {
+  items.forEach((i) => {
+    s.items.set(i.id, i);
+    s.done.delete(i.id);
+    if (!s.queue.includes(i.id)) s.queue.push(i.id);
+  });
+  s.total = s.items.size;
+};
+// An encounter without a question: got past, or a heart less.
+CH.encounter = (s, won) => {
+  if (s.status !== 'playing') return;
+  if (won) s.best = Math.max(s.best, ++s.streak);
+  else {
+    s.wrong++;
+    s.streak = 0;
+    if (--s.lives <= 0) s.status = 'lost';
+  }
+};
 CH.skip = (s) => {
   const q = s.q;
   if (!q || q.answered || s.status !== 'playing') return false;

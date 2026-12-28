@@ -8,6 +8,7 @@ import { CH_ECON } from '../curriculum/economy.js';
 import { chClock } from '../lessons/state.js';
 import { chQuestionCount } from '../questions/session.js';
 import { chBossById, chBossesAvailable, chBossIcon, chBossTitle, chWorldInfo } from '../rules/bosses.js';
+import { chEndlessById } from '../rules/endless.js';
 import { chIsMastery, chKeyEarned, chLesson, chLessonStatus, chNeedText, chTeaches, chWorlds } from '../rules/lessons.js';
 import { chCutState } from '../rules/shortcuts.js';
 import { chChest } from '../rules/treasure.js';
@@ -25,6 +26,7 @@ export function chAskExit() {
 export function chMapSelect(hit) {
   const d = hit.dataset;
   const spot = chSpotOf(hit);
+  if (d.endless) return chOpenPanel(chEndlessPanel(d.endless), spot, hit);
   if (d.node) return chOpenPanel(chLessonPanel(d.node), spot, hit);
   if (d.portal) return chOpenPanel(chPortalPanel(d.portal), spot, hit);
   if (d.key) return chOpenPanel(chKeyPanel(d.key), spot, hit);
@@ -58,6 +60,11 @@ function chLessonPanel(id) {
   else if (chTeaches(l) && p.complete && p.done < p.total) h += `<p class="ch-note">${escapeHtml(chs('restLabel', p.done, p.total))}</p>`;
   else if (chTeaches(l) && !p.complete && p.done) h += `<p class="ch-note">${escapeHtml(chs('progressLabel', p.done, p.total))}</p>`;
   return h + `<button type="button" class="primary-button ch-go" data-start-lesson="${id}">${escapeHtml(chs(p.complete ? 'replay' : 'start'))}</button>`;
+}
+function chEndlessPanel(id) {
+  const e = chEndlessById(id);
+  return `<h3 data-no-i18n>${e.icon} ${escapeHtml(e.title)}</h3><p class="ch-panel-obj">${escapeHtml(chs(e.kind === 'ask' ? 'endlessAskWhy' : 'endlessActWhy'))}</p><p class="ch-panel-tags">${chBadge('available', 'endlessWord')}${chBadge('optional', 'optionalBoss')}</p>` +
+    chChips([`\uD83C\uDFC6 ${chs('endlessBest')}: ${e.best}`]) + `<button type="button" class="primary-button ch-go" data-start-endless="${id}">${escapeHtml(chs(e.best ? 'replay' : 'start'))}</button>`;
 }
 const chItemName = (id) => (settings.lang === 'es' ? CH_ECON.items[id].es : CH_ECON.items[id].en);
 const chChestLoot = (c) => [chs('nCoins', c.coins), c.item && `${CH_ECON.items[c.item].icon} ${chItemName(c.item)}`].filter(Boolean).join(' + ');

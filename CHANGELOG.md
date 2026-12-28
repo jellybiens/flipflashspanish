@@ -312,3 +312,10 @@
   After a right answer one does it oneself, beside the knight: slash, dash, jump, parry, run or cover; a bad moment costs
   nothing. Word by word every right word is a part of that, and a wrong one ends the encounter. After a wrong one the knight gets hurt, and a window shows the right answer. Without hearts they collapse, and the
   summary tells what they got past. Nobody else sees a difference, and bosses and Time Attacks stay as they are.
+- The arcade lessons are pixel art now, scenery and all, and the one who walks is a man or a woman (Options). Where a lesson is on the
+  map changes the country: village, river, castle, great tree, mountains, waterfall, mine, and the land of the dragon in the evening.
+- What stands in the way depends on where one is: little goblins near the start, archers and wolves half way, wizards and big goblins
+  near the boss, and a rare guest now and then. No wolves or spikes in the village.
+- Both knights breathe, blink and have the wind in their feathers while they stand still.
+- They have sounds: steps, sword, shield, every enemy, words and items.
+- Beside the boss of each world are two endless runs with a record: endless questions, and an endless battle that gets faster and faster.

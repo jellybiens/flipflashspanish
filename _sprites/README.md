@@ -3,7 +3,8 @@
 Sprites that will take the place of the drawn figures in the medieval tests. **Work in progress; the game does not use them yet.**
 The folder begins with `_` so that the website leaves it out.
 
-- `knights/`: the man and the woman, standing. The player will choose between them. The man's walk is approved.
+- `knights/`: the man and the woman, standing. The player will choose between them. The man's walk is approved. In the game he has the woman's skin and darker hair: `make/tone.py`, done by `pack.py`.
+- `idle/`: both standing still (`make/idle.py`), made from `knights/` and `attack/`: `idle` (breathes, blinks, wind in the feathers) and `ready` (the same with the sword held).
 - `walk/`: 16 pictures side by side for each knight, 96 x 104 each. `meta.json`: the size, the row of the ground (`foot`), and how far
   the world moves for each picture (`step`), so that the feet stay in place. 14 pictures a second is the pace of the test page.
 - `attack/`: the two sword swipes of the man and of the woman (`make/attack.py`; her own parts are in `make/attack_woman.py`), 16 pictures of
@@ -36,6 +37,10 @@ The folder begins with `_` so that the website leaves it out.
   the road, how long the wind takes to move it once round (`drift`, seconds), and `deep` for what also repeats downwards. Each goes on without a seam. The pictures
   in `source/scene/` come from Retro Diffusion; the sky, the earth, the grass the trees stand in and the hill with the church are drawn by the script. Approved.
   `node make/world.mjs page.html` makes a page to walk through it, with both traps.
+- `scenery/places/`: what is different in each place of the map (`make/places.py`, after `make/scenery.py`), with `live-*.png` for what moves there. `meta.json`: the layers of
+  each place and where things move on them. The sheep, the garden, the banner, the mine cart, the fire, the dead trees and the flying dragon are drawn by the script; the
+  smoke is the map's.
+- `make/pack.py` puts it all into the game: `assets/arcade/` and `src/features/adventure/arcade/sprite-data.js`. Run it last, after any change to a picture.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
 - `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,
   `python3 make/walk.py woman`. `make/man.py` and `make/woman.py` hold what is drawn again by hand. `make/cuff.py` holds the woman's metal cuff. `python3 make/check.py` looks for gaps,

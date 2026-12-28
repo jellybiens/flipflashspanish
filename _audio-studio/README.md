@@ -1,7 +1,7 @@
 # The audio studio
 
 A page of its own to listen to sounds for the game, choose between them and ask for others. **On hold since 27 December 2026.**
-It is not a part of the game: nothing in the game loads it. The folder begins with `_` so that the website leaves it out.
+It is not a part of the game: nothing in the game loads it. The first choice of each sound was copied into the arcade lessons (`src/features/adventure/arcade/noises.js`). The folder begins with `_` so that the website leaves it out.
 
 - To open it: serve this folder with any web server and open `index.html`. It needs no build.
 - `effects/medieval-tests.js`: 68 moments of the medieval Adventure tests, 167 sounds. A version keeps its number for good; a new one goes to the end.

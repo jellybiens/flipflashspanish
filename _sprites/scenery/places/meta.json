@@ -1,0 +1,534 @@
+{
+ "skies": {
+  "dragon": "#2b1d49",
+  "dragon-far": "#2b1d49"
+ },
+ "places": {
+  "village": {
+   "forest": {
+    "file": "village-forest",
+    "w": 760,
+    "h": 132,
+    "y": 24,
+    "speed": 0.68,
+    "drift": 0,
+    "live": [
+     {
+      "id": "smoke",
+      "n": 12,
+      "ms": 180,
+      "x": 54,
+      "y": 6
+     }
+    ]
+   },
+   "roadside": {
+    "file": "village-roadside",
+    "w": 1040,
+    "h": 70,
+    "y": 75.15,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "river": {
+   "forest": {
+    "file": "river-forest",
+    "w": 760,
+    "h": 150,
+    "y": 5.98,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "river-roadside",
+    "w": 1040,
+    "h": 78,
+    "y": 69.36,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "castle": {
+   "hills": {
+    "file": "castle-hills",
+    "w": 480,
+    "h": 128,
+    "y": 17,
+    "speed": 0.24,
+    "drift": 0,
+    "live": []
+   },
+   "wood": {
+    "file": "castle-wood",
+    "w": 640,
+    "h": 190,
+    "y": -19.45,
+    "speed": 0.36,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "castle-forest",
+    "w": 760,
+    "h": 132,
+    "y": 24,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "castle-roadside",
+    "w": 1040,
+    "h": 70,
+    "y": 75.15,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "tree": {
+   "wood": {
+    "file": "tree-wood",
+    "w": 560,
+    "h": 84,
+    "y": 63.32,
+    "speed": 0.42,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "tree-forest",
+    "w": 760,
+    "h": 196,
+    "y": -22.3,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "tree-roadside",
+    "w": 1040,
+    "h": 80,
+    "y": 67.91,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "mountains": {
+   "hills": {
+    "file": "mountains-hills",
+    "w": 480,
+    "h": 128,
+    "y": 17,
+    "speed": 0.24,
+    "drift": 0,
+    "live": []
+   },
+   "wood": {
+    "file": "mountains-wood",
+    "w": 700,
+    "h": 170,
+    "y": 5.11,
+    "speed": 0.36,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "mountains-forest",
+    "w": 760,
+    "h": 132,
+    "y": 24,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "mountains-roadside",
+    "w": 1040,
+    "h": 70,
+    "y": 75.15,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "waterfall": {
+   "hills": {
+    "file": "waterfall-hills",
+    "w": 480,
+    "h": 128,
+    "y": 17,
+    "speed": 0.24,
+    "drift": 0,
+    "live": []
+   },
+   "wood": {
+    "file": "mountains-wood",
+    "w": 700,
+    "h": 170,
+    "y": 5.11,
+    "speed": 0.36,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "waterfall-forest",
+    "w": 760,
+    "h": 196,
+    "y": -22.3,
+    "speed": 0.68,
+    "drift": 0,
+    "live": [
+     {
+      "id": "water",
+      "n": 6,
+      "ms": 90,
+      "x": 109,
+      "y": 73
+     }
+    ]
+   },
+   "roadside": {
+    "file": "waterfall-roadside",
+    "w": 1040,
+    "h": 78,
+    "y": 69.36,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "mine": {
+   "hills": {
+    "file": "mine-hills",
+    "w": 480,
+    "h": 128,
+    "y": 17,
+    "speed": 0.24,
+    "drift": 0,
+    "live": []
+   },
+   "wood": {
+    "file": "mountains-wood",
+    "w": 700,
+    "h": 170,
+    "y": 5.11,
+    "speed": 0.36,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "mine-forest",
+    "w": 760,
+    "h": 176,
+    "y": -7.83,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "mine-roadside",
+    "w": 1040,
+    "h": 78,
+    "y": 69.36,
+    "speed": 1,
+    "drift": 0,
+    "live": [
+     {
+      "id": "fire",
+      "n": 6,
+      "ms": 110,
+      "x": 570,
+      "y": 30
+     },
+     {
+      "id": "fire",
+      "n": 6,
+      "ms": 110,
+      "x": 150,
+      "y": 30
+     }
+    ]
+   }
+  },
+  "dragon-far": {
+   "sky": {
+    "file": "dragon-far-sky",
+    "w": 16,
+    "h": 256,
+    "y": -122,
+    "speed": 0,
+    "drift": 0,
+    "live": []
+   },
+   "high": {
+    "file": "dragon-far-high",
+    "w": 520,
+    "h": 80,
+    "y": -112,
+    "speed": 0.04,
+    "drift": 260,
+    "live": []
+   },
+   "clouds": {
+    "file": "dragon-far-clouds",
+    "w": 620,
+    "h": 96,
+    "y": -62,
+    "speed": 0.08,
+    "drift": 190,
+    "live": []
+   },
+   "peaks": {
+    "file": "dragon-far-peaks",
+    "w": 506,
+    "h": 112,
+    "y": -3,
+    "speed": 0.12,
+    "drift": 0,
+    "live": []
+   },
+   "hills": {
+    "file": "dragon-far-hills",
+    "w": 480,
+    "h": 140,
+    "y": 8.32,
+    "speed": 0.24,
+    "drift": 0,
+    "live": []
+   },
+   "wood": {
+    "file": "dragon-far-wood",
+    "w": 560,
+    "h": 72,
+    "y": 72,
+    "speed": 0.42,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "dragon-far-forest",
+    "w": 760,
+    "h": 132,
+    "y": 24,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "road": {
+    "file": "dragon-far-road",
+    "w": 320,
+    "h": 82,
+    "y": 107.28,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "soil": {
+    "file": "dragon-far-soil",
+    "w": 192,
+    "h": 96,
+    "y": 150,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "dragon-far-roadside",
+    "w": 1040,
+    "h": 90,
+    "y": 60.68,
+    "speed": 1,
+    "drift": 0,
+    "live": [
+     {
+      "id": "flame",
+      "n": 6,
+      "ms": 110,
+      "x": 35,
+      "y": 13
+     },
+     {
+      "id": "flame",
+      "n": 6,
+      "ms": 110,
+      "x": 295,
+      "y": 13
+     },
+     {
+      "id": "flame",
+      "n": 6,
+      "ms": 110,
+      "x": 555,
+      "y": 13
+     },
+     {
+      "id": "flame",
+      "n": 6,
+      "ms": 110,
+      "x": 815,
+      "y": 13
+     }
+    ]
+   }
+  },
+  "dragon": {
+   "sky": {
+    "file": "dragon-far-sky",
+    "w": 16,
+    "h": 256,
+    "y": -122,
+    "speed": 0,
+    "drift": 0,
+    "live": []
+   },
+   "high": {
+    "file": "dragon-far-high",
+    "w": 520,
+    "h": 80,
+    "y": -112,
+    "speed": 0.04,
+    "drift": 260,
+    "live": []
+   },
+   "clouds": {
+    "file": "dragon-far-clouds",
+    "w": 620,
+    "h": 96,
+    "y": -62,
+    "speed": 0.08,
+    "drift": 190,
+    "live": []
+   },
+   "peaks": {
+    "file": "dragon-far-peaks",
+    "w": 506,
+    "h": 112,
+    "y": -3,
+    "speed": 0.12,
+    "drift": 0,
+    "live": []
+   },
+   "hills": {
+    "file": "dragon-hills",
+    "w": 480,
+    "h": 212,
+    "y": -43.77,
+    "speed": 0.24,
+    "drift": 0,
+    "live": []
+   },
+   "wood": {
+    "file": "dragon-far-wood",
+    "w": 560,
+    "h": 72,
+    "y": 72,
+    "speed": 0.42,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "dragon-far-forest",
+    "w": 760,
+    "h": 132,
+    "y": 24,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "road": {
+    "file": "dragon-far-road",
+    "w": 320,
+    "h": 82,
+    "y": 107.28,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "soil": {
+    "file": "dragon-far-soil",
+    "w": 192,
+    "h": 96,
+    "y": 150,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "dragon-far-roadside",
+    "w": 1040,
+    "h": 90,
+    "y": 60.68,
+    "speed": 1,
+    "drift": 0,
+    "live": [
+     {
+      "id": "flame",
+      "n": 6,
+      "ms": 110,
+      "x": 35,
+      "y": 13
+     },
+     {
+      "id": "flame",
+      "n": 6,
+      "ms": 110,
+      "x": 295,
+      "y": 13
+     },
+     {
+      "id": "flame",
+      "n": 6,
+      "ms": 110,
+      "x": 555,
+      "y": 13
+     },
+     {
+      "id": "flame",
+      "n": 6,
+      "ms": 110,
+      "x": 815,
+      "y": 13
+     }
+    ]
+   }
+  }
+ },
+ "live": {
+  "smoke": {
+   "file": "live-smoke",
+   "w": 16,
+   "h": 24,
+   "n": 12
+  },
+  "water": {
+   "file": "live-water",
+   "w": 34,
+   "h": 79,
+   "n": 6
+  },
+  "fire": {
+   "file": "live-fire",
+   "w": 34,
+   "h": 40,
+   "n": 6
+  },
+  "flame": {
+   "file": "live-flame",
+   "w": 22,
+   "h": 27,
+   "n": 6
+  },
+  "flying": {
+   "file": "live-flying",
+   "w": 84,
+   "h": 76,
+   "n": 8
+  }
+ }
+}

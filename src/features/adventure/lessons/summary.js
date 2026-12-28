@@ -53,7 +53,7 @@ function chSummaryNotes(meta, r, won, boss) {
 }
 
 // Of an arcade lesson: the character as they came out of it, what they got past, and what was too much.
-const chHero = (won) => `<div class="ar-end${won ? '' : ' is-down'}">${chMakeCharacter(won ? 'cheer' : 'collapse').outerHTML}</div>`;
+const chHero = (won) => `<div class="ar-end${won ? '' : ' is-down'}"></div>`;
 function chTale(s, tale, won) {
   const es = settings.lang === 'es' ? 1 : 0, right = !won && s.q && s.q.correctText;
   return (won || !tale.felledBy ? '' : `<p class="ch-note ar-felled">${escapeHtml(chs('felledBy', tale.felledBy[es]))}</p>`) +
@@ -64,9 +64,10 @@ function chTale(s, tale, won) {
 // end: { won, timeout, boss, timed, left, elapsed, tale }. tale: of an arcade lesson
 export function chShowSummary(s, meta, { won, timeout, boss, timed, left, elapsed, tale }) {
   const r = meta.result || {}, rewards = chRewards(r), notes = chSummaryNotes(meta, r, won, boss);
-  const heading = boss ? (won ? chs('bossVictory') : timeout ? chs('timeUp') : chs('bossDefeat')) : won ? 'Session complete!' : timeout ? chs('timeUp') : 'Game over';
+  const run = r.endless;
+  const heading = run ? chs(run.record ? 'endlessRecord' : 'endlessOver') : boss ? (won ? chs('bossVictory') : timeout ? chs('timeUp') : chs('bossDefeat')) : won ? 'Session complete!' : timeout ? chs('timeUp') : 'Game over';
   const icon = boss ? (won ? '\uD83C\uDFC6' : timeout ? '\u231B' : '\uD83D\uDC80') : won ? '\uD83C\uDF89' : timeout ? '\u231B' : '\uD83D\uDC94';
-  const stats = [
+  const stats = run ? [chStat(chs('endlessScore'), run.score), chStat(chs('endlessBest'), run.best), chStat(tr('Best streak'), s.best)] : [
     chStat(chs('statRight'), `${s.done.size}/${s.total}`),
     chStat(chs('statWrong'), s.wrong),
     chStat(tr('Best streak'), s.best),
@@ -80,10 +81,10 @@ export function chShowSummary(s, meta, { won, timeout, boss, timed, left, elapse
     `<div class="ch-end-body"><div class="ch-end-head"><div class="ch-end-icon" aria-hidden="true">${tale ? chHero(won) : icon}</div>` +
     `<h2 data-no-i18n>${escapeHtml(heading === 'Session complete!' || heading === 'Game over' ? tr(heading) : heading)}</h2>` +
     `<p class="ch-where" data-no-i18n>${escapeHtml(meta.title || '')}</p>` +
-    (won || timeout ? '' : `<p class="ch-note">${escapeHtml(tr('You ran out of lives. Your earlier progress is safe.'))}</p>`) +
+    (won || timeout || run ? '' : `<p class="ch-note">${escapeHtml(tr('You ran out of lives. Your earlier progress is safe.'))}</p>`) +
     `</div><div class="ch-end-info">` +
     (tale ? `<div data-no-i18n>${chTale(s, tale, won)}</div>` : '') +
-    `<div class="ch-stats" data-no-i18n>${stats.join('')}</div>` +
+    `<div class="ch-stats${run ? ' is-run' : ''}" data-no-i18n>${stats.join('')}</div>` +
     (rewards.length ? `<div class="ch-rewards">${rewards.join('')}</div>` : '') +
     notes.map((t) => `<p class="ch-note">${escapeHtml(tr(t))}</p>`).join('') +
     `</div></div><div class="ch-end-actions" data-no-i18n>` +
@@ -91,4 +92,5 @@ export function chShowSummary(s, meta, { won, timeout, boss, timed, left, elapse
       ? `<button type="button" class="primary-button" data-act="exit" aria-label="${escapeHtml(`${es} ${chs('backToMap')}`)}"><span lang="es">${escapeHtml(es)}</span>${settings.lang === 'es' ? '' : `<small>${escapeHtml(en)}</small>`}</button>`
       : chRetryButtons(meta)) +
     `</div>`;
+  if (tale) chEl.end.querySelector('.ar-end').append(chMakeCharacter(won ? 'cheer' : 'collapse'));
 }

@@ -2,9 +2,10 @@
 
 import { chName, chs } from '../../../shared/language/text.js';
 import { CH_ECON } from '../curriculum/economy.js';
-import { chBossItems, chLessonMode, chLessonSession, chWordPool } from '../questions/session.js';
+import { chBossItems, chEndlessItems, chLessonMode, chLessonSession, chWordPool } from '../questions/session.js';
 import { chBossDone, chData, chDoneSet, chItemKnown, chKnown, chSave } from '../save.js';
 import { chBossIcon, chBossTitle, chNews, chSnapshot } from './bosses.js';
+import { chBookEndless, chEndlessById } from './endless.js';
 import {
   chCurriculum, chLesson, chLessonDone, chLessonEmoji, chLessonProgress, chLessonStatus, chTeaches, chTenseOfItem,
   chWorldById,
@@ -130,6 +131,39 @@ export function chOpenLesson(id) {
       chNews(run.before, result);
       chSave();
       meta.result = result;
+    },
+  };
+  return meta;
+}
+// An endless run: until the hearts are gone. With questions from all of its world, or with nothing but what stands in the way.
+export function chOpenEndless(id) {
+  const e = chEndlessById(id);
+  if (!e) return null;
+  const run = chVerbRun('boss'), more = e.kind === 'ask' ? chEndlessItems(e.world) : null;
+  const meta = {
+    deck: 'verbs',
+    mode: 'endless',
+    endless: id,
+    world: e.world,
+    returnTo: 'map',
+    title: `${e.icon} ${e.title}`,
+    score: 0,
+    record: e.best,
+    more,
+    makeSession: () => {
+      run.reset();
+      return { items: more ? more() : [{ id: '-' }], pool: chWordPool(), fallback: [] };
+    },
+    onCorrect: (item) => {
+      meta.score++;
+      run.onCorrect(item);
+    },
+    // walking out counts as well: what one has got past stays so
+    onLeave: () => meta.onFinish(),
+    onFinish: () => {
+      const first = !e.best, record = chBookEndless(id, meta.score);
+      meta.result = { xp: run.bank(0, ['presente']), notes: [], endless: { score: meta.score, best: Math.max(e.best, meta.score), record: record && !first } };
+      chSave();
     },
   };
   return meta;

@@ -40,6 +40,7 @@ body:has(.challenge-screen:not([hidden]) > .ch-end:not([hidden])) { overflow: hi
 .ch-note { color: var(--muted); margin: 6px 0; }
 .ch-where { font-weight: 700; margin: 2px 0 0; }
 .ch-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: clamp(12px, 3vh, 26px) 0 0; }
+.ch-stats.is-run { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ch-end .ch-stat { padding: 10px 4px; }
 .ch-end .ch-stat-value { font-size: clamp(1.05rem, 5.3vw, 1.25rem); font-variant-numeric: tabular-nums; }
 .ch-end .ch-stat-label { font-size: 0.75rem; line-height: 1.2; }

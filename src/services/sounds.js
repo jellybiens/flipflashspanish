@@ -158,7 +158,7 @@ export const Sounds = (() => {
     playing.connect(ctx.destination);
     playing.start();
   };
-  const play = (name, level = 0) => {
+  const awake = (go) => {
     if (!settings.sounds) return;
     try {
       if (!ctx) {
@@ -166,12 +166,15 @@ export const Sounds = (() => {
         if (phone.audioSession) phone.audioSession.type = 'ambient'; // mix with music, obey the silent switch
         ctx = new (own.AudioContext || own.webkitAudioContext)();
       }
-      if (ctx.state === 'running') return start(name, level);
+      if (ctx.state === 'running') return go();
       const asked = Date.now();
       // the phone put audio to sleep: wake it, but never play a result long after it happened
-      ctx.resume().then(() => settings.sounds && Date.now() - asked < 400 && start(name, level)).catch(() => {});
+      ctx.resume().then(() => settings.sounds && Date.now() - asked < 400 && go()).catch(() => {});
     } catch (error) {} // sound must never get in the way of the game
   };
+  const play = (name, level = 0) => awake(() => start(name, level));
+  // The noises of the arcade lessons (adventure/arcade/noises.js): short, and many at once; none cuts off another.
+  const noises = {}; // the samples of each, and its buffer once it has been heard
   return {
     samples,
     // Pitch follows the streak: every right answer in a row sounds a little higher than the last, by about a third
@@ -193,6 +196,29 @@ export const Sounds = (() => {
       const wait = until - Date.now();
       if (wait > 0 && playing) later = setTimeout(() => play('treasure'), wait);
       else play('treasure');
+    },
+    // make(): its samples. rate: how much higher and faster
+    noise: (name, make, rate = 1) => awake(() => {
+      const n = noises[name] || (noises[name] = { data: make(), buffer: null });
+      if (!n.buffer) {
+        n.buffer = ctx.createBuffer(1, n.data.length, RATE);
+        n.buffer.getChannelData(0).set(n.data);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = n.buffer;
+      src.playbackRate.value = rate;
+      src.connect(ctx.destination);
+      src.start();
+    }),
+    prepareNoises(list) {
+      const todo = settings.sounds ? list.filter(([name]) => !noises[name]) : [];
+      const next = () => {
+        const one = todo.shift();
+        if (!one) return;
+        noises[one[0]] = noises[one[0]] || { data: one[1](), buffer: null };
+        setTimeout(next, 25);
+      };
+      if (todo.length) setTimeout(next, 500);
     },
     // Works the sounds out one at a time while a lesson opens, so the first one isn't late.
     prepare() {

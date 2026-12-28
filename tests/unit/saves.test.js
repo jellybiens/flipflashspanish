@@ -45,9 +45,9 @@ test('the names under which things are saved never change', () => {
 });
 
 test('settings are kept, and odd ones are ignored', () => {
-  const mine = { mode: 'dark', theme: 'pirate', lang: 'es', haptics: false, sounds: false, remindersOff: ['gender-forms'] };
+  const mine = { mode: 'dark', theme: 'pirate', lang: 'es', haptics: false, sounds: false, knight: 'woman', remindersOff: ['gender-forms'] };
   assert.deepEqual(start({ storage: { [`${P}settings`]: JSON.stringify(mine) } }).settings, mine);
-  assert.deepEqual(start({ storage: { [`${P}settings`]: '{"mode":"pink","theme":7,"lang":"fr","remindersOff":[3]}' } }).settings, { mode: 'system', theme: 'classic', lang: 'en', haptics: true, sounds: true, remindersOff: [] });
+  assert.deepEqual(start({ storage: { [`${P}settings`]: '{"mode":"pink","theme":7,"lang":"fr","knight":"dragon","remindersOff":[3]}' } }).settings, { mode: 'system', theme: 'classic', lang: 'en', haptics: true, sounds: true, knight: 'man', remindersOff: [] });
 });
 
 test('own verbs and removed verbs stay as they were', () => {

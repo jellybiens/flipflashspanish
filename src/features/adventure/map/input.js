@@ -8,7 +8,7 @@ import { chClosePanel, chPlacePanel, chSpotOf } from './panel.js';
 import { chMapSelect } from './panels.js';
 import { chHomeK, chMapEls, chMapView, chRect, chWorld } from './state.js';
 
-const CH_HITS = '[data-node],[data-boss],[data-chest],[data-key],[data-portal]';
+const CH_HITS = '[data-node],[data-boss],[data-chest],[data-key],[data-portal],[data-endless]';
 // One finger drags the map, two pinch it, the wheel and buttons zoom. A short press is a tap.
 //   double tap              zooms in by a third of the whole range, round the place that was tapped
 //   double tap and hold     sliding down zooms in and sliding up zooms out, as in other map apps

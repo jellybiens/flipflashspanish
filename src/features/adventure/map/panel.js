@@ -9,7 +9,7 @@ import { chHoldX, chHoldY, chMapEls, chMapView, chRect, chWide, chWorld } from '
 // ---- Panel inside the map: what a place is, and the button that starts it ----
 export const chSpotOf = (hit) => {
   const d = hit.dataset;
-  return chWorld.spots[d.node || d.boss || d.chest || (d.portal ? 'to:' + d.portal : '') || (d.key ? 'key:' + d.key : '')] || null;
+  return chWorld.spots[d.node || d.boss || d.chest || d.endless || (d.portal ? 'to:' + d.portal : '') || (d.key ? 'key:' + d.key : '')] || null;
 };
 export let chPanelSpot = null;
 export function chOpenPanel(html, spot, hit) {

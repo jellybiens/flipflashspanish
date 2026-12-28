@@ -17,3 +17,9 @@
 .dev-badge { position: fixed; z-index: 80; top: 0; left: 50%; transform: translateX(-50%); padding: calc(2px + env(safe-area-inset-top)) 12px 3px; border-radius: 0 0 10px 10px; background: #b4530a; color: #fff; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; line-height: 1.2; pointer-events: none; }
 .dev-badge[hidden] { display: none; }
 .is-dev .ch-map-bar { top: calc(24px + env(safe-area-inset-top)); }
+/* who walks through the arcade lessons */
+.knight-pick { margin-top: 14px; }
+.knight-pick[hidden] { display: none; }
+.knight-pick h3 { margin: 0 0 8px; font-size: 0.95rem; }
+.knight-pick .option-card { display: grid; justify-items: center; gap: 6px; }
+.knight-face { display: grid; place-items: end center; height: 94px; }

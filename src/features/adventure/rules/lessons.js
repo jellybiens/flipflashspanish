@@ -72,6 +72,11 @@ export function chCurriculum() {
   chCurCache = { lessons, order, worlds };
   return chCurCache;
 }
+// How far along the road of its world a lesson is: 0 the first, 1 the last before the boss.
+export function chHowFar(id) {
+  const { lessons, worlds } = chCurriculum(), l = lessons[id], w = l && worlds.find((x) => x.id === l.world);
+  return w ? Math.min(1, (l.step - 1) / Math.max(1, Math.max(...w.route.map((x) => lessons[x].step)) - 1)) : 1;
+}
 function chVerbLesson(g) {
   const sub = chGroupRows(g).map((r) => r[0]).join(', ');
   return { kind: 'verbs', group: g, tenses: ['inf', 'presente'], sel: [], en: `Infinitives and Present ${g}`, es: `Infinitivos y presente ${g}`, obj: { en: sub, es: sub } };

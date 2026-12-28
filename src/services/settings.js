@@ -27,6 +27,7 @@ export const settings = (() => {
     lang: saved.lang === 'es' ? 'es' : 'en',
     haptics: saved.haptics !== false,
     sounds: saved.sounds !== false,
+    knight: saved.knight === 'woman' ? 'woman' : 'man', // who walks through the arcade lessons
     remindersOff: Array.isArray(saved.remindersOff) ? saved.remindersOff.filter((x) => typeof x === 'string') : [], // see chReminderId
   };
 })();

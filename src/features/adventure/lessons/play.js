@@ -8,13 +8,15 @@ import { Sounds } from '../../../services/sounds.js';
 import { chReduced } from '../../../shared/dom.js';
 import { chs } from '../../../shared/language/text.js';
 import { showScreen } from '../../../shared/navigation.js';
+import { chHear } from '../arcade/noises.js';
 import { chScene } from '../arcade/scene.js';
 import { CH_ECON } from '../curriculum/economy.js';
 import { chBossById } from '../rules/bosses.js';
-import { chLesson } from '../rules/lessons.js';
-import { chOpenBoss, chOpenLesson } from '../rules/sessions.js';
+import { chHowFar, chLesson } from '../rules/lessons.js';
+import { chOpenBoss, chOpenEndless, chOpenLesson } from '../rules/sessions.js';
 import { chConsume, chInv } from '../rules/wallet.js';
 import { chData, chFirstSessionDone } from '../save.js';
+import { chFight } from './endless.js';
 import { chFeedbackFor, chHoldMs, chNoteText, chShowNote } from './feedback.js';
 import { chCelebrate, chHushCheer, chRenderHud, chRenderItems } from './hud.js';
 import { chFitNotes, chShowMarks } from './marks.js';
@@ -58,18 +60,31 @@ export function chStart(meta) {
   }
   chEl.end.hidden = true;
   chEl.play.hidden = false;
+  const { world } = chLesson(meta.lesson) || meta, place = meta.endless ? `wb3:${world}` : meta.lesson, fights = !!meta.endless && !meta.more;
   chEl.screen.classList.toggle('is-arcade', chIsArcade());
-  if (chIsArcade()) chScene.start(chEl.scene, { world: (chLesson(meta.lesson) || {}).world, press: chPress, act: chAct, ground: chEl.ground, layer: chEl.act, pad: chEl.tiles, words: chState.session.answerMode === 'immediate' });
+  chEl.screen.classList.toggle('is-evening', chIsArcade() && chScene.dark(world, place));
+  chEl.screen.classList.toggle('is-fight', fights);
+  if (chIsArcade()) chScene.start(chEl.scene, { world, lesson: place, along: chHowFar(meta.lesson), many: meta.endless ? 40 : made.items.length, press: chPress, act: chAct, ground: chEl.ground, layer: chEl.act, pad: chEl.tiles, words: chState.session.answerMode === 'immediate' });
   else chScene.stop();
   showScreen('challenge');
   chRenderHud();
+  if (fights) return void chFightOn();
   chAsk();
   if (meta.tutorial) chTip('tipAnswer');
   if (chState.session.answerMode === 'immediate') chTip(chState.session.mode === 'time' ? 'tipTime' : 'tipImmediate', true);
 }
+// The endless run without questions.
+async function chFightOn() {
+  const token = chState.token, here = () => token === chState.token && !!chState.session;
+  [chEl.prompt, chEl.dir, chEl.built, chEl.tiles, chEl.feedback].forEach((e) => (e.textContent = ''));
+  chEl.marks.hidden = chEl.badge.hidden = chEl.check.hidden = true;
+  await chFight(chState.meta, here);
+  if (here()) chFinish();
+}
 // other: only the question is another one (a skipped one); what stands in the way stays.
 function chAsk(other) {
-  const s = chState.session;
+  const s = chState.session, { more } = chState.meta;
+  if (more && s.status === 'playing' && s.queue.length < 3) CH.addItems(s, more());
   const q = CH.nextQuestion(s);
   if (!q) return chFinish();
   chState.locked = false;
@@ -237,6 +252,7 @@ export function chPickTile(id) {
   }
   if (res.complete) return chAfterResult(res.result);
   Haptics.select();
+  if (chScene.on()) chHear(res.hit ? 'word-right' : 'word');
   chEl.feedback.textContent = '';
   chRenderTiles();
   chRenderHud();
@@ -249,7 +265,9 @@ export function chEdited() {
 }
 export function chUnpick(id) {
   if (chState.locked) return;
-  if (CH.unplace(chState.session, id)) chEdited();
+  if (!CH.unplace(chState.session, id)) return;
+  if (chScene.on()) chHear('word-back');
+  chEdited();
 }
 export function chCheck() {
   if (chState.press) return chState.press();
@@ -272,6 +290,7 @@ export function chUseItem(id) {
   if (!ok) return;
   chConsume(id);
   Haptics.confirm();
+  if (chScene.on()) chHear({ potion: 'potion', elimination: 'spell', skip: 'skip' }[id]);
   const it = CH_ECON.items[id];
   chEl.feedback.textContent = chs('used', settings.lang === 'es' ? it.es : it.en);
   chEl.feedback.className = 'ch-feedback is-good';
@@ -321,14 +340,15 @@ function chFinish(skipped) {
     if (skipped || arcade) Sounds.lesson(); // otherwise the last answer started it
   } else {
     if (timeout) Haptics.warning();
-    Sounds.fail(meta.bossId && (chBossById(meta.bossId) || { kind: 'gone' }).kind);
+    if (r.endless && r.endless.record) Sounds.lesson();
+    else Sounds.fail(meta.bossId && (chBossById(meta.bossId) || { kind: 'gone' }).kind);
   }
   chShowSummary(s, meta, { ...end, tale });
   chEl.end.querySelector('button:not(:disabled)').focus({ preventScroll: true });
 }
 export function chRetry() {
   const m = chState.meta, boss = m.bossId && chBossById(m.bossId);
-  const again = m.lesson ? chOpenLesson(m.lesson) : boss ? chOpenBoss(boss) : m;
+  const again = m.lesson ? chOpenLesson(m.lesson) : m.endless ? chOpenEndless(m.endless) : boss ? chOpenBoss(boss) : m;
   if (again) chStart(again);
   else chExit();
 }
@@ -349,5 +369,5 @@ export function chExit() {
   if (chState.session && chState.session.status === 'playing' && chState.meta && chState.meta.onLeave) chState.meta.onLeave();
   chState.session = null;
   showScreen('setup');
-  chAfterLesson(chState.meta && (chState.meta.lesson || chState.meta.bossId));
+  chAfterLesson(chState.meta && (chState.meta.lesson || chState.meta.bossId || chState.meta.endless));
 }

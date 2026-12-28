@@ -152,6 +152,15 @@ const chSentenceWords = () => chSentWords || (chSentWords = new Set(Object.keys(
 export const chQuestionCount = (l) =>
   chTeaches(l) ? (chLessonProgress(l).need > 1 ? CH_SESSION_LONG : chLessonProgress(l).total) : l.kind === 'mix' ? CH_ECON.questions.lesson : l.kind === 'cut' ? CH_ECON.shortcut.questions : l.kind === 'throwback' ? CH_ECON.questions.throwback : Math.min(l.kind === 'time' ? CH_ECON.questions.time : CH_ECON.questions.lesson, chLessonIds(l).length);
 export const chLessonMode = (l) => (l.kind === 'time' || CH_IMMEDIATE.includes(l.id) || (l.kind === 'words' && l.cats.every((c) => chAnswerMode(c[0], c[1]) === 'immediate')) ? 'immediate' : 'build');
+// Everything a world has, in a good order, so many at a time and then all over again.
+export function chEndlessItems(world, n = 30) {
+  const { order } = chCurriculum(), lists = chReviewLists(order.filter((id) => chLesson(id).world === world), () => true);
+  let rest = [];
+  return () => {
+    if (rest.length < n) rest = chDraw(lists, Infinity);
+    return rest.splice(0, n);
+  };
+}
 export function chBossItems(b) {
   const n = CH_ECON.boss[b.kind].questions;
   // whoever came by a shortcut is asked about what the shortcut asked

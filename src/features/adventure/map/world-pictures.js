@@ -109,6 +109,7 @@ export const CH_ART = {
       { id: 'shore-trees-east', src: 'assets/maps/medieval/animations/shore-trees-east.webp', w: 25, h: 22, x: 341, y: 476, ms: 180, from: 3 },
     ],
     rest: [[700, 143], [1215, -1612], [1192, -29], [-40, -1729], [732, -902], [-462, -200]],
+    endless: [[222, -2072], [760, -2055]], // the endless runs, beside the boss
   },
   w2: {
     src: 'assets/maps/pirate/base.webp', w: 624, h: 592, x: -1805.6, y: -8162.8, s: 7.8,

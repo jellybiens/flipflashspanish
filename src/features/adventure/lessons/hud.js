@@ -24,15 +24,17 @@ export function chRenderHud() {
   const timed = chTimed();
   chEl.timer.hidden = !timed;
   if (timed) chEl.timer.textContent = `\u23F1 ${chClock(chState.deadline - Date.now())}`;
-  const pct = s.total ? (s.done.size / s.total) * 100 : 0;
+  const { endless, score, record } = chState.meta || {};
+  const pct = endless ? Math.min(100, (score / Math.max(1, record, score)) * 100) : s.total ? (s.done.size / s.total) * 100 : 0;
   chEl.fill.style.width = `${pct}%`;
   chEl.bar.setAttribute('aria-valuenow', String(Math.round(pct)));
-  chEl.count.textContent = `${s.done.size} / ${s.total}`;
+  chEl.count.textContent = endless ? `${score} \u00b7 \uD83C\uDFC6 ${Math.max(record, score)}` : `${s.done.size} / ${s.total}`; // how far, and the furthest so far
   chRenderItems();
 }
 export function chRenderItems() {
   const s = chState.session;
   const q = s && s.q;
+  if (chState.meta && chState.meta.endless) return void (chEl.items.innerHTML = ''); // there everyone has the same chances
   const live = s && s.status === 'playing' && !chState.locked;
   chEl.items.innerHTML = CH_ITEM_ORDER.filter((id) => (id !== 'time' || chTimed()) && (id !== 'potion' || s.mode !== 'time') && (!chIsArcade() || chInv(id) > 0)) // in the sky of the arcade scene only what one has
     .map((id) => {
