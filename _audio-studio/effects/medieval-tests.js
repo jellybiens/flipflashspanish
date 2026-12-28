@@ -21,6 +21,10 @@ export const GROUPS = [
     { id: 'WORD-MOVE', name: 'Word moved to another place', fast: 5, v: [
       ['Slides into place', 0.12, quiet, (k) => { k.n(0, 0.06, [900, 1500], 0.4, { a: 0.02 }); k.knock(0.06, 560, 0.7); }],
       ['Two small taps', 0.12, quiet, (k) => { k.knock(0, 480, 0.5); k.knock(0.055, 640, 0.7); }],
+      ['Card pushed over a table', 0.16, quiet, (k) => { k.n(0, 0.13, [500, 1100, 800], 0.6, { a: 0.03, dec: 0.1, q: 1.6 }); k.t(0.11, 0.045, [260, 220], 0.4, { w: 'tri' }); }],
+      ['Little hop, up and down', 0.17, quiet, (k) => { k.t(0, 0.07, [420, 640], 0.45, { w: 'tri' }); k.t(0.08, 0.08, [640, 500], 0.5, { w: 'tri' }); }],
+      ['Two strings, sliding', 0.2, quiet, (k) => { k.t(0, 0.1, [330, 440], 0.5, { duty: 0.25, lp: [2200, 900], dec: 0.06 }); k.t(0.08, 0.11, 440, 0.45, { duty: 0.25, lp: [2600, 700], dec: 0.05 }); }],
+      ['Swish and click', 0.15, quiet, (k) => { k.n(0, 0.09, [1800, 3600], 0.35, { a: 0.03, q: 2 }); k.metal(0.09, 1500, 0.14, 0.02); }],
     ] },
     { id: 'WORD-RIGHT', name: 'Right word (judged word by word)', fast: 5, v: [
       ['Two bright notes', 0.2, soft, (k) => k.row(0, 0.06, 0.5, 'G5 C6', { duty: 0.25, len: 0.12 })],
@@ -51,6 +55,10 @@ export const GROUPS = [
     { id: 'NOTE', name: 'Correction or explanation opens', v: [
       ['Page turns', 0.25, soft, (k) => { k.n(0, 0.2, [1200, 3200, 1600], 0.6, { a: 0.05, dec: 0.1 }); k.knock(0.17, 420, 0.3); }],
       ['Two calm notes', 0.45, soft, (k) => k.row(0, 0.11, 0.5, 'E5 G4', { w: 'tri', len: 0.3 })],
+      ['Parchment unrolled', 0.5, soft, (k) => { k.n(0, 0.34, [900, 2600, 1700], 0.7, { a: 0.05, dec: 0.3, am: [38, 0.6], q: 1.5 }); k.knock(0.36, 340, 0.6); k.t(0.38, 0.1, hz('D4'), 0.25, { w: 'tri' }); }],
+      ['Two harp notes, a question', 0.55, soft, (k) => { k.t(0, 0.3, hz('D5'), 0.5, { w: 'tri', dec: 0.12 }); k.t(0.13, 0.4, hz('G5'), 0.5, { w: 'tri', dec: 0.16 }); }],
+      ['Book opened', 0.45, soft, (k) => { k.thud(0, 150, 0.6, 0.08); k.n(0.04, 0.2, [700, 1900], 0.5, { a: 0.04, dec: 0.12 }); k.n(0.24, 0.16, [2200, 1200], 0.35, { a: 0.02, dec: 0.08 }); }],
+      ['Low bell, kind', 0.8, soft, (k) => { k.t(0, 0.75, hz('A4'), 0.5, { w: 'sin', dec: 0.22 }); k.t(0, 0.4, hz('A4') * 2.4, 0.12, { w: 'sin', dec: 0.08 }); k.t(0.1, 0.6, hz('E5'), 0.25, { w: 'sin', dec: 0.18 }); }],
     ] },
     { id: 'NOTE-CLOSE', name: 'Correction closed, on we go', v: [
       ['Page falls shut', 0.16, soft, (k) => { k.n(0, 0.09, [2600, 1000], 0.5, { a: 0.02 }); k.knock(0.07, 340, 0.6); }],

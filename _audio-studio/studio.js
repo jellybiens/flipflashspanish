@@ -1,12 +1,11 @@
 // The page: what one sees and touches. The sounds are in effects/, playing in audio-engine.js, choices in selections.js.
 import { level, musicState, pauseMusic, playEffect, playMusic, restartMusic, setLevels, setLoop, stopEffects, stopMusic } from './audio-engine.js';
-import { TEST_TUNE } from './compositions/test-tune.js';
 import { choice, connect, isEmpty, report, save } from './selections.js';
 import { WORLDS } from './worlds.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const world = WORLDS[0], events = new Map(world.effects.flatMap((g) => g.items.map((it) => [it.id, it])));
+const world = WORLDS[0], events = new Map([...world.music, ...world.effects.flatMap((g) => g.items)].map((it) => [it.id, it]));
 const REMEMBER = 'flipflash-audio-studio:view';
 const view = { tab: 'sounds', group: world.effects[0].id, loop: true };
 try { Object.assign(view, JSON.parse(localStorage.getItem(REMEMBER)).view); Object.assign(level, JSON.parse(localStorage.getItem(REMEMBER)).level); } catch { /* starts afresh */ }
@@ -19,7 +18,7 @@ const open = new Set(); // notes that are open though still empty
 function versionHtml(it, v, i) {
   const no = two(i), c = choice(it.id), key = `${it.id}-${no}`, noted = no in c.notes || open.has(key);
   const b = (act, sign, on, say) => `<button type="button" data-do="${act}" data-no="${no}" aria-pressed="${!!on}" aria-label="${say}: ${key}">${icon(sign)}</button>`;
-  return `<div class="v${c.no.includes(no) ? ' is-no' : ''}"><button type="button" class="play" data-do="play" data-no="${no}" aria-label="Play ${key}, ${esc(v[0])}">${icon('play')}<span><b>${no}</b> ${esc(v[0])}</span></button>` +
+  return `<div class="v${c.no.includes(no) ? ' is-no' : ''}"><button type="button" class="play" data-do="play" data-no="${no}" aria-label="Play ${key}, ${esc(v[0])}">${icon('play')}<span><b>${no}</b> ${esc(v[0])}${it.tunes ? `<em>${esc(v[1])}</em>` : ''}</span></button>` +
     b('final', 'yes', c.final === no, 'Use this one') + b('fav', 'fav', c.fav.includes(no), 'Favourite') + b('no', 'no', c.no.includes(no), 'Reject') + b('note', 'note', no in c.notes, 'Needs a change') +
     (noted ? `<label for="n-${key}">What should change?<textarea id="n-${key}" data-note="${no}" rows="1" placeholder="Heavier, shorter, less shrill…">${esc(c.notes[no] || '')}</textarea></label>` : '') + '</div>';
 }
@@ -46,11 +45,12 @@ function hush() { timers.forEach(clearTimeout); timers.clear(); stopEffects(); d
 const go = (id) => { view.group = id; remember(); hush(); drawSounds(); };
 $('jump').addEventListener('change', (e) => go(e.target.value));
 $('next').addEventListener('click', () => go(world.effects[(world.effects.findIndex((g) => g.id === view.group) + 1) % world.effects.length].id));
-$('events').addEventListener('click', (e) => {
+const touched = (e) => {
   const b = e.target.closest('[data-do]');
   if (!b) return;
   const id = b.closest('[data-event]').dataset.event, it = events.get(id), no = b.dataset.no, c = choice(id), act = b.dataset.do;
   const without = (list) => list.filter((x) => x !== no);
+  if (act === 'play' && it.tunes) return playTune(it.tunes[no - 1]);
   if (act === 'play') {
     const ms = heard(id, no) * 1000;
     b.classList.add('is-on');
@@ -69,10 +69,10 @@ $('events').addEventListener('click', (e) => {
     else { open.add(key); focus = `n-${key}`; }
   }
   if (act === 'more') { save(id, { more: !c.more }); if (!c.more) focus = `w-${id}`; }
-  drawSounds();
+  (it.tunes ? drawTunes : drawSounds)();
   (focus ? $(focus) : document.querySelector(`[data-event="${id}"] [data-do="${act}"]${no ? `[data-no="${no}"]` : ''}`))?.focus({ preventScroll: !focus });
-});
-$('events').addEventListener('input', (e) => {
+};
+const written = (e) => {
   const id = e.target.closest('[data-event]').dataset.event, text = e.target.value.trim();
   if ('wish' in e.target.dataset) return save(id, { wish: text });
   const no = e.target.dataset.note, notes = { ...choice(id).notes };
@@ -81,7 +81,8 @@ $('events').addEventListener('input', (e) => {
   open.add(`${id}-${no}`);
   save(id, { notes });
   e.target.closest('.v').querySelector('[data-do="note"]').setAttribute('aria-pressed', !!text);
-});
+};
+['events', 'tunes'].forEach((id) => { $(id).addEventListener('click', touched); $(id).addEventListener('input', written); });
 
 // ---- Encounters ----
 $('scenes').innerHTML = world.encounters.map((s, i) => `<div class="scene-row" data-scene="${i}"><h3>${esc(s.name)}</h3><button type="button" data-end="right">Right</button><button type="button" data-end="wrong">Wrong</button><p aria-live="off"></p></div>`).join('');
@@ -99,15 +100,24 @@ $('scenes').addEventListener('click', (e) => {
 });
 
 // ---- Music ----
-$('plan').innerHTML = world.music.map(([n, why]) => `<li><b>${esc(n)}</b><span>${esc(why)}. Four tunes to choose from.</span></li>`).join('');
-let busy = false, made = '';
+let busy = false, made = '', tune = world.music[0].tunes[0];
+function drawTunes() {
+  $('tunes').innerHTML = world.music.map((it) => `<article class="event" data-event="${it.id}">${eventHtml(it)}</article>`).join('');
+  showSong();
+}
+async function playTune(t) {
+  if (musicState()?.id === t.id) return play();
+  tune = t;
+  busy = true;
+  showSong();
+  // the one that was asked for last is the one that plays
+  try { const ms = await playMusic(t, view.loop); if (ms && tune === t) made = `Your device made it in ${(ms / 1000).toFixed(1)} seconds`; } finally { if (tune === t) busy = false; }
+  if (tune === t) showSong();
+}
 async function play() {
   if (busy) return;
-  if (musicState()) return pauseMusic(), showSong();
-  busy = true;
-  $('song-note').textContent = 'Making the music…';
-  try { const ms = await playMusic(TEST_TUNE, view.loop); if (ms) made = `Your device made it in ${(ms / 1000).toFixed(1)} seconds`; } finally { busy = false; }
-  showSong();
+  if (musicState()) { pauseMusic(); return showSong(); }
+  return playTune(tune);
 }
 let tick = 0;
 function showSong() {
@@ -115,10 +125,12 @@ function showSong() {
   const s = musicState(), on = !!s && !s.paused;
   $('song-play').textContent = on ? 'Pause' : 'Play';
   $('under').setAttribute('aria-pressed', on);
+  $('song-name').textContent = `${tune.id}: ${tune.name}`;
+  document.querySelectorAll('#tunes [data-do="play"]').forEach((b) => b.classList.toggle('is-on', on && `MUSIC-${s.id}` === `${b.closest('[data-event]').dataset.event}-${b.dataset.no}`));
   $('song-restart').disabled = !s;
   $('song-stop').disabled = !s;
   $('song-at').style.width = s ? `${(s.at / s.of) * 100}%` : '0';
-  $('song-note').textContent = `${s ? `${Math.floor(s.at)} of ${Math.round(s.of)} seconds` : 'Not playing'}${made ? `. ${made}` : ''}`;
+  $('song-note').textContent = busy ? 'Making the music…' : `${s ? `${Math.floor(s.at)} of ${Math.round(s.of)} seconds` : 'Not playing'}${made ? `. ${made}` : ''}`;
   if (on) tick = setTimeout(showSong, 200);
 }
 $('song-play').addEventListener('click', play);
@@ -131,8 +143,8 @@ const showLoop = () => { $('song-loop').textContent = `Loop: ${view.loop ? 'on' 
 // ---- My choices ----
 function drawReport() {
   const list = [...events.keys()].map(choice), done = list.filter((c) => c.final).length;
-  $('count').textContent = `${done} of ${list.length} sounds chosen. Other ones wanted: ${list.filter((c) => c.more).length}.`;
-  $('text').textContent = report(world.effects);
+  $('count').textContent = `${done} of ${list.length} sounds and tunes chosen. Other ones wanted: ${list.filter((c) => c.more).length}.`;
+  $('text').textContent = report([{ name: 'Music', items: world.music }, ...world.effects]);
   $('copied').textContent = '';
   $('copy').disabled = list.every(isEmpty);
 }
@@ -152,6 +164,7 @@ function show(tab) {
   document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-current', b.dataset.tab === tab));
   if (tab === 'report') drawReport();
   if (tab === 'sounds') drawSounds();
+  if (tab === 'music') drawTunes();
 }
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { show(b.dataset.tab); remember(); } });
 $('stop').addEventListener('click', () => { hush(); stopMusic(); showSong(); });
@@ -163,4 +176,4 @@ showMute();
 showLoop();
 showSong();
 show(['sounds', 'encounters', 'music', 'report'].includes(view.tab) ? view.tab : 'sounds');
-connect((t) => ($('saved').textContent = t), () => { if (!document.activeElement?.matches('textarea')) (view.tab === 'report' ? drawReport : drawSounds)(); });
+connect((t) => ($('saved').textContent = t), () => { if (!document.activeElement?.matches('textarea')) ({ report: drawReport, music: drawTunes }[view.tab] || drawSounds)(); });

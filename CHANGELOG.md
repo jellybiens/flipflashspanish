@@ -317,5 +317,6 @@
 - What stands in the way depends on where one is: little goblins near the start, archers and wolves half way, wizards and big goblins
   near the boss, and a rare guest now and then. No wolves or spikes in the village.
 - Both knights breathe, blink and have the wind in their feathers while they stand still.
+- Who is felled falls apart into grey dust that the wind takes away.
 - They have sounds: steps, sword, shield, every enemy, words and items.
 - Beside the boss of each world are two endless runs with a record: endless questions, and an endless battle that gets faster and faster.

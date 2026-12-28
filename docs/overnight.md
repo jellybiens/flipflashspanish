@@ -5,9 +5,9 @@ What was asked for, what is done, and what I decided without asking. No Retro Di
 ## Jobs
 
 - [x] 0. Everything up to the evening committed and pushed
-- [ ] 1a. Felled enemies fall apart into grey dust that blows away in the wind (instead of turning black and sinking); footsteps quieter
-- [ ] 1b. Arcade polish: bots play every lesson, what is slow, unfair or broken is mended; endless runs only seen once the boss is beaten
-- [ ] 2. Medieval music: several versions of each theme to choose from, new NOTE and WORD-MOVE sounds
+- [x] 1a. Felled enemies fall apart into grey dust that blows away in the wind (instead of turning black and sinking); footsteps quieter
+- [x] 1b. Arcade polish: bots play every lesson, what is slow, unfair or broken is mended; endless runs only seen once the boss is beaten
+- [x] 2. Medieval music: several versions of each theme to choose from, new NOTE and WORD-MOVE sounds
 - [ ] 3a. Demo of the dragon: seen from behind the knight, the head moves slowly about, words float on it; right words in the right order are slashes, a wrong one is a miss, and it slaps or breathes fire
 - [ ] 3b. Demo of the mine: waves of enemies run out, each with a word; the wrong one hits you; with the sentence done one big swipe takes all that are left
 - [ ] 4. Pirate test levels, plain HTML and CSS, in a demo page of their own: the deck of a ship instead of a road
@@ -25,8 +25,23 @@ What was asked for, what is done, and what I decided without asking. No Retro Di
 
 ## What I decided, and what I would have asked
 
-(added to as the night goes on)
+Felled enemies
+- All that are felled turn to dust: goblins, archer, and the wizard too when he is beaten. After a wrong answer he still goes in smoke. Right for him?
+- The wind blows to the right, away from the knight. There is a soft hiss with it.
+- Footsteps are half as loud as before.
+
+Polish
+- The endless runs are hidden until the boss is beaten, in Developer Mode too. So on the map you only see them after beating a boss; the demo page still has buttons for them.
+- On the smallest phones three rows of words did not fit and had to be scrolled; words are a little smaller there now.
+- Bots played 7 lessons to the end with real moves and some wrong answers: nothing got stuck, no errors. Slowest are the slingshots and the wizard, 3.7 seconds from Check to walking on; a goblin takes 1.4. Should those two be shorter?
+
+Music
+- 24 tunes, four for each of six places, all with one shared short call (D A G F E). I can't hear them: I measured loudness, clashing notes and the seam of the loop, but whether they are nice is for you to say.
+- Four new versions each of NOTE and WORD-MOVE, in the studio under Sounds. They stay silent in the game until you choose.
+- No music is in the game yet. Next step after your choice.
 
 ## Done
 
-(added to as the night goes on)
+- The evening's work: commit `f7de610`
+- Dust, quieter steps, endless runs hidden, small phones
+- Audio studio: 24 tunes, 8 new sounds

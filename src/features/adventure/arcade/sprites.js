@@ -2,6 +2,7 @@
 // is no longer in the page is forgotten. Without motion a figure only shows one picture of what it does.
 
 import { chReduced } from '../../../shared/dom.js';
+import { chDust } from './dust.js';
 import { CH_SHEETS } from './sprite-data.js';
 
 export const CH_PIXEL = 68 / 94; // so many units of the stage is one pixel
@@ -49,16 +50,20 @@ export function chFigure(sheet) {
   e.style.cssText = `left:${left * CH_PIXEL}px;top:${top * CH_PIXEL}px;width:${e.width * CH_PIXEL}px;height:${e.height * CH_PIXEL}px;transform-origin:${-left * CH_PIXEL}px 100%`;
   const pen = e.getContext('2d');
   chLoadSheet(sheet);
-  let list = [], after = null, how = {}, since = 0, all = 0, shown = -1, place = '';
+  let list = [], after = null, how = {}, since = 0, all = 0, shown = -1, place = '', dust = null;
   const f = {
     e, sheet,
     // list: pictures, then: what goes round after them. steps: { size, at() }: the picture goes with the way, so that the feet do not slide.
     // way: [[ms, x, y], …] in units; go: it runs off, so many pixels in a millisecond; flip: [from, till]
     // still: which picture stands for it without motion
+    // dust: { after, falls }: so many milliseconds later it falls apart (falls is called then) and blows away
     play(pictures, more = {}) {
       list = pictures.length ? pictures : more.then;
       after = pictures.length ? more.then || null : null;
       how = more;
+      if (dust) dust.e.remove();
+      dust = null;
+      e.style.visibility = '';
       all = chLasts(list);
       since = performance.now();
       shown = null; // not -1, which is a picture as well: nothing to be seen
@@ -95,6 +100,15 @@ export function chFigure(sheet) {
       const [x, y] = how.way ? chOnWay(how.way, t) : [how.go && t > (how.wait || 0) ? (t - (how.wait || 0)) * how.go * CH_PIXEL : 0, 0];
       const p = `translate(${x.toFixed(2)}px, ${(y - (q[2] || 0) * CH_PIXEL).toFixed(2)}px)${how.flip && t >= how.flip[0] && t < how.flip[1] ? ' scaleX(-1)' : ''}`;
       if (p !== place) e.style.transform = place = p;
+      if (how.dust && t >= how.dust.after && !chReduced()) {
+        if (!dust) {
+          dust = chDust(e, CH_PIXEL);
+          e.after(dust.e);
+          e.style.visibility = 'hidden';
+          if (how.dust.falls) how.dust.falls();
+        }
+        dust.step(t - how.dust.after);
+      }
     },
     redraw() {
       const { img, ready } = chLoadSheet(sheet), [x, y, w, h, ox, oy] = S.frames[shown] || [];

@@ -43,7 +43,6 @@ textarea { display: block; width: 100%; margin-top: 4px; font: inherit; color: v
 .player { background: var(--deep); border-radius: 12px; padding: 16px; margin-bottom: 24px; }
 .bar { height: 10px; background: var(--wood); margin-top: 14px; } .bar i { display: block; height: 100%; width: 0; background: var(--gold); }
 .row { display: flex; flex-wrap: wrap; gap: 6px; }
-#plan { list-style: none; margin: 8px 0; padding: 0; } #plan li { padding: 10px 0; border-bottom: 2px solid var(--deep); } #plan span { display: block; color: var(--dim); font-size: 14px; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--deep); padding: 14px; border-radius: 12px; font: 14px/1.5 ui-monospace, monospace; user-select: text; }
 footer { position: fixed; inset: auto 0 0; background: var(--deep); padding: 6px 12px calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 2; }
 footer .row { flex-wrap: nowrap; justify-content: center; } footer .row button { flex: 0 1 180px; padding-inline: 6px; font-size: 15px; line-height: 1.15; }
@@ -51,3 +50,4 @@ footer .row { flex-wrap: nowrap; justify-content: center; } footer .row button {
 #levels { max-width: 560px; margin: 4px auto 8px; } #levels label { display: grid; grid-template-columns: 70px 1fr; align-items: center; min-height: 44px; } input[type='range'] { width: 100%; height: 44px; accent-color: var(--gold); }
 @media (max-width: 600px) { .worlds button { min-height: 44px; } main { padding-bottom: 20px; } }
 @media (max-width: 350px) { main { padding-inline: 10px; } .v { gap: 3px; } .v > .play { padding-inline: 6px; gap: 5px; font-size: 15px; } .v > .play svg { width: 16px; } }
+#tunes .play em { display: block; font-style: normal; font-weight: 500; font-size: .92rem; opacity: .85; }

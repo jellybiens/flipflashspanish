@@ -290,11 +290,14 @@ r = await p.evaluate(async () => { chData.inv = { skip: 3 }; chRenderTiles(); aw
   r = await p.evaluate(async () => { const seen = [], e = chStage.thing.el, c = e.querySelector('canvas'); await till(() => { if (e.dataset.it === 'away') seen.push(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v)); return e.dataset.it === 'come'; }); await is('wait'); return { n: seen.length, seen: seen.filter(Boolean).length, there: c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v) => v) }; });
   ok('the wizard is not seen before the smoke', r.n > 5 && r.seen === 0 && r.there, r);
   await p.context().close();
-  // felled: black, and into the ground
-  for (const id of ['goblin', 'archer']) {
+  // felled: grey dust, and gone with the wind
+  for (const id of ['goblin', 'archer', 'wizard']) {
     p = await play('mix:1a', { only: id });
-    r = await p.evaluate(async () => { await is('wait'); answer(true); const foot = chStage.thing.el.querySelector('.ar-foot'); await act(); const a = getComputedStyle(foot).opacity; await rest(2600); const z = getComputedStyle(foot); return { a, felled: foot.classList.contains('is-felled'), opacity: z.opacity, filter: z.filter, gone: !foot.isConnected }; });
-    ok(`${id}: the felled one turns black and sinks into the ground`, r.a === '1' && r.felled && (r.gone || (r.opacity === '0' && r.filter === 'brightness(0)')), r);
+    r = await p.evaluate(async () => {
+      await is('wait'); answer(true); const thing = chStage.thing.el, left = () => { const c = thing.querySelector('.ar-dust'); if (!c) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, grey = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3]) { n++; grey += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) < 12; } return { n, grey: n && grey / n }; };
+      await act(); await till(() => left()); const first = left(); await rest(500); const then = left(); await rest(2200); return { first, then, last: thing.isConnected ? left().n : 0, hidden: thing.querySelector('.ar-figure').style.visibility };
+    });
+    ok(`${id}: the felled one turns to grey dust and is blown away`, r.first.n > 200 && r.then.grey > 0.95 && r.last === 0 && r.hidden === 'hidden', r);
     await p.context().close();
   }
   // the wolves have the knight: they are in front

@@ -33,16 +33,19 @@ const URL = require('../support/app.cjs').url;
     await p.evaluate(() => { const { noise } = Sounds; Sounds.noise = (name, ...more) => { said.add(name); return noise(name, ...more); }; });
     return p;
   };
-  const arcade = (p) => p.evaluate(() => { chSetDev(true); chSetArcade(true); chOpenMap(); });
+  const beaten = (p) => p.evaluate(() => { chWorlds().forEach((w) => { chData.bosses[`wb3:${w.id}`] = { defeated: true }; }); chOpenMap(); });
+  const arcade = async (p) => { await p.evaluate(() => { chSetDev(true); chSetArcade(true); }); await beaten(p); };
   const parts = [
     async () => {
       const p = await open();
       const count = () => p.evaluate(() => document.querySelectorAll('[data-endless]').length);
-      await p.evaluate(() => { chData.bosses['wb3:w1'] = { defeated: true }; chOpenMap(); });
+      await p.evaluate(() => { chWorlds().forEach((w) => { chData.bosses[`wb3:${w.id}`] = { defeated: true }; }); chOpenMap(); });
       const plain = await count();
       await p.evaluate(() => { chSetDev(true); chOpenMap(); });
       const dev = await count();
       await p.evaluate(() => { chSetArcade(true); chOpenMap(); });
+      ok('not before the boss is beaten, in Developer Mode neither', (await p.evaluate(() => { const kept = chData.bosses; chData.bosses = {}; chOpenMap(); const n = document.querySelectorAll('[data-endless]').length; chData.bosses = kept; return n; })) === 0);
+      await beaten(p);
       const r = await p.evaluate(async () => {
         await rest(2500);
         return chWorlds().map((w) => {

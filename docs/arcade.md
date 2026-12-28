@@ -80,13 +80,13 @@ goblins and wizards near the boss; gaps are everywhere. Elsewhere each is a rare
 `never` names places where it does not come: no wolves or spikes in the village, no wolves at the castle. Never the same twice in a
 row, and what came just before that is less likely.
 
-Who is felled (`sinks`) turns black and sinks into the ground; the wizard goes the way he came, in smoke; the others run.
+Who is felled (`dust`) falls apart into grey dust that the wind takes away (`dust.js`); after a wrong answer the wizard goes the way he came, in smoke, and the others run.
 
 At the hole one stops so far away (`takeoff`) that the run-up starts right there; only after a miss at the edge does one walk back.
 
 ## The endless runs
 
-Left and right of the boss of a world, once it is beaten (`rules/endless.js`). In Developer Mode they are open at once.
+Left and right of the boss of a world, and not to be seen before it is beaten, in Developer Mode neither (`rules/endless.js`).
 
 - **Endless questions**: everything the world has, thirty at a time and then on (`chEndlessItems`), until the hearts are gone.
 - **Endless battle**: no questions (`lessons/endless.js`). What comes goes from the start of the road to its end in the first 30, then

@@ -46,7 +46,7 @@ export async function connect(onStatus, onLoaded) {
 }
 
 export function report(groups) {
-  const out = ['FLIP FLASH AUDIO STUDIO', 'Medieval Kingdom, Adventure tests: sound effects', ''];
+  const out = ['FLIP FLASH AUDIO STUDIO', 'Medieval Kingdom: music and sound effects', ''];
   let n = 0;
   for (const g of groups) {
     const lines = [];

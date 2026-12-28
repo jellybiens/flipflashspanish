@@ -106,7 +106,7 @@ export const CH_CHALLENGES = {
         strike: { once: ['strike'] },
         // the blade needs a moment to get there
         ouch: { once: [(m) => [[m.idle[0][0], 80]], 'ouch'] },
-        hit: { once: [(m) => [[m.idle[0][0], 100]], 'fall'], stay: true, sinks: true },
+        hit: { once: [(m) => [[m.idle[0][0], 100]], 'fall'], stay: true, dust: true },
         flee: ran(kind.speed),
       },
       fail: [{ pose: 'idle', it: 'strike', to: 0, ms: kind.lands }, { pose: 'hurt', buzz: 'hurt', to: 0, ms: 460 }, { pose: 'lying', it: 'flee', to: 0, ms: 500 }],
@@ -139,7 +139,7 @@ export const CH_CHALLENGES = {
     size: [34, 50], room: 74, shot: 'arrow', icon: ['archer', 'aim'],
     figures: [['archer', 0]],
     // the bow stays drawn until the arrow is let go
-    does: { '': { then: ['aim'] }, draw: { once: ['draw'], then: ['aim'] }, shot: { once: ['shoot'], stay: true }, hit: { once: ['hit', 'lie'], stay: true, sinks: true }, flee: ran(0.1439) },
+    does: { '': { then: ['aim'] }, draw: { once: ['draw'], then: ['aim'] }, shot: { once: ['shoot'], stay: true }, hit: { once: ['hit', 'lie'], stay: true, dust: true }, flee: ran(0.1439) },
     hear: { here: 'bow-draw', draw: 'bow-draw', shot: 'arrow', hit: 'archer-down' },
     win: [{ pose: 'parry', it: 'hit', to: 0, ms: 650 }],
     fail: [{ pose: 'hurt', buzz: 'hurt', to: 0, ms: 460 }, { pose: 'lying', it: 'flee', to: 0, ms: 600 }], rest: 'lying',
@@ -166,7 +166,7 @@ export const CH_CHALLENGES = {
     figures: [['mage', 0]],
     does: {
       '': { then: ['idle'] }, away: { gone: true }, come: { once: ['come'], then: ['idle'] }, cast: { once: ['cast'], then: ['idle'] }, shot: { once: ['cast'], then: ['idle'] },
-      hit: { once: [(m) => [[m.idle[0][0], 100]], 'ouch', 'gone'], gone: true }, flee: { once: [(m) => [[m.idle[0][0], 350]], 'gone'], gone: true },
+      hit: { once: [(m) => [[m.idle[0][0], 100]], 'ouch'], stay: true, dust: true }, flee: { once: [(m) => [[m.idle[0][0], 350]], 'gone'], gone: true },
     },
     hear: { come: 'smoke', cast: 'fire', shot: 'fire', hit: 'wizard-down', flee: 'wizard-laugh' },
     win: [{ pose: 'attack', buzz: 'blow', it: 'hit', to: 0, ms: 800 }],

@@ -14,7 +14,7 @@ in Settings. Checked by `tests/browser/sounds.js`.
 | `failWorld` | lost to the boss of a world ("Curtain") | 1.9 s |
 | `treasure` | a chest opens | 1.45 s |
 
-The arcade lessons have 55 noises of their own: `src/features/adventure/arcade/noises.js`, see `arcade.md`.
+The arcade lessons have 56 noises of their own: `src/features/adventure/arcade/noises.js`, see `arcade.md`.
 
 ## Spanish read aloud
 
