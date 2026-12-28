@@ -210,6 +210,7 @@ def running(s,u,R=None):
             row=b.crop((0,y,b.width,y+1));b.paste(none,(0,y,b.width,y+1));b.paste(row,(round(w*min(1,(y-77)/8)),y))
         B=(b,bigger(bigger(b)))
     im.alpha_composite(s.turn(B,body,g['hip'],hip));im.alpha_composite(s.turn(s.open['near'],body+4-38*swing,g['nearp'],at(g['nearp'])))
+    if 'after' in R:R['after'](im,at,swing)      # an arm drawn elsewhere
     s.clean(im);o=Image.new('RGBA',im.size,none);im=im.transpose(0);o.paste(im,(2*(g['x']+g['hip'][0])-s.W,0));return o      # the hip where it is in the other pictures
 def pace(R):return round(.8*(R['t']+R['s'])/(.24*R['ms']),4)      # how fast the ground goes by under the foot, pixels in a millisecond
 P=dict

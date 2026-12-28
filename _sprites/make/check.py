@@ -39,20 +39,23 @@ def check(sheet):
         bad+=len(out)
     return bad
 def enemy(who):      # the enemies: from our own designs with more grain, and with loose things (the bow, once he drops it) and a string without a line round it
-    bad=0
+    bad=0;free=set()
     if who=='archer':import archer;L=archer.pictures();string=archer.C['w']
+    elif who in('grey','dark'):import wolves;L=wolves.pictures(who);string=None
+    elif who=='slinger':import slingers;L=slingers.pictures();string=slingers.BAND
+    elif who=='mage':import mage;L=mage.pictures()[:11];string=None;free=set(mage.FIRE)       # (fire has no line; what comes after is light and smoke)
     else:import goblins;L=goblins.pictures(who);string=None
     W,H=L[0].size
     for n,im in enumerate(L):
         p=im.load();out=[];px=[(x,y) for x in range(1,W-1) for y in range(1,H-1)]
         if any(p[x,y][3] for x in range(W) for y in range(H) if x in(0,W-1) or y in(0,H-1)):out.append('touches the edge')
-        out+=[f'gap in the outline {q}' for q in px if p[q][3] and max(p[q][:3])>=60 and p[q]!=string and any(not p[q[0]+i,q[1]+j][3] for i,j in N4)]
+        out+=[f'gap in the outline {q}' for q in px if p[q][3] and max(p[q][:3])>=60 and p[q]!=string and p[q] not in free and any(not p[q[0]+i,q[1]+j][3] for i,j in N4)]
         out+=[f'pin hole {q}' for q in px if not p[q][3] and all(p[q[0]+i,q[1]+j][3] for i,j in N4)]
-        out+=[f'loose pixel {q}' for q in px if p[q][3] and not any(p[q[0]+i,q[1]+j][3] for i in(-1,0,1) for j in(-1,0,1) if i or j)]
+        out+=[f'loose pixel {q}' for q in px if p[q][3] and p[q] not in free and not any(p[q[0]+i,q[1]+j][3] for i in(-1,0,1) for j in(-1,0,1) if i or j)]
         for o in out:print(who,n+1,o,flush=True)
         bad+=len(out)
     return bad
 if __name__=='__main__':      # the sheets side by side
     from multiprocessing import Pool
-    with Pool() as p:e=p.map_async(enemy,['archer','small','middle','big'],1);bad=sum(p.map(check,SHEETS,1))+sum(e.get())
+    with Pool() as p:e=p.map_async(enemy,['archer','small','middle','big','grey','dark','slinger','mage'],1);bad=sum(p.map(check,SHEETS,1))+sum(e.get())
     print('faults:',bad);raise SystemExit(bad>0)

@@ -27,6 +27,10 @@ The folder begins with `_` so that the website leaves it out.
   `speed`: pixels in a millisecond, so that the feet do not slide). Their standing
   pictures are taken apart and turned at the joints. `meta.json` holds the sizes, times and moves of each. Approved.
   `node make/enemies.mjs page.html` makes a page to watch the enemies with a knight opposite.
+- `enemies/wolves/`: the two wolves (`make/wolves.py`), 20 pictures of 128 x 84 each, looking to the right: growl, gallop (a round of eight), bite, shake; `leap` in `meta.json` lifts pictures of the gallop.
+  The gallop and the biting come from Retro Diffusion (`source/wolf-run-*.png`, `source/wolf-maul-grey.png`, which the dark one has in its own colours), made from our own standing wolves. Approved.
+- `enemies/mage/`: the fire wizard (`make/mage.py`), 17 pictures of 120 x 112: wait, cast, struck, teleport (backwards: he comes); `fire.png` flies, `burst.png` when it hits. Approved.
+- `enemies/slingers/`: the slingshot gang (`make/slingers.py`), three hoods, 19 pictures of 132 x 88: aim, shoot, load, run away; `stone.png`. Approved.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
 - `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,
   `python3 make/walk.py woman`. `make/man.py` and `make/woman.py` hold what is drawn again by hand. `make/cuff.py` holds the woman's metal cuff. `python3 make/check.py` looks for gaps,
