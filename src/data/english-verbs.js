@@ -32,6 +32,6 @@ export const CH_VERB_MEANING = {
   quedar: ['to remain / stay / arrange', 'to stay / to remain / to arrange'],
 };
 // Meanings the list came with that were wrong. Lists saved on phones still have them: see services/words.js.
-export const WRONG_VERB_MEANINGS = { llamar: 'to be called', conocer: 'to meet up', tirar: 'to pull' };
+export const WRONG_VERB_MEANINGS = { llamar: 'to be called', conocer: 'to meet up', tirar: 'to pull', ser: 'to be (always)', estar: 'to be (temporal)', informar: 'to report', establecer: 'to set' };
 // Verbs that make unnatural questions in a given tense ("I am knowing", "Be able!").
 export const CH_THIRD_ONLY = ['gustar', 'costar', 'suceder', 'significar'];

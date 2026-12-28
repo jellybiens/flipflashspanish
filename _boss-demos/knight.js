@@ -4,12 +4,13 @@ import { C, blob, ease, limb, mix, oval, poly, shape } from './pix.js';
 const SWING = [[0, 1.0], [0.22, 2.25], [0.5, -1.35], [0.75, -1.2], [1, 1.0]]; // where the sword points while it cuts
 const at = (list, u) => { let i = 0; while (i < list.length - 2 && u > list[i + 1][0]) i++; const [a, b] = [list[i], list[i + 1]]; return mix(a[1], b[1], ease((u - a[0]) / (b[0] - a[0]))); };
 
-export function knight(c, { x, y, t, who = 'man', pose = 'idle', u = 0, side = 1 }) {
+export function knight(c, { x, y, t, who = 'man', pose = 'idle', u = 0, side = 1, s: size = 1 }) {
   const cut = pose === 'cut', hurt = pose === 'hurt', guard = pose === 'guard', down = pose === 'down', win = pose === 'win';
   const breath = Math.sin(t * 2.4) * 0.8, lean = cut ? Math.sin(Math.min(1, u * 1.6) * Math.PI) * 5 * side : hurt ? Math.sin(u * Math.PI) * -9 * side : 0;
   const low = down ? 26 * ease(u) : cut ? Math.sin(u * Math.PI) * 3 : hurt ? Math.sin(u * Math.PI) * 9 : 0;
   c.save();
-  c.translate(x + lean, y);
+  c.translate(x + lean * size, y);
+  c.scale(size, size);
   const wind = Math.sin(t * 3.1) * 2 + (cut ? -6 * side * Math.sin(u * Math.PI) : 0), top = -78 + low + breath;
   // legs
   [[-1, C.n2, C.n3], [1, C.n2, C.n3]].forEach(([s, a, b]) => {

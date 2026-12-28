@@ -44,8 +44,9 @@ const LAST_SINGLE_PAGE = '41b9baa'; // the last release that was one big index.h
     dir = next;
     await p.reload(); await p.waitForTimeout(300);
     ok(`${name}: the next start shows the new version`, await p.evaluate(() => document.querySelectorAll('script[src*="app/"]').length === 1 && globalThis.chOpenMap !== undefined), await page());
-    // The one thing an update changes: three verbs had a wrong meaning in the saved list.
-    const right = [['llamar', 'to be called', 'to call'], ['conocer', 'to meet up', 'to know / to meet'], ['tirar', 'to pull', 'to throw / to pull']];
+    // The one thing an update changes: seven verbs had a wrong meaning in the saved list.
+    const right = [['llamar', 'to be called', 'to call'], ['conocer', 'to meet up', 'to know / to meet'], ['tirar', 'to pull', 'to throw / to pull'],
+      ['ser', 'to be (always)', 'to be (what or who)'], ['estar', 'to be (temporal)', 'to be (how or where)'], ['informar', 'to report', 'to inform / to report'], ['establecer', 'to set', 'to establish / to set up']];
     const kept = JSON.stringify(JSON.parse(saved).map(([k, v]) => [k, k === 'spanish-flashcards:words' ? right.reduce((t, [es, was, now]) => t.replace(`["${es}","${was}"`, `["${es}","${now}"`), v) : v]));
     ok(`${name}: progress and settings are as they were`, (await p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()))) === kept && (await p.evaluate(() => document.documentElement.dataset.theme)) === 'pirate');
     for (let i = 0; i < 60; i++) { const k = await caches_(); if (k.length === 1 && k[0] !== was[0]) break; await p.waitForTimeout(150); }

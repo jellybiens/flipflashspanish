@@ -98,3 +98,25 @@ Everything can still be answered. I left it, since it is a choice: smaller words
 - Dust crumbles into the floor (your message in the night)
 - Pirate deck with twelve encounters
 - Check of the Spanish: `docs/spanish-check.md`
+
+## The day after: your notes, worked in
+
+- Steps quieter again (step 0.2 to 0.12, run and march 0.3 to 0.2); the dust has no sound any more, anywhere.
+- Lessons: the words lie in a dark tray, the answer box stays light.
+- Studio: the first test tune is back, note for note (OVERWORLD-05), as a whole song (06), and every place has two new tunes with that kind of melody (05, 06).
+- Dragon: red, huge, only head and front feet. Mine: five rows of small trolls, one sentence each, then marks to cut the rest, then the foreman. The knight runs and leaps in for every cut.
+- Pirate deck: one screen like the lessons, everything centred; the great wave comes from the right and goes on to the left.
+
+## The round after that
+
+- The Spanish is put right, and Options has Spain or Latin America. *Vosotros* is left out in Latin America, not replaced by *vos*: *vos* means one person, not several, and only some countries say it.
+- The lessons, and the boss and pirate demos, say the Spanish words.
+- Bosses: the words sit lower, blows bite and leave scars, and after every right sentence there are marks to slash against the clock for extra points. The small trolls stand in a zigzag.
+
+## And the next
+
+- Bosses: every sentence has its time, and what is left of it is for the extra slashes. Too slow, and they strike. Marks to tap are blue and glow. Dust falls behind the knight, wounds stay on the body. Small trolls stand in one line, and who is not cut in time runs off in fear.
+- Pirate deck: after a right answer one does it oneself, with the button where the words were, as in the medieval lessons.
+- The demos bring their own spoken words. In the game the voice of the phone speaks, now also where it calls Spanish "spa", and when words follow each other quickly.
+- Spanish pronouns can be left out in the demos too. The game itself had this right already (4134 answers looked at).
+- Flash cards: Latin America has no *vosotros* there either; now there is a test for it.

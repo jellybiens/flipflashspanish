@@ -1,5 +1,6 @@
 // The settings of the app: colours, language, sound, haptics.
 
+import { useRegion } from '../core/region.js';
 import { KEYS, readSaved, writeSaved } from './storage.js';
 
 export const THEMES = [
@@ -27,12 +28,17 @@ export const settings = (() => {
     lang: saved.lang === 'es' ? 'es' : 'en',
     haptics: saved.haptics !== false,
     sounds: saved.sounds !== false,
+    voice: saved.voice !== false, // says the Spanish words in lessons
+    region: saved.region === 'latin' ? 'latin' : 'spain', // which Spanish
     knight: saved.knight === 'woman' ? 'woman' : 'man', // who walks through the arcade lessons
     remindersOff: Array.isArray(saved.remindersOff) ? saved.remindersOff.filter((x) => typeof x === 'string') : [], // see chReminderId
   };
 })();
 
+useRegion(settings.region);
+
 export function changeSetting(name, value) {
   settings[name] = value;
+  if (name === 'region') useRegion(value);
   writeSaved(KEYS.settings, settings);
 }

@@ -9,9 +9,9 @@ import { chArticle, chCap, chLower, chNorm, chPick, chSameWords, chShuffle, chWo
 import { chMayStandBeside, chWho } from './verb-items.js';
 import {
   chAltsOf, chInWay, chKin, chOtherArticle, chPlain, chSameKin, chSameTags, chShare, chSomeOf, chTogetherTiles,
-  chWaysOf, chWordItem,
+  chWaysOf, chWordItem, grammarHere,
 } from './word-items.js';
-import { adjectiveCategories, grammarCategories, nounCategories, verbs } from './words.js';
+import { adjectiveCategories, nounCategories, verbs } from './words.js';
 
 // The engine part (items, questions, distractors, queue, lives, streaks) has
 // no DOM code, so it is easy to test. The screen part follows it.
@@ -45,7 +45,7 @@ CH.deckItems = (deck) =>
     : deck === 'adjectives'
       ? CH.itemsFrom('adjective', adjectiveCategories, 'adjectives')
       : deck === 'grammar'
-        ? CH.itemsFrom('grammar', grammarCategories, 'words')
+        ? CH.itemsFrom('grammar', grammarHere(), 'words')
         : CH.infinitiveItems();
 
 // ---- Distractors ----

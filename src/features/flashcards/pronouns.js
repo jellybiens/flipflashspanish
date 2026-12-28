@@ -1,5 +1,6 @@
 // The buttons that choose the person in the big verb table.
 
+import { isLatin, whenRegionChanges } from '../../core/region.js';
 import { el } from '../../shared/dom.js';
 import { THIRD_ROW_PRONOUNS } from './card-faces.js';
 import { isSessionActive, refreshVerbTables } from './cards.js';
@@ -66,6 +67,13 @@ function setPronoun(pronoun) {
   refreshVerbTables();
 }
 
+// No "vosotros" in Latin America.
+function fitRegion() {
+  el.pronounButtons.forEach((btn) => btn.dataset.pronouns === 'vosotros' && (btn.hidden = isLatin()));
+  if (isLatin() && state.pronoun === 'vosotros') setPronoun('ustedes');
+}
+whenRegionChanges(fitRegion);
+fitRegion();
 startPronounCycle();
 el.pronounButtons.forEach((btn) => {
   // Hold the labels still while the pointer or keyboard is on a button, so
@@ -99,7 +107,7 @@ el.pronounButtons.forEach((btn) => {
       const r = b.getBoundingClientRect();
       return Math.round(r.top / 10) * 100000 + r.left;
     };
-    const buttons = Array.from(el.pronounButtons).sort((x, y) => pos(x) - pos(y));
+    const buttons = Array.from(el.pronounButtons).filter((b) => !b.hidden).sort((x, y) => pos(x) - pos(y));
     const step = event.code === 'ArrowRight' ? 1 : -1;
     const next = buttons[(buttons.indexOf(btn) + step + buttons.length) % buttons.length];
     next.focus();

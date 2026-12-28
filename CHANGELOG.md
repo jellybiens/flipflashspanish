@@ -318,5 +318,14 @@
   near the boss, and a rare guest now and then. No wolves or spikes in the village.
 - Both knights breathe, blink and have the wind in their feathers while they stand still.
 - Who is felled falls apart into grey dust that crumbles into the floor.
-- They have sounds: steps, sword, shield, every enemy, words and items.
+- They have sounds: steps (quiet ones), sword, shield, every enemy, words and items. The dust makes none.
+- The words lie in a dark tray in the ground, the answer goes into the light box in the sky.
 - Beside the boss of each world are two endless runs with a record: endless questions, and an endless battle that gets faster and faster.
+
+## Spain or Latin America, and a voice (December 2026)
+- Options → Which Spanish: Spain (as before) or Latin America. It changes the words that differ (coche or carro, zumo or jugo), and
+  in Latin America nothing teaches or asks *vosotros*; *ustedes* is the plural "you". Words of the other side still count as right
+  where the answer allows several. Saved progress is the same in both, one can switch at any time.
+- Lessons say each Spanish word as it is placed, not when it is taken back, and a Spanish question when it appears. English is never
+  read out. It is the voice of the device; Options → Voice switches it off.
+- The Spanish has been checked and put right: see `docs/spanish-check.md`. Flashcards show the corrected words too.

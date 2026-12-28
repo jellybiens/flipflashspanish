@@ -2,6 +2,7 @@
 
 import { CH_EN_DOUBLE, CH_EN_IRREG, CH_THIRD_ONLY, CH_VERB_MEANING } from '../data/english-verbs.js';
 import { CH_AUX } from './persons.js';
+import { isLatin } from './region.js';
 import { chOnce } from './text.js';
 import { chTogether } from './word-items.js';
 
@@ -97,7 +98,9 @@ export function chEnglish(track, row, index) {
   const alts = able ? parts.alts.filter((a) => a.modal === modal) : parts.alts;
   const q = qual === 'auxiliary' || CH_AUX[track] ? 'auxiliary' : ''; // other notes in the list are for the learner's own use, not for a question
   /** @param {{ pre: string[], verb?: (h: any) => any, to?: boolean }} said */
-  const entry = ({ pre, verb = (h) => h, to }, tags, pron, end = '') => {
+  const entry = ({ pre, verb = (h) => h, to }, tag, pron, end = '') => {
+    const tags = isLatin() && tag.includes('plural') ? ['plural'] : tag; // there "ustedes" is for friends as well
+
     if (able && track === 'imperfecto') (pre = pre.slice(0, -1)), (to = false), (verb = () => 'could'); // "I could", not "I used to can"
     const each = chOnce(alts.map((a) => [verb(a.head), a.rest].filter(Boolean).join(' ')));
     const said = [chTogether(each), ...(each.length > 1 ? each : [])]; // as it is asked and answered; then every meaning alone, which is right too

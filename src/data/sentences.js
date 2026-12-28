@@ -7,6 +7,7 @@
 //   {N}     the word alone;  {Ns} its plural;  {un N} {el N} {mi N} {este N}... with the right form before it
 //   {A~N}   an adjective in the form that goes with N ({A~Ns} plural, {A~f} feminine, {A~mp} masculine plural)
 //   {el:N}  only the word that goes with N ("el", "la"), as in "la misma casa" or "lo veo"
+//   {afuera/fuera}  the first in Latin America, the second in Spain
 //   (a|b)   either is right, the first is the one that is taught;  [yo] may be left out;  <ella> may be left
 //           out too, but is shown, because the verb alone could be someone else
 //   options t: tense, you: 'i' or 'f' (who "you" is), note: what to remember afterwards, late: uses the
@@ -87,7 +88,7 @@ export const CH_SENTENCES = {
     [1, 'These {Ns} are {A}', '{este Ns} son {A~Ns}', 'N=el perro|el gato|la vaca|la oveja; A=pequeño|rápido|grande'],
     [1, 'That {N} (went out|left)', '{ese N} salió', 'N=el perro|el gato|el caballo|la cabra', { t: 'preterito' }],
     [2, 'The {N} (entered|came into|went into) the {M}', '{el N} entró (en|a) {el M}', 'N,M=el perro,la casa|el gato,el dormitorio|el pájaro,la sala', { t: 'preterito' }],
-    [2, 'We had two {Ns}', '[(nosotros|nosotras)] tuvimos dos {Ns}', 'N=el perro|el gato|el caballo|la vaca', { t: 'preterito' }],
+    [2, 'We saw two {Ns}', '[(nosotros|nosotras)] vimos [a] dos {Ns}', 'N=el perro|el gato|el caballo|la vaca', { t: 'preterito' }],
     [2, 'My sister lost (her|his|their) {N}', 'mi hermana perdió <a> {su N}', 'N=el perro|el gato|el pájaro', { t: 'preterito' }],
     [2, 'He saw those {Ns}', '<él> vio [a] {ese Ns}', 'N=el caballo|la vaca|el pájaro|la cabra', { t: 'preterito' }],
     [2, 'I did not see that {N}', '[yo] no vi [a] {ese N}', 'N=el perro|el gato|el oso|la vaca', { t: 'preterito' }],
@@ -95,8 +96,8 @@ export const CH_SENTENCES = {
     [2, 'They waited for the {N}', '<(ellos|ellas)> esperaron a {el N}', 'N=la hermana|el hermano|los padres', { t: 'preterito', note: 'personalA' }],
     [3, 'This {N} is {A} but that {M} is {B}', '{este N} es {A~N} pero {ese M} es {B~M}', 'N,A,M,B=el perro,pequeño,el caballo,grande|la vaca,lento,la cabra,rápido|el gato,rápido,la oveja,lento'],
     [3, 'The {N} (came into|entered) the house and we (went out|left)', '{el N} entró (en|a) la casa y <(nosotros|nosotras)> salimos', 'N=el perro|el gato|la cabra|el oso', { t: 'preterito' }],
-    [3, 'I wanted to see the {Ns} but I (could not|was not able to)', '[yo] quise ver [a] {el Ns} pero no pude', 'N=el león|el tigre|el elefante|la jirafa', { t: 'preterito' }],
-    [3, 'The (boy|child) had a {N} and the girl had a {M}', 'el niño tuvo {un N} y la niña tuvo {un M}', 'N,M=el perro,el gato|el conejo,el pato|la cabra,la oveja', { t: 'preterito' }],
+    [3, 'I went to see the {Ns} but I (could not|was not able to)', '[yo] fui a ver [a] {el Ns} pero no pude', 'N=el león|el tigre|el elefante|la jirafa', { t: 'preterito' }],
+    [3, 'The (boy|child) saw a {N} and the girl saw a {M}', 'el niño vio [a] {un N} y la niña vio [a] {un M}', 'N,M=el perro,el gato|el conejo,el pato|la cabra,la oveja', { t: 'preterito' }],
     [3, 'We wrote to our parents because we saw a {N}', '[(nosotros|nosotras)] escribimos a nuestros padres porque vimos [a] {un N}', 'N=el oso|el tigre|el león', { t: 'preterito' }],
     [3, 'Those {Ns} did not (enter|come in) because the {M} came', '{ese Ns} no entraron porque ({el M} vino|vino {el M})', 'N,M=el gato,el perro|la oveja,el oso|el pájaro,el gato', { t: 'preterito' }],
   ],
@@ -177,10 +178,10 @@ export const CH_SENTENCES = {
     [2, 'I forgot the {N} (on|in) the {M}', '[yo] olvidé {el N} en {el M}', 'N,M=la llave,el autobús|la comida,el tren|la lámpara,el barco', { t: 'preterito' }],
     [2, 'Do you like this {N}?', '¿te gusta {este N}?', 'N=el coche|la ciudad|el barco|la bicicleta', { said: 'You like this {N}?', you: 'i', note: 'gustar' }],
     [3, 'On {D} the {N} worked but on {E} he did not work', '{el D} {el N} trabajó pero {el E} [él] no trabajó', 'D,N,E=el lunes,el camarero,el martes|el viernes,el panadero,el domingo|el jueves,el granjero,el sábado', { t: 'preterito', note: 'onDay' }],
-    [3, 'I have tried to use that {N} but I (could not|was not able to)', '[yo] he intentado usar {ese N} pero no pude', 'N=la bicicleta|el coche|el barco', { t: 'perfecto' }],
+    [3, 'I have tried to use that {N} but I (could not|was not able to)', '[yo] he intentado usar {ese N} pero no (he podido|pude)', 'N=la bicicleta|el coche|el barco', { t: 'perfecto' }],
     [3, 'My brother has gone to the city by {N} with (his|her|their) {M}', 'mi hermano ha ido a la ciudad en {N} con {su M}', 'N,M=el coche,la familia|el tren,el hijo|el autobús,la esposa', { t: 'perfecto' }],
     [3, 'I always forget where the {N} is', '[yo] siempre olvido dónde está {el N}', 'N=el coche|la bicicleta|la gasolinera|el estacionamiento:car park'],
-    [3, 'The {N} says <that> the {M} (does not|doesn’t) open on {D}', '{el N} dice que {el M} no abre {el D}', 'N,M,D=el camarero,el restaurante,el lunes|el panadero,la panadería,el domingo|el doctor,la farmacia,el sábado', { note: 'onDay' }],
+    [3, 'The {N} says <that> the {M} (does not|doesn’t) open on {Ds}', '{el N} dice que {el M} no abre {el Ds}', 'N,M,D=el camarero,el restaurante,el lunes|el panadero,la panadería,el domingo|el doctor,la farmacia,el sábado', { note: 'onDay' }],
   ],
   'mix:5a': [
     [1, 'She (used to wear|was wearing|wore) a {A} {N}', '<ella> llevaba {un N} {A~N}', 'N,A=el vestido,largo|la falda,corto|el sombrero,enorme|la camisa,hermoso', { t: 'imperfecto', note: 'adjAfter' }],
@@ -202,7 +203,8 @@ export const CH_SENTENCES = {
     [3, 'They were eating when I opened the {N}', '<(ellos|ellas)> (comían|estaban comiendo) cuando [yo] abrí {el N}', 'N=la puerta|la ventana|el armario', { t: 'imperfecto' }],
   ],
   'mix:5b': [
-    [1, 'This {N} is {A}', '{este N} (está|es) {A~N}', 'N,A=el pastel,dulce|la fruta,maduro|el queso,salado|la manzana,ácido|la comida,picante'],
+    [1, 'This {N} is {A}', '{este N} (está|es) {A~N}', 'N,A=el pastel,dulce|el queso,salado|la manzana,ácido|la comida,picante'],
+    [1, 'This fruit is ripe', 'esta fruta está madura'], // "es madura" would be: grown-up
     [1, 'We (used to buy|were buying|bought) {N} in that {M}', '[(nosotros|nosotras)] comprábamos {N} en {ese M}', 'N,M=el pan,la panadería|la carne,el supermercado|la fruta,la tienda', { t: 'imperfecto' }],
     [1, 'The {N} is on the table', '{el N} está (en|sobre) la mesa', 'N=el plato|la taza|el cuchillo|el vaso|el tenedor'],
     [1, 'I was preparing the food', '[yo] (preparaba|estaba preparando) la comida', '', { t: 'imperfecto' }],
@@ -225,7 +227,8 @@ export const CH_SENTENCES = {
     [1, 'My {N} is {A}', '{mi N} es {A~N}', 'N=la hermana|el hermano|la madre; A=fuerte|elegante|amigable'],
     [2, 'I would help you but I am {A}', '[yo] te ayudaría pero estoy ({A}|{A~f})', 'A=enfermo|cansado', { t: 'condicional', you: 'i' }],
     [2, 'He would not drive because he is {A}', '<él> no conduciría porque está {A}', 'A=cansado|enfermo|borracho', { t: 'condicional', note: 'estarNow' }],
-    [2, 'We would call the {N}', '[(nosotros|nosotras)] llamaríamos a {el N}', 'N=el doctor|el hospital|la ambulancia', { t: 'condicional' }],
+    [2, 'We would call the {N}', '[(nosotros|nosotras)] llamaríamos a {el N}', 'N=el doctor|el hospital', { t: 'condicional' }],
+    [2, 'We would call an ambulance', '[(nosotros|nosotras)] llamaríamos a una ambulancia', '', { t: 'condicional' }],
     [2, 'How do you feel?', '¿cómo te sientes [tú]?', '', { you: 'i', note: 'feel' }],
     [2, 'I feel {A}', '[yo] me siento ({A}|{A~f})', 'A=débil|fuerte|enfermo|cansado', { note: 'feel' }],
     [2, 'The {N} would come to the house', '{el N} vendría a (la casa|casa)', 'N=el doctor|el enfermero|la familia', { t: 'condicional' }],
@@ -248,7 +251,7 @@ export const CH_SENTENCES = {
     [2, 'Wait here, please!', '¡espere [usted] aquí, por favor!', '', { you: 'f', t: 'imperativo_aff' }],
     [2, 'The {N} is very {A}', '{el N} es muy {A~N}', 'N,A=la maleta,grande|el hotel,elegante|el campamento,pequeño|el mapa,grande'],
     [2, ['I also want to go there', 'I want to go there too'], ['[yo] también quiero ir allí', '[yo] quiero ir allí también'], ''],
-    [2, 'Go to the {N} and wait outside!', '¡ve a {el N} y espera afuera!', 'N=el hotel|la tienda|el coche', { you: 'i', t: 'imperativo_aff' }],
+    [2, 'Go to the {N} and wait outside!', '¡ve a {el N} y espera {afuera/fuera}!', 'N=el hotel|la tienda|el coche', { you: 'i', t: 'imperativo_aff' }],
     [2, 'Come with us to the {N}!', '¡ven con (nosotros|nosotras) a {el N}!', 'N=el hotel|el castillo|la ciudad', { you: 'i', t: 'imperativo_aff' }],
     [3, 'Take out your {N} and put the {M} here!', '¡saca {tu N} y pon {el M} aquí!', 'N,M=el pasaporte,la maleta|el mapa,la bolsa', { you: 'i', t: 'imperativo_aff' }],
     [3, '(Go out|Leave) quickly because the {N} is already here!', '¡sal rápido porque {el N} ya está aquí!', 'N=el tren|el autobús|el barco', { you: 'i', t: 'imperativo_aff' }],
@@ -298,7 +301,7 @@ export const CH_SENTENCES = {
     [1, 'I had closed the {N}', '[yo] había cerrado {el N}', 'N=la puerta|la ventana|la tienda', { t: 'pluscuamperfecto' }],
     [1, 'The {N} was {A}', '{el N} estaba {A~N}', 'N,A=la puerta,abierto|la ventana,roto|la caja,vacío|la tienda,cerrado|el vaso,lleno', { t: 'imperfecto', note: 'estarNow' }],
     [1, 'It was a mistake', 'fue un error', '', { t: 'preterito' }],
-    [2, 'We will have finished on {D}', '[(nosotros|nosotras)] habremos terminado {el D}', 'D=el viernes|el lunes', { t: 'futuro_perfecto', note: 'onDay' }],
+    [2, 'We will have finished by {D}', '[(nosotros|nosotras)] habremos terminado para {el D}', 'D=el viernes|el lunes', { t: 'futuro_perfecto' }],
     [2, 'They had spent the money', '<(ellos|ellas)> habían gastado el dinero', '', { t: 'pluscuamperfecto' }],
     [2, 'The king had sent the {N}', 'el rey había enviado {el N}', 'N=la caja|el paquete|el dinero', { t: 'pluscuamperfecto' }],
     [2, 'I was afraid of the {N}', '[yo] tenía miedo (de|a) {el N}', 'N=el oso|el tigre|el fuego', { t: 'imperfecto', note: 'miedo' }],

@@ -3,6 +3,8 @@ import { hz, makeKit } from './synth.js';
 
 const HITS = {
   low: (k, at, v) => k.thud(at, 92, 0.34 * v, 0.16),
+  'soft-low': (k, at, v) => k.thud(at, 78, 0.22 * v, 0.18),
+  'soft-tick': (k, at, v) => k.n(at, 0.05, 2600, 0.11 * v),
   boom: (k, at, v) => { k.thud(at, 66, 0.5 * v, 0.34); k.n(at, 0.05, 500, 0.16 * v); },
   tap: (k, at, v) => k.knock(at, 260, 0.26 * v),
   tick: (k, at, v) => k.n(at, 0.04, 4200, 0.13 * v),

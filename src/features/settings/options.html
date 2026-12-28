@@ -13,6 +13,14 @@
     </div>
   </section>
   <section>
+    <h2 id="opt-region-heading">Which Spanish</h2>
+    <div class="option-grid lang-grid" id="opt-region" role="radiogroup" aria-labelledby="opt-region-heading">
+      <button type="button" class="option-card" role="radio" aria-checked="true" tabindex="0" data-value="spain">Spain</button>
+      <button type="button" class="option-card" role="radio" aria-checked="false" tabindex="-1" data-value="latin">Latin America</button>
+    </div>
+    <p class="opt-status" id="region-status"></p>
+  </section>
+  <section>
     <h2 id="opt-mode-heading">Appearance</h2>
     <div class="option-grid language-grid" id="opt-mode" role="radiogroup" aria-labelledby="opt-mode-heading">
       <button type="button" class="option-card" role="radio" aria-checked="false" tabindex="-1" data-value="light">Light</button>
@@ -26,6 +34,16 @@
       <span class="dev-switch-text">
         <span class="dev-switch-title">Sounds for answers and fanfares</span>
         <span class="dev-switch-sub">They follow your media volume.</span>
+      </span>
+      <span class="dev-track" aria-hidden="true"></span>
+    </button>
+  </section>
+  <section>
+    <h2>Voice</h2>
+    <button type="button" class="dev-switch haptic-switch" id="voice-switch" role="switch" aria-checked="true">
+      <span class="dev-switch-text">
+        <span class="dev-switch-title">Say the Spanish in lessons</span>
+        <span class="dev-switch-sub" id="voice-sub">Each Spanish word as you place it, and Spanish sentences when they appear.</span>
       </span>
       <span class="dev-track" aria-hidden="true"></span>
     </button>

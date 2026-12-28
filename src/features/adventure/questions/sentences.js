@@ -1,5 +1,6 @@
 // From a pattern to every sentence it can make, with the wrong answers that go with it.
 
+import { isLatin, whenRegionChanges } from '../../../core/region.js';
 import { chOnce, chPick, chShuffle } from '../../../core/text.js';
 import { CH_HELPER_VERB } from '../../../core/verb-class.js';
 import { chAdjForms } from '../../../core/word-items.js';
@@ -17,19 +18,20 @@ function chSlotRows(text) {
   }, [{}]);
 }
 // Fills the slots of a Spanish or an English text.
-function chFill(text, row, es) {
+function chFill(text, row, es, listed) {
   return text.replace(/\{([^}]+)\}/g, (_, tok) => {
     let m;
-    if ((m = /^(\p{L}+):(\p{Lu})(s?)$/u.exec(tok))) return chDetFor(m[1], chLex(row[m[2]]), !!m[3]);
+    if ((m = /^(\p{L}+)\/(\p{L}+)$/u.exec(tok))) return m[isLatin() || listed ? 1 : 2]; // {in Latin America/in Spain}
+    if ((m = /^(\p{L}+):(\p{Lu})(s?)$/u.exec(tok))) return chDetFor(m[1], chLex(row[m[2]], listed), !!m[3]);
     if ((m = /^(\p{Lu})~(\p{Lu}|f|mp|fp)(s?)$/u.exec(tok))) {
-      const forms = chAdjForms(chLex(row[m[1]]).es);
+      const forms = chAdjForms(chLex(row[m[1]], listed).es);
       if (m[2].length > 1 || m[2] === 'f') return forms[{ f: 1, mp: 2, fp: 3 }[m[2]]];
-      const x = chLex(row[m[2]]);
+      const x = chLex(row[m[2]], listed);
       return forms[(x.f ? 1 : 0) + (m[3] || x.many ? 2 : 0)];
     }
     m = /^(?:(\p{L}+) )?(\p{Lu})(s?)$/u.exec(tok);
     // W stands for words as they are: "la ciudad:the city"
-    const x = m[2] === 'W' ? { es: row.W.split(':')[0], en: [row.W.split(':')[1]] } : chLex(row[m[2]]), many = !!m[3];
+    const x = m[2] === 'W' ? { es: row.W.split(':')[0], en: [row.W.split(':')[1]] } : chLex(row[m[2]], listed), many = !!m[3];
     if (!es) {
       const all = x.en.map((w) => (many && !x.many ? chPluralEn(w) : w));
       return all.length > 1 ? `(${all.join('|')})` : all[0]; // each meaning is right
@@ -80,8 +82,8 @@ function chSentenceWrong(tiles, row, es, you) {
   const others = (x) => [...chLexCache.values()].filter((o) => o.adj === x.adj && o.noun === x.noun && !lex.some((l) => l.es === o.es || l.en.some((e) => o.en.includes(e))) && !/ /.test(o.es + o.en[0]));
   const near = lex.filter((x) => !x.plain).map((x) => {
     // from the same word list, so it fits the picture
-    const cat = DEFAULT_NOUN_CATEGORIES.map((c) => c.nouns).concat(DEFAULT_ADJECTIVE_CATEGORIES.map((c) => c.adjectives)).find((l) => l.some((e) => e[1].replace(/^(el|la|los|las) /, '') === x.es));
-    const pool = others(x).filter((o) => cat && cat.some((e) => e[1].replace(/^(el|la|los|las) /, '') === o.es));
+    const cat = DEFAULT_NOUN_CATEGORIES.map((c) => c.nouns).concat(DEFAULT_ADJECTIVE_CATEGORIES.map((c) => c.adjectives)).find((l) => l.some((e) => e[1] === x.listed));
+    const pool = others(x).filter((o) => cat && cat.some((e) => e[1] === o.listed));
     return pool.length ? chPick(pool) : null;
   }).filter(Boolean);
   const has = tiles.map((w) => w.toLowerCase()), fresh = (list) => chOnce(list).filter((w) => w && !has.includes(w.toLowerCase()));
@@ -118,6 +120,7 @@ function chSentenceWrong(tiles, row, es, you) {
 }
 // All sentences of an integrated lesson, once each.
 const chSentCache = {};
+whenRegionChanges(() => Object.keys(chSentCache).forEach((k) => delete chSentCache[k]));
 export function chSentences(mix) {
   if (chSentCache[mix]) return chSentCache[mix];
   const out = [];
@@ -125,8 +128,8 @@ export function chSentences(mix) {
     const o = opt || {}, list = (t) => (Array.isArray(t) ? t : [t]);
     chSlotRows(slots).forEach((row) => {
       const read = (t, lang) => chOnce(list(t).flatMap((x) => chReadings(chFill(x, row, lang))).map((x) => (lang ? chTidyEs(x) : chTidyEn(x))));
-      const E = read(en, false), S = read(es, true), tags = o.you ? CH_YOU_TAGS[o.you] : [];
-      const item = { id: `s:${mix.slice(4)}:${S[0].toLowerCase().replace(/[¿?¡!.,]/g, '').replace(/ /g, '_')}${o.you === 'f' ? ':f' : ''}`, inf: `${mix}/${n}`, kind: 'sentence', mix, level, late: !!o.late, tense: o.t || 'presente', en: E[0], es: S[0], all: { en: E, es: S }, row, you: o.you, dir: o.dir, groups: [] };
+      const E = read(en, false), S = read(es, true), tags = o.you ? CH_YOU_TAGS[o.you] : [], named = chTidyEs(chReadings(chFill(list(es)[0], row, true, true))[0]); // its name never changes with the place
+      const item = { id: `s:${mix.slice(4)}:${named.toLowerCase().replace(/[¿?¡!.,]/g, '').replace(/ /g, '_')}${o.you === 'f' ? ':f' : ''}`, inf: `${mix}/${n}`, kind: 'sentence', mix, level, late: !!o.late, tense: o.t || 'presente', en: E[0], es: S[0], all: { en: E, es: S }, row, you: o.you, dir: o.dir, groups: [] };
       item.build = (dir) => {
         const toEs = dir === 'en2es', text = toEs ? S : E, first = chTilesOf(text[0]);
         // "you" in English: the Spanish shows who is meant; "su" is his, her, their or your

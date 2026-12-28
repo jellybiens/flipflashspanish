@@ -1,11 +1,13 @@
 // Words by category, with progress for each.
 
+import { whenRegionChanges } from '../../../core/region.js';
 import { CH_DECKS, chWordItem } from '../../../core/word-items.js';
 import { CH_ORDER } from '../../../data/verb-order.js';
 import { chDoneSet } from '../save.js';
 
 // ---- Words (nouns, adjectives, grammar), by category. Progress is saved per category. ----
 const chCatCache = {};
+whenRegionChanges(() => Object.keys(chCatCache).forEach((k) => delete chCatCache[k]));
 export const chCategories = (deck) => chCatCache[deck] || (chCatCache[deck] = chReadCategories(deck));
 function chReadCategories(deck) {
   const cfg = CH_DECKS[deck];

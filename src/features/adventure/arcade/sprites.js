@@ -56,7 +56,7 @@ export function chFigure(sheet) {
     // list: pictures, then: what goes round after them. steps: { size, at() }: the picture goes with the way, so that the feet do not slide.
     // way: [[ms, x, y], …] in units; go: it runs off, so many pixels in a millisecond; flip: [from, till]
     // still: which picture stands for it without motion
-    // dust: { after, falls }: so many milliseconds later it falls apart (falls is called then) and crumbles into the floor
+    // dust: { after }: so many milliseconds later it falls apart and crumbles into the floor
     play(pictures, more = {}) {
       list = pictures.length ? pictures : more.then;
       after = pictures.length ? more.then || null : null;
@@ -105,7 +105,6 @@ export function chFigure(sheet) {
           dust = chDust(e, CH_PIXEL);
           e.after(dust.e);
           e.style.visibility = 'hidden';
-          if (how.dust.falls) how.dust.falls();
         }
         dust.step(t - how.dust.after);
       }

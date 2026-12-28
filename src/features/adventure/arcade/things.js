@@ -7,7 +7,6 @@
 
 import { chFigure, chLasts, chLoadSheet, chMoves, chStill } from './sprites.js';
 import { CH_CHALLENGES } from './challenges.js';
-import { chHear } from './noises.js';
 
 const FEET = 127; // where the road is walked on
 const LIES_MS = 150; // how long it lies there before it falls apart
@@ -37,7 +36,7 @@ export function chMakeThing(id, def) {
       if (then && d.turn) then = then.map((q, n) => then[(n + i * d.turn) % then.length]);
       const once = d.once ? list(d.once) : [];
       // the last picture is how it lies there
-      f.play(once, { then, dust: d.dust && { after: chLasts(once.slice(0, -1)) + LIES_MS, falls: () => chHear('dust') }, go: d.go, wait: d.wait && d.wait[i] });
+      f.play(once, { then, dust: d.dust && { after: chLasts(once.slice(0, -1)) + LIES_MS }, go: d.go, wait: d.wait && d.wait[i] });
     });
   };
   e.chDo('');

@@ -1,6 +1,9 @@
 # Check of the Spanish, 28 December 2026
 
-A list of what I found. **Nothing has been changed.** Every point says where it is and what I would make of it.
+A list of what I found, and what became of it. **Put right on the same day:** everything under A and C, B, the *zumo* in Madrid, and
+the word lists under D. The lists themselves (`src/data/nouns.js`, `adjectives.js`) keep their wording, because saved progress hangs
+on it; the better word stands beside it in `src/data/word-notes.js`, and Flashcards now uses that too. E became a setting: Options →
+Which Spanish, with the words of each side in `src/data/regions.js`. The line numbers below are those from before.
 
 ## What was looked at
 
@@ -93,9 +96,3 @@ There everyone says *un zumo de naranja*. `learn/conversations.js`, second round
 
 Commands of *poder* and *significar* ("be able!", "mean!") are shown in Flashcards. Nobody says them.
 In the preterite *conocer*, *saber* and *querer* change meaning: *conocí* is "I met", *supe* "I found out", *quise* "I tried to". A note after the answer would help.
-
-## If you say yes
-
-I would do A, C, the Madrid *zumo*, 6 to 11 and *salido* straight away: small and safe. **D needs care:** saved progress is kept by the
-exact wording, so changing a word in the lists would lose what players have learned of it. Those I would correct the way the
-Adventure does, beside the list, and have Flashcards use that too.

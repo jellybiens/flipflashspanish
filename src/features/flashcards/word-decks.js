@@ -1,6 +1,8 @@
 // Nouns, adjectives and grammar words as decks of cards.
 
-import { adjectiveCategories, grammarCategories, nounCategories } from '../../core/words.js';
+import { regionExample } from '../../core/region.js';
+import { chCardWords, grammarHere } from '../../core/word-items.js';
+import { adjectiveCategories, nounCategories } from '../../core/words.js';
 
 // ---- Nouns / adjectives ---------------------------------------------------
 export const VOCAB_KINDS = {
@@ -21,7 +23,7 @@ export const VOCAB_KINDS = {
     label: 'Adjectives',
   },
   grammar: {
-    categories: () => grammarCategories,
+    categories: () => grammarHere(),
     items: (category) => category.words,
     idPrefix: 'grammar:',
     deckPrefix: 'spanish-grammar',
@@ -52,6 +54,7 @@ export function vocabCards(kind, keys) {
     cfg.items(category).forEach((entry) => {
       const id = vocabCardId(kind, entry);
       const deckId = vocabDeckId(kind, category);
+      const [english, spanish] = chCardWords(cfg.type, entry);
       if (byId.has(id)) {
         byId.get(id).deckIds.push(deckId);
         byId.get(id).titles.push(category.title);
@@ -60,9 +63,9 @@ export function vocabCards(kind, keys) {
         byId.set(id, {
           type: cfg.type,
           id,
-          english: entry[0],
-          spanish: entry[1],
-          exampleEs: entry[2],
+          english,
+          spanish,
+          exampleEs: regionExample(entry[2]),
           exampleEn: entry[3],
           categoryKey: category.key,
           kindLabel: cfg.label,

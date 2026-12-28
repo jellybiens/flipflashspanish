@@ -1,8 +1,24 @@
-// The music of the Medieval world: four tunes for each place, to choose from. All of them know the call of the world, D A G F E: up a
+// The music of the Medieval world: six tunes for each place, to choose from. All of them know the call of the world, D A G F E: up a
 // fifth and back down in steps. Travelling it is whole, in the lessons it is hinted at, the minibosses bend it, the dragon breaks it.
 import { tune } from './compose.js';
 
 const T = (place, id, name, like, o) => tune({ id: `${place}-${id}`, name, like, ...o });
+// what the learner liked best: a short call that steps down, the answer a third higher, and home again. The tunes 05 and 06 follow it
+const TEST = 'Dq Fe Ee Dq A,q | Cq Ee De Cq G,q | A,e B,e Ce De Eq Cq | Dh A,q -q | Fq Ae Ge Fq Dq | Eq Ge Fe Eq Cq | De Ce B,e A,e G,q A,q | Dt -q';
+const first = (() => {
+  const notes = (text) => { let at = 0; return text.split(' ').map((w) => { const [n, d] = w.split(':'), it = [at, +d, n, 1]; at += +d; return n === '-' ? null : it; }).filter(Boolean); };
+  const arp = (...l) => l.map(([a, b, c]) => `${a}:.5 ${b}:.5 ${c}:.5 ${b}:.5 `.repeat(2)).join('').trim();
+  const D = ['D4', 'F4', 'A4'], Ch = ['C4', 'E4', 'G4'], A = ['A3', 'C4', 'E4'], G = ['G3', 'B3', 'D4'];
+  return {
+    id: 'OVERWORLD-05', name: 'The first test tune', like: 'The one from the first studio, note for note', bpm: 112, beats: 32, bars: 8,
+    parts: [
+      { who: 'flute', o: { w: 'tri', a: 0.025, r: 0.06, vib: [5, 0.006] }, v: 0.3, hold: 0.95, dec: 1.4, list: notes('D5:1 F5:.5 E5:.5 D5:1 A4:1 C5:1 E5:.5 D5:.5 C5:1 G4:1 A4:.5 B4:.5 C5:.5 D5:.5 E5:1 C5:1 D5:2 A4:1 -:1 F5:1 A5:.5 G5:.5 F5:1 D5:1 E5:1 G5:.5 F5:.5 E5:1 C5:1 D5:.5 C5:.5 B4:.5 A4:.5 G4:1 A4:1 D5:3 -:1') },
+      { who: 'lute', o: { duty: 0.2, lp: [2200, 700] }, v: 0.1, hold: 2.2, dec: 0.22, list: notes(arp(D, Ch, A, D, D, Ch, G, D)) },
+      { who: 'bass', o: { w: 'tri' }, v: 0.24, hold: 1, dec: 0.5, list: notes('D3:2 A2:2 C3:2 G2:2 A2:2 E3:2 D3:2 A2:2 D3:2 F3:2 C3:2 G2:2 G2:2 A2:2 D3:2 D3:2') },
+    ],
+    hits: Array.from({ length: 8 }, (_, i) => [[0, 'soft-low', 1], [2.5, 'soft-low', 1], [1, 'soft-tick', 1], [3, 'soft-tick', 1]].map(([b, what, v]) => [i * 4 + b, what, v])).flat(),
+  };
+})();
 const OVER = [
   T('OVERWORLD', '01', 'The open road', 'Flute and lute, at an easy walk', { bpm: 104, lead: 'flute', second: 'reed', chords: 'broken', strum: 'lute', bass: 'half', drums: 'walk', echo: 0.2,
     ca: 'Dm G Dm C Dm G Am Dm', a: 'Dq Aq Ge Fe Eq | Gq Be Ae Gq Dq | Fq Ae Ge Fq Dq | Et Cq | Dq Aq Ge Fe Eq | Gq Be C\'e D\'h | C\'e Be Aq Ge Ee Cq | Dw',
@@ -16,6 +32,11 @@ const OVER = [
   T('OVERWORLD', '04', 'Morning over the hills', 'Harp and flute, quiet and wide', { bpm: 84, lead: 'whistle', second: 'flute', chords: 'roll', strum: 'harp', bass: 'long', drums: 'none', echo: 0.3,
     ca: 'Dm Bb F C Dm Bb C Dm', a: 'Dh Ah | Gq Fq Dh | Fh C\'h | Bq Gq Eh | Dh Ah | D\'q C\'q Bbh | Aq Gq Eq Gq | Dw',
     cb: 'F C Bb F Gm Dm C Dm', b: 'C\'t Aq | Gt Eq | Bbd Ae Fh | Aw | Bbt D\'q | Ah Fh | Gd Fe Eq Cq | Dw' }),
+  // the tune of the very first test, note for note, and then the same one with a middle part and a second voice
+  first,
+  T('OVERWORLD', '06', 'The long way home', 'The first test tune, grown into a whole song', { bpm: 112, lead: 'flute', second: 'reed', chords: 'broken', strum: 'lute', bass: 'half', drums: 'stroll', drumsAtOnce: true, echo: 0.12,
+    ca: 'Dm C Am Dm Dm C G Dm', a: TEST,
+    cb: 'F C Dm Am Bb F Gm A', b: 'Aq C\'e Bbe Aq Fq | Gq Bbe Ae Gq Eq | Fq Ae Ge Fq Dq | Eq Ge Fe Eq Cq | De Ee Fe Ge Fq Bbq | Ah C\'q Aq | Bbq Ae Ge Aq Gq | Eq Fe Ee C#q A,q' }),
 ];
 const LESSON = [
   T('LESSON', '01', 'Boots on the path', 'Plucked, light, leaves room to think', { bpm: 96, lead: 'harp', second: 'harp', chords: 'off', strum: 'lute', bass: 'half', drums: 'walk', echo: 0.2,
@@ -30,6 +51,12 @@ const LESSON = [
   T('LESSON', '04', 'Whistling squire', 'Cheerful, chip sounds, bouncing', { bpm: 120, lead: 'chip', second: 'chip', chords: 'off', strum: 'lute', bass: 'walk', drums: 'tabor', echo: 0.1,
     ca: 'G C G D G C D G', a: 'De Ge Be Ge Aq Gq | Ee Ge C\'e Ge Eh | De Ge Be Ge Aq Bq | Ah -h | De Ge Be Ge Aq Gq | Ee Ge C\'e Be Aq Gq | F#e Ge Ae F#e Dq F#q | Gt -q',
     cb: 'Em Bm C G Am Em C D', b: 'Bq Ge Ee Gq Bq | Aq F#e De F#h | Ge Ee Cq Eq Gq | Bt -q | C\'q Ae Ee Aq C\'q | Bq Ge Ee Gh | Ee F#e Ge Ae Gq Eq | Ah F#q Dq' }),
+  T('LESSON', '05', 'A page at a time', 'In the manner of the first test tune: bright and gentle', { bpm: 100, lead: 'flute', second: 'harp', chords: 'broken', strum: 'lute', bass: 'half', drums: 'stroll', echo: 0.15,
+    ca: 'C G Am Em F C Dm G', a: 'Eq Ge Fe Eq Cq | Dq Fe Ee Dq B,q | Cq Ee De Cq A,q | B,e Ce De Ee Dq B,q | Fq Ae Ge Fq Aq | Gq C\'e Be Gq Eq | Fe Ee De Ce Dq Fq | Eq Dq B,q Dq',
+    cb: 'Am Em F C Dm Am F G', b: 'Aq C\'e Be Aq Eq | Gq Be Ae Gq Eq | Fq Ae Ge Fq Cq | Eh Gh | Fq Ae Ge Fq Dq | Eq Ge Fe Eq Cq | Ae Ge Fe Ee Dq Cq | Dt -q' }),
+  T('LESSON', '06', 'Ink and feather', 'In the manner of the first test tune: a slow turn in three', { m: 3, bpm: 104, lead: 'whistle', second: 'harp', chords: 'broken', strum: 'harp', bass: 'long', drums: 'waltz', echo: 0.2,
+    ca: 'Dm C Bb A Dm C A Dm', a: 'Dq Fe Ee Dq | Cq Ee De Cq | Bb,q De Ce Bb,q | A,h C#q | Fq Ae Ge Fq | Eq Ge Fe Eq | C#e De Ee C#e A,q | Dt',
+    cb: 'F C Gm Dm Bb F A A', b: 'Aq C\'e Bbe Aq | Gq Bbe Ae Gq | Bbq D\'e C\'e Bbq | Ah Fq | D\'q C\'e Bbe Fq | C\'q Ae Ge Fq | Ee Fe Ge Fe Eq | C#q Ee C#e A,q' }),
 ];
 const SIDE = [
   T('CHECKPOINT', '01', 'Who goes there?', 'Quick and cheeky, a goblin with a grin', { bpm: 138, lead: 'reed', second: 'chip', chords: 'off', strum: 'lute', bass: 'walk', drums: 'tabor', drumsAtOnce: true, echo: 0.08,
@@ -44,6 +71,12 @@ const SIDE = [
   T('CHECKPOINT', '04', 'Riddle in the reeds', 'Sneaky, on tiptoe, in three', { m: 3, bpm: 126, lead: 'flute', second: 'bell', chords: 'waltz', strum: 'lute', bass: 'creep', drums: 'waltz', drumsAtOnce: true, echo: 0.22,
     ca: 'Dm Eb Dm A Dm Eb A Dm', a: 'De -e Ae -e G#e Ae | Ge -e Ebe -e Bbq | Ae -e Fe -e Dq | Ee C#e A,h | De -e Ae -e G#e Ae | Bbe Ae Ge Fe Ebq | Ee Ge C#e Ee A,q | Dt',
     cb: 'Gm Dm Eb Dm Gm Dm A A', b: 'Bbq Gq Dq | Aq Fq Dq | Gq Ebq Bbq | Ah -q | D\'q Bbq Gq | Fq Aq D\'q | C#\'q Aq Eq | Gh C#q' }),
+  T('CHECKPOINT', '05', 'Stand and answer', 'In the manner of the first test tune: quick, teasing', { bpm: 138, lead: 'chip', second: 'reed', chords: 'broken', strum: 'lute', bass: 'walk', drums: 'tabor', drumsAtOnce: true, echo: 0.08,
+    ca: 'Dm C Bb A Dm C A Dm', a: 'De De Ae Ge Fe Ee Dq | Ce Ce Ge Fe Ee De Cq | Bb,e Bb,e Fe Ee De Ce Bb,q | A,e C#e Ee Ge Eh | Fe Fe D\'e C\'e Ae Ge Fq | Ee Ee C\'e Be Ge Fe Eq | De Fe Ee De C#e Ee A,q | Dq De De Dh',
+    cb: 'F C Gm Dm Bb C A A', b: 'Aq Fe Ae C\'q Ae Fe | Gq Ee Ge C\'q Ge Ee | Bbq Ge Bbe D\'q Bbe Ge | Aq Fe Ae Dh | Fe Fe D\'e C\'e Bbq Fq | Ge Ge E\'e D\'e C\'q Gq | Ae Ge Fe Ee C#q Eq | Ah C#h' }),
+  T('CHECKPOINT', '06', 'The goblin\'s bargain', 'In the manner of the first test tune: a hopping jig', { m: 3, bpm: 126, lead: 'fiddle', second: 'chip', chords: 'broken', strum: 'lute', bass: 'half', drums: 'jig', drumsAtOnce: true, echo: 0.1,
+    ca: 'Dm C Bb A Dm C A Dm', a: 'De Fe Ae Ge Fe Ee | Ce Ee Ge Fe Ee De | Bb,e De Fe Ee De Ce | A,e C#e Ee Aq -e | Fe Ae D\'e C\'e Be Ae | Ee Ge C\'e Be Ae Ge | Fe Ee De C#e Ee C#e | Dh -q',
+    cb: 'Gm Dm C F Gm Dm A A', b: 'Gq Bbe D\'q Bbe | Fq Ae D\'q Ae | Eq Ge C\'q Ge | Ah Fq | Bbe Ae Ge Ae Bbe D\'e | Ae Ge Fe Ge Ae Fe | Ee Fe Ge Fe Ee De | C#q Eq Aq' }),
 ];
 const REGION = [
   T('REGIONAL', '01', 'The captain\'s banner', 'A war march in minor, horns', { bpm: 126, lead: 'horn', second: 'reed', chords: 'stab', strum: 'organ', bass: 'drive', drums: 'march', drumsAtOnce: true, echo: 0.1,
@@ -58,6 +91,12 @@ const REGION = [
   T('REGIONAL', '04', 'Tower of thorns', 'Organ runs, a dark castle', { m: 3, bpm: 144, lead: 'chip', second: 'organ', chords: 'broken', strum: 'organ', bass: 'half', drums: 'waltz', drumsAtOnce: true, echo: 0.24,
     ca: 'Dm A Dm Gm Dm Bb A Dm', a: 'Ae D\'e Ae Fe De Fe | Ee Ae C#\'e Ae Ee C#e | De Fe Ae D\'e Aq | Bbe Ge De Ge Bbq | Ae D\'e Ae Fe De Fe | Fe Bbe D\'e Bbe Fe De | Ee Ge Bbe Ge C#q | Dt',
     cb: 'F C Gm Dm Bb F A A', b: 'C\'h Aq | Gh Eq | Bbq D\'q Bbq | Ah Fq | D\'h Bbq | Aq C\'q Aq | Ge Fe Ee Fe Ge Bbe | Aq C#\'q Aq' }),
+  T('REGIONAL', '05', 'Shields up', 'In the manner of the first test tune: horns, marching', { bpm: 132, lead: 'horn', second: 'reed', chords: 'broken', strum: 'lute', bass: 'walk', drums: 'march', drumsAtOnce: true, echo: 0.1,
+    ca: 'Dm C Bb A Dm C A Dm', a: 'Dq Fe Ee Dq Aq | Cq Ee De Cq Gq | Bb,q De Ce Bb,q Fq | Ah Eh | D\'q C\'e Be Aq Fq | C\'q Be Ae Gq Eq | Aq Ge Fe Ee Fe C#q | Dt -q',
+    cb: 'F C Gm Dm Bb F Gm A', b: 'C\'d Ae Fq Aq | Gd Ee Cq Eq | Bbd Ge Dq Gq | Ad Fe Dh | D\'q F\'e E\'e D\'q Bbq | C\'q D\'e C\'e Aq Fq | Bbq Ae Ge Aq Bbq | Aq C#\'q Eh' }),
+  T('REGIONAL', '06', 'Lanterns below', 'In the manner of the first test tune: dark, down in the mine', { bpm: 122, lead: 'reed', second: 'horn', chords: 'broken', strum: 'lute', bass: 'drive', low: 'growl', drums: 'war', drumsAtOnce: true, echo: 0.18,
+    ca: 'Dm C Bb A Dm C A Dm', a: 'Dq De Ee Fq Dq | Cq Ce De Eq Cq | Bb,q Bb,e Ce Dq Bb,q | A,h C#q Eq | Fq Fe Ge Aq Fq | Eq Ee Fe Gq Eq | C#e De Ee Ge Eq C#q | Dt -q',
+    cb: 'Bb F C Dm Gm Dm Eb A', b: 'Fq Bbe Ae Bbq D\'q | C\'q Ae Ge Aq Fq | Gq Ee Fe Gq C\'q | At Fq | Bbq Ae Ge Bbq Gq | Aq Ge Fe Aq Dq | Gq Fe Ebe Gq Bbq | Ah C#h' }),
 ];
 const ROAM = [
   T('ROAMING', '01', 'Something on the road', 'Low, creeping, stops and starts', { bpm: 118, lead: 'reed', second: 'bell', chords: 'stab', strum: 'lute', bass: 'creep', low: 'growl', drums: 'creep', drumsAtOnce: true, echo: 0.2,
@@ -72,6 +111,12 @@ const ROAM = [
   T('ROAMING', '04', 'Tinker\'s trick', 'A wild fair dance, slightly wrong', { m: 3, bpm: 152, lead: 'chip', second: 'fiddle', chords: 'broken', strum: 'lute', bass: 'half', drums: 'jig', drumsAtOnce: true, echo: 0.1,
     ca: 'Dm Dm Eb Dm Dm Dm Eb A', a: 'De Ee Fe Ae G#e Ae | D\'e Ae Fe Dq Fe | Ebe Ge Bbe Ge Ebe Ge | Fe Ee De A,q -e | De Ee Fe Ae G#e Ae | D\'e C\'e Ae Fe Ge Ae | Bbe Ge Ebe Bbe Ge Ebe | Ee C#e Ee Aq -e',
     cb: 'Gm Dm A Dm Gm Dm Eb A', b: 'Gq Bbe D\'q Bbe | Fq Ae D\'q Ae | Ee Fe Ee C#q Ee | De Fe Ae Dq -e | Gq Bbe D\'q Bbe | Ae Ge Fe Dq Fe | Ebe Fe Ge Bbq Ge | Ae Ge Ee C#q -e' }),
+  T('ROAMING', '05', 'Follow the tracks', 'In the manner of the first test tune: a fiddle on the run', { bpm: 150, lead: 'fiddle', second: 'reed', chords: 'broken', strum: 'lute', bass: 'walk', drums: 'drive', drumsAtOnce: true, echo: 0.08,
+    ca: 'Dm C Bb A Dm C A Dm', a: 'Dq Fe Ae D\'q Ae Fe | Cq Ee Ge C\'q Ge Ee | Bb,q De Fe Bbq Fe De | Aq Ge Ee C#h | D\'q C\'e Ae Fq Aq | C\'q Be Ge Eq Gq | Ae Ge Fe Ee C#e Ee A,q | Dt -q',
+    cb: 'F C Dm Am Bb F Gm A', b: 'C\'q Ae C\'e F\'h | E\'q C\'e Ge C\'h | D\'q Ae Fe Ah | C\'q Ae Ee Ah | D\'q Bbe D\'e F\'h | C\'q Ae Fe Ah | Bbe Ae Ge Ae Bbq D\'q | C#\'q Aq Eh' }),
+  T('ROAMING', '06', 'A light between the trees', 'In the manner of the first test tune: slow, wary, harp and whistle', { bpm: 96, lead: 'whistle', second: 'fiddle', chords: 'roll', strum: 'harp', bass: 'half', drums: 'tabor', drumsAtOnce: true, echo: 0.24,
+    ca: 'Dm C Bb A Dm G A Dm', a: 'Ah Fe Ge Aq | Gh Ee Fe Gq | Fh De Ee Fq | Et C#q | D\'h Ae Be C\'q | Bh Ge Ae Bq | Ae Ge Fe Ee C#q Eq | Dw',
+    cb: 'F C Gm Dm Bb F Gm A', b: 'Cq Fq Aq Gq | Eh Gh | Dq Gq Bbq Aq | Fh Ah | Fq Bbq D\'q C\'q | Ah C\'h | Bbq Aq Gq Fq | Eh C#h' }),
 ];
 const BOSS = [
   T('DRAGON', '01', 'The dragon wakes', 'Heavy drums, horns, danger', { bpm: 140, lead: 'horn', second: 'lead', chords: 'pulse', strum: 'organ', bass: 'drive', low: 'growl', drums: 'war', drumsAtOnce: true, echo: 0.12,
@@ -86,6 +131,12 @@ const BOSS = [
   T('DRAGON', '04', 'Embers', 'Slow and huge, breath like bellows', { bpm: 96, lead: 'reed', second: 'horn', chords: 'long', strum: 'pad', bass: 'creep', low: 'growl', drums: 'war', drumsAtOnce: true, echo: 0.28,
     ca: 'Dm Dm Eb Eb Gm Gm A A', a: 'Dq Eq Fq Aq | G#h Ah | Ebq Fq Gq Bbq | Ah Bbh | Gq Aq Bbq D\'q | C#\'h D\'h | Eq Fq Gq Bbq | Ah C#h',
     cb: 'Bb F Eb Bb Gm Dm A A', b: 'D\'t Bbq | C\'t Aq | Bbt Gq | Fw | Bbq Aq Gq Dq | Fq Aq D\'h | C#\'q Bbq Aq Gq | Ew' }),
+  T('DRAGON', '05', 'Against the fire', 'In the manner of the first test tune: horns, drums, no way back', { bpm: 144, lead: 'horn', second: 'lead', chords: 'broken', strum: 'lute', bass: 'drive', low: 'growl', drums: 'war', drumsAtOnce: true, echo: 0.1,
+    ca: 'Dm C Bb A Dm C A Dm', a: 'Dq Fe Ee Dq D\'q | Cq Ee De Cq C\'q | Bb,q De Ce Bb,q Bbq | Aq C#\'q E\'h | F\'q D\'e C\'e D\'q Aq | E\'q C\'e Be C\'q Gq | Ae Ge Fe Ee C#q Eq | Dt -q',
+    cb: 'Bb C Dm Dm Bb C A A', b: 'D\'d C\'e Bbq Fq | E\'d D\'e C\'q Gq | F\'q E\'q D\'q Aq | D\'h Ah | D\'q Bbe C\'e D\'q F\'q | E\'q C\'e D\'e E\'q G\'q | F\'e E\'e D\'e C#\'e Aq Eq | Ah C#\'h' }),
+  T('DRAGON', '06', 'He who does not kneel', 'In the manner of the first test tune: proud, like a duel', { bpm: 126, lead: 'lead', second: 'horn', chords: 'gallop', strum: 'lute', bass: 'gallop', low: 'growl', drums: 'march', drumsAtOnce: true, echo: 0.12,
+    ca: 'Dm C Bb A Dm C A Dm', a: 'Aq D\'e C\'e Aq Fq | Gq C\'e Be Gq Eq | Fq Bbe Ae Fq Dq | Eq Ae Ge Eq C#q | Aq D\'e C\'e Aq D\'q | C\'q E\'e D\'e C\'q Gq | Aq Ge Fe Eq C#q | Dt -q',
+    cb: 'Gm Dm Eb Bb Gm Dm Eb A', b: 'Gd Ae Bbq D\'q | Ad Ge Fq Dq | Gd Ae Bbq Ebq | Fh Dh | Bbd C\'e D\'q Gq | Aq D\'q F\'q D\'q | Ebe Fe Ge Ae Bbq Gq | Aq C#\'q E\'h' }),
 ];
 export const MEDIEVAL = [
   { id: 'MUSIC-OVERWORLD', name: 'Travelling over the map', tunes: OVER },

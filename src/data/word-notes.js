@@ -66,11 +66,12 @@ export const CH_NOUN_FIX = {
   'candy|el caramelo': { en: 'candy / sweet', also: ['el dulce'] },
   'French fries|las papas a la francesa': { en: 'French fries / chips', es: ['las papas fritas'], also: ['las patatas fritas', 'las papas a la francesa'] },
   'juice|el jugo': { also: ['el zumo'] },
-  'typical dish|la comida tradicional': { en: 'traditional food', also: ['la comida típica'] },
+  'typical dish|la comida tradicional': { es: ['el plato típico'], also: ['la comida típica'] },
   'strawberries and cream|las fresas con crema': { also: ['las fresas con nata', 'las frutillas con crema'] },
   'main courses|los platos principales': { also: ['los principales', 'los segundos', 'los platos fuertes'] },
   // house and clothes
-  'furniture|el mueble': { en: 'piece of furniture' },
+  'furniture|el mueble': { es: ['los muebles'] },
+  'headdress|la toca': { es: ['el tocado'] },
   'stairs|la escalera': { also: ['las escaleras'] },
   'rug|la alfombra': { en: 'rug / carpet' },
   'bedroom|el dormitorio': { also: ['la habitación', 'el cuarto', 'la recámara'] },
@@ -98,8 +99,11 @@ export const CH_NOUN_FIX = {
   'fall|el otoño': { en: 'fall / autumn' },
   'land|la tierra': { en: 'land / earth' },
   'ground|el suelo': { en: 'ground / floor' },
-  'route|la vía': { en: 'road / track' },
-  'tour|el paseo': { en: 'walk / stroll' },
+  'route|la vía': { es: ['la ruta'] },
+  'tour|el paseo': { es: ['el recorrido'], also: ['la visita guiada', 'el tour'] },
+  'turn|la vuelta': { en: 'lap / turn' },
+  'grove|la floresta': { es: ['la arboleda'] },
+  'Moon|la Luna': { es: ['la luna'] },
   'mistake|el error': { en: 'mistake / error' },
   'dawn|el amanecer': { en: 'dawn / sunrise' },
   'dusk|el atardecer': { en: 'dusk / sunset' },
@@ -108,11 +112,11 @@ export const CH_NOUN_FIX = {
   'donkey|el burro': { also: ['el asno'] },
   'pig|el cerdo': { also: ['el puerco', 'el chancho', 'el cochino'] },
   'puppy|el perrito': { also: ['el cachorro'] },
-  'poultry|las aves': { en: 'birds', also: ['los pájaros'] },
+  'poultry|las aves': { es: ['las aves de corral'] },
   'sabertooth|el tigre dientes de sable': { en: 'saber-toothed tiger' },
   'flock|el rebaño': { en: 'flock / herd' },
   // things
-  'pot|la vasija': { en: 'vessel / pot' },
+  'pot|la vasija': { es: ['la olla'], also: ['la cacerola'] },
   'silverware|los cubiertos': { en: 'silverware / cutlery' },
   'grade / mark|la nota': {},
   'teacher|el profesor': { also: ['el maestro'] },
@@ -129,7 +133,7 @@ export const CH_NOUN_FIX = {
   'freeway|la autopista': { en: 'freeway / motorway' },
   'parking|el estacionamiento': { en: 'parking lot / car park', also: ['el aparcamiento', 'el parqueadero'] },
   'bicycle|la bicicleta': { also: ['la bici'] },
-  'bumper cars|carros chocones': { also: ['autos chocones', 'coches de choque'] },
+  'bumper cars|carros chocones': { also: ['los autos chocones', 'los coches de choque'] },
   'cellphone|el móvil': { also: ['el celular', 'el teléfono móvil', 'el teléfono celular'] },
   'computer|la computadora': { also: ['el ordenador', 'el computador'] },
   'radio|el radio': { also: ['la radio'] },
@@ -141,13 +145,15 @@ export const CH_NOUN_FIX = {
   'ball|la pelota': { also: ['el balón'] },
   'yellow card|la amarilla': { also: ['la tarjeta amarilla'] },
   'direct red card|la roja directa': { en: 'straight red card', also: ['la tarjeta roja directa'] },
-  'rollerblades|patines en línea': { also: ['los patines en línea'] },
-  'work|la obra': { en: 'work of art', also: ['la obra de arte'] },
-  'doll|el muñeco': { also: ['la muñeca'] },
-  'East|el Este': { also: ['el Oriente'] },
+  'rollerblades|patines en línea': { es: ['los patines en línea'] },
+  'fruits and vegetables|frutas y verduras': { es: ['las frutas y verduras'] },
+  'buildings and places|edificios y lugares': { es: ['los edificios y lugares'] },
+  'work|la obra': { en: 'work of art', es: ['la obra de arte'] },
+  'doll|el muñeco': { es: ['la muñeca'], also: ['el muñeco'] },
+  'East|el Este': { es: ['el este'], also: ['el oriente'] },
   'India|la India': { also: ['India'], asIs: true },
   'glass|el vidrio': { bare: true }, // the material; "the glass" is el vaso
-  'Andes Mountains|Montañas de los Andes': { en: 'Andes Mountains', es: ['las montañas de los Andes'], also: ['los Andes'] },
+  'Andes Mountains|Montañas de los Andes': { en: 'Andes Mountains', es: ['la cordillera de los Andes'], also: ['los Andes', 'las montañas de los Andes'] },
   'language|el idioma': { also: ['la lengua'] },
   'position|el puesto': { en: 'position / post' },
   'setting|el escenario': { en: 'stage / setting' },
@@ -158,7 +164,13 @@ export const CH_NOUN_FIX = {
   'excuse me / sorry|perdón': {},
 };
 export const CH_WORD_FIX = {
-  'tiny / little|pequeñajo': {},
+  'tiny / little|pequeñajo': { es: ['diminuto'] },
+  'age-old|añoso': { es: ['milenario'] },
+  'plastic|plástico': { es: ['de plástico'] },
+  'any|cualquiera': { also: ['cualquier'] },
+  'protruding|salido': { es: ['saliente'] },
+  'bulging|saltado': { es: ['abultado'] },
+  'English / British|inglés': { en: 'English' },
   'beautiful|hermoso': { also: ['bonito', 'bello', 'bonita', 'bella'] },
   'quiet|tranquilo': { en: 'calm / quiet' },
   'standing|parado': { also: ['de pie'] },
@@ -168,15 +180,27 @@ export const CH_WORD_FIX = {
   'fat|gordo': {},
   'hot|caliente': {},
 };
+// ---- What a flashcard says instead of the list ----
+// Besides the Spanish above. The card keeps its name (the wording of the list), so nothing learned is lost.
+export const CH_CARD_EN = {
+  'bigote|el bigote': 'moustache',
+  'Korea|Corea del Sur': 'South Korea',
+  'fish|el pescado': 'fish (as food)',
+  'fish|el pez': 'fish (alive)',
+  'work|la obra': 'work of art',
+  'turn|la vuelta': 'lap / turn',
+  'quiet|tranquilo': 'calm / quiet',
+  'English / British|inglés': 'English',
+};
 // Notes that only mark the grammar of the Spanish word. They are taught after the answer (see chLearnNote).
 export const CH_GRAMMAR_NOTE = /^(m|f)\.( sing\.| pl\.)?$/;
 // ---- A noun with another article ----
 // Besides "el perro, the dog" a noun may be asked as "un perro, a dog", "unos zapatos, some shoes" or, where it
 // can't be counted, as "agua, (some) water". The article is part of the question: "the" is only right for el, la,
 // los, las; "a" and "an" for un, una; "some" for unos, unas and for what can't be counted.
-export const CH_UNCOUNTED = ['el queso', 'la comida', 'la fruta', 'la carne', 'el pan', 'el jugo', 'la leche', 'la comida tradicional', 'la arena', 'la nieve', 'el agua', 'el hielo', 'el humo', 'el heno', 'la ropa', 'el papel', 'el dinero', 'la música', 'la medicina', 'el equipaje'];
+export const CH_UNCOUNTED = ['el queso', 'la comida', 'la fruta', 'la carne', 'el pan', 'el jugo', 'el zumo', 'la leche', 'la comida tradicional', 'la arena', 'la nieve', 'el agua', 'el hielo', 'el humo', 'el heno', 'la ropa', 'el papel', 'el dinero', 'la música', 'la medicina', 'el equipaje'];
 // There is only one of it, or it is not a thing one has "a" of.
-export const CH_ONLY_THE = ['la gente', 'la mayoría', 'el cuerpo', 'el pecho', 'la barbilla', 'los pies', 'la frente', 'las manos', 'las piernas', 'el cuello', 'la piel', 'la lengua', 'los dedos de los pies', 'la muñeca', 'la espalda', 'los vasos sanguíneos', 'la escalera', 'el pantalón', 'las fresas con crema', 'el aire', 'el cielo', 'el sol', 'la lluvia', 'el suelo', 'la tierra', 'el verano', 'el invierno', 'la primavera', 'el otoño', 'la Luna', 'el pasado', 'el amanecer', 'el atardecer', 'la verdad', 'el miedo', 'el dolor', 'el conocimiento', 'el internet', 'la educación', 'la gramática', 'el vocabulario', 'el Este', 'la India', 'el mundo', 'las montañas de los Andes', 'la policía', 'el habla', 'las fuerzas armadas', 'la escucha', 'la parte superior', 'el fondo'];
+export const CH_ONLY_THE = ['el este', 'la cordillera de los Andes', 'la gente', 'la mayoría', 'el cuerpo', 'el pecho', 'la barbilla', 'los pies', 'la frente', 'las manos', 'las piernas', 'el cuello', 'la piel', 'la lengua', 'los dedos de los pies', 'la muñeca', 'la espalda', 'los vasos sanguíneos', 'la escalera', 'el pantalón', 'las fresas con crema', 'el aire', 'el cielo', 'el sol', 'la lluvia', 'el suelo', 'la tierra', 'el verano', 'el invierno', 'la primavera', 'el otoño', 'la Luna', 'el pasado', 'el amanecer', 'el atardecer', 'la verdad', 'el miedo', 'el dolor', 'el conocimiento', 'el internet', 'la educación', 'la gramática', 'el vocabulario', 'el Este', 'la India', 'el mundo', 'las montañas de los Andes', 'la policía', 'el habla', 'las fuerzas armadas', 'la escucha', 'la parte superior', 'el fondo'];
 export const CH_A_FOR = { el: 'un', la: 'una', los: 'unos', las: 'unas' };
 
 // ---- Forms of one word ----

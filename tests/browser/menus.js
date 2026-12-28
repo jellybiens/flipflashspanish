@@ -18,7 +18,7 @@ const URL = require('../support/app.cjs').url;
 
   // every way in and out, by the button and by the phone's own back
   await p.click('#options-button'); ok('Options opens from the main menu', (await at()) === 'step-options', await at());
-  r = await p.evaluate(() => ['open-customise', 'opt-lang', 'opt-mode', 'opt-theme', 'sound-switch', 'haptic-switch', 'reminders-reset', 'clear-scores', 'dev-switch'].filter((id) => { const e = document.getElementById(id); return !e || !document.getElementById('step-options').contains(e) || !e.getBoundingClientRect().height; }));
+  r = await p.evaluate(() => ['open-customise', 'opt-lang', 'opt-region', 'opt-mode', 'opt-theme', 'sound-switch', 'voice-switch', 'haptic-switch', 'reminders-reset', 'clear-scores', 'dev-switch'].filter((id) => { const e = document.getElementById(id); return !e || !document.getElementById('step-options').contains(e) || !e.getBoundingClientRect().height; }));
   ok('with every setting it had', !r.length, r);
   await p.click('#open-customise'); await back(); ok('Customise verbs goes back to Options', (await at()) === 'step-options', await at());
   await back(); ok('Options goes back to the main menu', (await at()) === 'step-home', await at());

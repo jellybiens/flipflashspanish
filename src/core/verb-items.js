@@ -3,6 +3,7 @@
 import { CH_MARKS } from '../data/marks.js';
 import { CH_EN_BLUR, chEnForm, chEnglish, chEnParts, chGloss, chSameMeaning, chVerbNote } from './english.js';
 import { CH_IMP_PERSON, CH_IMP_PRONOUNS, CH_SUBJECTS, chForm } from './persons.js';
+import { personInUse } from './region.js';
 import { chCap, chPick, chShuffle } from './text.js';
 import { chFormClass } from './verb-class.js';
 import { chVerbForms } from './verb-forms.js';
@@ -77,6 +78,7 @@ export function chConjItems(track, rows, peerForms, allowed, rivals, tense) {
   rows.forEach((row) => {
     const forms = chVerbForms(track, row);
     forms.forEach(([text], i) => {
+      if (track !== 'participio' && !personInUse(i, commands)) return;
       const variants = chEnglish(track, row, i);
       // "I spoke" can be either past in Spanish, so a comparison says which one is meant.
       if (track === 'preterito' && (rivals || []).includes('imperfecto')) variants.forEach((v) => v.tags.push('finished'));
@@ -92,7 +94,7 @@ export function chConjItems(track, rows, peerForms, allowed, rivals, tense) {
         // People of the same number, each with the form that goes with them ("she" with "speaks").
         const company = [];
         const want = Math.random() < 0.5 ? 1 : 2;
-        if (pron) chShuffle(CH_WHO.filter((w) => w.many === chWho(pron).many && forms[w.person])).forEach((w) => {
+        if (pron) chShuffle(CH_WHO.filter((w) => w.many === chWho(pron).many && forms[w.person] && personInUse(w.person))).forEach((w) => {
           const e = chEnglish(track, row, w.person).find((x) => x.pron.includes(w.word));
           if (!e) return;
           if (company.length < want && e.who !== v.who && !company.some((c) => c.word === e.who)) company.push({ word: e.who, form: rest(e) });
@@ -122,7 +124,7 @@ export function chConjItems(track, rows, peerForms, allowed, rivals, tense) {
           const { correct, variants: also } = chClause({ lead, subject: pron, verb: text, after: commands });
           // "we" is nosotros or nosotras: the other one is right too, though it is never offered beside it
           if (pron) (commands ? CH_IMP_PRONOUNS[i] : v.pron).filter((x) => x !== pron).forEach((x) => also.push(chClause({ lead, subject: x, verb: text }).correct));
-          const company = pron ? chCompany(pron, (w) => forms[place(w.person)] && (!commands || CH_IMP_PRONOUNS[place(w.person)].includes(w.word))) : [];
+          const company = pron ? chCompany(pron, (w) => forms[place(w.person)] && personInUse(w.person) && (!commands || CH_IMP_PRONOUNS[place(w.person)].includes(w.word))) : [];
           const prons = company.map((w) => ({ word: w.word, form: forms[place(w.person)][0] }));
           // the same verb, the same person, in another tense
           const must = (rivals || []).map((tr) => chVerbForms(tr, row)[i]).filter((f) => f && f[0] !== text).map((f) => f[0]);

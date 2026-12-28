@@ -53,6 +53,7 @@ const BASS = {
 const DRUMS = {
   none: () => [],
   tabor: () => [[0, 'low', 1], [1.5, 'low', 0.5], [2, 'tap', 0.7], [3, 'low', 0.6], [3.5, 'tap', 0.5]],
+  stroll: () => [[0, 'low', 0.8], [1, 'tick', 0.7], [2.5, 'low', 0.8], [3, 'tick', 0.7]],
   walk: () => [[0, 'low', 0.8], [1, 'tick', 0.6], [2, 'low', 0.6], [3, 'tick', 0.6], [3.5, 'tick', 0.35]],
   march: () => [[0, 'low', 1], [1, 'snare', 0.5], [2, 'low', 0.8], [2.5, 'low', 0.4], [3, 'snare', 0.6], [3.5, 'snare', 0.3], [3.75, 'snare', 0.3]],
   jig: () => [[0, 'low', 1], [0.5, 'tick', 0.35], [1, 'tap', 0.5], [1.5, 'low', 0.7], [2, 'tick', 0.35], [2.5, 'tap', 0.5]],
@@ -83,7 +84,7 @@ export function tune(t) {
       CHORDS[chords](m).forEach(([x, n, d]) => add(strum, [[at + x, d, tones[n]]]));
       BASS[bass](m).forEach(([x, s, d]) => add(low || 'bass', [[at + x, d, root + s]]));
       if (turn || t.drumsAtOnce) DRUMS[drums]().forEach(([x, what, v]) => x < m && hits.push([at + x, what, v]));
-      if (i === mel.length - 1 && drums !== 'none' && m === 4) [2.5, 3, 3.25, 3.5, 3.75].forEach((x, k) => hits.push([at + x, 'low', 0.35 + k * 0.1]));
+      if (i === mel.length - 1 && drums !== 'none' && drums !== 'stroll' && m === 4) [2.5, 3, 3.25, 3.5, 3.75].forEach((x, k) => hits.push([at + x, 'low', 0.35 + k * 0.1]));
       at += m;
       bars++;
     });

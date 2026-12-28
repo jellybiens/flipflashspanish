@@ -3,7 +3,7 @@
 
 import { Sounds } from '../../../services/sounds.js';
 import { chHz, chKit } from './synth.js';
-const faint = 0.2, light = 0.3, quiet = 0.4, soft = 0.6, mid = 0.8, loud = 1;
+const faint = 0.12, light = 0.2, quiet = 0.4, soft = 0.6, mid = 0.8, loud = 1;
 const chSqueak = (k, at, up, v = 0.5) => k.voice(at, 0.13, [190 * up, 300 * up, 210 * up], [500 * up, 1300 * up, 700 * up], v);
 
 // [length in seconds, how loud, the recipe]
@@ -51,7 +51,6 @@ export const CH_NOISES = {
   'arrow': [0.35, mid, (k) => { k.t(0, 0.16, [220, 170], 0.5, { duty: 0.2, lp: 2200, dec: 0.05, vib: [45, 0.05] }); k.n(0.01, 0.3, [2800, 1200], 0.6, { q: 2.5, a: 0.02 }); }],
   'arrow-hit': [0.4, loud, (k) => { k.knock(0, 210, 1); k.thud(0, 115, 0.9, 0.12); k.t(0.02, 0.33, 175, 0.25, { w: 'tri', am: [28, 0.8], dec: 0.1 }); }],
   'archer-down': [0.75, loud, (k) => { k.knock(0, 230, 0.9); k.voice(0.04, 0.4, [250, 270, 130], [1100, 1200, 500], 0.5); k.thud(0.5, 72, 1, 0.2); }],
-  'dust': [1.3, quiet, (k) => { for (let i = 0; i < 9; i++) k.n(0.2 + i * 0.045, 0.07, 500 + (i % 4) * 260, 0.6 - i * 0.04); k.n(0.6, 0.65, [900, 420], 0.6, { a: 0.12, dec: 0.4 }); }],
   'wolf-growl': [0.95, mid, (k) => k.voice(0, 0.9, [72, 88, 70], [420, 650, 380], 0.8, { am: [24, 0.7], a: 0.12 })],
   'wolf-bark': [0.45, mid, (k) => [0, 0.22].forEach((at) => { k.voice(at, 0.13, [230, 360, 170], [700, 1400, 600], 0.65); k.n(at, 0.06, 1300, 0.35); })],
   'wolf-bite': [0.45, loud, (k) => { k.voice(0, 0.27, [110, 220], [600, 1500], 0.7, { am: [32, 0.6] }); k.knock(0.28, 520, 1); k.knock(0.3, 380, 0.8); }],

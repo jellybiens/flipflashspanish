@@ -4,8 +4,10 @@ export const WIDE = 240;
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export const C = {
   black: '#0a0410', white: '#fff6e0', pale: '#f3e3bd',
-  // the dragon
-  g1: '#0f2f33', g2: '#17504a', g3: '#23785c', g4: '#3fa56b', g5: '#7fd083', b1: '#8a5a24', b2: '#c98f3c', b3: '#efc668', w1: '#4a1f3f', w2: '#76304f', w3: '#a8485a', horn: '#e8d7a8', horn2: '#a88a62', eye: '#ffd83a', mouth: '#7a1424', tongue: '#d8485a',
+  // the dragon, as red as the one on the map
+  g1: '#33100f', g2: '#641b1b', g3: '#9c2219', g4: '#c43a1c', g5: '#e27434', b1: '#7d451f', b2: '#c08644', b3: '#e6c48c', w1: '#2a0d13', w2: '#55181b', w3: '#86281d', horn: '#e8d7a8', horn2: '#a88a62', eye: '#ffd83a', mouth: '#7a1424', tongue: '#d8485a',
+  // the dusk behind it
+  k1: '#141a38', k2: '#1f2b52', k3: '#32436e', k4: '#536690', k5: '#8790a4', k6: '#bda896', k7: '#e8c79a',
   // the knight
   p1: '#3f264e', p2: '#583668', p3: '#77467f', p4: '#9a61a0', gold: '#e0ae52', gold2: '#a9733a', s1: '#5d5a70', s2: '#8b8698', s3: '#b9bcc8', s4: '#e8edf4', skin: '#f0cda1', skin2: '#c99a73', h1: '#2d1a14', h2: '#4b2c1c', y1: '#b57a36', y2: '#eec963', n1: '#3a2018', n2: '#5c3622', n3: '#8a5530', n4: '#b27a48', red: '#c73f30', red2: '#8a2620',
   // fire, lamps
@@ -65,6 +67,27 @@ export function limb(c, points, thick, fill, line = LINE) {
 }
 export const mix = (a, b, u) => a + (b - a) * u;
 export const ease = (u) => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
+
+// ---- what a blade leaves behind: it stays until the end of the fight ----
+// list: { part, x, y, a: its direction, l: how long, big, t: how old }; cols: [deep inside, glowing inside, its torn edge, scraped]
+export function wounds(c, list, part, cols, t) {
+  // a cut: a bent line, widest a little before its middle and pointed at both ends
+  const cut = (w, off, len, wide, col, bend = 0.13) => shape(c, (k) => {
+    const dx = Math.cos(w.a), dy = Math.sin(w.a), at = (u, v) => [w.x + dx * u - dy * v, w.y + dy * u + dx * v], n = 10, row = (s) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n, q = Math.sin(u ** 0.8 * Math.PI); return at((u - 0.5) * len, off + Math.sin(u * Math.PI) * len * bend * (w.bow || 1) + s * q * wide); });
+    [...row(-1), ...row(1).reverse()].forEach((p, i) => (i ? k.lineTo(...p) : k.moveTo(...p)));
+    k.closePath();
+  }, col, 0);
+  for (const w of list || []) {
+    if (w.part !== part) continue;
+    const fresh = w.t < 0.35;
+    if (w.big) {
+      cut(w, -2.2, w.l * 0.96, 2.6, cols[2]); // its upper edge catches the light
+      cut(w, 0, w.l, 3.9, cols[0]);
+      cut(w, 0.2, w.l * 0.66, 1.7, fresh ? C.f5 : Math.sin(t * 3 + w.x) > 0 ? cols[1] : cols[3]);
+      cut(w, 7.5, w.l * 0.42, 1.5, cols[0]);
+    } else [[-5, 0.7], [0, 1], [5, 0.62]].forEach(([off, k]) => { cut(w, off - 1.3, w.l * k, 1.2, cols[2]); cut(w, off, w.l * k, 1.5, fresh ? C.f5 : cols[0]); });
+  }
+}
 
 // ---- dust: what was there falls apart into a heap, and the heap crumbles into the floor ----
 const some = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };

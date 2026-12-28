@@ -30,7 +30,7 @@ export const DEFAULT_VERBS = [
   ],
   [
     'ser',
-    'to be (always)',
+    'to be (what or who)',
     '*soy',
     '*eres',
     '*es',
@@ -42,7 +42,7 @@ export const DEFAULT_VERBS = [
   ],
   [
     'estar',
-    'to be (temporal)',
+    'to be (how or where)',
     '*estoy',
     '*estás',
     '*está',
@@ -849,7 +849,7 @@ export const DEFAULT_VERBS = [
   ],
   [
     'informar',
-    'to report',
+    'to inform / to report',
     'informo',
     'informas',
     'informa',
@@ -1344,7 +1344,7 @@ export const DEFAULT_VERBS = [
   ],
   [
     'establecer',
-    'to set',
+    'to establish / to set up',
     '*establezco',
     'estableces',
     'establece',

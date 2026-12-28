@@ -5,8 +5,9 @@ import './verbs/index.js';
 import { Haptics } from '../../services/haptics.js';
 import { changeSetting, settings } from '../../services/settings.js';
 import { Sounds } from '../../services/sounds.js';
+import { Speech } from '../../services/speech.js';
 import { KEYS, removeSaved } from '../../services/storage.js';
-import { el, setRadio } from '../../shared/dom.js';
+import { el, setRadio, wireRadioGroup } from '../../shared/dom.js';
 import { whenShown } from '../../shared/navigation.js';
 
 function syncOptionsMenu() {
@@ -47,6 +48,29 @@ soundSwitch.addEventListener('click', () => {
   changeSetting('sounds', !settings.sounds);
   soundSwitch.setAttribute('aria-checked', String(settings.sounds));
   Sounds.right(); // a sample when switched on; silent when switched off
+});
+const voiceSwitch = document.getElementById('voice-switch');
+voiceSwitch.setAttribute('aria-checked', String(Speech.supported && settings.voice));
+if (!Speech.supported) {
+  voiceSwitch.disabled = true;
+  document.getElementById('voice-sub').textContent = 'This device or browser cannot speak.';
+}
+voiceSwitch.addEventListener('click', () => {
+  changeSetting('voice', !settings.voice);
+  voiceSwitch.setAttribute('aria-checked', String(settings.voice));
+  if (settings.voice) Speech.lesson('¡Hola!');
+  else Speech.stop();
+});
+// ---- Spain or Latin America ----
+const region = document.getElementById('opt-region');
+function showRegion() {
+  setRadio(region, settings.region);
+  document.getElementById('region-status').textContent = settings.region === 'latin' ? 'Words like “carro” and “jugo”. “Ustedes” for a group, no “vosotros”.' : 'Words like “coche” and “zumo”, and “vosotros” for a group of friends.';
+}
+showRegion();
+wireRadioGroup(region, (value) => {
+  changeSetting('region', value);
+  showRegion();
 });
 const hapticSwitch = document.getElementById('haptic-switch');
 hapticSwitch.setAttribute('aria-checked', String(Haptics.supported && settings.haptics));

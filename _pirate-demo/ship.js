@@ -1,7 +1,9 @@
 // The ship: sky and islands far off, the sea, the rail with masts and ropes, the deck, and the hull in front. D: where the feet are.
 import { C, blob, limb, oval, poly, shape } from '../_boss-demos/pix.js';
 
-export const WIDE = 240;
+// how many pixels the picture is wide; more on a wide screen
+export let WIDE = 240;
+export const setWide = (w) => { WIDE = w; };
 const rnd = (n) => { const s = Math.sin(n * 63.7) * 7919.3; return s - Math.floor(s); };
 const each = (cam, share, step, go) => { const from = cam * share; for (let i = Math.floor(from / step) - 1; i <= (from + WIDE) / step + 1; i++) go(i * step - from, i); };
 
@@ -22,7 +24,7 @@ export function rigging(c, cam, H, D, t) {
     // a mast with a sail that the wind fills
     const w = Math.sin(t * 1.3 + i) * 3;
     limb(c, [[x + 200, D], [x + 200, -5]], 9, C.n3); limb(c, [[x + 198, D], [x + 198, -5]], 2.4, C.n4, 0);
-    const y = Math.min(20, D - 138); // on a low picture the sail hangs higher
+    const y = Math.max(Math.min(20, D - 138), D - 208); // on a low picture the sail hangs higher
     limb(c, [[x + 150, y], [x + 250, y]], 5, C.n3);
     shape(c, blob([x + 150, y + 2], [x + 250, y + 2], [x + 262 + w, y + 28], [x + 246, D - 92], [x + 200, D - 98 + w], [x + 154, D - 92], [x + 162 + w, y + 28]), i % 2 ? C.cloth : C.red2); limb(c, [[x + 176, y + 4], [x + 184 + w, y + 30], [x + 177, D - 96]], 1.4, i % 2 ? C.cloth2 : C.f1, 0); limb(c, [[x + 226, y + 4], [x + 236 + w, y + 30], [x + 226, D - 96]], 1.4, i % 2 ? C.cloth2 : C.f1, 0);
     [60, 90, 120].forEach((k) => shape(c, oval(x + 200, D - k * 0.35, 6, 2), C.d3, 1.4));

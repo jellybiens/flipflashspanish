@@ -1,5 +1,6 @@
 // What a lesson needs, how far it is, and what is open.
 
+import { personInUse, whenRegionChanges } from '../../../core/region.js';
 import { chTaught, chVerbFits } from '../../../core/verb-class.js';
 import { chVerbRows } from '../../../core/verb-forms.js';
 import { CH_THIRD_ONLY } from '../../../data/english-verbs.js';
@@ -88,7 +89,7 @@ export const chIsMastery = (l) => l.sel.length > 0 && l.kind !== 'time'; // mast
 export const chTeaches = (l) => l.kind === 'verbs' || l.kind === 'words'; // done once everything in it has been answered correctly
 export const chLessonEmoji = (l) => l.emoji || (l.kind === 'time' ? '\u23F1\uFE0F' : l.kind === 'throwback' ? '\uD83D\uDD01' : l.kind === 'compare' ? '\u2696\uFE0F' : l.kind === 'verbs' ? '\uD83D\uDCAC' : CH_PROG.tenses[l.tenses[l.tenses.length - 1]].emoji);
 // Only "it" and "they" make natural questions with these verbs, and "gustar" is best learned in sentences.
-export const chPersonsOf = (inf) => (inf === 'gustar' ? [] : CH_THIRD_ONLY.includes(inf) ? [2, 5] : [0, 1, 2, 3, 4, 5]);
+export const chPersonsOf = (inf) => (inf === 'gustar' ? [] : CH_THIRD_ONLY.includes(inf) ? [2, 5] : [0, 1, 2, 3, 4, 5].filter((i) => personInUse(i)));
 export const chLessonCats = (l) => l.cats.map(([deck, key]) => ({ deck, cat: chCategories(deck).find((c) => c.key === key) })).filter((c) => c.cat && c.cat.items.length);
 
 // The verbs of a lesson, per tense: [{ tense, rows }]
@@ -106,7 +107,7 @@ export function chLessonIds(l) {
   const ids = new Set();
   const track = (t) => CH_PROG.tenses[t].track;
   if (l.kind === 'verbs') chGroupRows(l.group).forEach((r) => (ids.add(`inf:${r[0]}`), chPersonsOf(r[0]).forEach((i) => ids.add(`presente:${r[0]}:${i}`))));
-  else if (!['throwback', 'cut', 'mix', 'words'].includes(l.kind)) chLessonSel(l).forEach(({ tense, rows }) => rows.forEach((r) => { for (let i = 0; i < chFormCount(tense); i++) ids.add(`${track(tense)}:${r[0]}:${i}`); }));
+  else if (!['throwback', 'cut', 'mix', 'words'].includes(l.kind)) chLessonSel(l).forEach(({ tense, rows }) => rows.forEach((r) => { for (let i = 0; i < chFormCount(tense); i++) if (personInUse(i, chFormCount(tense) === 5)) ids.add(`${track(tense)}:${r[0]}:${i}`); }));
   return (chIdsCache[l.id] = [...ids]);
 }
 export const chTenseOfItem = (id) => {
@@ -179,6 +180,7 @@ export function chNeedText(r) {
   return chs(r.ids.length > 1 ? 'needEither' : 'needGroup', ...r.ids.map((id) => chName(chLesson(id))));
 }
 
+whenRegionChanges(chForgetLessons);
 // After the order of the verbs has changed, everything worked out from it starts again.
 export function chForgetLessons() {
   chCurCache = null;

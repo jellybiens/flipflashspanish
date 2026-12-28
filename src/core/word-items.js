@@ -1,9 +1,10 @@
 // A word as something that can be asked: its meanings, its other forms, and which answers count as the same.
 
 import {
-  CH_A_FOR, CH_BARE, CH_GRAMMAR_NOTE, CH_KIN, CH_NOUN_FIX, CH_ONLY_THE, CH_PLAIN, CH_UNCOUNTED, CH_WORD_FIX,
+  CH_A_FOR, CH_BARE, CH_CARD_EN, CH_GRAMMAR_NOTE, CH_KIN, CH_NOUN_FIX, CH_ONLY_THE, CH_PLAIN, CH_UNCOUNTED, CH_WORD_FIX,
 } from '../data/word-notes.js';
-import { chNorm, chOnce, chWords } from './text.js';
+import { regionEnglish, regionWord, saidHere, whenRegionChanges } from './region.js';
+import { chArticle as chArticleOf, chNorm, chOnce, chWords } from './text.js';
 import { adjectiveCategories, grammarCategories, nounCategories } from './words.js';
 
 const chMeaningsOf = (text) => chOnce(text.split(' / ').map((x) => x.trim()).filter(Boolean));
@@ -17,18 +18,23 @@ export const chPlain = (en) => {
   const alts = chMeaningsOf(text);
   return { en: alts[0], alts, tags };
 };
+const chFixOf = (kind, en, es) => (kind === 'noun' ? CH_NOUN_FIX : CH_WORD_FIX)[`${en}|${es}`] || {};
+// The words of a list entry as a flashcard shows them.
+export function chCardWords(kind, [en, es]) {
+  return [regionEnglish(CH_CARD_EN[`${en}|${es}`] || en), regionWord(en, es) || (chFixOf(kind, en, es).es || [es])[0]];
+}
 // One word of a list as the adventure asks it: both languages with an article, or both without.
 export function chWordItem(id, kind, [en, es], groups) {
-  const fix = (kind === 'noun' && CH_NOUN_FIX[`${en}|${es}`]) || (kind !== 'noun' && CH_WORD_FIX[`${en}|${es}`]) || {};
-  const p = chPlain(fix.en || en);
-  let forms = fix.es || chBothArticles(es);
+  const fix = chFixOf(kind, en, es), here = regionWord(en, es);
+  const p = chPlain(fix.en || regionEnglish(en));
+  let forms = here ? [here] : fix.es || chBothArticles(es);
   let silent = []; // right as well, but not worth a word: "el lunes" for "Monday"
   if (kind === 'noun' && !fix.asIs && /^(el|la|los|las) /.test(forms[0])) {
     if ((CH_BARE.test(p.en) && !fix.the) || fix.bare) (silent = forms), (forms = chOnce(forms.map((x) => x.replace(/^(el|la|los|las) /, ''))));
     else p.alts = p.alts.map((x) => `the ${x}`);
     p.en = p.alts[0];
   }
-  return Object.assign({ id, es: forms[0], esAlts: forms, esAlso: (fix.also || []).concat(silent), silent, groups, kind }, p, { both: chTogether(p.alts) });
+  return Object.assign({ id, es: forms[0], esAlts: forms, esAlso: (here && !!chArticleOf(es) === !!chArticleOf(here) ? [es, ...(fix.es || [])] : []).concat(fix.also || [], silent).filter((x) => !forms.includes(x)), silent, groups, kind }, p, { both: chTogether(p.alts) });
 }
 // "el/la bebé" is two answers: "el bebé" and "la bebé".
 const chBothArticles = (es) => (/^el\/la /.test(es) ? ['el', 'la'].map((a) => es.replace('el/la', a)) : [es]);
@@ -87,7 +93,9 @@ export function chTogetherTiles(p) {
 }
 // An adjective in its four forms: alto, alta, altos, altas; grande, grande, grandes, grandes.
 export function chAdjForms(es) {
-  if (es === 'gratis') return [es, es, es, es];
+  if (es === 'gratis' || /^de /.test(es)) return [es, es, es, es]; // "de pie", "de plástico"
+  if (es === 'joven') return [es, es, 'jóvenes', 'jóvenes'];
+  if (es === 'cualquiera') return [es, es, 'cualesquiera', 'cualesquiera'];
   if (es === 'varios') return [es, 'varias', es, 'varias'];
   const plural = (w) => (/[aeiouáéó]$/.test(w) ? w + 's' : /z$/.test(w) ? w.slice(0, -1) + 'ces' : chBareEnd(w) + 'es');
   let f = es;
@@ -100,6 +108,7 @@ export function chAdjForms(es) {
 const chBareEnd = (w) => (/[áéíó][sn]$/.test(w) ? w.slice(0, -2) + { á: 'a', é: 'e', í: 'i', ó: 'o' }[w.slice(-2, -1)] + w.slice(-1) : w);
 // The other forms of an item's Spanish that are just as right, as [text, 'm' | 'f'].
 const chKinCache = new Map();
+whenRegionChanges(() => chKinCache.clear());
 export function chKin(p) {
   if (!p.es || !['grammar', 'adjective'].includes(p.kind)) return [];
   if (chKinCache.has(p.id)) return chKinCache.get(p.id);
@@ -121,8 +130,10 @@ export const chSameKin = (a, b) => a.es !== b.es && CH_KIN.some((k) => k.include
 // is asked, for the same person. Spanish to English: the same Spanish word.
 export const chSameTags = (a, b) => (a.tags || []).join() === (b.tags || []).join();
 export const chShare = (a, b) => chAltsOf(a).some((x) => chAltsOf(b).some((y) => chNorm(x) === chNorm(y)));
+// The grammar words without those that nobody uses here.
+export const grammarHere = () => grammarCategories.map((c) => ({ ...c, words: c.words.filter((e) => saidHere(e[1])) }));
 export const CH_DECKS = {
   nouns: { cats: () => nounCategories, field: 'nouns', kind: 'noun' },
   adjectives: { cats: () => adjectiveCategories, field: 'adjectives', kind: 'adjective' },
-  grammar: { cats: () => grammarCategories, field: 'words', kind: 'grammar' },
+  grammar: { cats: () => grammarHere(), field: 'words', kind: 'grammar' },
 };

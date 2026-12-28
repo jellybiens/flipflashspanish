@@ -1,6 +1,7 @@
 // The word tiles of a sentence: tap to place, tap again to take back, drag or use the arrow keys to move.
 
 import { Haptics } from '../../services/haptics.js';
+import { Speech } from '../../services/speech.js';
 import { make } from './parts.js';
 
 // words: the tiles; placed: the words that lie in the answer already. changed(words) is called after every change.
@@ -22,6 +23,7 @@ export function wordTiles(root, words, placed, changed) {
     const tile = event.target.closest('.ln-tile');
     if (!tile || root.classList.contains('is-done')) return;
     if (moved) return void (moved = false); // the end of a drag, not a tap
+    if (tile.parentNode === bank) Speech.lesson(tile.textContent);
     (tile.parentNode === answer ? bank : answer).append(tile);
     tile.focus();
     say();

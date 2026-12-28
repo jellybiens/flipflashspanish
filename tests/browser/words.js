@@ -15,7 +15,7 @@ const URL = require('../support/app.cjs').url;
     Object.keys(CH_S).filter((k) => /^tip/.test(k)).forEach((k) => (chData.tips[k] = true));
     const all = (d) => CH.itemsFrom(CH_DECKS[d].kind, CH_DECKS[d].cats(), CH_DECKS[d].field);
     window.ask = (it, dir, pool = []) => CH.nextQuestion(CH.createSession([Object.assign({}, it, { dir })], pool, {}));
-    window.word = (deck, es, dir) => ask(Object.assign({}, all(deck).find((i) => i.es === es || i.esAlts.includes(es)), { way: 'the' }), dir, all(deck));
+    window.word = (deck, es, dir) => ask(Object.assign({}, all(deck).find((i) => i.es === es || i.id.endsWith(`|${es}`) || i.esAlso.includes(es) || i.esAlts.includes(es)), { way: 'the' }), dir, all(deck));
     window.verb = (inf, dir) => { const V = chVerbRows(); return ask(chInfItems([V.find((r) => r[0] === inf)], V)[0], dir); };
     window.form = (t, inf, i, dir) => { const V = chVerbRows(); return ask(chSelItems(t, [V.find((r) => r[0] === inf)], V, [])[i], dir); };
     window.takes = (q, text) => CH.isComplete(q, CH.words(text));
@@ -66,7 +66,7 @@ const URL = require('../support/app.cjs').url;
   });
   await t('articles: the father = el padre, both ways', () => { const a = word('nouns', 'el padre', 'en2es'), z = word('nouns', 'el padre', 'es2en'); return (a.prompt === 'the father' && takes(a, 'el padre') && !takes(a, 'padre') && bank(a).includes('el') && takes(z, 'the father') && !takes(z, 'father') && bank(z).includes('the')) || [a.accepted, z.accepted]; });
   await t('no article where English has none: Monday, red', () => { const a = word('nouns', 'lunes', 'en2es'), z = word('nouns', 'rojo', 'es2en'); return (a.prompt === 'Monday' && takes(a, 'lunes') && takes(a, 'el lunes') && !a.note && z.correctText === 'red') || [a.accepted, a.note, z.correctText]; });
-  for (const [es, more] of [['los platos principales', ['los principales']], ['las papas fritas', ['las papas a la francesa', 'las patatas fritas']], ['el jugo', ['el zumo']], ['la computadora', ['el ordenador']], ['el doctor', ['el médico', 'la doctora']]])
+  for (const [es, more] of [['los platos principales', ['los principales']], ['las patatas fritas', ['las papas fritas', 'las papas a la francesa']], ['el jugo', ['el zumo']], ['la computadora', ['el ordenador']], ['el doctor', ['el médico', 'la doctora']]])
     ok(`"${es}": ${more.join(', ')} count too`, await p.evaluate(([es, more]) => { const q = word('nouns', es, 'en2es'); return more.every((m) => takes(q, m)) && takes(q, es) && !!q.note; }, [es, more]));
   const statement = await p.evaluate(async () => {
     const it = Object.assign({}, chSentences('mix:1a').find((i) => /madre o/.test(i.es)), { dir: 'es2en' }), other = Object.assign({}, chSentences('mix:1a')[0], { dir: 'es2en' }), out = [];

@@ -1,5 +1,6 @@
 // What stands on a card: a word, or the table of a verb.
 
+import { isLatin } from '../../core/region.js';
 import { escapeHtml } from '../../shared/dom.js';
 import { PERSON_OF } from './deck.js';
 import { state } from './state.js';
@@ -132,7 +133,7 @@ function renderVerbTable(card) {
   const row = (left, right) => `<tr><td>${left}</td><td>${right}</td></tr>`;
   const rows = [
     row(verbCell('yo', c.yo), verbCell('nosotros', c.nosotros)),
-    row(verbCell('tú', c.tu), verbCell('vosotros', c.vosotros)),
+    row(verbCell('tú', c.tu), isLatin() ? '' : verbCell('vosotros', c.vosotros)),
     row(verbCell(singular, c.singular3), verbCell(plural, c.plural3)),
     // Past participle on the left with the other past tenses, the
     // "estar + gerund" on the right. The heavier rule sits above this row.
@@ -170,7 +171,7 @@ function renderImperativeTable(card) {
     ['nosotros', 2],
     ['vosotros', 3],
     [card.pronounPlural, 4],
-  ];
+  ].filter(([, i]) => i !== 3 || !isLatin());
   const rows = people
     .map(
       ([pronoun, i]) =>
@@ -200,10 +201,10 @@ const TENSE_CLASS = {
 function renderPresenteTable(card) {
   const c = card.conjugations;
   const row = (l, lv, r, rv) =>
-    `<tr><td>${verbCell(l, lv)}</td><td>${verbCell(r, rv)}</td></tr>`;
+    `<tr><td>${verbCell(l, lv)}</td><td>${r ? verbCell(r, rv) : ''}</td></tr>`;
   const rows = [
     row('yo', c.yo, 'nosotros', c.nosotros),
-    row('tú', c.tu, 'vosotros', c.vosotros),
+    row('tú', c.tu, isLatin() ? '' : 'vosotros', c.vosotros),
     row('él', c.singular3, 'ellos', c.plural3),
     row('ella', c.singular3, 'ellas', c.plural3),
     row('usted', c.singular3, 'ustedes', c.plural3),
@@ -221,10 +222,10 @@ function renderTenseTable(card) {
     return verbCell(pronoun, raw, cls);
   };
   const row = (l, lp, r, rp) =>
-    `<tr><td>${cell(l, lp)}</td><td>${cell(r, rp)}</td></tr>`;
+    `<tr><td>${cell(l, lp)}</td><td>${r ? cell(r, rp) : ''}</td></tr>`;
   const rows = [
     row('yo', 0, 'nosotros', 3),
-    row('tú', 1, 'vosotros', 4),
+    row('tú', 1, isLatin() ? '' : 'vosotros', 4),
     row(card.pronounSingular, 2, card.pronounPlural, 5),
   ].join('');
   return `<table class="verb-table is-single"><thead><tr><th colspan="2">${escapeHtml(card.spanish)}</th></tr></thead><tbody>${rows}</tbody></table>`;

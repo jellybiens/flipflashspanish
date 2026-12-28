@@ -5,6 +5,7 @@ import { chCap } from '../../../core/text.js';
 import { Haptics } from '../../../services/haptics.js';
 import { settings } from '../../../services/settings.js';
 import { Sounds } from '../../../services/sounds.js';
+import { Speech } from '../../../services/speech.js';
 import { chReduced } from '../../../shared/dom.js';
 import { chs } from '../../../shared/language/text.js';
 import { showScreen } from '../../../shared/navigation.js';
@@ -97,6 +98,8 @@ function chAsk(other) {
   chEl.badge.hidden = !cls;
   chEl.badge.textContent = cls ? '\u26A0\uFE0E ' + chs('cls_' + cls) : '';
   chEl.prompt.lang = q.dir === 'en2es' ? 'en' : 'es';
+  if (q.dir === 'es2en') Speech.lesson(q.prompt);
+  else Speech.stop(); // the last word of the question before
   chFitNotes();
   chEl.instruction.textContent = chs(s.mode === 'time' ? 'instrTime' : q.answerMode === 'immediate' ? 'instrImmediate' : 'instrBuild');
   chEl.built.classList.remove('is-correct', 'is-wrong');
@@ -223,6 +226,7 @@ export function chPickTile(id) {
   const res = CH.place(s, id);
   if (!res) return;
   chHushCheer();
+  if (res.placed && s.q.dir === 'en2es') Speech.lesson(s.q.tiles.find((t) => t.id === id).text);
   // in the arcade lessons a wrong word is the end of it, and every right one is a part of the action
   const ended = res.miss && chScene.on() && CH.endMissed(s, id);
   if (ended) return chAfterResult(ended);
@@ -369,5 +373,6 @@ export function chExit() {
   if (chState.session && chState.session.status === 'playing' && chState.meta && chState.meta.onLeave) chState.meta.onLeave();
   chState.session = null;
   showScreen('setup');
+  Speech.stop();
   chAfterLesson(chState.meta && (chState.meta.lesson || chState.meta.bossId || chState.meta.endless));
 }
