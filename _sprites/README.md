@@ -21,8 +21,11 @@ The folder begins with `_` so that the website leaves it out.
   sheathe (the cheer), beaten, breath (on one knee, again and again). Approved.
 - `more/`: three small moves, both (`make/more.py`), 25 pictures of 208 x 128. `moves` in `meta.json`: dash (over the spikes), look (back at the wolves), march (the
   walk behind the shield, a round of 12). Approved.
-- `enemies/`: the enemies, standing. `enemies/archer/`: his moves (`make/archer.py`), 17 pictures of 176 x 104: aim, shoot, draw a new arrow, hit, lie;
+- `enemies/`: the enemies, standing. `enemies/archer/`: his moves (`make/archer.py`), 27 pictures of 176 x 104: aim, shoot, draw a new arrow, hit, lie, run away;
   and `arrow.png`, his arrow in flight. `meta.json` also says where the tip of the arrow is when he lets go. Approved.
+  `enemies/goblins/`: the moves of the three goblins (`make/goblins.py`): wait, strike, are struck (with a white flash), fall, run away (a round of 10;
+  `speed`: pixels in a millisecond, so that the feet do not slide). Their standing
+  pictures are taken apart and turned at the joints. `meta.json` holds the sizes, times and moves of each. Approved.
   `node make/enemies.mjs page.html` makes a page to watch the enemies with a knight opposite.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
 - `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,

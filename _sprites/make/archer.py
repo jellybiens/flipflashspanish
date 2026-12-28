@@ -76,7 +76,7 @@ A=[(43,(45,31),(61,30),((43,30.5),LEFT),3,0,130),(44,(46,31),(62,30),((44,30.5),
  (27,(69,22),(69,34),None,0,0,100),                                                                    # 5 the hand at the quiver
  (27,(65,11),(70,24),((65,10),(.30,.95)),0,0,80),(27,(52,18),(64,24),((52,18),(-.90,-.43)),0,0,80),     # pulls an arrow out, over the shoulder
  (28,(30,31),(46,41),((28,30.5),LEFT),0,0,100),(35,(37,31),(53,37),((35,30.5),LEFT),1,0,70),(41,(43,31),(60,32),((41,30.5),LEFT),2,0,70)]   # on the string, and back
-MOVES=dict(aim=[0,1],shoot=[2,3,4],draw=[5,6,7,8,9,10],hit=[11,12,13,14,15],lie=[16])
+MOVES=dict(aim=[0,1],shoot=[2,3,4],draw=[5,6,7,8,9,10],hit=[11,12,13,14,15],lie=[16],run=list(range(17,27)))
 SHOULDER=(59,39)
 def stand(i,legs=True):
     held,hand,elbow,arr,bend,dx,_=A[i];im=Image.new('RGBA',(W,H),none);im.alpha_composite(BODY,(OX,OY));p=im.load()
@@ -185,9 +185,25 @@ def clean(im):
     gaps=[(x,y) for x in range(1,W-1) for y in range(1,H-1) if p[x,y][3] and max(p[x,y][:3])>=60 and p[x,y]!=C['w'] and any(not p[x+i,y+j][3] for i,j in N4)]
     for q in gaps:p[q]=C['#']      # the line round him has no gaps
     return im
-def pictures():return [clean(stand(i)) for i in range(len(A))]+[clean(i) for i in fallen()]
+# he runs away like the goblins, the bow in his hand
+RUN=dict(t=9.5,s=9.5,r=(4.6,4,3.4),a=7,cuff=(('84704c','706241'),('5e5038','4c4731')),foot=(25,76,42,84),ankle=(35,77),hips=5,c=('4c4731','5e5038','706241'),far=('2f3326','3d3a2a','4c4731'),ms=440)
+def runs():
+    import goblins as g
+    b=BODY.copy();arm=Image.new('RGBA',b.size,none);left=arm.copy();p,q,l=b.load(),arm.load(),left.load()
+    for y in range(b.height):
+        for x in range(b.width):
+            if 31<=y<44 and x<(38 if y<41 else 40):q[x,y]=p[x,y];p[x,y]=none
+            elif not(y<61 or(41<=x<=51 and y<=68) or(x>51 and y<=65 and p[x,y] not in(C['e'],C['h'],C['m']))) or y>68:
+                if x<47:l[x,y]=p[x,y]
+                p[x,y]=none
+    arm.alpha_composite(BOW);t=Image.new('RGBA',(W,H),none);line(t,(26,10),(26,31));line(t,(26,31),(28,53));arm.alpha_composite(t.crop((OX,OY,OX+b.width,OY+b.height)))
+    t=Image.new('RGBA',(W,H),none);limb(t,(62,50),(54,55),3.6,3.1,'h','c','m');limb(t,(59,39),(62,50),4.7,4.1,'b','i','i');fist(t,(53,56));near=t.crop((OX,OY,OX+b.width,OY+b.height))
+    P={k:(v,bigger(bigger(v))) for k,v in dict(arm=arm,near=near,left=left,body=b).items()}
+    r=g.Rig('archer',dict(w=W,h=H,x=OX,y=OY,foot=84,hip=(47,60),armp=(41,38),nearp=(59,39)),P);return [clean(g.running(r,i/10,RUN)) for i in range(10)]
+def pictures():return [clean(stand(i)) for i in range(len(A))]+[clean(i) for i in fallen()]+runs()
 if __name__=='__main__':
+    from goblins import pace
     L=pictures();o=Image.new('RGBA',(W*len(L),H),none)
     for i,im in enumerate(L):o.paste(im,(i*W,0))
     o.save('enemies/archer/moves.png');s=Image.new('RGBA',(W,H),none);arrow(s,(40-OX,10-OY),LEFT);s.crop(s.getbbox()).save('enemies/archer/arrow.png')
-    json.dump(dict(w=W,h=H,n=len(L),foot=FOOT,x=OX+47,ms=[p[-1] for p in A]+[p[-1] for p in FALL],moves=MOVES,arrow=dict(row=OY+30,tip=OX+6)),open('enemies/archer/meta.json','w'))
+    json.dump(dict(w=W,h=H,n=len(L),foot=FOOT,x=OX+47,ms=[p[-1] for p in A]+[p[-1] for p in FALL]+[RUN['ms']//10]*10,speed=pace(RUN),moves=MOVES,arrow=dict(row=OY+30,tip=OX+6)),open('enemies/archer/meta.json','w'))
