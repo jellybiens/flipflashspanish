@@ -5,12 +5,12 @@ What was asked for, what is done, and what I decided without asking. No Retro Di
 ## Jobs
 
 - [x] 0. Everything up to the evening committed and pushed
-- [x] 1a. Felled enemies fall apart into grey dust that blows away in the wind (instead of turning black and sinking); footsteps quieter
+- [x] 1a. Felled enemies fall apart into grey dust that crumbles into the floor; footsteps quieter
 - [x] 1b. Arcade polish: bots play every lesson, what is slow, unfair or broken is mended; endless runs only seen once the boss is beaten
 - [x] 2. Medieval music: several versions of each theme to choose from, new NOTE and WORD-MOVE sounds
 - [x] 3a. Demo of the dragon: seen from behind the knight, the head moves slowly about, words float on it; right words in the right order are slashes, a wrong one is a miss, and it slaps or breathes fire
 - [x] 3b. Demo of the mine: waves of enemies run out, each with a word; the wrong one hits you; with the sentence done one big swipe takes all that are left
-- [ ] 4. Pirate test levels, plain HTML and CSS, in a demo page of their own: the deck of a ship instead of a road
+- [x] 4. Pirate test levels, plain HTML and CSS, in a demo page of their own: the deck of a ship instead of a road
 - [ ] 5. Check of the Spanish: a list of mistakes, nothing changed
 
 ## Pirate levels, as asked for
@@ -27,7 +27,7 @@ What was asked for, what is done, and what I decided without asking. No Retro Di
 
 Felled enemies
 - All that are felled turn to dust: goblins, archer, and the wizard too when he is beaten. After a wrong answer he still goes in smoke. Right for him?
-- The wind blows to the right, away from the knight. There is a soft hiss with it.
+- The dust first blew away in the wind; since your message in the night it crumbles down into the floor, in the lessons and in all the demos.
 - Footsteps are half as loud as before.
 
 Polish
@@ -50,9 +50,20 @@ Boss fights
 - The fights play the new boss tunes ("Other tune" goes to the next), so you can hear them where they belong. The mine uses the four miniboss tunes.
 - Sentences are my own easy ones. In the game they would come from the world's lessons.
 
+Pirate deck
+- You asked for HTML and CSS; I drew it with code in the same pixel style as the bosses, so you can judge it in the look of the game. No Retro credit.
+- Twelve things to meet: hole, small fish folk, rope over the gap, stand-off, rolling barrels, fish corsair, cannon and rum, parrot, mermaid, chest with teeth, hammerhead, great wave. My own ideas are the barrels, the parrot that steals your hat, the chest and the wave. Which stay?
+- The hero has a purple tricorn with the two feathers, an open white shirt, a purple waistcoat, a red sash and a cutlass. A stand-in until your design.
+- Fish folk turn to dust when felled. The duellist is a person, so he loses his hat and flees overboard instead of dying. The gunner turns black with soot, blinks, and then falls to dust.
+- The mermaid: right, you cover your ears and kick her overboard; wrong, hearts in your eyes, you walk up to her and she bites.
+- "Show right" and "Show wrong" play the ending of each without a sentence.
+- No pirate music yet. Shall I write some when you have chosen the medieval ones?
+
 ## Done
 
 - The evening's work: commit `f7de610`
 - Dust, quieter steps, endless runs hidden, small phones
 - Audio studio: 24 tunes, 8 new sounds
 - Boss fights: dragon and mine
+- Dust crumbles into the floor (your message in the night)
+- Pirate deck with twelve encounters

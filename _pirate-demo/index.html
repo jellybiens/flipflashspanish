@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flip Flash pirate deck</title>
+<meta name="claude:search" content="A playable pirate level in pixel art for a Spanish learning game. A hero in a purple tricorn walks along the deck of a ship and meets fish people, a duellist, a cannon, a singing mermaid, a parrot, a biting chest and a great wave; a sentence built from Spanish words decides how each goes. Pick any encounter and watch the right and the wrong ending. Also: pirate platform demo, sentence game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600&family=Nunito:wght@700;800&display=swap">
+<style>
+:root { --wood: #3a2018; --plank: #5c3622; --sail: #f3ead2; --ink: #24140f; --gold: #ffcf3e; --sea: #1d5f86; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; } [hidden] { display: none !important; }
+body { margin: 0; background: var(--wood); color: var(--sail); font: 700 16px/1.4 Nunito, system-ui, sans-serif; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+#game { max-width: 760px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; border: 0; min-height: 44px; border-radius: 6px; padding: 0 14px; background: var(--plank); cursor: pointer; touch-action: manipulation; } button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid #6cc6cf; outline-offset: 2px; } [aria-pressed="true"], [aria-current="true"] { background: var(--gold); color: var(--ink); }
+#scene { position: relative; height: clamp(230px, 41dvh, 520px); overflow: hidden; background: var(--sea); } #stage { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+#far { position: absolute; left: 0; top: 0; height: 5px; background: var(--gold); transition: width .5s; }
+#panel { padding: 12px 14px 4px; } #en { font-size: 21px; font-weight: 800; line-height: 1.2; margin: 0; text-align: center; }
+#answer { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-content: start; min-height: 53px; border-bottom: 3px solid var(--plank); padding: 6px 0; margin-bottom: 10px; }
+#bank { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; min-height: 95px; align-content: start; } [data-tile] { background: var(--sail); color: var(--ink); font-size: 18px; box-shadow: 0 3px 0 #c9b998; padding: 0 13px; } .hole { visibility: hidden; font-size: 18px; padding: 0 13px; height: 44px; }
+.is-busy #bank, .is-busy #answer { opacity: .55; }
+.go { padding: 6px 14px; } .go button { width: 100%; min-height: 50px; font-size: 18px; background: #6f9a4a; color: #10240c; } #next { background: var(--gold); color: var(--ink); }
+#note { min-height: 24px; text-align: center; margin: 0; } .is-good { color: #b7e08a; } .is-bad { color: #ffb59c; }
+.more { background: var(--ink); margin-top: auto; padding: 10px 14px 16px; } .more h1 { font: 600 20px/1.1 'Pixelify Sans', Nunito, sans-serif; margin: 0 0 8px; } #list { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; position: relative; } #list button { flex: none; } .row { display: flex; flex-wrap: wrap; gap: 6px; }
+#end { position: absolute; inset: auto 12% 26%; background: var(--sail); color: var(--ink); border-radius: 10px; padding: 14px; text-align: center; } #end h2 { font: 600 26px/1.1 'Pixelify Sans', Nunito, sans-serif; margin: 0; } #end p { margin: 4px 0 10px; } #end button { background: var(--gold); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="game">
+  <div id="scene"><canvas id="stage" aria-hidden="true"></canvas><div id="far"></div><div id="end" hidden><h2>Land in sight!</h2><p id="count"></p><button type="button" id="again">Once more</button></div></div>
+  <section id="panel" class="is-busy"><p id="en" aria-live="polite"></p><div id="answer"></div><div id="bank"></div></section>
+  <p id="note" role="status"></p>
+  <div class="go"><button type="button" id="check" disabled>Check</button><button type="button" id="next" hidden>Go on</button></div>
+  <section class="more"><h1>Try one of them</h1><div id="list"></div><div class="row"><button type="button" data-show="right">Show right</button><button type="button" data-show="wrong">Show wrong</button><button type="button" data-who="man" aria-pressed="true">Man</button><button type="button" data-who="woman" aria-pressed="false">Woman</button><button type="button" id="sound" aria-pressed="true">Sound</button></div></section>
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>

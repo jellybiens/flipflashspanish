@@ -16,6 +16,8 @@ export const C = {
   l1: '#3b3a2a', l2: '#5b6038', l3: '#82894a', l4: '#acb267', grey: '#8a8790', blue: '#5aa9e6',
 };
 const LIST = Object.values(C).map(hex), near = new Int16Array(32768).fill(-1);
+// more colours for another world
+export const more = (colours) => { Object.assign(C, colours); LIST.push(...Object.values(colours).map(hex)); near.fill(-1); };
 function nearest(r, g, b) {
   const k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
   if (near[k] >= 0) return near[k];
@@ -64,36 +66,31 @@ export function limb(c, points, thick, fill, line = LINE) {
 export const mix = (a, b, u) => a + (b - a) * u;
 export const ease = (u) => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
 
-// ---- dust: what was there falls apart, and the wind takes it ----
+// ---- dust: what was there falls apart into a heap, and the heap crumbles into the floor ----
 const some = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 export function dust(im, box, every = 1) {
-  const [x0, y0, x1, y1] = box.map(Math.round), grains = [];
-  for (let y = Math.max(0, y0); y < Math.min(im.height, y1); y++) for (let x = Math.max(0, x0); x < Math.min(im.width, x1); x++) {
+  const [x0, y0, x1, floor] = box.map(Math.round), grains = [], high = floor - y0, deep = high * 0.16 + 4;
+  for (let y = Math.max(0, y0); y < Math.min(im.height, floor); y++) for (let x = Math.max(0, x0); x < Math.min(im.width, x1); x++) {
     const i = (y * im.width + x) * 4;
     if (!im.data[i + 3] || (every > 1 && (x + y * 3) % every)) continue;
-    const a = some(i), b = some(i + 0.37), c = some(i + 0.71), g = 80 + (im.data[i] * 0.3 + im.data[i + 1] * 0.55 + im.data[i + 2] * 0.15) * 0.45 + b * 26;
-    grains.push({ x, y, g, rgb: im.data.slice(i, i + 3), off: 0.2 + ((y - y0) / (y1 - y0)) * 0.2 + a * 0.35, to: y1 - b * b * (y1 - y0) * 0.16, side: (a - 0.5) * 9, go: 0.95 + ((x1 - x) / (x1 - x0)) * 0.3 + c * 0.25, fast: 70 + a * 110, rise: 8 + c * 46, wave: b * 6 });
+    const a = some(i), b = some(i + 0.37), g = 80 + (im.data[i] * 0.3 + im.data[i + 1] * 0.55 + im.data[i + 2] * 0.15) * 0.45 + b * 26;
+    grains.push({ x, y, g, rgb: im.data.slice(i, i + 3), off: 0.2 + ((y - y0) / high) * 0.2 + a * 0.3, to: floor - b * b * high * 0.16, side: (a - 0.5) * 9, stay: some(i + 0.71) * 0.35 });
   }
   let t = 0;
   // draws into the pixels of a picture; false when all of it is gone
   return (dt, out) => {
     t += dt;
-    let left = false;
+    const sunk = (t - 1.05 - high / 500) / 0.75;
     for (const q of grains) {
-      let { x, y } = q, light = 0;
+      let { x, y } = q;
       if (t > q.off) { const s = t - q.off; y = Math.min(Math.max(q.to, y), y + 340 * s * s); x += q.side * Math.min(1, s * 4); }
-      if (t > q.go) {
-        const u = t - q.go;
-        if (u > 1 || some(q.x * 3.1 + q.y) < (u - 0.3) * 1.5) continue;
-        x += q.fast * u * u + 14 * u; y -= q.rise * u + Math.sin(q.wave + u * 7) * 3 * u; light = 40 * u;
-      }
-      left = true;
+      if (sunk > q.stay) y += deep * ((sunk - q.stay) / (1 - q.stay)) ** 1.3;
       const X = Math.round(x), Y = Math.round(y);
-      if (X < 0 || Y < 0 || X >= out.width || Y >= out.height) continue;
+      if (Y > floor || X < 0 || Y < 0 || X >= out.width || Y >= out.height) continue;
       const k = (Y * out.width + X) * 4, d = Math.min(1, t * 4);
-      for (let n = 0; n < 3; n++) out.data[k + n] = mix(q.rgb[n], q.g + light, d);
+      for (let n = 0; n < 3; n++) out.data[k + n] = mix(q.rgb[n], q.g, d);
       out.data[k + 3] = 255;
     }
-    return left;
+    return sunk < 1;
   };
 }

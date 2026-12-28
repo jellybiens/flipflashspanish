@@ -80,7 +80,7 @@ goblins and wizards near the boss; gaps are everywhere. Elsewhere each is a rare
 `never` names places where it does not come: no wolves or spikes in the village, no wolves at the castle. Never the same twice in a
 row, and what came just before that is less likely.
 
-Who is felled (`dust`) falls apart into grey dust that the wind takes away (`dust.js`); after a wrong answer the wizard goes the way he came, in smoke, and the others run.
+Who is felled (`dust`) falls apart into grey dust that crumbles into the floor (`dust.js`); after a wrong answer the wizard goes the way he came, in smoke, and the others run.
 
 At the hole one stops so far away (`takeoff`) that the run-up starts right there; only after a miss at the edge does one walk back.
 

@@ -1,6 +1,6 @@
 // What stands in the way, as a piece of the stage: its figures side by side, and what they do in each state.
 //   once   the moves it begins with; then: what goes round after them (what it does otherwise, if nothing is said)
-//   dust   felled: then it falls apart into grey dust, which the wind takes away
+//   dust   felled: then it falls apart into grey dust, which crumbles into the floor
 //   stay   it stays at the last picture; gone: after that there is nothing to see
 //   go     it runs off to the right, so many pixels in a millisecond; wait: each so much later
 //   only   just this one of them does it; turn: they are not in step, each so many pictures later than the one before
