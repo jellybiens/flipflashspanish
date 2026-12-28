@@ -11,7 +11,7 @@ What was asked for, what is done, and what I decided without asking. No Retro Di
 - [x] 3a. Demo of the dragon: seen from behind the knight, the head moves slowly about, words float on it; right words in the right order are slashes, a wrong one is a miss, and it slaps or breathes fire
 - [x] 3b. Demo of the mine: waves of enemies run out, each with a word; the wrong one hits you; with the sentence done one big swipe takes all that are left
 - [x] 4. Pirate test levels, plain HTML and CSS, in a demo page of their own: the deck of a ship instead of a road
-- [ ] 5. Check of the Spanish: a list of mistakes, nothing changed
+- [x] 5. Check of the Spanish: a list of mistakes, nothing changed
 
 ## Pirate levels, as asked for
 
@@ -59,6 +59,27 @@ Pirate deck
 - "Show right" and "Show wrong" play the ending of each without a sentence.
 - No pirate music yet. Shall I write some when you have chosen the medieval ones?
 
+Spanish
+- The list is in `docs/spanish-check.md`. Nothing is changed. Every verb form is right; there are five plain mistakes, most of them small.
+- The one a learner can really be taught wrong by: "This fruit is ripe" also accepts *es madura*. Shall I mend the plain mistakes?
+- Spain or Latin America? The lists mix them. I would make it Spain, since the app teaches *vosotros*, and keep accepting the other words.
+- It is my own knowledge plus an outside verb table. A native speaker should look at parts B and D before much is changed.
+
+## Questions for the morning, in order of weight
+
+1. Which tunes, and which NOTE and WORD-MOVE sounds?
+2. Do the boss fights play the way you had in mind? Then I build them into the game, behind Developer Mode.
+3. Which of the twelve pirate meetings stay?
+4. May I mend the Spanish: the plain mistakes, and the right answers that are not accepted?
+5. Spain or Latin America as the first choice for words?
+6. Should the dragon strike by himself when you take too long?
+7. Should the slingshots and the wizard be shorter?
+
+## Not tested
+
+- On a real phone: only in a browser on a computer at phone sizes, 390×844 and 360×640.
+- By ear: I can't hear the music or the sounds.
+
 ## Done
 
 - The evening's work: commit `f7de610`
@@ -67,3 +88,4 @@ Pirate deck
 - Boss fights: dragon and mine
 - Dust crumbles into the floor (your message in the night)
 - Pirate deck with twelve encounters
+- Check of the Spanish: `docs/spanish-check.md`
