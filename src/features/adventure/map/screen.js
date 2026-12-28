@@ -5,6 +5,7 @@ import { Sounds } from '../../../services/sounds.js';
 import { chReduced, el, escapeHtml } from '../../../shared/dom.js';
 import { chName, chs } from '../../../shared/language/text.js';
 import { showSetupStep } from '../../../shared/navigation.js';
+import { chIcon } from '../icons.js';
 import { chStart, chWhenLeft } from '../lessons/play.js';
 import { chBossById, chBosses, chBossesAvailable, chWorldInfo } from '../rules/bosses.js';
 import {
@@ -68,16 +69,16 @@ function renderChMap() {
   const encN = chBossesAvailable().filter((b) => !b.defeated).length;
   const set = (id, text, label) => {
     const b = document.getElementById(id);
-    if (text !== null) b.textContent = text;
+    if (text !== null) b.innerHTML = text;
     b.setAttribute('aria-label', label);
     b.title = label;
   };
-  set('ch-map-enc', `\uD83D\uDCDC ${encN}`, `${chs('encounters')} (${encN})`);
-  set('ch-map-shop', `\uD83E\uDE99 ${chCoins()}`, chs('shopProfile'));
+  set('ch-map-enc', `${chIcon('skip')} ${encN}`, `${chs('encounters')} (${encN})`);
+  set('ch-map-shop', `${chIcon('coin')} ${chCoins()}`, chs('shopProfile'));
   set('ch-zoom-in', null, chs('zoomIn'));
   set('ch-zoom-out', null, chs('zoomOut'));
   set('ch-zoom-me', null, chs('toActive'));
-  set('ch-map-back', `\u2190 ${chs('exitWord')}`, chs('exitLeave'));
+  set('ch-map-back', chIcon('back'), chs('exitLeave'));
   chMapEls.title.title = chs('journey');
 }
 // The regions further off are put in place while nothing else is happening, so zooming out meets them ready.

@@ -138,3 +138,4 @@ Everything can still be answered. I left it, since it is a choice: smaller words
 - The fire of the dragon splits on the shield and flies off to the sides; not held off, it covers the knight.
 - Not dodged or shielded in time: a heart, and no slashes after it. The small trolls stay behind the knight when they strike.
 - Bosses: three hearts, as everywhere; the time is right as it is. Potions from the lessons are to work here too when the bosses go into the game.
+- Icons: pixel art in the shop, in the lessons and on the map; a plain arrow for the way back, to suit every world; the list of lands is hidden (`hidden` on `#ch-map-title` in map.html) until it is wanted again.

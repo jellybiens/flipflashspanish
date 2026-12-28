@@ -1,0 +1,219 @@
+"""The icons of the things one owns: python3 _sprites/make/icons.py. Writes _sprites/icons/*.png and src/features/adventure/icon-data.js.
+Items are 24 x 24, the small ones for the bar 16 x 16. Every picture is drawn here, pixel by pixel; light comes from the top left."""
+import base64, io, json, os
+from PIL import Image
+
+ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
+INK = '#2b1a2f'
+rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (255,)
+
+class Pic:
+    def __init__(s, w, h): s.w, s.h, s.p = w, h, {}
+    def dot(s, x, y, c):
+        if 0 <= x < s.w and 0 <= y < s.h: s.p[int(x), int(y)] = c
+    def row(s, y, x0, x1, c):
+        for x in range(x0, x1 + 1): s.dot(x, y, c)
+    def rows(s, y, spans, c):
+        for i, (a, b) in enumerate(spans): s.row(y + i, a, b, c)
+    def dots(s, c, *l):
+        for x, y in l: s.dot(x, y, c)
+    def art(s, x, y, text, pal):
+        for j, line in enumerate(text.strip('\n').split('\n')):
+            for i, ch in enumerate(line):
+                if ch in pal: s.dot(x + i, y + j, pal[ch])
+    def outline(s, c=INK):
+        for (x, y) in list(s.p):
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if (x + dx, y + dy) not in s.p: s.dot(x + dx, y + dy, c)
+    def image(s):
+        im = Image.new('RGBA', (s.w, s.h))
+        for (x, y), c in s.p.items(): im.putpixel((x, y), rgb(c))
+        return im
+
+def potion():
+    p = Pic(24, 24)
+    # the glass: a round belly and a neck
+    belly = [(9, 14), (7, 16), (6, 17), (5, 18), (4, 19), (4, 19), (4, 19), (4, 19), (4, 19), (5, 18), (6, 17), (8, 15)]
+    p.rows(10, belly, '#cfe8f2')
+    p.rows(6, [(10, 13)] * 4, '#cfe8f2')
+    # what is in it, darker to the right and below
+    wet = [(5, 18), (5, 18), (5, 18), (5, 18), (5, 18), (6, 17), (7, 16), (8, 15)]
+    p.rows(14, wet, '#d8263c')
+    p.rows(15, [(14, 18), (15, 18), (15, 18), (14, 18), (13, 17), (12, 16), (9, 15)], '#a3153a')
+    p.row(14, 5, 18, '#ff6a6a'); p.row(14, 5, 8, '#ffa08e')
+    p.dots('#ff6a6a', (7, 16), (7, 17), (12, 17), (10, 19), (13, 16)); p.dots('#ffc2b0', (11, 16), (9, 18))
+    # shine on the glass
+    p.dots('#ffffff', (7, 12), (8, 11), (6, 13), (6, 15), (6, 16), (10, 6), (10, 7), (10, 8)); p.dots('#9cc4d8', (16, 12), (17, 13), (13, 7), (13, 8), (13, 9), (15, 11))
+    # the lip and the cork
+    p.row(5, 9, 14, '#e9f7fb'); p.row(5, 13, 14, '#9cc4d8')
+    p.rows(2, [(10, 13)] * 3, '#b9783f'); p.dots('#e0a562', (10, 2), (11, 2), (10, 3)); p.dots('#8a5228', (13, 3), (13, 4), (12, 4))
+    p.outline(); return p
+
+def wand():
+    p = Pic(24, 24)
+    # the stick, from below left to above right
+    for i in range(12):
+        x, y = 3 + i, 20 - i
+        col = ('#f7c948', '#fff0a8', '#c98a1c') if i in (0, 1, 4) else ('#6a3d8f', '#a06bd0', '#43235f') if i < 11 else ('#f7c948', '#fff0a8', '#c98a1c')
+        p.dot(x, y, col[0]); p.dot(x, y - 1, col[1]); p.dot(x + 1, y, col[2]); p.dot(x + 1, y - 1, col[0])
+    # the star on its tip
+    star = '''
+.....a.....
+.....a.....
+....aba....
+....abb....
+aaaabbbcccc
+.abbbbbbcc.
+..abbbbcc..
+..abbbbbc..
+..abbcbbc..
+.abbc.cbbc.
+.ac.....cc.
+'''
+    q = Pic(24, 24); q.art(11, 1, star, {'a': '#fff6c2', 'b': '#ffd23f', 'c': '#e39a1b'})
+    p.outline()
+    q.outline()
+    p.p.update(q.p)
+    # sparks round it
+    for x, y in ((6, 5), (20, 16)):
+        p.dot(x, y, '#ffffff'); p.dots('#8fe3ff', (x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)); p.dots('#3f9fe0', (x - 2, y), (x + 2, y), (x, y - 2), (x, y + 2))
+    p.dots('#ff8fd0', (3, 11), (15, 20)); p.dots('#ffffff', (9, 9))
+    return p
+
+def scroll():
+    p = Pic(24, 24)
+    p.rows(6, [(5, 18)] * 12, '#f3dfae')
+    p.rows(6, [(16, 18)] * 12, '#dcbf83'); p.rows(6, [(5, 5)] * 12, '#fff3d0'); p.row(6, 5, 18, '#c9a566'); p.row(17, 5, 18, '#dcbf83')
+    # writing
+    for y, a, b in ((8, 7, 14), (10, 7, 15), (12, 7, 12), (14, 7, 11)):
+        for x in range(a, b + 1):
+            if (x * 5 + y) % 7: p.dot(x, y, '#8a6238')
+    # a roll above and one below, with their ends
+    for y in (2, 18):
+        p.rows(y, [(3, 20)] * 4, '#eccf93'); p.row(y, 4, 19, '#fff3d0'); p.row(y + 1, 3, 20, '#f8e6bb'); p.row(y + 3, 4, 19, '#c9a566')
+        for x in (2, 21): p.rows(y, [(x, x)] * 4, '#b98a4c')
+        p.dots('#7d5429', (2, y + 1), (2, y + 2), (21, y + 1), (21, y + 2))
+        p.dots('#c9a566', (4, y + 2), (19, y + 2), (18, y + 2))
+    p.outline()
+    # the seal, with its ribbon
+    p.art(13, 12, '''
+.iiii.
+irssti
+irstti
+isttdi
+idttdi
+.iiii.
+.i ii.
+''', {'i': INK, 'r': '#ff9a8a', 's': '#e8384a', 't': '#c4213c', 'd': '#8d1533'})
+    return p
+
+def hourglass():
+    p = Pic(24, 24)
+    # the two plates
+    for y in (2, 19):
+        p.rows(y, [(4, 19)] * 3, '#b87333'); p.row(y, 4, 19, '#e8ad62'); p.row(y + 2, 4, 19, '#7d4a20'); p.dots('#f7c948', (6, y + 1), (17, y + 1))
+    glass = [(7, 16), (7, 16), (7, 16), (7, 16), (8, 15), (9, 14), (10, 13), (10, 13), (9, 14), (8, 15), (7, 16), (7, 16), (7, 16), (7, 16)]
+    p.rows(5, glass, '#d5edf6')
+    # sand: some left above, a thread, a hill below
+    p.rows(8, [(8, 15), (9, 14), (10, 13), (11, 12)], '#f2b632'); p.rows(8, [(8, 10), (9, 10), (10, 10)], '#ffdc73')
+    p.rows(12, [(11, 11), (11, 11), (11, 12), (10, 13), (9, 14), (8, 15), (7, 16)], '#f2b632'); p.dots('#ffdc73', (11, 14), (10, 15), (9, 16), (8, 17), (10, 16), (9, 17)); p.dots('#c98a1c', (13, 16), (14, 17), (15, 17), (15, 18), (16, 18), (14, 18), (13, 9), (14, 9))
+    p.dots('#ffffff', (8, 5), (8, 6), (8, 7), (8, 15), (8, 16)); p.dots('#9cc4d8', (16, 5), (16, 6), (16, 7), (15, 14), (16, 15), (16, 16))
+    # posts
+    for x in (5, 18): p.rows(5, [(x, x)] * 14, '#b87333')
+    p.rows(5, [(5, 5)] * 14, '#d99a52')
+    p.outline(); return p
+
+HEART = '''
+..ooo...ooo..
+.oabboobbbbo.
+oabbbbbbbbbco
+oabwbbbbbbcco
+oabbbbbbbbcco
+oabbbbbbbbcdo
+.obbbbbbbcdo.
+..obbbbbcdo..
+...obbbcdo...
+....obcdo....
+.....odo.....
+......o......
+'''
+def heart(empty=False):
+    p = Pic(16, 16)
+    pal = {'o': INK, 'a': '#ff8f8a', 'w': '#ffffff', 'b': '#e8313f', 'c': '#bd1c3b', 'd': '#8a1233'}
+    if empty: pal = {'o': INK, 'a': '#7f8aa0', 'w': '#9aa6ba', 'b': '#667188', 'c': '#535d74', 'd': '#434c61'}
+    p.art(1, 2, HEART, pal)
+    return p
+
+def flame():
+    p = Pic(16, 16)
+    p.art(2, 0, '''
+......a.....
+.....aa.....
+.....abaa...
+....abbba.a.
+.a..abbbaaa.
+.aa.abbbbba.
+.abaabcbbba.
+aabbbccbbbba
+abbbcccbcbba
+abbccccccbba
+abbcddccccba
+abccdddddcba
+.abcdwwddbb.
+.abbcwwdcba.
+..aabccbba..
+....aaaa....
+''', {'a': '#c42a1e', 'b': '#f0581f', 'c': '#ff9a1f', 'd': '#ffd23f', 'w': '#fff6c2'})
+    # its own dark red is the edge: an inked fire looks cold
+    return p
+
+def coin():
+    p = Pic(16, 16)
+    p.art(1, 1, '''
+....oooooo....
+..oohhhhggoo..
+.ohhggggggddo.
+.ohggddddggdo.
+ohggdhhggdgddo
+ohgdhhooggdgdo
+ohgdhgooggdgdo
+ohgdhgooggdgdo
+ohgdhgooggdgdo
+oggdhgooggdgdo
+oggddggggddgdo
+.oggddddddgdo.
+.odggggggggdo.
+..ooddddddoo..
+....oooooo....
+''', {'o': '#5a3410', 'h': '#fff0a0', 'g': '#fbc531', 'd': '#cf8a18'})
+    return p
+
+def back():
+    # plain on purpose: it has to suit every world, on a light button and on a dark one
+    p = Pic(16, 16)
+    p.art(1, 1, '''
+......oo......
+.....oao......
+....oaao......
+...oaaaoooooo.
+..oaaaaaaaaaao
+.oaaaaaaaaaaao
+oaaaaaaaaaaaao
+.obaaaaaaaaaao
+..obaabbbbbbbo
+...obaaoooooo.
+....obao......
+.....obo......
+......oo......
+''', {'o': INK, 'a': '#ffffff', 'b': '#b9c4d6'})
+    return p
+
+ICONS = {'back': back(), 'potion': potion(), 'elimination': wand(), 'skip': scroll(), 'time': hourglass(), 'heart': heart(), 'heart-lost': heart(True), 'flame': flame(), 'coin': coin()}
+
+if __name__ == '__main__':
+    out = ["// Made by _sprites/make/icons.py: the pictures of the items, the hearts, the flame and the coins.", 'export const CH_ICONS = {']
+    for name, pic in ICONS.items():
+        im = pic.image(); im.save(os.path.join(ROOT, '_sprites', 'icons', name + '.png'), optimize=True)
+        few = io.BytesIO(); im.quantize(255).save(few, 'PNG', optimize=True)
+        out.append(f"  {json.dumps(name) if '-' in name else name}: 'data:image/png;base64,{base64.b64encode(few.getvalue()).decode()}',".replace('"', "'"))
+    open(os.path.join(ROOT, 'src', 'features', 'adventure', 'icon-data.js'), 'w').write('\n'.join(out + ['};']) + '\n')

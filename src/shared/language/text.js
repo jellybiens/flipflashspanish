@@ -247,7 +247,6 @@ const CH_S = {
   travelOn: ['Go there', 'Ir allí'],
   plannedLand: ['Future land', 'Tierra futura'],
   plannedWhy: ['This part of the world is still being built. New lessons will appear here later.', 'Esta parte del mundo aún está en construcción. Más adelante habrá lecciones nuevas aquí.'],
-  exitWord: ['Exit', 'Salir'],
   // shop / profile
   shopTitle: ['Shop & profile', 'Tienda y perfil'],
   yourTitle: ['Your title', 'Tu título'],

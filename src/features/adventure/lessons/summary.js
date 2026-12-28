@@ -7,6 +7,7 @@ import { escapeHtml } from '../../../shared/dom.js';
 import { tr } from '../../../shared/language/interface.js';
 import { chs } from '../../../shared/language/text.js';
 import { chMakeCharacter } from '../arcade/character.js';
+import { chIcon } from '../icons.js';
 import { chLesson } from '../rules/lessons.js';
 import { chCutState } from '../rules/shortcuts.js';
 import { chCoins } from '../rules/wallet.js';
@@ -23,14 +24,14 @@ const CH_SENDOFF = {
 // or back to the map.
 function chRetryButtons(meta) {
   const l = meta.lesson && chLesson(meta.lesson), price = l && l.kind === 'cut' ? chCutState(l.id).price : 0;
-  return `<button type="button" class="primary-button" data-act="retry"${chCoins() < price ? ' disabled' : ''}>${escapeHtml(chs('retry'))}${price ? `<small>\uD83E\uDE99 ${price}</small>` : ''}</button><button type="button" class="secondary-button" data-act="exit">${escapeHtml(chs('return'))}</button>`;
+  return `<button type="button" class="primary-button" data-act="retry"${chCoins() < price ? ' disabled' : ''}>${escapeHtml(chs('retry'))}${price ? `<small>${chIcon('coin')} ${price}</small>` : ''}</button><button type="button" class="secondary-button" data-act="exit">${escapeHtml(chs('return'))}</button>`;
 }
 
 function chRewards(r) {
   const line = (label, value, half) => `<p class="ch-reward${half ? ' is-half' : ''}"><span>${label}</span><strong>${value}</strong></p>`;
   const rewards = [];
   if (r.xp) rewards.push(line(chs('xpEarned'), `+${r.xp}`, r.coins));
-  if (r.coins) rewards.push(line(chs('coinsEarned'), `\uD83E\uDE99 +${r.coins}`, r.xp));
+  if (r.coins) rewards.push(line(chs('coinsEarned'), `${chIcon('coin')} +${r.coins}`, r.xp));
   if (r.keys && r.keys.length) rewards.push(line(`\uD83D\uDD11 ${chs('keysEarned')}`, escapeHtml(r.keys.join(', '))));
   if (r.unlocked && r.unlocked.length) rewards.push(line(chs('newlyUnlocked'), escapeHtml(r.unlocked.slice(0, 4).join(', ') + (r.unlocked.length > 4 ? ` +${r.unlocked.length - 4}` : ''))));
   if (r.bosses && r.bosses.length) rewards.push(line(`\uD83C\uDFF0 ${chs('newEncounter')}`, r.bosses.length));

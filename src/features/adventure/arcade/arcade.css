@@ -16,12 +16,13 @@
 @keyframes ar-dragon { 0% { transform: translate(0, 10px); } 25% { transform: translate(calc(var(--wide) * -0.6), -6px); } 50%, 100% { transform: translate(calc(var(--wide) * -1.2 - 60px), 4px); } }
 
 /* the sky, which is as light in every theme */
-.is-arcade .ch-play .ch-top { height: 38px; gap: 8px; padding-right: 60px; } /* room for the coins */
+.is-arcade .ch-play .ch-top { height: 38px; gap: 8px; padding-right: calc(47px + var(--digits, 1) * 9px); } /* room for the coins */
+@media (max-width: 340px) { .is-arcade .ch-play .ch-top { gap: 4px; } .is-arcade .ch-play .ch-lives { gap: 2px; } .is-arcade .ch-play .ch-heart { width: 22px; height: 22px; } }
 .is-arcade .ch-play .ch-lives { margin: 0 auto; }
-.is-arcade .ch-play .ch-heart { color: #d92b3a; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
-.is-arcade .ch-play .ch-heart.is-lost { color: #33475c; opacity: 0.4; }
+.is-arcade .ch-play .ch-heart { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff); }
+.is-arcade .ch-play .ch-heart.is-lost { opacity: 0.7; }
 .is-arcade .ch-play :is(.back-button, .ch-streak, .ch-coins) { min-width: 0; padding: 0 9px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.78); color: #14263a; font-size: 0.9rem; font-weight: 700; line-height: 28px; white-space: nowrap; }
-.is-arcade .ch-play .back-button { min-height: 34px; }
+.is-arcade .ch-play .back-button { min-height: 44px; width: 44px; padding: 0; background: none; }
 .is-arcade .ch-play .ch-coins { position: absolute; right: 0; top: 5px; }
 .is-arcade .ch-play .ch-progress { gap: 8px; color: #14263a; font-size: 0.8rem; line-height: 14px; }
 .is-arcade .ch-play .ch-bar { height: 8px; background: rgba(20, 38, 58, 0.28); }

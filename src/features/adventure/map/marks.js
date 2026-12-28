@@ -3,6 +3,7 @@
 import { CH_PROG } from '../../../data/tense-progression.js';
 import { escapeHtml } from '../../../shared/dom.js';
 import { chName, chs } from '../../../shared/language/text.js';
+import { CH_ICONS } from '../icon-data.js';
 import { chBossIcon, chBossTitle } from '../rules/bosses.js';
 import { chLesson, chLessonEmoji, chTeaches } from '../rules/lessons.js';
 import { chCutState } from '../rules/shortcuts.js';
@@ -36,13 +37,13 @@ export function chLessonMark(R, s, S) {
   const C = 2 * Math.PI * (r + 7);
   const state = x.mastered ? 'mastered' : x.state, shut = l.kind === 'cut' && state === 'available' && chCutState(l.id).price > 0;
   const icon = chLessonEmoji(l);
-  const glyph = state === 'mastered' ? '\u2605' : state === 'complete' ? '\u2713' : state === 'locked' ? '\uD83D\uDD12' : shut ? '\uD83E\uDE99' : icon;
+  const glyph = state === 'mastered' ? '\u2605' : state === 'complete' ? '\u2713' : state === 'locked' ? '\uD83D\uDD12' : shut ? '' : icon;
   const word = chs(x.bypassed && state === 'available' ? 'stBypassed' : state === 'mastered' ? 'stMastered' : state === 'complete' ? 'stComplete' : state === 'locked' ? 'stLocked' : part ? 'stInProgress' : 'stAvailable');
   const isNext = s.id === S.next;
   // locked lessons further along the road stay a mystery: no name until the learner gets closer
   const ahead = Math.min(99, ...w.route.filter((id) => S.st[id].state === 'available').map((id) => chLesson(id).step));
   const near = chDev() || x.state !== 'locked' || l.step <= ahead + 3;
-  return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${s.cut ? ' is-cut' : ''}${x.bypassed ? ' is-bypassed' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml((near ? chName(l) + ', ' : '') + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><g class="ch-grow"><g transform="scale(${big})"><ellipse cx="0" cy="${r - 2}" rx="${r}" ry="11" fill="#0003"/><circle class="ch-node-pulse" r="${r + 5}"/><circle class="ch-node-hit" r="56"/><circle class="ch-node-dot" r="${r}"/>${part ? `<circle class="ch-ring" r="${r + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}</g></g>${near ? chLabel(chName(l), r * big + 28) : ''}${isNext ? chHereFlag(-50 * big) : ''}</g>`;
+  return `<g class="ch-node is-${state}${s.optional ? ' is-optional' : ''}${s.cut ? ' is-cut' : ''}${x.bypassed ? ' is-bypassed' : ''}${isNext ? ' is-next' : ''}" style="--h:${hue}" data-node="${s.id}" tabindex="0" role="button" aria-label="${escapeHtml((near ? chName(l) + ', ' : '') + word + (s.optional ? ', ' + chs('optionalWord') : ''))}" transform="translate(${chN(s.x)} ${chN(s.y)})"><g class="ch-grow"><g transform="scale(${big})"><ellipse cx="0" cy="${r - 2}" rx="${r}" ry="11" fill="#0003"/><circle class="ch-node-pulse" r="${r + 5}"/><circle class="ch-node-hit" r="56"/><circle class="ch-node-dot" r="${r}"/>${part ? `<circle class="ch-ring" r="${r + 7}" stroke-dasharray="${chN(C * part)} ${chN(C)}" transform="rotate(-90)"/>` : ''}<text class="ch-node-text" y="11" text-anchor="middle">${glyph}</text>${shut && !glyph ? `<image href="${CH_ICONS.coin}" x="-20" y="-20" width="40" height="40" style="image-rendering:pixelated"/>` : ''}${l.kind === 'irregular' && state !== 'locked' ? '<g transform="translate(29 -29)"><circle r="13" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">!</text></g>' : ''}</g></g>${near ? chLabel(chName(l), r * big + 28) : ''}${isNext ? chHereFlag(-50 * big) : ''}</g>`;
 }
 // The endless runs beside the boss of a world.
 export const chEndlessMark = (R, e, p) => `<g class="ch-node is-available is-optional" style="--h:${e.kind === 'ask' ? 215 : 348}" data-endless="${e.id}" tabindex="0" role="button" aria-label="${escapeHtml(e.title)}" transform="translate(${chN(p.x)} ${chN(p.y)})"><g class="ch-grow"><g transform="scale(${chBig(R)})"><ellipse cx="0" cy="36" rx="38" ry="11" fill="#0003"/><circle class="ch-node-hit" r="56"/><circle class="ch-node-dot" r="38"/><text class="ch-node-text" y="11" text-anchor="middle">${e.icon}</text><g transform="translate(29 -29)"><circle r="14" fill="#ffd23f" stroke="#fff" stroke-width="3"/><text y="6" text-anchor="middle" class="ch-irr-mark">\u221E</text></g></g></g>${chLabel(e.name, 38 * chBig(R) + 28)}</g>`;

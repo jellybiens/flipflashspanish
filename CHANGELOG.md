@@ -331,3 +331,4 @@
   read out. It is the voice of the device; Options → Voice switches it off. A wrong word is said as well, and the last word of an
   answer is no longer cut short by the next question.
 - The Spanish has been checked and put right: see `docs/spanish-check.md`. Flashcards show the corrected words too.
+- Pixel art icons for the potion, the spell, the scroll, the hourglass, the hearts, the streak and the coins (`_sprites/make/icons.py`), and for the way back, in the lessons and on the map. The list of lands at the top of the map is put away for now. The streak and the coins no longer overlap.

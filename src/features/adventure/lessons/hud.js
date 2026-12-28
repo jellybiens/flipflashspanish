@@ -5,22 +5,23 @@ import { settings } from '../../../services/settings.js';
 import { chReduced, escapeHtml } from '../../../shared/dom.js';
 import { chs } from '../../../shared/language/text.js';
 import { CH_ECON, CH_ITEM_ORDER } from '../curriculum/economy.js';
+import { chIcon } from '../icons.js';
 import { chCoins, chInv } from '../rules/wallet.js';
 import { chClock, chEl, chIsArcade, chState, chTimed } from './state.js';
 
-const CH_HEART =
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.6 5 6 5c2 0 3.4 1.1 4 2.2h4c.6-1.1 2-2.2 4-2.2 3.4 0 5.1 3.4 3.6 6.8C19.5 16.4 12 21 12 21z"/></svg>';
+document.getElementById('ch-back').innerHTML = chIcon('back');
 export const CH_PRAISE = ['Correct!', 'Great!', 'Nice one!', 'Spot on!'];
 export function chRenderHud() {
   const s = chState.session;
   chEl.lives.innerHTML = Array.from({ length: CH.LIVES }, (_, i) =>
-    `<span class="ch-heart${i < s.lives ? '' : ' is-lost'}">${CH_HEART}</span>`,
+    `<span class="ch-heart${i < s.lives ? '' : ' is-lost'}">${chIcon(i < s.lives ? 'heart' : 'heart-lost')}</span>`,
   ).join('');
   chEl.lives.hidden = s.mode === 'time'; // mistakes cost time there, not hearts
   chEl.lives.setAttribute('aria-label', `${s.lives} / ${CH.LIVES}`);
-  chEl.streak.textContent = `\uD83D\uDD25 ${s.streak}` + (s.answerMode === 'immediate' ? ` \u00b7 \u26A1 ${s.combo}` : '');
+  chEl.streak.innerHTML = `${chIcon('flame')} ${s.streak}` + (s.answerMode === 'immediate' ? ` \u00b7 \u26A1 ${s.combo}` : '');
   chEl.streak.classList.toggle('is-hot', s.streak >= 5);
-  chEl.coins.textContent = `\uD83E\uDE99 ${chCoins()}`;
+  chEl.coins.innerHTML = `${chIcon('coin')} ${chCoins()}`;
+  chEl.screen.style.setProperty('--digits', String(String(chCoins()).length)); // the arcade bar keeps this much room for them
   const timed = chTimed();
   chEl.timer.hidden = !timed;
   if (timed) chEl.timer.textContent = `\u23F1 ${chClock(chState.deadline - Date.now())}`;
@@ -46,7 +47,7 @@ export function chRenderItems() {
       if (id === 'skip') ok = ok && q && !q.answered;
       const name = settings.lang === 'es' ? it.es : it.en;
       const desc = settings.lang === 'es' ? it.descEs : it.descEn;
-      return `<button type="button" class="ch-item" data-item="${id}" title="${escapeHtml(name + ': ' + desc)}" aria-label="${escapeHtml(name)} (${n})"${ok ? '' : ' disabled'}><span class="ch-item-icon" aria-hidden="true">${it.icon}</span><span class="ch-item-count">${n}</span></button>`;
+      return `<button type="button" class="ch-item" data-item="${id}" title="${escapeHtml(name + ': ' + desc)}" aria-label="${escapeHtml(name)} (${n})"${ok ? '' : ' disabled'}><span class="ch-item-icon" aria-hidden="true">${chIcon(id)}</span><span class="ch-item-count">${n}</span></button>`;
     })
     .join('');
 }

@@ -51,3 +51,4 @@ Size: one pixel of a sprite is 68/94 of a unit of the scene, so a knight is 68 u
 What was learned with the walk, for the moves that follow: the bodies are half turned to the viewer, so the legs are too. The far leg stands
 further forward and 2 pixels higher, and the near hip stays under the body when that leg is back. The sword arm swings against the near leg.
 Nothing may touch the ground but the feet, the backpack stays in every picture, and there are no gaps in the outline and no loose pixels.
+- `icons/`: the items, the hearts (whole and lost), the flame, the coin and the plain arrow back (`make/icons.py`, which also writes `src/features/adventure/icon-data.js`). In the game.

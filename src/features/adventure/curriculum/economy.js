@@ -33,10 +33,10 @@ export const CH_ECON = {
     { min: 150, en: 'Legend', es: 'Leyenda' },
   ],
   items: {
-    potion: { price: 30, icon: '\uD83E\uDDEA', en: 'Health potion', es: 'Poción de salud', descEn: 'Restores one life (never above three).', descEs: 'Recupera una vida (nunca más de tres).' },
-    elimination: { price: 40, icon: '\uD83E\uDE84', en: 'Elimination spell', es: 'Hechizo de eliminación', descEn: 'Removes two wrong tiles from the current question.', descEs: 'Elimina dos fichas incorrectas de la pregunta actual.' },
-    skip: { price: 25, icon: '\uD83D\uDCDC', en: 'Skip scroll', es: 'Pergamino de salto', descEn: 'Skips the current question. It does not count as answered correctly.', descEs: 'Salta la pregunta actual. No cuenta como acertada.' },
-    time: { price: 35, icon: '\u231B', en: 'Time extension', es: 'Prórroga de tiempo', seconds: 20, descEn: 'Adds 20 seconds in a timed challenge.', descEs: 'Añade 20 segundos en un desafío con reloj.' },
+    potion: { price: 30, en: 'Health potion', es: 'Poción de salud', descEn: 'Restores one life (never above three).', descEs: 'Recupera una vida (nunca más de tres).' },
+    elimination: { price: 40, en: 'Elimination spell', es: 'Hechizo de eliminación', descEn: 'Removes two wrong tiles from the current question.', descEs: 'Elimina dos fichas incorrectas de la pregunta actual.' },
+    skip: { price: 25, en: 'Skip scroll', es: 'Pergamino de salto', descEn: 'Skips the current question. It does not count as answered correctly.', descEs: 'Salta la pregunta actual. No cuenta como acertada.' },
+    time: { price: 35, en: 'Time extension', es: 'Prórroga de tiempo', seconds: 20, descEn: 'Adds 20 seconds in a timed challenge.', descEs: 'Añade 20 segundos en un desafío con reloj.' },
   },
 };
 export const CH_ITEM_ORDER = ['potion', 'elimination', 'skip', 'time'];
