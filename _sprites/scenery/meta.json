@@ -1,0 +1,99 @@
+{
+ "px": [
+  68,
+  94
+ ],
+ "sky": "#63b4ee",
+ "layers": [
+  {
+   "id": "sky",
+   "w": 16,
+   "h": 256,
+   "y": -122,
+   "speed": 0,
+   "drift": 0,
+   "deep": false
+  },
+  {
+   "id": "high",
+   "w": 520,
+   "h": 80,
+   "y": -112,
+   "speed": 0.04,
+   "drift": 260,
+   "deep": false
+  },
+  {
+   "id": "clouds",
+   "w": 620,
+   "h": 96,
+   "y": -62,
+   "speed": 0.08,
+   "drift": 190,
+   "deep": false
+  },
+  {
+   "id": "peaks",
+   "w": 506,
+   "h": 112,
+   "y": -3,
+   "speed": 0.12,
+   "drift": 0,
+   "deep": false
+  },
+  {
+   "id": "hills",
+   "w": 480,
+   "h": 128,
+   "y": 17,
+   "speed": 0.24,
+   "drift": 0,
+   "deep": false
+  },
+  {
+   "id": "wood",
+   "w": 560,
+   "h": 72,
+   "y": 72,
+   "speed": 0.42,
+   "drift": 0,
+   "deep": false
+  },
+  {
+   "id": "forest",
+   "w": 760,
+   "h": 132,
+   "y": 24,
+   "speed": 0.68,
+   "drift": 0,
+   "deep": false
+  },
+  {
+   "id": "soil",
+   "w": 192,
+   "h": 96,
+   "y": 150,
+   "speed": 1,
+   "drift": 0,
+   "deep": true
+  },
+  {
+   "id": "road",
+   "w": 320,
+   "h": 82,
+   "y": 107.28,
+   "speed": 1,
+   "drift": 0,
+   "deep": false
+  },
+  {
+   "id": "roadside",
+   "w": 1040,
+   "h": 60,
+   "y": 82.38,
+   "speed": 1,
+   "drift": 0,
+   "deep": false
+  }
+ ]
+}

@@ -31,6 +31,11 @@ The folder begins with `_` so that the website leaves it out.
   The gallop and the biting come from Retro Diffusion (`source/wolf-run-*.png`, `source/wolf-maul-grey.png`, which the dark one has in its own colours), made from our own standing wolves. Approved.
 - `enemies/mage/`: the fire wizard (`make/mage.py`), 17 pictures of 120 x 112: wait, cast, struck, teleport (backwards: he comes); `fire.png` flies, `burst.png` when it hits. Approved.
 - `enemies/slingers/`: the slingshot gang (`make/slingers.py`), three hoods, 19 pictures of 132 x 88: aim, shoot, load, run away; `stone.png`. Approved.
+- `traps/`: the spikes in the road (`make/spikes.py`), 8 pictures of 64 x 46: they peep out, shoot up, go down. The pit is `fall/hole.png`. Approved.
+- `scenery/`: the medieval world in ten layers (`make/scenery.py`), from the sky to the things by the road. `meta.json`: where each begins (`y`, in units), its `speed` against
+  the road, how long the wind takes to move it once round (`drift`, seconds), and `deep` for what also repeats downwards. Each goes on without a seam. The pictures
+  in `source/scene/` come from Retro Diffusion; the sky, the earth, the grass the trees stand in and the hill with the church are drawn by the script. Approved.
+  `node make/world.mjs page.html` makes a page to walk through it, with both traps.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
 - `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,
   `python3 make/walk.py woman`. `make/man.py` and `make/woman.py` hold what is drawn again by hand. `make/cuff.py` holds the woman's metal cuff. `python3 make/check.py` looks for gaps,

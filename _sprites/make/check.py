@@ -55,7 +55,18 @@ def enemy(who):      # the enemies: from our own designs with more grain, and wi
         for o in out:print(who,n+1,o,flush=True)
         bad+=len(out)
     return bad
+def scene(n):      # the layers of the scenery and the spikes: loose pixels, and the joint: the end must go on into the beginning as smoothly as any two columns do
+    import json;bad=0
+    if n=='spikes':im=Image.open('traps/spikes.png').convert('RGBA')
+    else:im=Image.open(f'scenery/{n}.png').convert('RGBA')
+    p=im.load();W,H=im.size;loose=[(x,y) for x in range(W) for y in range(H) if p[x,y][3] and not any(p[(x+i)%W,y+j][3] for i in(-1,0,1) for j in(-1,0,1) if (i or j) and 0<=y+j<H)]
+    for q in loose:print(n,'loose pixel',q);bad+=1
+    if any(0<p[x,y][3]<255 for x in range(W) for y in range(H)):print(n,'half seen pixels');bad+=1
+    if n!='spikes':
+        d=lambda x:sum(p[x,y]!=p[(x+1)%W,y] for y in range(H));D=sorted(d(x) for x in range(W-1))
+        if d(W-1)>D[int(len(D)*.97)]:print(n,'a seam',d(W-1),D[int(len(D)*.97)]);bad+=1
+    return bad
 if __name__=='__main__':      # the sheets side by side
     from multiprocessing import Pool
-    with Pool() as p:e=p.map_async(enemy,['archer','small','middle','big','grey','dark','slinger','mage'],1);bad=sum(p.map(check,SHEETS,1))+sum(e.get())
+    with Pool() as p:e=p.map_async(enemy,['archer','small','middle','big','grey','dark','slinger','mage'],1);z=p.map_async(scene,['spikes','sky','high','clouds','peaks','hills','wood','forest','road','roadside','soil']);bad=sum(p.map(check,SHEETS,1))+sum(e.get())+sum(z.get())
     print('faults:',bad);raise SystemExit(bad>0)

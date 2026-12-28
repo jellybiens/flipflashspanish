@@ -1,6 +1,6 @@
 // a page to look at the enemies' moves, with a knight opposite, in the game's own scenery. Run in _sprites: node make/enemies.mjs out.html
-import fs from 'fs';const {CH_THEMES:T,chLayerImage:I}=await import('../../src/features/adventure/arcade/themes.js');
-const t=T.medieval,json=f=>JSON.parse(fs.readFileSync(f)),png=f=>'data:image/png;base64,'+fs.readFileSync(f).toString('base64');
+import fs from 'fs';
+const json=f=>JSON.parse(fs.readFileSync(f)),png=f=>'data:image/png;base64,'+fs.readFileSync(f).toString('base64');
 const pair=m=>({...json(m+'/meta.json'),img:['man','woman'].map(h=>png(`${m}/${h}.png`))}),A=json('enemies/archer/meta.json'),L=json('last/meta.json').moves,H=json('hurt/meta.json').moves;
 const WO=json('enemies/wolves/meta.json'),LEAP=WO.leap.map(([i,up,ms])=>[i,ms,up]),MA=json('enemies/mage/meta.json'),SL=json('enemies/slingers/meta.json'),CO=json('last/meta.json').moves,MR=json('more/meta.json').moves.march;
 const GB=json('enemies/goblins/meta.json'),AT=json('attack/meta.json').moves,BIG={small:95,middle:101,big:114};
@@ -87,11 +87,11 @@ const shield=KX+56,hold=ms=>until(rep([['last',3,280],['last',4,280]],9).map(q=>
 {const near=KX+44,s=[700,760,730],st=s.map((t,h)=>fly(t,h,near,20+h*4)),hit=st[0].t1;f.s_wrong=film('Wrong answer',hit+3100,[...XS.map((x,h)=>run(h,hit+700,[...until(fill('slingers',m.aim,2000),s[h]),...seq('slingers',m.shoot),[4,900,0]])),...st],[...stand(hit),...k('hurt',H.hurt),...k('hurt',H.dazed),...k('hurt',H.up),...stand(1e6)])}
 ALL.slingers={name:'Gang',x:131,films:f,first:'s_win'}}
 const arrow=png('enemies/archer/arrow.png'),b=fs.readFileSync('enemies/archer/arrow.png'),aw=b.readUInt32BE(16),ah=b.readUInt32BE(20);
-const layers=t.layers.map(l=>({w:l.w,h:l.h,y:l.y,drift:l.drift?l.w/l.drift:0,speed:l.speed,deep:!!l.deep,img:I(l)}));
+const Z=JSON.parse(fs.readFileSync('scenery/meta.json')),layers=Z.layers.map(l=>({w:l.w*68/94,h:l.h*68/94,y:l.y,speed:l.speed,drift:l.drift?l.w*68/94/l.drift:0,deep:l.deep,img:`url(data:image/png;base64,${fs.readFileSync(`scenery/${l.id}.png`).toString('base64')})`}));
 fs.writeFileSync(process.argv[2],`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enemies test</title><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{font:16px/1.4 system-ui,sans-serif;color:#1c2430;background:#6b4327;overflow:hidden}
-#view{position:fixed;inset:0;overflow:hidden;background:${t.sky}}#stage{position:absolute;left:0;top:0;transform-origin:0 0}
-.l{position:absolute;left:-400px;background-repeat:repeat-x}.l.deep{background-repeat:repeat}.s{position:absolute;image-rendering:pixelated}
+#view{position:fixed;inset:0;overflow:hidden;background:${Z.sky}}#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.l{image-rendering:pixelated;position:absolute;left:-400px;background-repeat:repeat-x}.l.deep{background-repeat:repeat}.s{position:absolute;image-rendering:pixelated}
 #bar{position:fixed;left:0;right:0;bottom:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:grid;gap:8px;max-width:520px;margin:auto}
 .row{display:flex;gap:8px}[hidden]{display:none!important}button{flex:1 1 auto;min-height:44px;padding:0 4px;border:0;border-radius:14px;background:#fffdf7;color:#1c2430;font:600 16px system-ui,sans-serif;white-space:nowrap}
 button[aria-pressed=true]{background:#5b3d86;color:#fff}button:focus-visible{outline:3px solid #ffd84a}#c{margin:0;color:#fff;font-weight:700;text-align:center}

@@ -1,15 +1,15 @@
 // a page to look at the moves of both knights in the game's own scenery. Run in _sprites: node make/page.mjs out.html
-import fs from 'fs';const {CH_THEMES:T,chLayerImage:I}=await import('../../src/features/adventure/arcade/themes.js');
-const t=T.medieval,meta=JSON.parse(fs.readFileSync('walk/meta.json')),imgs=['man','woman'].map(h=>'data:image/png;base64,'+fs.readFileSync(`walk/${h}.png`).toString('base64'));
+import fs from 'fs';
+const meta=JSON.parse(fs.readFileSync('walk/meta.json')),imgs=['man','woman'].map(h=>'data:image/png;base64,'+fs.readFileSync(`walk/${h}.png`).toString('base64'));
 // the moves: of each sheet its sizes and the pictures of the man and of the woman
 const K=['attack','jump','run','hurt','fall','last','more'],S=Object.fromEntries(K.map(m=>[m,{...JSON.parse(fs.readFileSync(m+'/meta.json')),img:['man','woman'].map(h=>'data:image/png;base64,'+fs.readFileSync(`${m}/${h}.png`).toString('base64'))}]));
 const of=(m,...l)=>l.flatMap(x=>S[m].moves[x].map(i=>[m,i])),MV={run:of('run','run'),one:of('attack','one'),two:of('attack','two'),both:of('attack','both'),jump:of('jump','jump'),hurt:of('hurt','hurt','dazed','dazed','up'),fall:[['jump',1],['jump',2],['jump',3],['jump',4],...of('fall','fall','hit','hang','hang','climb')],block:of('last','raise','hold','hit','hold','lower'),parry:of('last','parry'),cheer:of('last','hop','hop','wave','wave','wave','sheathe'),beaten:of('last','beaten',...Array(4).fill('breath')),dash:of('more','dash'),look:of('more','look'),march:of('more','march')};
 const O=S.fall.hole,HOLE='data:image/png;base64,'+fs.readFileSync('fall/hole.png').toString('base64');
-const layers=t.layers.map(l=>({w:l.w,h:l.h,y:l.y,s:l.speed,drift:l.drift?l.w/l.drift:0,deep:!!l.deep,img:I(l)}));
+const Z=JSON.parse(fs.readFileSync('scenery/meta.json')),layers=Z.layers.map(l=>({w:l.w*68/94,h:l.h*68/94,y:l.y,s:l.speed,drift:l.drift?l.w*68/94/l.drift:0,deep:l.deep,img:`url(data:image/png;base64,${fs.readFileSync(`scenery/${l.id}.png`).toString('base64')})`}));
 fs.writeFileSync(process.argv[2]||'walk/index.html',`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Knight walking test</title><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%}body{font:16px/1.4 system-ui,sans-serif;color:#1c2430;background:#6b4327;overflow:hidden}
-#view{position:fixed;inset:0;overflow:hidden;background:${t.sky}}#stage{position:absolute;left:0;top:0;transform-origin:0 0}
-.l{position:absolute;left:0;background-repeat:repeat-x}.l.deep{background-repeat:repeat}
+#view{position:fixed;inset:0;overflow:hidden;background:${Z.sky}}#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.l{image-rendering:pixelated;position:absolute;left:0;background-repeat:repeat-x}.l.deep{background-repeat:repeat}
 #g{position:absolute}#k,#a{position:absolute;image-rendering:pixelated}
 #bar{position:fixed;left:0;right:0;bottom:0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:grid;gap:7px;max-width:520px;margin:auto}
 .row{display:flex;gap:8px}button{flex:1;min-height:44px;border:0;border-radius:14px;background:#fffdf7;color:#1c2430;font:600 16px system-ui,sans-serif}
