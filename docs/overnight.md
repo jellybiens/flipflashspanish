@@ -8,8 +8,8 @@ What was asked for, what is done, and what I decided without asking. No Retro Di
 - [x] 1a. Felled enemies fall apart into grey dust that blows away in the wind (instead of turning black and sinking); footsteps quieter
 - [x] 1b. Arcade polish: bots play every lesson, what is slow, unfair or broken is mended; endless runs only seen once the boss is beaten
 - [x] 2. Medieval music: several versions of each theme to choose from, new NOTE and WORD-MOVE sounds
-- [ ] 3a. Demo of the dragon: seen from behind the knight, the head moves slowly about, words float on it; right words in the right order are slashes, a wrong one is a miss, and it slaps or breathes fire
-- [ ] 3b. Demo of the mine: waves of enemies run out, each with a word; the wrong one hits you; with the sentence done one big swipe takes all that are left
+- [x] 3a. Demo of the dragon: seen from behind the knight, the head moves slowly about, words float on it; right words in the right order are slashes, a wrong one is a miss, and it slaps or breathes fire
+- [x] 3b. Demo of the mine: waves of enemies run out, each with a word; the wrong one hits you; with the sentence done one big swipe takes all that are left
 - [ ] 4. Pirate test levels, plain HTML and CSS, in a demo page of their own: the deck of a ship instead of a road
 - [ ] 5. Check of the Spanish: a list of mistakes, nothing changed
 
@@ -40,8 +40,19 @@ Music
 - Four new versions each of NOTE and WORD-MOVE, in the studio under Sounds. They stay silent in the game until you choose.
 - No music is in the game yet. Next step after your choice.
 
+Boss fights
+- All of it is drawn by code in the game's colours, no Retro credit. The pictures can be replaced later; the way it plays stays.
+- You see the knight from behind, man or woman. Four hearts. A wrong word costs one; the dragon breathes fire and strikes with his claw in turns.
+- After a wrong word you go on where you were; words already cut stay cut. After two wrong ones in the same sentence the next word shines. Too kind for a boss?
+- No clock. Should the dragon strike by himself when you take too long?
+- Mine: five waves of skeleton miners with helmets and pickaxes, then a troll foreman with a hammer for the last three sentences. You named both, so I took both.
+- When a boss falls he turns to dust like the others.
+- The fights play the new boss tunes ("Other tune" goes to the next), so you can hear them where they belong. The mine uses the four miniboss tunes.
+- Sentences are my own easy ones. In the game they would come from the world's lessons.
+
 ## Done
 
 - The evening's work: commit `f7de610`
 - Dust, quieter steps, endless runs hidden, small phones
 - Audio studio: 24 tunes, 8 new sounds
+- Boss fights: dragon and mine

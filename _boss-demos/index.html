@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flip Flash boss fights</title>
+<meta name="claude:search" content="Two playable boss fights in pixel art for a Spanish learning game. A knight seen from behind faces a green dragon, or waves of skeleton miners and a troll foreman; tap the Spanish words in the right order to cut them, and a wrong word gets you burnt or struck. With medieval chip music. Also: boss battle demo, word order game, sentence game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600&family=Nunito:wght@700;800&display=swap">
+<style>
+:root { --night: #1f1a3c; --plum: #3f264e; --ember: #ffcf3e; --cream: #fff6e0; --ink: #24102c; --red: #e0481c; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--night); color: var(--cream); font: 700 16px/1.45 Nunito, system-ui, sans-serif; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+h1, h2, .shout, #boss { font-family: 'Pixelify Sans', Nunito, sans-serif; font-weight: 600; line-height: 1.05; margin: 0; }
+button { font: inherit; color: inherit; border: 0; min-height: 44px; border-radius: 6px; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid #5aa9e6; outline-offset: 2px; }
+canvas { image-rendering: pixelated; display: block; width: 100%; }
+#menu { max-width: 1000px; margin: 0 auto; padding: 24px 16px 40px; }
+#menu h1 { font-size: clamp(34px, 9vw, 52px); }
+#menu p { margin: 8px 0 18px; max-width: 60ch; }
+.fights { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.fights button { padding: 0; text-align: left; background: var(--plum); overflow: hidden; border-radius: 10px; }
+.fights h2 { font-size: 26px; padding: 12px 14px 0; } .fights span { display: block; padding: 4px 14px 14px; font-weight: 700; }
+.who { display: flex; gap: 8px; align-items: center; margin-bottom: 18px; } .who button, .side button { padding: 0 16px; background: var(--plum); } [aria-pressed="true"] { background: var(--ember) !important; color: var(--ink); }
+#game { position: relative; height: 100dvh; width: min(100vw, 62dvh); min-width: min(100vw, 300px); margin: 0 auto; overflow: hidden; background: #000; }
+#game > canvas { position: absolute; inset: 0; height: 100%; }
+.top { position: absolute; inset: 0 0 auto; padding: 8px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 10px; align-items: center; z-index: 3; pointer-events: none; }
+.top > * { pointer-events: auto; }
+#boss { font-size: 20px; text-shadow: 0 2px 0 var(--ink); }
+#hearts { display: flex; gap: 3px; } #hearts svg { width: 21px; fill: #e23c3c; stroke: var(--ink); stroke-width: .7; } #hearts .is-out { fill: #4a3a4e; }
+#hearts.is-hit { animation: hit .4s; } @keyframes hit { 30% { transform: translateX(-6px) scale(1.15); } 60% { transform: translateX(5px); } }
+#leave { background: var(--ink); width: 44px; padding: 0; font-size: 20px; }
+#life { grid-column: 1 / -1; display: flex; gap: 3px; height: 12px; padding: 2px; background: var(--ink); border-radius: 4px; } #life i { flex: 1; background: #e23c3c; box-shadow: inset 0 3px 0 #ff8a70; transition: background .4s; } #life .is-out { background: #4a3a4e; box-shadow: none; }
+.ask { grid-column: 1 / -1; background: var(--cream); color: var(--ink); border-radius: 8px; padding: 7px 12px 9px; text-align: center; box-shadow: 0 3px 0 var(--ink); }
+#en { margin: 0; font-size: 19px; line-height: 1.2; font-weight: 800; }
+#said { display: flex; justify-content: center; gap: 6px; min-height: 27px; margin-top: 3px; flex-wrap: wrap; } #said i { font-style: normal; font-size: 17px; line-height: 24px; min-width: 38px; border-bottom: 3px solid #b9a68a; } #said .is-in { border-color: #2f8f4e; color: #1f6b38; font-weight: 800; animation: pop .2s; } @keyframes pop { from { transform: scale(1.3); } }
+#words { position: absolute; inset: 0; z-index: 2; }
+#words button { position: absolute; left: 0; top: 0; min-height: 44px; min-width: 44px; padding: 0; background: none; will-change: transform; isolation: isolate; padding: 0 11px; font-size: 17px; font-weight: 800; color: var(--ink); line-height: 1; white-space: nowrap; }
+#words button::before { content: ''; position: absolute; inset: 5px 0; z-index: -1; background: var(--cream); border: 2px solid var(--ink); border-radius: 5px; box-shadow: inset 0 -3px 0 #e0cda0; }
+#words.is-busy button:not(.is-wrong, .half) { opacity: .5; } #words .is-wrong::before { background: #ff9d86; } #words .is-hint::before { background: var(--ember); box-shadow: 0 0 0 3px #fff6e0; }
+#words .is-leaving { opacity: 0 !important; transition: opacity .2s; }
+#words .half { pointer-events: none; opacity: 1; animation: fall .6s ease-in forwards; } .half-0 { clip-path: polygon(0 0, 100% 0, 100% 35%, 0 65%); --to: translate(-14px, 60px) rotate(-22deg); } .half-1 { clip-path: polygon(0 65%, 100% 35%, 100% 100%, 0 100%); --to: translate(16px, 80px) rotate(16deg); }
+@keyframes fall { 20% { opacity: 1; } to { transform: var(--at) var(--to); opacity: 0; } }
+.shout { position: absolute; z-index: 4; transform: translate(-50%, -50%); font-size: 30px; white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px var(--ink), 0 3px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); animation: up 1s ease-out forwards; } .is-good { color: var(--ember); } .is-bad { color: #ff9d86; } @keyframes up { 0% { opacity: 0; margin-top: 14px; } 15%, 70% { opacity: 1; margin-top: 0; } 100% { opacity: 0; margin-top: -26px; } }
+.side { position: absolute; z-index: 3; left: 8px; right: 8px; bottom: 8px; display: flex; justify-content: space-between; align-items: end; gap: 6px; pointer-events: none; font-size: 14px; } .side button { pointer-events: auto; padding: 0 10px; background: rgb(36 16 44 / .85); } .side div { display: grid; gap: 6px; } #tune { max-width: 92px; text-align: right; line-height: 1.15; text-shadow: 0 1px 0 var(--ink), 0 0 4px var(--ink); font-size: 13px; }
+#done { position: absolute; inset: auto 16px 24%; z-index: 5; background: var(--cream); color: var(--ink); border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 5px 0 var(--ink); } #done h2 { font-size: 30px; } #done p { margin: 8px 0 16px; } #done button { padding: 0 20px; background: var(--ember); margin: 0 4px; } #home { background: #e0cda0 !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; } .shout { animation: none; } }
+</style>
+</head>
+<body>
+<main id="menu">
+  <h1>Boss fights</h1>
+  <p>Tap the words in the order of the Spanish sentence. A right word is a cut. A wrong one, and you get hurt.</p>
+  <div class="who" role="group" aria-label="Knight"><button type="button" data-who="man" aria-pressed="true">Man</button><button type="button" data-who="woman" aria-pressed="false">Woman</button></div>
+  <div class="fights">
+    <button type="button" data-go="dragon"><canvas id="pic-dragon" aria-hidden="true"></canvas><h2>The dragon</h2><span>Eight sentences. He burns, and he strikes.</span></button>
+    <button type="button" data-go="mine"><canvas id="pic-mine" aria-hidden="true"></canvas><h2>The old mine</h2><span>Five waves of skeleton miners, then their foreman.</span></button>
+  </div>
+</main>
+<section id="game" hidden>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="top"><h1 id="boss"></h1><div id="hearts" role="img"></div><button type="button" id="leave" aria-label="Leave the fight">×</button><div id="life" role="img"></div><div class="ask" aria-live="polite"><p id="en"></p><div id="said" lang="es"></div></div></div>
+  <div id="words"></div>
+  <div class="side"><div><button type="button" id="effects" aria-pressed="true">Sounds</button><button type="button" id="music" aria-pressed="true">Music</button></div><div><span id="tune"></span><button type="button" id="other">Other tune</button></div></div>
+  <div id="done" role="dialog" aria-labelledby="result" hidden><h2 id="result"></h2><p id="detail"></p><button type="button" id="again">Again</button><button type="button" id="home">Other fight</button></div>
+</section>
+<script type="module" src="game.js"></script>
+</body>
+</html>
