@@ -6,6 +6,9 @@ The folder begins with `_` so that the website leaves it out.
 - `knights/`: the man and the woman, standing. The player will choose between them. The man's walk is approved.
 - `walk/`: 16 pictures side by side for each knight, 96 x 104 each. `meta.json`: the size, the row of the ground (`foot`), and how far
   the world moves for each picture (`step`), so that the feet stay in place. 14 pictures a second is the pace of the test page.
+- `attack/`: the man's two sword swipes (`make/attack.py`), 16 pictures of 160 x 128. One goes diagonally up from his right to his left, two
+  diagonally up from his left to his right. `meta.json`: which pictures make each swipe, or both in a row (`moves`), how long each stays (`ms`)
+  and how far to the left of the walk's picture it goes (`x`). Approved. In the game he does them in turn, one for each right answer.
 - `enemies/`: the enemies, standing. The archer still has to draw his bow, which comes with his moves.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
 - `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,
