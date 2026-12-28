@@ -2,15 +2,19 @@
 from PIL import Image
 W,H,N=96,104,16;N4=((1,0),(-1,0),(0,1),(0,-1));bad=0
 dark=lambda q:q[3] and max(q[:3])<30
-for who,W,H,N in(('walk/man',96,104,16),('walk/woman',96,104,16),('attack/man',160,128,16),('attack/woman',160,128,16),('jump/man',160,128,11),('jump/woman',160,128,11)):
+for who,W,H,N in(('walk/man',96,104,16),('walk/woman',96,104,16),('attack/man',160,128,16),('attack/woman',160,128,16),('jump/man',160,128,11),('jump/woman',160,128,11),('run/man',160,128,12),('run/woman',160,128,12),('hurt/man',208,128,13),('hurt/woman',208,128,13),('fall/man',208,128,14),('fall/woman',208,128,14)):
     if who[:6]=='attack':   # without the trail of the blade, which has no line round it
         import attack;attack.use(who[7:]);a=Image.new('RGBA',(W*N,H))
         for i in range(N):a.paste(attack.picture(i,False),(i*W,0))
+    elif who[:4] in('hurt','fall'):   # without the stars, which hang in the air
+        import hurt,fall;m=hurt if who[0]=='h' else fall;a=Image.new('RGBA',(W*N,H))
+        for i in range(N):a.paste(m.picture(who[5:],i,False),(i*W,0))
     else:a=Image.open(f'{who}.png')
     for i in range(N):
         p=a.crop((i*W,0,i*W+W,H)).load();out=[]
         px=[(x,y) for x in range(1,W-1) for y in range(1,H-1)]
-        if any(p[x,y][3] for x in range(W) for y in range(H) if x in(0,W-1) or y in(0,H-1)):out.append('touches the edge')
+        # (at the bottom the fall is cut off by the edge of the hole)
+        if any(p[x,y][3] for x in range(W) for y in range(H) if x in(0,W-1) or y==0 or y==H-1 and who[:4]!='fall'):out.append('touches the edge')
         out+=[f'gap in the outline {q}' for q in px if p[q][3] and max(p[q][:3])>=40 and any(not p[q[0]+i,q[1]+j][3] for i,j in N4)]
         # parts: everything hangs together, and there are no pin holes
         def groups(ok,near):

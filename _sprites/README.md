@@ -12,6 +12,11 @@ The folder begins with `_` so that the website leaves it out.
   and how far to the left of the walk's picture it goes (`x`). Approved. Her feathers keep their curl: blown back they were not liked. In the game they do them in turn, one for each right answer.
 - `jump/`: the jump of both (`make/jump.py`), 11 pictures of 160 x 128. In the air the feet are where the scene lifts them: `air` is the first and the
   last picture in the air, `up` how high, in units. Approved.
+- `run/`: the run of both (`make/run.py`), 12 pictures of 160 x 128, for the run-up to the gap and away from the wolves. Approved.
+- `hurt/`: getting hurt, both (`make/hurt.py`), 13 pictures of 208 x 128. `moves` in `meta.json`: hurt, dazed (again and again), up. Approved.
+- `fall/`: the jump that falls short, both (`make/fall.py`), 14 pictures of 208 x 128, after the first four of the jump: fall, hit (chest against the far edge),
+  hang (again and again), climb. From the hit on, `rim` is where the far edge of the hole is in the picture. `hole.png` is the hole: no inside to be seen.
+  Approved.
 - `enemies/`: the enemies, standing. The archer still has to draw his bow, which comes with his moves.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
 - `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,
