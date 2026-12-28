@@ -75,6 +75,15 @@ Spanish
 6. Should the dragon strike by himself when you take too long?
 7. Should the slingshots and the wizard be shorter?
 
+## Still not right
+
+Measured at the end in about 900 questions for each screen size of the arcade lessons:
+- 390×800, an ordinary phone: nothing wrong.
+- 360×640: in 12 a long sentence hangs over the knight's head.
+- 320×568, the smallest: 27 like that, and in 34 the last row of words has to be scrolled to.
+- 740×360, a phone held sideways: 106 with the sentence over the knight, 1 to scroll.
+Everything can still be answered. I left it, since it is a choice: smaller words, or a smaller knight there?
+
 ## Not tested
 
 - On a real phone: only in a browser on a computer at phone sizes, 390×844 and 360×640.
