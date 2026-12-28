@@ -1,13 +1,15 @@
 """looks for faults in the finished walks and the attack. Run in _sprites: python3 make/check.py"""
 from PIL import Image
-W,H,N=96,104,16;N4=((1,0),(-1,0),(0,1),(0,-1));bad=0
+N4=((1,0),(-1,0),(0,1),(0,-1))
 dark=lambda q:q[3] and max(q[:3])<30
-for who,W,H,N in(('walk/man',96,104,16),('walk/woman',96,104,16),('attack/man',160,128,16),('attack/woman',160,128,16),('jump/man',160,128,11),('jump/woman',160,128,11),('run/man',160,128,12),('run/woman',160,128,12),('hurt/man',208,128,13),('hurt/woman',208,128,13),('fall/man',208,128,14),('fall/woman',208,128,14)):
+SHEETS=(('walk/man',96,104,16),('walk/woman',96,104,16),('attack/man',160,128,16),('attack/woman',160,128,16),('jump/man',160,128,11),('jump/woman',160,128,11),('run/man',160,128,12),('run/woman',160,128,12),('hurt/man',208,128,13),('hurt/woman',208,128,13),('last/man',208,128,30),('last/woman',208,128,30),('fall/man',208,128,14),('fall/woman',208,128,14))
+def check(sheet):
+    who,W,H,N=sheet;bad=0
     if who[:6]=='attack':   # without the trail of the blade, which has no line round it
         import attack;attack.use(who[7:]);a=Image.new('RGBA',(W*N,H))
         for i in range(N):a.paste(attack.picture(i,False),(i*W,0))
-    elif who[:4] in('hurt','fall'):   # without the stars, which hang in the air
-        import hurt,fall;m=hurt if who[0]=='h' else fall;a=Image.new('RGBA',(W*N,H))
+    elif who[:4] in('hurt','fall','last'):   # without the stars, which hang in the air
+        import hurt,fall,last;m=dict(hurt=hurt,fall=fall,last=last)[who[:4]];a=Image.new('RGBA',(W*N,H))
         for i in range(N):a.paste(m.picture(who[5:],i,False),(i*W,0))
     else:a=Image.open(f'{who}.png')
     for i in range(N):
@@ -33,6 +35,10 @@ for who,W,H,N in(('walk/man',96,104,16),('walk/woman',96,104,16),('attack/man',1
         out+=[f'lone pixel {q}' for q in px if q[1]>34 and p[q][3] and min(p[q][:3])<200 and p[q[0]+1,q[1]][3] and len({p[q[0]+i,q[1]+j] for i,j in N4})==1 and p[q]!=p[q[0]+1,q[1]] and not(dark(p[q]) and any(dark(p[q[0]+i,q[1]+j]) for i in(-1,1) for j in(-1,1)))]
         # the hem: nothing brown right above gold on the tunic
         out+=[f'leg over the hem {q}' for q in px if W==96 and 41<q[0]<60 and 64<q[1]<73 and p[q][3] and 90<p[q][0]<140 and p[q][0]>p[q][1]>p[q][2] and p[q[0],q[1]+1][0]>200 and p[q[0],q[1]+1][2]<140]
-        for o in out:print(who,i+1,o)
+        for o in out:print(who,i+1,o,flush=True)
         bad+=len(out)
-print('faults:',bad);raise SystemExit(bad>0)
+    return bad
+if __name__=='__main__':      # the sheets side by side
+    from multiprocessing import Pool
+    with Pool() as p:bad=sum(p.map(check,SHEETS,1))
+    print('faults:',bad);raise SystemExit(bad>0)

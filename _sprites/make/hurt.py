@@ -73,8 +73,8 @@ def turn(im,deg,to):
 def place(pt,deg,to):
     """where a point of the body picture comes to lie"""
     c,s=math.cos(math.radians(deg)),math.sin(math.radians(deg));x,y=pt[0]-HX,pt[1]-HY;return to[0]+x*c+y*s,to[1]-x*s+y*c
-def torso(who,k,closed):
-    """the body, and what of it is in front of the legs, with the strap; no shield"""
+def torso(who,k,closed,arm=True):
+    """the body, and what of it is in front of the legs, with the strap; no shield. arm: his arm hangs down as at rest"""
     B=j.cape(a.BODY[k])
     if closed:shut(B,who,k)
     front=Image.new('RGBA',(a.W0,H),a.none);front.paste(B.crop((45,0,a.W0,97)),(45,0));big=Image.new('RGBA',(W,H),a.none)
@@ -84,7 +84,13 @@ def torso(who,k,closed):
             for e,b in zip(q,q[1:]):
                 for n in range(31):x,y=e[0]+(b[0]-e[0])*n/30-o*.5,e[1]+(b[1]-e[1])*n/30+o;D.ellipse([(x-w/2)*S,(y-w/2)*S,(x+w/2)*S,(y+w/2)*S],fill=c(col))
     a.draw(big,strap);front.alpha_composite(big.crop((0,0,a.W0,H)));f=front.load()
-    if who=='man':
+    if who=='man' and not arm:
+        for q in(B.load(),f):
+            for y in range(69,90):
+                e=69 if y<80 or y>87 else 68 if y<82 else 67
+                for x in range(e,80):q[x,y]=a.none
+                if q[e-1,y][3]:q[e-1,y]=a.C['#']
+    elif who=='man':
         for y in range(68,90):
             for x in range(69,73):f[x,y]=a.C['#'] if y in(68,89) else a.C['P'] if x<71 and y<76 else a.C['D']
     return B,front

@@ -38,9 +38,14 @@ def hole():
             q=(x+i,y+k)
             if q not in inside and 0<=q[0]<o.width and 0<=q[1]<o.height:p[q]=c('6e4528') if k<0 else c('f0cd8c') if k>0 else c('a87440')
     return o
-def shield(at,deg,flat):
-    """the shield on the far hand, turned, and seen from the side as it lies down"""
-    b=a.SHIELD.getbbox();s=a.SHIELD.crop((b[2]-15 if a.WHO=='man' else b[0]+9,72 if a.WHO=='woman' else b[1],b[2],b[3]));z=u.bigger(u.bigger(s)).rotate(deg,expand=True,resample=0);k=1/4
+def shield(at,deg,flat,whole=False):
+    """the shield on the far hand, turned, and seen from the side as it lies down; whole: hers in its full width, without the arm"""
+    b=a.SHIELD.getbbox();s=a.SHIELD.crop((b[2]-15 if a.WHO=='man' else b[0]+(2 if whole else 9),72 if a.WHO=='woman' else b[1],b[2],b[3]))
+    if whole and a.WHO=='woman':
+        p=s.load()
+        for y,n in((0,7),(1,4),(2,3),*((y,1) for y in range(20,27))):
+            for x in range(n):p[x,y]=a.none
+    z=u.bigger(u.bigger(s)).rotate(deg,expand=True,resample=0);k=1/4
     w,h=round(z.width*k),round(z.height*k*flat);o=Image.new('RGBA',(W,H),a.none);p=o.load();q=z.load()
     for y in range(h):
         for x in range(w):
@@ -80,7 +85,7 @@ def clean(im):
 def picture(who,i,extra=True):
     a.use(who);k,deg,what,at,near,far,hd,fh,v,cutting,_=P[i];im=Image.new('RGBA',(W,H),a.none);t=math.radians(deg);air=i<2
     pt=(66,75) if what=='c' else (u.HX,u.HY);x,y=pt[0]-u.HX,pt[1]-u.HY;to=(at[0]-x*math.cos(t)-y*math.sin(t),at[1]+x*math.sin(t)-y*math.cos(t))
-    B,front=u.torso(who,k,i in SHUT);sh=u.place((a.SHOULDER,65.5),deg,to);fs=u.place((65 if who=='man' else 68,67),deg,to)
+    B,front=u.torso(who,k,i in SHUT,fh is None);sh=u.place((a.SHOULDER,65.5),deg,to);fs=u.place((65 if who=='man' else 68,67),deg,to)
     if air:hd,fh=(sh[0]+hd[0],sh[1]+hd[1]),(fs[0]+fh[0],fs[1]+fh[1])
     b=u.turn(B,deg,to);cut(b,'b' in cutting);im.alpha_composite(b)
     for f,foot,tone in((1,far,j.TONE[who][1]),(0,near,j.TONE[who][0])):

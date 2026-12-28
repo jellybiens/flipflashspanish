@@ -17,6 +17,8 @@ The folder begins with `_` so that the website leaves it out.
 - `fall/`: the jump that falls short, both (`make/fall.py`), 14 pictures of 208 x 128, after the first four of the jump: fall, hit (chest against the far edge),
   hang (again and again), climb. From the hit on, `rim` is where the far edge of the hole is in the picture. `hole.png` is the hole: no inside to be seen.
   Approved.
+- `last/`: the last moves, both (`make/last.py`), 30 pictures of 208 x 128. `moves` in `meta.json`: raise, hold, hit, lower (the block), parry, hop, wave,
+  sheathe (the cheer), beaten, breath (on one knee, again and again). Approved.
 - `enemies/`: the enemies, standing. The archer still has to draw his bow, which comes with his moves.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
 - `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,
