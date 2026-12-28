@@ -153,9 +153,9 @@ async function chParry(c) {
     c.it('shot');
     const from = c.from(), to = c.shield(), easy = missed >= EASIER;
     let u = from;
-    await c.shoot(0, to, (easy ? 2000 : 1150) / c.pace, (q) => {
+    await c.shoot(0, to, (easy ? 1500 : c.strict ? 1000 : 780) / c.pace, (q) => {
       u = from + (to - from) * q;
-      if (!near && !early && q > (easy ? 0.25 : c.strict ? 0.6 : 0.5)) b.now((near = true));
+      if (!near && !early && q > (easy ? 0.25 : c.strict ? 0.6 : 0.4)) b.now((near = true));
       return !hit;
     });
     if (over) return;

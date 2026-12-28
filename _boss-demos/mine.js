@@ -79,7 +79,7 @@ export const TALL = 214;
 const headAt = (t, { kick = [0, 0] } = {}) => [Math.sin(t * 0.5) * 9 + kick[0], -150 + Math.sin(t * 1.3) * 3 + kick[1]];
 export function trollAt(W, G, t, m, S = 1) {
   const x = W / 2, at = (a, b) => [x + a * S, G + b * S], [hx, hy] = headAt(t, m);
-  return { x, G, S, at, local: [hx, hy], big: 1, head: at(hx, hy), words: [[hx, hy - 46], [-78, -150], [78, -150], [0, -102], [-76, -108], [76, -108], [0, -60], [-74, -62], [74, -62]].map((p) => at(...p)) };
+  return { x, G, S, at, local: [hx, hy], big: 1, head: at(hx, hy), words: [[-50, -122], [50, -122], [-50, -77], [50, -77], [0, -32], [-50, -32], [50, -32]].map(([dx, y]) => [at(0, y)[0] + dx, at(0, y)[1]]) };
 }
 const BELLY = blob([-46, -136], [46, -136], [62, -86], [50, -30], [0, -18], [-50, -30], [-62, -86]), FACE = blob([-21, -14], [21, -14], [25, 12], [14, 27], [-14, 27], [-25, 12]);
 export const trollFlesh = { head: [0, 4, 15, 14], body: [0, -84, 40, 42] };

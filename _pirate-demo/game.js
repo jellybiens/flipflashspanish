@@ -20,7 +20,6 @@ const TEXT = [
   ['Ella canta muy bien', 'She sings very well', ['cantas', 'bueno', 'él']],
   ['El capitán tiene un mapa', 'The captain has a map', ['una', 'tengo', 'la']],
   ['Vamos a la isla', "We're going to the island", ['voy', 'el', 'en']],
-  ['Hoy hace mucho viento', "It's very windy today", ['es', 'mucha', 'ayer']],
 ];
 const say = speaker(CLIPS);
 const $ = (id) => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -49,7 +48,7 @@ const W = {
   drip(x) { for (let i = 0; i < 14; i++) bit({ x: x + (Math.random() - 0.5) * 24, y: -20 - Math.random() * 30, vx: (Math.random() - 0.5) * 40, vy: -20, g: 260, r: 1.6, life: 0.5, cols: [C.sea4] }); },
   coin(x, y) { bit({ x, y, vy: -60, g: 160, r: 4, life: 0.8, cols: [C.f4, C.gold] }); },
   fling(what, x, y, vx, vy, spin) { loose.push({ what, x, y, vx, vy, spin, a: 0, t: 0 }); },
-  dust(f) { const l = layer(WIDE, H); l.translate(-Math.round(cam), D); person(l, f, f.look, t); f.hidden = true; piles.push(dust(crisp(l, WIDE, H), [f.x - cam - 45 * (f.s || 1), D - 84 * (f.s || 1), f.x - cam + 45 * (f.s || 1), D + 2], f.s > 1.2 ? 2 : 1)); },
+  dust(f) { const l = layer(WIDE, H); l.translate(-Math.round(cam), D); person(l, f, f.look, t); f.hidden = true; const go = dust(crisp(l, WIDE, H), [f.x - cam - 45 * (f.s || 1), D - 84 * (f.s || 1), f.x - cam + 45 * (f.s || 1), D + 2], f.s > 1.2 ? 2 : 1), there = Math.round(cam); piles.push((dt, im) => go(dt, im, there - Math.round(cam))); }, // it stays where it fell
 };
 
 // ---- the picture ----
@@ -90,6 +89,8 @@ function draw(dt) {
   hull(c, X, H, D, holes);
   world(() => {
     near.forEach((m) => { if (!m.behind) m.of.draw?.(c, m, t, false); (m.people || []).filter((f) => !f.behind).forEach(folk); });
+    // the hero stands before the dust
+    if (piles.length) { const im = c.getImageData(0, 0, WIDE, H); for (let i = piles.length; i--; ) if (!piles[i](dt, im)) piles.splice(i, 1); c.putImageData(im, 0, 0); }
     if (!h.below) hero();
     near.forEach((m) => m.over && m.of.draw(c, m, t, true));
     loose.forEach((o) => { o.t += dt; if (o.y < 0 || o.vy < 0) { o.vy += 260 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.spin * dt; } else { o.a = 0; o.y = 0; } c.save(); c.translate(o.x, o.y - 2); c.rotate(o.a); (o.what === 'hat' ? hat : rivalHat)(c); c.restore(); });
@@ -97,9 +98,7 @@ function draw(dt) {
     swings.forEach((s) => { s.t += dt; const u = s.t / 0.2; if (u > 1) return; const a0 = -2.300 + u * 1.500, a1 = -2.300 + Math.min(1, u * 2.200) * 2.900, line = []; for (let a = a0; a < a1; a += 0.12) line.push([s.x - 8 + Math.cos(a) * 21 * s.big, s.y + Math.sin(a) * 21 * s.big]); if (line.length > 1) { limb(c, line, 6 * (1 - u) + 2, C.sea4, 0); limb(c, line, 3.500 * (1 - u) + 1, C.white, 0); } });
   });
   for (const list of [bits, swings]) for (let i = list.length; i--; ) if (list[i].t > (list[i].life || 0.2)) list.splice(i, 1);
-  const im = crisp(c, WIDE, H);
-  for (let i = piles.length; i--; ) if (!piles[i](dt, im)) piles.splice(i, 1);
-  c.putImageData(im, 0, 0);
+  crisp(c, WIDE, H);
   quake = Math.max(0, quake - dt * 3);
   const j = () => (calm ? 0 : Math.round((Math.random() - 0.5) * quake * 7));
   out.fillStyle = C.sea1; out.fillRect(0, 0, WIDE, H); out.drawImage(c.canvas, j(), j());

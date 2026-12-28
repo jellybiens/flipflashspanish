@@ -51,3 +51,4 @@ footer .row { flex-wrap: nowrap; justify-content: center; } footer .row button {
 @media (max-width: 600px) { .worlds button { min-height: 44px; } main { padding-bottom: 20px; } }
 @media (max-width: 350px) { main { padding-inline: 10px; } .v { gap: 3px; } .v > .play { padding-inline: 6px; gap: 5px; font-size: 15px; } .v > .play svg { width: 16px; } }
 #tunes .play em { display: block; font-style: normal; font-weight: 500; font-size: .92rem; opacity: .85; }
+.v .play em { overflow-wrap: anywhere; }

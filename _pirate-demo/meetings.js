@@ -12,8 +12,9 @@ async function cutDown(W, f, near = 26) {
   await W.wait(0.12);
   W.h.pose = 'cut'; W.hear('sword'); W.arc(f.x - 6, -24 * f.s);
   await W.wait(0.09);
-  W.hear('goblin-down', { up: 1.5 - f.s * 0.6 }); W.dust(f);
+  felled(W, f);
 }
+function felled(W, f) { W.hear('goblin-down', { up: 1.5 - f.s * 0.6 }); W.dust(f); }
 const knocked = async (W, far = 16) => { const h = W.h, x = h.x; h.hold = null; h.pose = 'hurt'; W.hear('hurt'); W.shake(1); await W.over(0.34, (u) => { h.x = x - far * u; h.y = -14 * Math.sin(u * Math.PI); h.rot = -1.5 * ease(u); h.air = u > 0.5; }); h.pose = 'lie'; h.y = 4; W.hear('land'); };
 const overboard = async (W, f, side = -1, secs = 0.75) => { const x = f.x; f.hold = null; f.pose = 'jump'; W.hear('jump'); await W.over(secs, (u) => { f.x = x + side * 34 * u; f.y = -46 * Math.sin(Math.min(1, u * 1.25) * Math.PI * 0.8) + (u > 0.5 ? 70 * (u - 0.5) : 0); if (u > 0.42) f.behind = true; f.rot = side * u * 2.4; }); f.hidden = true; W.splash(f.x, -8, true); };
 
@@ -32,7 +33,7 @@ export const MEETINGS = [
     },
   },
   {
-    id: 'small', name: 'Small fish folk', wide: 52, stop: 34,
+    id: 'small', name: 'Small fish folk', wide: 52, stop: 66,
     make: (x) => ({ people: [fishAt(x, 0, 0.62, 'hook', 0), fishAt(x + 19, 0, 0.7, 'hook', 1), fishAt(x + 38, 0, 0.58, 'hook', 2)] }),
     async right(m, W) { W.h.hold = 'cutlass'; for (const f of m.people) { W.h.pose = 'ready'; await W.cuts([{ at: () => [f.x, -22] }]); await cutDown(W, f, 20); } },
     async wrong(m, W) {
@@ -77,24 +78,26 @@ export const MEETINGS = [
       W.puff(h.x + 27, -41); r.flip = false; r.pose = 'run'; await W.go(r, r.x + 26, 0.3, 'run'); overboard(W, r, 1); h.hold = null; h.pose = 'win'; await W.wait(0.5);
     },
     async wrong(m, W) {
-      const h = W.h, r = m.people[0]; r.hold = 'pistol'; r.pose = 'aim'; r.quick = 40; W.hear('shot'); W.bang(r.x - 27, -41); await W.wait(0.08);
-      h.bare = true; W.fling('hat', h.x, -62, -40, -100, -8); await knocked(W, 20); r.pose = 'laugh'; W.hear('wizard-laugh', { up: 1.2 }); await W.wait(0.9);
+      const r = m.people[0]; r.hold = 'pistol'; r.pose = 'aim'; r.quick = 40; W.hear('shot'); W.bang(r.x - 27, -41); await W.wait(0.08);
+      await knocked(W, 20); r.pose = 'laugh'; W.hear('wizard-laugh', { up: 1.2 }); await W.wait(0.9);
       r.hold = null; r.flip = false; r.pose = 'run'; await W.go(r, r.x + 90, 0.75, 'run'); r.hidden = true;
     },
   },
   {
-    id: 'barrels', name: 'Rolling barrels', wide: 88, stop: 84,
-    make: (x) => ({ b: [{ x: x + 16, a: 0 }, { x: x + 42, a: 1 }, { x: x + 29, a: 2, y: -21 }], people: [{ ...fishAt(x + 74, 0, 0.72, 'hook'), pose: 'hops' }] }),
+    id: 'barrels', name: 'Rolling barrels', wide: 98, stop: 88,
+    make: (x) => ({ b: [{ x: x + 16, a: 0 }, { x: x + 42, a: 1 }, { x: x + 29, a: 2, y: -21 }], people: [{ ...fishAt(x + 86, 0, 0.72, 'hook'), pose: 'hops' }] }),
     draw(c, m, t) { m.b.forEach((b) => { if (b.gone) return; const y = -11 + (b.y || 0); shape(c, oval(b.x, y, 11, 11), C.n3); shape(c, oval(b.x, y, 8.500, 8.500), C.n4, 0); const a = b.a + (m.busy ? 0 : Math.sin(t * 5 + b.a) * 0.08); [0, 1, 2].forEach((k) => { const q = a + k * 1.05; limb(c, [[b.x - Math.cos(q) * 7.500, y - Math.sin(q) * 7.500], [b.x + Math.cos(q) * 7.500, y + Math.sin(q) * 7.500]], 1, C.n3, 0); }); shape(c, oval(b.x, y, 2, 2), C.n1, 0); }); if (!m.busy) shape(c, poly([m.x - 3, 1], [m.x + 6, 1], [m.x + 5, -7]), C.d3); },
     async roll(m, W, met) { m.busy = true; W.hear('kick'); m.people[0].pose = 'kick'; await W.wait(0.2); m.people[0].pose = 'laugh'; W.hear('roll'); m.b[2].y = 0; const from = m.b.map((b) => b.x); await Promise.all(m.b.map(async (b, i) => { await W.wait([0, 0.55, 1.1][i]); await W.over(1.5, (u) => { b.x = from[i] - 260 * u; b.a -= 0.16; }); b.gone = true; })); },
     async right(m, W) {
       const h = W.h; m.busy = true; W.hear('kick'); m.people[0].pose = 'kick'; await W.wait(0.2); m.people[0].pose = 'laugh'; m.b[2].y = 0;
       for (const b of m.b) {
+        // both come on at full speed; close to each other time almost stands still, until one jumps, and one runs into the jump
         W.hear('roll'); let over = false;
-        const roll = async () => { while (!over) { const x = b.x, near = x < h.x + 52, v = near ? 1.2 : 95; await W.over(0.1, (u) => { if (over) return; b.x = Math.max(h.x + 24, x - v * 0.1 * u); b.a -= near ? 0.02 : 0.16; }); } }; roll();
-        await W.when('up', 'Jump!', 'Jump when it is near!', () => b.x < h.x + 56, null, 'Too early!'); over = true;
-        const from = b.x; W.hear('jump'); W.over(0.7, (u) => { b.x = from - 230 * u; b.a -= 0.2; }).then(() => (b.gone = true)); await W.jump(h, h.x + 5, 34, 0.46); W.hear('land'); h.pose = 'idle';
+        const roll = async () => { while (!over) { const x = b.x, near = x < h.x + 46, k = near ? 0.05 : 1, from = h.x; h.pose = 'run'; await W.over(0.06, (u) => { if (over) return; b.x = Math.max(h.x + 22, x - 105 * 0.06 * u * k); h.x = from + 34 * 0.06 * u * k; b.a -= 0.16 * k; }); } }; roll();
+        await W.when('up', 'Jump!', 'Run and jump over them!', () => b.x < h.x + 50, null, 'Too early!'); over = true;
+        const from = b.x; W.hear('jump'); W.over(1.1, (u) => { b.x = from - 190 * u; b.a -= 0.2; }).then(() => (b.gone = true)); await W.jump(h, h.x + 30, 36, 0.5); W.hear('land'); h.pose = 'run';
       }
+      h.pose = 'ready';
       await W.cuts([{ at: () => [m.people[0].x, -24] }]);
       await cutDown(W, m.people[0], 20);
     },
@@ -105,9 +108,9 @@ export const MEETINGS = [
     },
   },
   {
-    id: 'middle', name: 'Fish corsair', wide: 24, stop: 46,
+    id: 'middle', name: 'Fish corsair', wide: 24, stop: 78,
     make: (x) => ({ people: [fishAt(x + 6, 1, 1.02, 'hook')] }),
-    async right(m, W) { const f = m.people[0], h = W.h; W.hear('goblin-hit', { up: 0.8 }); h.hold = 'cutlass'; h.pose = 'ready'; await W.timed('shield', 'Parry!', 'Parry when it lifts its blade!', (on) => (f.pose = on ? 'up' : 'ready')); f.pose = 'cut'; h.pose = 'cutUp'; await W.wait(0.09); W.hear('parry'); W.spark(h.x + 24, -46); f.pose = 'hurt'; await W.wait(0.22); h.pose = 'ready'; await W.cuts([{ at: () => [f.x - 5, -50], cut: () => { f.pose = 'hurt'; h.pose = 'cut'; W.arc(f.x - 8, -44, 1.2); } }, { at: () => [f.x + 5, -22], cut: () => { h.pose = 'cutUp'; W.arc(f.x - 8, -24, 1.2); } }]); await cutDown(W, f); },
+    async right(m, W) { const f = m.people[0], h = W.h; W.hear('goblin-hit', { up: 0.8 }); h.hold = 'cutlass'; h.pose = 'ready'; const blow = (pose, y) => { h.x = f.x - 34; h.pose = pose; h.quick = 40; f.pose = 'hurt'; W.hear('sword'); W.arc(f.x - 8, y, 1.2); }; await W.timed('shield', 'Parry!', 'Parry when it lifts its blade!', (on) => (f.pose = on ? 'up' : 'ready')); await W.go(f, h.x + 34, 0.14, 'run'); f.pose = 'cut'; h.pose = 'cutUp'; await W.wait(0.09); W.hear('parry'); W.spark(h.x + 20, -46); await W.go(f, f.x + 16, 0.16, 'hurt'); await W.wait(0.1); h.pose = 'ready'; await W.cuts([{ at: () => [f.x - 5, -50], cut: () => blow('cut', -44) }, { at: () => [f.x + 5, -22], cut: () => blow('cutUp', -24) }]); await W.wait(0.2); felled(W, f); },
     async wrong(m, W) { const f = m.people[0], h = W.h; h.hold = 'cutlass'; h.pose = 'cut'; W.hear('sword', { up: 0.8 }); await W.wait(0.18); await W.go(f, h.x + 24, 0.25, 'run'); f.pose = 'up'; await W.wait(0.16); f.pose = 'cut'; W.hear('sword-heavy'); await W.wait(0.06); await knocked(W, 18); f.pose = 'laugh'; W.hear('goblin-laugh', { up: 0.7 }); await W.wait(0.7); f.flip = false; await W.go(f, f.x + 26, 0.35, 'run'); await overboard(W, f, 1); },
   },
   {
@@ -152,7 +155,8 @@ export const MEETINGS = [
     async wrong(m, W) {
       const h = W.h; W.hear('squawk'); m.fly = 1; m.flip = true; await W.over(0.5, (u) => { m.px = mix(m.x + 8, h.x + 2, ease(u)); m.py = mix(-30, -118, ease(u)); });
       W.hear('press'); await W.over(0.35, (u) => { m.egg = [h.x + 2, mix(-108, -58, u * u)]; }); m.egg = null; W.hear('snap', { up: 1.3 }); h.egg = true; h.pose = 'hurt'; await W.wait(0.5); W.hear('goblin-laugh', { up: 1.9 }); W.over(1.2, (u) => { m.px = h.x + 170 * u; m.py = -118 - 40 * u; m.flip = false; });
-      m.has = false; await W.over(0.4, (u) => { m.hat = [h.x + 10, mix(-108, -3, u * u), u * 3.1]; }); h.egg = false; h.pose = 'rise'; await W.wait(0.35); m.hat = null; h.bare = false; h.egg = false; await W.wait(0.2);
+      m.has = false; await W.over(0.4, (u) => { m.hat = [h.x + 14, mix(-108, -3, u * u), u * 3.1]; }); h.egg = false; h.pose = 'rise'; await W.wait(0.35);
+      h.pose = 'handsup'; W.hear('press'); await W.over(0.35, (u) => { m.hat = [mix(h.x + 14, h.x, u), mix(-3, -62, ease(u)), 3.1 * (1 - u)]; }); m.hat = null; h.bare = false; h.pose = 'idle'; await W.wait(0.2);
     },
   },
   {
@@ -193,41 +197,15 @@ export const MEETINGS = [
     past: 1,
   },
   {
-    id: 'big', name: 'Hammerhead', wide: 42, stop: 58,
+    id: 'big', name: 'Hammerhead', wide: 42, stop: 86,
     make: (x) => ({ people: [fishAt(x + 14, 2, 1.45, 'anchor')] }),
     async right(m, W) {
-      const h = W.h, f = m.people[0]; W.hear('goblin-hit', { up: 0.5 }); h.pose = 'ready'; await W.timed('up', 'Jump!', 'Jump when it lifts the anchor!', (on) => (f.pose = on ? 'up' : 'ready')); f.pose = 'cut'; W.hear('sword-heavy'); h.pose = 'jump'; await W.jump(h, h.x + 2, 40, 0.42); W.shake(1); W.puff(f.x - 34, 0);
-      h.hold = 'cutlass'; h.pose = 'ready'; const blow = (pose, y) => () => { h.pose = pose; h.quick = 40; f.pose = 'hurt'; W.arc(f.x - 8, y, 1.6); W.spark(f.x - 12, y); W.shake(0.5); };
+      const h = W.h, f = m.people[0]; W.hear('goblin-hit', { up: 0.5 }); h.pose = 'ready'; await W.timed('up', 'Jump!', 'Jump when it lifts the anchor!', (on) => (f.pose = on ? 'up' : 'ready')); await W.go(f, h.x + 66, 0.12, 'up'); f.pose = 'cut'; W.hear('claw'); h.pose = 'jump'; await W.jump(h, h.x + 2, 40, 0.42); W.shake(1); W.puff(f.x - 34, 0);
+      h.hold = 'cutlass'; h.pose = 'ready'; const blow = (pose, y) => () => { h.pose = pose; h.quick = 40; f.pose = 'hurt'; W.hear('sword-heavy'); W.arc(f.x - 8, y, 1.6); W.spark(f.x - 12, y); W.shake(0.5); };
       await W.go(h, f.x - 34, 0.2, 'run'); h.pose = 'ready';
       await W.cuts([{ at: () => [f.x - 12, -84], cut: blow('cut', -56) }, { at: () => [f.x + 16, -52], cut: blow('cutUp', -40) }, { at: () => [f.x - 8, -24], cut: blow('cut', -26) }]); await W.wait(0.18); W.hear('goblin-down', { up: 0.45 }); W.shake(0.6); W.dust(f); await W.wait(0.5);
     },
     async wrong(m, W) { const h = W.h, f = m.people[0]; f.pose = 'up'; W.hear('goblin-hit', { up: 0.5 }); h.hold = 'cutlass'; h.pose = 'ready'; await W.wait(0.45); await W.go(f, h.x + 46, 0.15, 'run'); f.pose = 'cut'; W.hear('sword-heavy'); await W.wait(0.08); W.shake(1.4); W.puff(h.x + 6, 0); await knocked(W, 34); f.pose = 'laugh'; W.hear('goblin-laugh', { up: 0.5 }); await W.wait(0.8); await overboard(W, f, 1, 0.9); W.splash(f.x, -8, true); W.shake(0.7); },
-  },
-  {
-id: 'wave', name: 'Great wave', stop: 20, wide: 10, long: 1.2,
-    // it rolls in over the bow, from the right, and on over the deck to the left: one wave, one way. front: where its foot is
-    make: (x) => ({ front: x + 420, wild: 0 }),
-    draw(c, m, t, front) {
-      const x = m.x;
-      if (front === false) { limb(c, [[x, 1], [x, -300]], 11, C.n3); limb(c, [[x - 2, 1], [x - 2, -300]], 2.6, C.n4, 0); [-18, -22, -26, -48, -52].forEach((y) => limb(c, [[x - 6, y], [x + 6, y + 1]], 2.2, C.d4, 1.2)); return; }
-      if (!m.over) return;
-      const f = m.front, hi = 126 + Math.sin(t * 2.4) * 4, y0 = 6, curl = Math.sin(t * 3) * 3, back = f + 330;
-      // the body: a hollow front that leans over to the left, and a long back
-      const body = (d, k) => (p) => { p.moveTo(f + d, y0); p.quadraticCurveTo(f + 46 + d, -hi * 0.3 * k, f + 26 + d, -hi * 0.74 * k); p.quadraticCurveTo(f + 8 + d, -hi * 0.92 * k, f - 20 + d + curl, -hi * 0.72 * k); p.quadraticCurveTo(f - 6 + d, -hi * 1.16 * k, f + 60 + d, -hi * 1.08 * k); p.quadraticCurveTo(f + 170, -hi * 0.95 * k, back, y0); p.closePath(); };
-      shape(c, body(0, 1), C.sea2, 3); c.save(); c.beginPath(); body(0, 1)(c); c.clip();
-      shape(c, body(24, 0.86), C.sea3, 0); shape(c, body(74, 0.6), C.sea2, 0);
-      for (let i = 0; i < 9; i++) { const a = f + 44 + i * 30 - ((t * 60) % 30); limb(c, [[a, -hi * (0.86 - i * 0.07)], [a + 9, -hi * (0.55 - i * 0.05)], [a + 4, -hi * 0.18]], 2.4, i % 2 ? C.sea4 : C.foam, 0); }
-      c.restore();
-      // foam: along the lip, on the ridge, and where it runs over the planks
-      [[-20, 0.7, 9], [-13, 0.86, 9], [0, 0.98, 10], [18, 1.05, 11], [38, 1.09, 10], [60, 1.08, 9], [84, 1.03, 8], [110, 0.96, 7], [138, 0.87, 6]].forEach(([a, b, r], i) => shape(c, oval(f + a + (i < 2 ? curl : 0), -hi * b + Math.sin(t * 6 + i) * 2, r, r * 0.72), C.foam, 0));
-      [-24, -17, -9].forEach((a, i) => shape(c, oval(f + a + curl, -hi * (0.6 - i * 0.05) + ((t * 40 + i * 13) % 26), 2.6, 3.4), C.foam, 0));
-      for (let i = 0; i < 9; i++) shape(c, oval(f - 10 + i * 14 + Math.sin(t * 8 + i) * 3, y0 - 5 - (i % 3) * 4, 10, 6), i % 3 === 2 ? C.sea4 : C.foam, 0);
-    },
-    async meet(m, W) { m.over = 1; W.hear('splash', { up: 0.6 }); const to = m.x + W.wide() / 2 - 74, from = m.x + W.wide() / 2 + 40; await W.over(0.9, (u) => (m.front = mix(from, to, ease(u)))); },
-    // over everything, and gone on the left
-    async crash(m, W, at) { W.hear('splash', { up: 0.55 }); W.hear('splash', { up: 0.8, after: 0.3 }); W.shake(1.2); const a = m.front, b = m.x - W.wide() / 2 - 370; let met = false; await W.over(1.7, (u) => { m.front = mix(a, b, u * (0.7 + 0.3 * u)); if (!met && m.front < W.h.x + 14) { met = true; at(); } }); m.over = 0; },
-    async right(m, W) { const h = W.h; await W.go(h, m.x - 13, 0.16, 'run'); h.pose = 'handsup'; let crash = null; await W.hold('grab', 'Hold on!', 'Keep holding until the wave is past!', 1.5, { start: () => { h.pose = 'cling'; if (crash) return; W.hear('rope'); crash = this.crash(m, W, () => { W.over(0.8, (u) => (h.rot = -0.25 * Math.sin(u * Math.PI))); }); } }); h.pose = 'cling'; await crash; h.rot = 0; h.wet = true; W.drip(h.x); await W.wait(0.25); h.pose = 'win'; await W.wait(0.4); },
-    async wrong(m, W) { const h = W.h; h.pose = 'handsup'; await W.wait(0.2); const x = h.x; await this.crash(m, W, () => { h.pose = 'fall'; h.air = true; W.over(0.9, (u) => { h.rot = -u * 7.85; h.x = x - 52 * u; h.y = -34 * Math.sin(u * Math.PI); }); }); h.wet = true; h.pose = 'lie'; h.rot = -1.5; h.air = true; h.y = 4; h.fish = true; W.hear('land'); W.drip(h.x); await W.wait(0.6); },
   },
 ];
 export { rivalHat };

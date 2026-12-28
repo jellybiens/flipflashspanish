@@ -1,5 +1,7 @@
 // A small canvas on which one draws with ordinary shapes, and which then becomes pixel art: every pixel is there or not, and has the
 // nearest colour of the palette. Everything is measured in its pixels: 240 across the stage.
+import { chHeaps } from '../src/features/adventure/arcade/dust.js';
+
 export const WIDE = 240;
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export const C = {
@@ -89,27 +91,32 @@ export function wounds(c, list, part, cols, t) {
   }
 }
 
-// ---- dust: what was there falls apart into a heap, and the heap crumbles into the floor ----
+// ---- dust: what was there falls apart into heaps, and they crumble into the floor ----
 const some = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
-export function dust(im, box, every = 1) {
-  const [x0, y0, x1, floor] = box.map(Math.round), grains = [], high = floor - y0, deep = high * 0.16 + 4;
+// parts: the heaps, see chHeaps; every: only one of so many pixels becomes a grain
+export function dust(im, box, every = 1, parts = null) {
+  const [x0, y0, x1, floor] = box.map(Math.round), grains = [], high = floor - y0;
   for (let y = Math.max(0, y0); y < Math.min(im.height, floor); y++) for (let x = Math.max(0, x0); x < Math.min(im.width, x1); x++) {
     const i = (y * im.width + x) * 4;
-    if (!im.data[i + 3] || (every > 1 && (x + y * 3) % every)) continue;
-    const a = some(i), b = some(i + 0.37), g = 80 + (im.data[i] * 0.3 + im.data[i + 1] * 0.55 + im.data[i + 2] * 0.15) * 0.45 + b * 26;
-    grains.push({ x, y, g, rgb: im.data.slice(i, i + 3), off: 0.2 + ((y - y0) / high) * 0.2 + a * 0.3, to: floor - b * b * high * 0.16, side: (a - 0.5) * 9, stay: some(i + 0.71) * 0.35 });
+    if (im.data[i + 3] && !(every > 1 && (x + y * 3) % every)) grains.push({ x, y, i });
+  }
+  chHeaps(grains, floor, parts, every);
+  for (const q of grains) {
+    const { i } = q;
+    q.rgb = im.data.slice(i, i + 3); q.g = 92 + (q.rgb[0] * 0.3 + q.rgb[1] * 0.55 + q.rgb[2] * 0.15) * 0.3 + some(i + 0.37) * 22 + q.lit * 34;
+    q.off = 0.2 + ((q.y - y0) / high) * 0.2 + some(i) * 0.3; q.falls = Math.sqrt(Math.max(3, q.ty - q.y) / 340); q.stay = some(i + 0.71) * 0.35; q.sinks = q.end - q.ty + 4;
   }
   let t = 0;
-  // draws into the pixels of a picture; false when all of it is gone
-  return (dt, out) => {
+  // draws into the pixels of a picture that has moved by dx since; false when all of it is gone
+  return (dt, out, dx = 0) => {
     t += dt;
-    const sunk = (t - 1.05 - high / 500) / 0.75;
+    const sunk = (t - 1.15 - high / 500) / 0.8;
     for (const q of grains) {
       let { x, y } = q;
-      if (t > q.off) { const s = t - q.off; y = Math.min(Math.max(q.to, y), y + 340 * s * s); x += q.side * Math.min(1, s * 4); }
-      if (sunk > q.stay) y += deep * ((sunk - q.stay) / (1 - q.stay)) ** 1.3;
-      const X = Math.round(x), Y = Math.round(y);
-      if (Y > floor || X < 0 || Y < 0 || X >= out.width || Y >= out.height) continue;
+      if (t > q.off) { const s = Math.min(1, (t - q.off) / q.falls); y += (q.ty - y) * s * s; x += (q.tx - x) * s; }
+      if (sunk > q.stay) { y += q.sinks * ((sunk - q.stay) / (1 - q.stay)) ** 1.3; if (y > q.end + 1) continue; }
+      const X = Math.round(x + dx), Y = Math.round(y);
+      if (X < 0 || Y < 0 || X >= out.width || Y >= out.height) continue;
       const k = (Y * out.width + X) * 4, d = Math.min(1, t * 4);
       for (let n = 0; n < 3; n++) out.data[k + n] = mix(q.rgb[n], q.g, d);
       out.data[k + 3] = 255;

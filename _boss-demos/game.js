@@ -3,17 +3,20 @@ import { C, WIDE, crisp, dust, ease, layer, limb, mix, oval, poly, shape } from 
 import { knight } from './knight.js';
 import { HIGH, dragon, dragonFlesh, paw, where } from './dragon.js';
 import { TALL, lamps, mine, miner, troll, trollAt, trollFlesh } from './mine.js';
+import { breath } from './fire.js';
 import { DRAGON, FOREMAN, WAVES } from './sentences.js';
 import { hear, music, sound, turn } from './sounds.js';
 import { CLIPS } from './clips.js';
 import { speaker } from './voice.js';
+import { CH_SIGNS } from '../src/features/adventure/arcade/challenges.js';
 import { MEDIEVAL } from '../_audio-studio/compositions/medieval.js';
 
 const $ = (id) => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const tunes = { dragon: MEDIEVAL.find((m) => m.id === 'MUSIC-DRAGON').tunes, mine: MEDIEVAL.find((m) => m.id === 'MUSIC-REGIONAL').tunes };
+const tunes = { dragon: MEDIEVAL.find((m) => m.id === 'MUSIC-W1-DRAGON').tunes, mine: MEDIEVAL.find((m) => m.id === 'MUSIC-W1-MINIBOSS').tunes };
 const say = speaker(CLIPS);
-const picked = { dragon: 4, mine: 4 };
-const HEARTS = 4, mixUp = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const failed = MEDIEVAL.find((m) => m.id === 'MUSIC-W1-FAILED').tunes;
+const picked = { dragon: 0, mine: 0 };
+const HEARTS = 3, mixUp = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const canvas = $('stage'), out = canvas.getContext('2d');
 let H = 400, G = 300, top = 100, art, front, back, who = 'man', game = null, clock = 0, last = 0, shake = 0, flash = 0, still = 0;
 const acts = new Set(), sparks = [], cuts = [], piles = [];
@@ -76,6 +79,7 @@ function lair(c) {
   for (let i = 0; i < 80; i++) { const u = rnd(i + 0.1) ** 1.4, y = lie + 3 + u * (H - lie), r = 1.5 + u * 6; shape(c, oval(rnd(i + 0.4) * WIDE, y, r * 2, r * 0.6), rnd(i + 0.7) < 0.55 ? '#3a2018' : '#8a5530', 0); }
   for (let i = 0; i < 7; i++) { const x = rnd(i + 3.2) * WIDE, y = lie + 14 + rnd(i + 5.1) * 60, s = 0.6 + (y - lie) / 60; limb(c, [[x - 5 * s, y], [x + 5 * s, y - 2 * s]], 2.6 * s, C.o3, 1.6); shape(c, oval(x + 5 * s, y - 2 * s, 2.200 * s, 2.200 * s), C.o4, 1.4); }
 }
+function spark(c, s, dt) { s.t += dt; if (s.scale) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 420 * dt; if (s.t < s.life) { const a = s.t * s.turn, q = (n, v) => [s.x + Math.cos(a) * n - Math.sin(a) * v, s.y + Math.sin(a) * n + Math.cos(a) * v]; shape(c, poly(q(-s.r, -s.r * 0.6), q(s.r, -s.r * 0.6), q(0, s.r)), s.cols[0], 1.6); } return; } s.x += s.vx * dt; s.y += s.vy * dt; s.vy += (s.g || 0) * dt; const u = s.t / s.life; if (u < 1) shape(c, oval(s.x, s.y, s.r * (s.grow ? 0.5 + u * 1.3 : 1 - u * 0.7), s.r * (s.grow ? 0.5 + u * 1.3 : 1 - u * 0.7)), s.cols[Math.min(s.cols.length - 1, Math.floor(u * s.cols.length))], 0); }
 function draw(dt) {
   let c = art;
   const g = game;
@@ -87,16 +91,19 @@ function draw(dt) {
   const b = g.boss, k = { ...g.k, t, who }, crew = g.foes.filter((f) => !f.gone).sort((p, q) => p.y - q.y);
   if (b) (b.m.wounds || []).forEach((w) => (w.t += dt));
   if (b && !b.gone) { b.S += (b.to - b.S) * Math.min(1, dt * 8); (b.kind === 'dragon' ? dragon : troll)(c, WIDE, b.G, t, b.m, b.S); }
-  crew.filter((f) => !f.near && f.y <= k.y).forEach((f) => miner(c, { ...f, t }));
+  crew.filter((f) => !f.near).forEach((f) => miner(c, { ...f, t }));
   // What has fallen lies where it stood, behind the knight: so the knight is drawn on a sheet of their own, over the dust.
   const im = crisp(c, WIDE, H);
   for (let i = piles.length; i--; ) if (!piles[i](dt, im)) piles.splice(i, 1);
   c.putImageData(im, 0, 0);
   const far = c; c = front; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, WIDE, H);
+  crew.filter((f) => f.near).forEach((f) => miner(c, { ...f, t })); // before the dust, but never before the knight
+  sparks.forEach((s) => s.behind && spark(c, s, dt));
+  if (g.fire?.shield) breath(c, g.fire, t);
   knight(c, k);
-  crew.filter((f) => f.near || f.y > k.y).forEach((f) => miner(c, { ...f, t }));
+  if (g.fire && !g.fire.shield) breath(c, g.fire, t);
   if (b?.kind === 'dragon' && !b.gone) paw(c, WIDE, b.G, t, b.m, b.S, H - 46);
-  sparks.forEach((s) => { s.t += dt; if (s.scale) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 420 * dt; if (s.t < s.life) { const a = s.t * s.turn, q = (n, v) => [s.x + Math.cos(a) * n - Math.sin(a) * v, s.y + Math.sin(a) * n + Math.cos(a) * v]; shape(c, poly(q(-s.r, -s.r * 0.6), q(s.r, -s.r * 0.6), q(0, s.r)), s.cols[0], 1.6); } return; } s.x += s.vx * dt; s.y += s.vy * dt; s.vy += (s.g || 0) * dt; const u = s.t / s.life; if (u < 1) shape(c, oval(s.x, s.y, s.r * (s.grow ? 0.5 + u * 1.3 : 1 - u * 0.7), s.r * (s.grow ? 0.5 + u * 1.3 : 1 - u * 0.7)), s.cols[Math.min(s.cols.length - 1, Math.floor(u * s.cols.length))], 0); });
+  sparks.forEach((s) => s.behind || spark(c, s, dt));
   for (let i = sparks.length; i--; ) if (sparks[i].t >= sparks[i].life) sparks.splice(i, 1);
   cuts.forEach((k) => { k.t += dt; const u = k.t / k.life, from = Math.max(0, u * 2 - 1), to = Math.min(1, u * 2.6), w = k.w * (1 - u * 0.8), p = (v) => [mix(k.a[0], k.b[0], v), mix(k.a[1], k.b[1], v) - Math.sin(v * Math.PI) * k.bow]; const line = []; for (let v = from; v < to; v += 0.06) line.push(p(v)); if (line.length > 1) { limb(c, line, w + 3, '#5aa9e6', 0); limb(c, line, w, C.white, 0); } });
   for (let i = cuts.length; i--; ) if (cuts[i].t >= cuts[i].life) cuts.splice(i, 1);
@@ -152,16 +159,16 @@ function placeWords() {
   }
 }
 const plain = (s) => s.toLowerCase(), WHO = /^(yo|tú|él|ella|usted|nosotr[oa]s|vosotr[oa]s|ell[oa]s|ustedes)$/i;
-function deal([es, en, extra], foes) {
+function deal([es, en, extra = []], foes) {
   const g = game, right = es.split(' ');
   Object.assign(g, { need: right, done: 0, slips: 0 });
   $('en').textContent = en;
   $('said').innerHTML = right.map(() => '<i></i>').join('');
   $('words').innerHTML = '';
   let all = [...right.map(plain), ...extra];
-  const places = g.boss && (g.boss.kind === 'dragon' ? pickSpots(all.length) : mixUp([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, all.length));
+  const places = g.boss && pickSpots(all.length);
   measure();
-  g.all = g.left = 8 + 2.4 * right.length;
+  g.all = g.left = 3.5 + 1.5 * right.length;
   all = mixUp(all);
   g.words = all.map((text, i) => {
     const el = document.createElement('button'), w = { text, el, spot: places?.[i], foe: foes?.[i], low: i % 2 === 1 };
@@ -173,8 +180,8 @@ function deal([es, en, extra], foes) {
   });
   placeWords();
 }
-// left and right by turns, and the brow or the throat; the rest where there is room
-const pickSpots = (n) => { const got = [mixUp([0, 5])[0]]; for (const pair of mixUp([[1, 2], [6, 7], [10, 11], [3, 4], [8, 9]])) if (got.length < n) got.push(...pair); for (const s of [0, 5, 12]) if (!got.includes(s)) got.push(s); return got.slice(0, n); };
+// The words of a boss lie close together, never over its head: two and two, and an odd one in the middle below.
+const pickSpots = (n) => (n > 5 ? [0, 1, 2, 3, 5, 6] : n % 2 ? [...Array(n - 1).keys(), 4] : [...Array(n).keys()]);
 const points = (n) => { game.points += n; $('score').textContent = `★ ${game.points}`; };
 // The time for a sentence, and what is left of it for the slashes. It stands still while something is going on.
 function tick(dt) {
@@ -268,8 +275,8 @@ async function miss(w) {
   w.el.classList.add('is-wrong');
   shout('Miss!', [w.at[0], w.at[1] - 16], 'is-bad');
   hear('sword', { up: 0.8 });
-  await lunge([w.at[0], w.at[1] + 16], w.at[0] < WIDE / 2 ? -1 : 1).back;
-  await (w.foe ? struckBy(w.foe) : g.boss.kind === 'troll' ? hammer() : g.wrong % 2 ? fire() : claw(w.at[0] < WIDE / 2 ? -1 : 1));
+  if (sound.voice) say(w.text);
+  await counter(w);
   hud();
   w.el.classList.remove('is-wrong');
   if (!g.hearts) return end(false);
@@ -278,8 +285,28 @@ async function miss(w) {
   if (g.slips > 1) g.words.find((o) => !o.gone && o.text === plain(g.need[g.done]))?.el.classList.add('is-hint');
   lock(false);
 }
-function hurt() {
+// The wrong one: it was waiting for that. It strikes back there and then, and the knight flies back to where they started.
+async function counter(w) {
+  const g = game, k = g.k, b = g.boss, m = b?.m, f = w.foe, side = w.at[0] < WIDE / 2 ? -1 : 1, at = f ? [f.x, f.y - 38 * f.s] : land(w.at, !w.spot);
+  await lunge(at, side).hit;
+  k.no++; // not back by himself
+  hear('parry'); burst(...at, 10, [C.white, C.f5, C.f4], 90); slash(at, side);
+  if (f) await over(0.2, (u) => (f.hit = 0.3 + u * 0.35));
+  else if (b.kind === 'troll') await over(0.2, (u) => (m.hit = 0.3 + u * 0.32));
+  else { m.to = [Math.max(-60, Math.min(60, (k.x - WIDE / 2) / b.S)), -150]; hear('roar', { up: 1.5 }); await over(0.2, (u) => { m.near = u * 0.55; m.jaw = 1 - u; }); }
+  hear('claw', { up: f ? 1.4 : 1 }); burst(k.x, k.y - 40 * k.s, 12, [C.white, C.f4, C.f2], 120);
+  k.side = -side;
+  const from = { x: k.x, y: k.y, s: k.s }, to = home(), struck = hurt();
+  over(0.4, (u) => { if (f) f.hit = u < 1 ? 0.65 + u * 0.35 : 0; else if (b.kind === 'troll') m.hit = u < 1 ? 0.62 + u * 0.38 : 0; else m.near = 0.55 * (1 - ease(u)); }).then(() => { if (m) m.to = null; });
+  await over(0.36, (u) => { const e = 1 - (1 - u) ** 2; k.x = mix(from.x, to.x, e); k.s = mix(from.s, to.s, e); k.y = mix(from.y, to.y, e) - 22 * Math.sin(u * Math.PI); });
+  for (let i = 0; i < 8; i++) sparks.push({ x: k.x + (i - 3.5) * 6, y: k.y - 2, vx: (i - 3.5) * 12, vy: -10 - Math.random() * 20, r: 3 + Math.random() * 2, t: 0, life: 0.4, cols: [C.d4, C.d3] });
+  await struck;
+}
+// free: it costs no heart
+// late: one was not quick enough with the button, and that is a heart. For the rest it is taken off by who calls.
+function hurt(late) {
   const k = game.k;
+  if (late) { game.hearts--; hud(); }
   k.pose = 'hurt'; shake = 1;
   hear('hurt', { after: 0.05 });
   navigator.vibrate?.([40, 40, 60]);
@@ -288,39 +315,91 @@ function hurt() {
 }
 
 // ---- the dragon ----
-async function fire() {
-  const m = game.boss.m;
+// The sentence is right, and it strikes once more before it reels: there is a moment to get out of the way. One button, as in the
+// lessons: grey while it draws back, green when it is time. show(0 to 1) draws it back. Gives whether one has got away; if not,
+// it costs a heart, and there is no striking back.
+const OPENS = 0.36; // from here on it is green
+const SIGNS = { dodge: CH_SIGNS.dash, shield: CH_SIGNS.shield, jump: CH_SIGNS.up };
+// way: -1 when one leaps to the left, and the arrows point there.
+function dodges(is, call, secs, show, way = 1) {
+  const mine = round, el = document.createElement('button');
+  let u = 0, ok = false, now = false;
+  el.type = 'button'; el.className = 'tap'; el.innerHTML = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"${way < 0 ? ' style="transform:scaleX(-1)"' : ''}>${SIGNS[is]}</svg><span>${call}</span>`;
+  const press = () => { if (ok) return; if (now) { ok = true; el.classList.add('is-done'); hear('press'); navigator.vibrate?.(18); } else shout('Too early!', [WIDE / 2, H - 96], 'is-bad'); };
+  let touched = -1e4;
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); touched = performance.now(); press(); });
+  el.addEventListener('click', () => { if (performance.now() - touched > 700) press(); });
+  $('words').append(el); el.focus({ preventScroll: true });
+  return new Promise((done) => {
+    const a = { tick(dt) {
+      if (mine !== round) return acts.delete(a);
+      u = Math.min(1, u + (dt / secs) * (ok ? 4 : 1));
+      if (calm && !ok) u = Math.min(u, 0.9); // without motion there is nothing to time
+      if (now !== (calm || u > OPENS)) { now = true; el.classList.add('is-now'); hear('now'); }
+      show(u);
+      if (u >= 1) { acts.delete(a); el.remove(); done(ok); }
+    } };
+    acts.add(a);
+  });
+}
+// a leap to the side. From there he strikes back at once, while the arm is still down; the first slash brings him home
+const aside = (to, high = 14) => { const k = game.k, x = k.x, mine = ++k.no; return over(0.18, (u) => { if (k.no !== mine) return; k.x = mix(x, to, ease(u)); k.y = H - 4 - high * Math.sin(u * Math.PI); }); };
+// each of them: test says that one can get away. Gives whether one did.
+async function fire(test) {
+  const m = game.boss.m, k = game.k;
   m.near = 0; m.to = [0, -168];
   hear('roar', { up: 1.1 });
-  await over(0.5, (u) => { m.near = ease(u); m.jaw = u * 0.7; m.glow = u; });
-  hear('breath');
+  const draw = (u) => { m.near = ease(u); m.jaw = u * 0.7; m.glow = u; }, safe = test ? await dodges('shield', 'Shield up!', 1.15, draw) : (await over(0.5, draw), false);
+  if (safe) { k.pose = 'guard'; k.u = 0; over(0.16, (u) => (k.u = ease(u))); }
+  hear('breath'); if (safe) hear('fire-shield', { after: 0.35 });
   let hitYet = null, gone = 0;
+  // where it ends: on the shield, which is before the knight; or on the knight
+  const f = (game.fire = { from: bossAt().mouth, to: [WIDE / 2, safe ? H - 110 : H - 58], reach: 0, force: 1, shield: safe });
   await over(1.05, (u) => {
     m.jaw = 1; m.glow = 1;
-    const [x, y] = bossAt().mouth;
-    if (u < 0.8) for (; gone < u * 90; gone++) { const s = (Math.random() - 0.5) * 0.4, far = Math.max(40, H - 50 - y), v = far / 0.42; sparks.push({ x: x + (Math.random() - 0.5) * 22, y, vx: (WIDE / 2 - x) / 0.42 + s * v * 0.45, vy: v * (0.85 + Math.random() * 0.3), g: 0, r: 7 + Math.random() * 8, grow: true, t: 0, life: 0.42 + Math.random() * 0.16, cols: [C.f5, C.f4, C.f3, C.f2, C.f1] }); }
-    if (u > 0.4 && !hitYet) hitYet = hurt();
+    f.from = bossAt().mouth; f.reach = Math.min(1, u / 0.16); f.force = u < 0.82 ? 1 : (1 - u) / 0.18;
+    // embers
+    if (f.reach === 1 && u < 0.85) for (; gone < u * 70; gone++) { const s = Math.random() < 0.5 ? -1 : 1; sparks.push({ behind: safe, x: f.to[0] + s * (20 + Math.random() * 14), y: f.to[1] + (Math.random() - 0.5) * 40, vx: s * (safe ? 110 + Math.random() * 150 : 20 + Math.random() * 60), vy: (safe ? -20 : -60) - Math.random() * 70, g: safe ? 160 : 0, r: 1.5 + Math.random() * 2.5, t: 0, life: 0.4 + Math.random() * 0.3, cols: [C.f5, C.f4, C.f3, C.f2] }); }
+    if (u > 0.2 && !hitYet && !safe) hitYet = hurt(test);
   });
+  game.fire = null;
   await hitYet;
-  await over(0.45, (u) => { m.near = 1 - ease(u); m.jaw = 1 - u; m.glow = 1 - u; });
-  m.to = null;
+  if (safe) k.pose = 'idle';
+  const back = over(0.45, (u) => { m.near = 1 - ease(u); m.jaw = 1 - u; m.glow = 1 - u; }).then(() => (m.to = null));
+  if (!safe) await back;
+  return safe;
 }
-async function claw(side) {
-  const m = game.boss.m;
+async function claw(side, test) {
+  const m = game.boss.m, way = -side, draw = (u) => (m.claw = [side, u * 0.36]); // away from the arm that comes
   hear('roar', { up: 1.3 });
   m.jaw = 0.8;
-  let hitYet = null;
-  await over(1.25, (u) => { m.claw = [side, u]; if (u > 0.33 && !hitYet) { hitYet = 1; hear('claw'); } if (u > 0.52 && hitYet === 1) { hitYet = hurt(); [-9, 0, 9].forEach((d) => cuts.push({ a: [WIDE / 2 + side * 34 + d, H - 104], b: [WIDE / 2 - side * 30 + d, H - 34], bow: 4, w: 4, t: 0, life: 0.35 })); } });
-  await hitYet;
-  m.claw = null; m.jaw = 0;
+  const safe = test ? await dodges('dodge', 'Dodge!', 1.05, draw, way) : (await over(0.45, draw), false);
+  hear('claw');
+  if (safe) aside(WIDE / 2 + way * 74);
+  let hitYet = null, past;
+  const down = new Promise((f) => (past = f)), all = over(0.8, (v) => {
+    const u = 0.36 + v * 0.64;
+    m.claw = [side, u];
+    if (u < 0.52 || hitYet) return;
+    hitYet = safe ? 1 : hurt(test);
+    if (safe) { shake = 0.8; burst(WIDE / 2, H - 14, 16, [C.d4, C.d3, C.d2], 100); past(); }
+    else [-9, 0, 9].forEach((d) => cuts.push({ a: [WIDE / 2 + side * 34 + d, H - 104], b: [WIDE / 2 - side * 30 + d, H - 34], bow: 4, w: 4, t: 0, life: 0.35 }));
+  });
+  const end = all.then(() => hitYet).then(() => { m.claw = null; if (!safe) m.jaw = 0; });
+  await (safe ? down : end);
+  return safe;
 }
-async function hammer() {
-  const m = game.boss.m;
+async function hammer(test) {
+  const m = game.boss.m, draw = (u) => (m.hit = Math.max(0.01, u * 0.38)), way = -1; // away from the arm with the hammer
   hear('goblin', { up: 0.5 });
-  let hitYet = null;
-  await over(1.2, (u) => { m.hit = Math.max(0.01, u); if (u > 0.36 && !hitYet) { hitYet = 1; hear('claw', { up: 0.8 }); } if (u > 0.6 && hitYet === 1) { hitYet = hurt(); burst(WIDE / 2, H - 40, 22, [C.d4, C.d3, C.d2], 110); } });
-  await hitYet;
-  m.hit = 0;
+  const safe = test ? await dodges('dodge', 'Dodge!', 1.05, draw, way) : (await over(0.45, draw), false);
+  hear('claw', { up: 0.8 });
+  if (safe) aside(WIDE / 2 + way * 74);
+  let hitYet = null, past;
+  const cuts0 = game.slashes, down = new Promise((f) => (past = f)), all = over(0.75, (v) => { if (game.slashes > cuts0) return; const u = 0.38 + v * 0.62; m.hit = u; if (u > 0.6 && !hitYet) { hitYet = safe ? 1 : hurt(test); shake = 0.9; burst(WIDE / 2, safe ? H - 12 : H - 40, 22, [C.d4, C.d3, C.d2], 110); if (safe) past(); } });
+  const end = all.then(() => hitYet).then(() => (m.hit = 0));
+  await (safe ? down : end);
+  return safe;
 }
 // where the marks may lie on each of them: [on its head, x, y]
 const OPEN = {
@@ -332,12 +411,18 @@ const OPEN = {
 async function wounded() {
   const g = game, m = g.boss.m, wyrm = g.boss.kind === 'dragon', list = OPEN[g.boss.kind];
   g.words.forEach((w) => !w.gone && w.el.classList.add('is-leaving'));
+  await wait(0.2);
+  g.turns++;
+  const away = await (!wyrm ? hammer(true) : g.turns % 2 ? claw(g.turns % 4 === 1 ? -1 : 1, true) : fire(true));
+  if (!g.hearts) return end(false);
   g.beaten++; m.worn = (g.beaten - (wyrm ? 0 : WAVES.length)) / (wyrm ? g.of : FOREMAN.length); hud();
+  if (!away) { m.jaw = 0; await wait(0.25); return g.beaten >= g.of ? slain() : next(); } // the sentence counts, but there is no striking back
   hear(wyrm ? 'roar' : 'goblin-hurt', { up: wyrm ? 1.15 : 0.5 });
   // the quicker the answer, the more of them there are
-  const many = Math.max(2, Math.min(9, Math.round(g.left * 0.75))), from = (g.beaten - 1) * 3;
+  const many = Math.max(2, Math.min(9, Math.round(g.left * 1.1))), from = (g.beaten - 1) * 3;
   const place = ([head, x, y]) => () => { const P = bossAt(); return head ? [P.head[0] + x * P.big * P.S, P.head[1] + y * P.big * P.S] : P.at(x, y); };
   const got = await bonus(Array.from({ length: many }, (_, i) => list[(from + i) % list.length]).map((q) => ({ at: place(q), cut: (at, side) => bite(at, side, !!q[0], true) })), 'Slash!');
+  if (!got && g.k.x !== WIDE / 2) aside(WIDE / 2, 8);
   if (got === many) { flash = 0.8; points(25); }
   if (got) shout(got === many ? `Perfect! +${got * 25 + 25}` : `+${got * 25}`, bossAt().at(0, wyrm ? -150 : -120), 'is-good');
   if (g.beaten >= g.of) { await wait(0.35); return slain(); }
@@ -359,7 +444,7 @@ function bonus(list, call, shown = 3) {
     const close = () => { if (shut || busy) return; shut = true; g.runs = false; off(); done(cut); };
     const show = () => {
       const one = queue.shift(), el = document.createElement('button'), k = { el, at: one.at, mark: true, cut: null }, i = list.length - queue.length;
-      el.type = 'button'; el.className = 'mark'; el.style.setProperty('--turn', `${[-32, 28, -14, 40][i % 4]}deg`); el.innerHTML = '<i></i>'; el.setAttribute('aria-label', 'Slash here');
+      el.type = 'button'; el.className = g.boss ? 'mark' : 'mark is-red'; el.style.setProperty('--turn', `${[-32, 28, -14, 40][i % 4]}deg`); el.innerHTML = '<i></i>'; el.setAttribute('aria-label', 'Slash here');
       k.cut = async () => {
         if (k.gone || shut) return;
         k.gone = true; el.remove(); busy++; cut++; g.slashes++;
@@ -390,7 +475,12 @@ async function slain() {
   m.dead = 1; m.jaw = 0.8;
   await over(1, (u) => { shake = 0.5; m.hit = 0.4; m.hurt = u; });
   const l = layer(WIDE, H); (g.boss.kind === 'dragon' ? dragon : troll)(l, WIDE, g.boss.G, clock, m, g.boss.S);
-  piles.push(dust(crisp(l, WIDE, H), [0, Math.max(0, g.boss.G - 330 * g.boss.S), WIDE, Math.min(H, g.boss.G + 16)], 3));
+  // where its parts come down: the body behind, before it the feet or arms, the head in front
+  const P = bossAt(), S = g.boss.S, q = g.boss.G, part = (from, reach, x, y, rx, ry) => ({ from, reach, to: [x, y], rx: rx * S, ry: ry * S });
+  const heaps = g.boss.kind === 'dragon'
+    ? [part([P.x - 105 * S, q - 170 * S], 60 * S, P.x - 92 * S, q - 14, 34, 13), part([P.x + 105 * S, q - 170 * S], 60 * S, P.x + 92 * S, q - 14, 34, 13), part([P.x, q - 95 * S], 95 * S, P.x, q - 6, 74, 40), part([P.x - 80 * S, q - 12], 38 * S, P.x - 78 * S, q + 8, 27, 14), part([P.x + 80 * S, q - 12], 38 * S, P.x + 78 * S, q + 8, 27, 14), part(P.head, 70 * S, P.x, q + 20, 42, 25)]
+    : [part([P.x - 62 * S, q - 80 * S], 26 * S, P.x - 62 * S, q - 3, 21, 10), part([P.x + 66 * S, q - 80 * S], 26 * S, P.x + 66 * S, q - 3, 23, 11), part([P.x, q - 70 * S], 62 * S, P.x, q - 2, 48, 27), part(P.head, 30 * S, P.x + 6 * S, q + 7, 20, 13)];
+  piles.push(dust(crisp(l, WIDE, H), [0, 0, WIDE, H], g.boss.kind === 'dragon' ? 2 : 1, heaps));
   g.boss.gone = true;
   await wait(1.9);
   end(true);
@@ -432,12 +522,12 @@ async function fell(f, after = 0) {
   piles.push(dust(crisp(l, WIDE, H), [f.x - 40 * f.s, f.y - 86 * f.s, f.x + 48 * f.s, f.y + 3]));
 }
 async function struckBy(f) {
-  const from = { x: f.x, y: f.y, s: f.s }, side = f.x < WIDE / 2 ? -1 : 1, to = { x: WIDE / 2 + side * 34, y: H - 20, s: 1.25 }, go = (a, b) => (u) => { const e = ease(u); f.x = mix(a.x, b.x, e); f.y = mix(a.y, b.y, e); f.s = mix(a.s, b.s, e); };
-  f.run = 1; f.near = true;
-  await over(0.42, go(from, to));
-  f.run = 0;
+  const from = { x: f.x, y: f.y, s: f.s }, side = f.x < WIDE / 2 ? -1 : 1, to = { x: WIDE / 2 + side * 44, y: H - 26, s: 1.12 }, go = (a, b) => (u) => { const e = ease(u); f.x = mix(a.x, b.x, e); f.y = mix(a.y, b.y, e); f.s = mix(a.s, b.s, e); };
+  f.near = true;
+  const come = go(from, to), draw = (u) => { come(Math.min(1, u / 0.6)); f.run = u < 0.6 ? 1 : 0; if (u > 0.6) f.hit = (u - 0.6) * 0.9; }; // it runs, and lifts the pick
+  await over(0.6, draw);
   let h = null;
-  await over(0.5, (u) => { f.hit = Math.max(0.01, u); if (u > 0.45 && !h) { hear('claw', { up: 1.4 }); h = hurt(); } });
+  await over(0.32, (v) => { const u = 0.36 + v * 0.64; f.hit = u < 1 ? u : 0; if (u > 0.45 && !h) { hear('claw', { up: 1.4 }); h = hurt(); } });
   await h;
   f.hit = 0; f.run = 1;
   await over(0.4, go(to, from));
@@ -447,6 +537,7 @@ async function struckBy(f) {
 async function cutTheRest() {
   const g = game, left = g.rows[0].filter((f) => !f.gone);
   g.words.forEach((w) => !w.gone && w.el.classList.add('is-leaving'));
+  if (left.length) await wait(0.2);
   const got = await bonus(left.map((foe) => ({ at: () => [foe.x, foe.y - 38 * foe.s], cut: (at) => { burst(...at, 9, [C.white, C.f4, C.f3]); fell(foe); } })), 'Now the rest!', left.length);
   const rest = left.filter((f) => !f.gone);
   if (rest.length) { shout(got ? `+${got * 25}` : 'They run!', [WIDE / 2, H - 200], 'is-good'); await bolt(rest); }
@@ -497,7 +588,7 @@ async function foreman() {
 }
 async function start(kind) {
   still = 0; round++; acts.clear(); [sparks, cuts, piles].forEach((a) => (a.length = 0));
-  game = { kind, name: kind === 'dragon' ? 'The dragon' : 'The old mine', beaten: 0, of: kind === 'dragon' ? DRAGON.length : WAVES.length + FOREMAN.length, hearts: HEARTS, wrong: 0, late: 0, left: 0, all: 0, runs: false, points: 0, slashes: 0, open: 0, words: [], marks: [], foes: [], rows: null, k: { pose: 'idle', u: 0, no: 0, x: WIDE / 2, y: 0, s: 1 }, busy: true };
+  game = { kind, name: kind === 'dragon' ? 'The dragon' : 'The old mine', beaten: 0, of: kind === 'dragon' ? DRAGON.length : WAVES.length + FOREMAN.length, hearts: HEARTS, wrong: 0, late: 0, turns: 0, left: 0, all: 0, runs: false, points: 0, slashes: 0, open: 0, words: [], marks: [], foes: [], rows: null, k: { pose: 'idle', u: 0, no: 0, x: WIDE / 2, y: 0, s: 1 }, busy: true };
   document.body.dataset.at = kind;
   $('menu').hidden = $('done').hidden = true; $('game').hidden = false;
   $('boss').textContent = game.name; $('words').innerHTML = ''; $('said').innerHTML = '';
@@ -515,14 +606,14 @@ async function start(kind) {
 async function end(won) {
   const g = game;
   $('words').innerHTML = '';
-  if (won) { g.k.pose = 'win'; hear('won'); } else { g.k.pose = 'down'; hear('collapse'); over(0.9, (u) => (g.k.u = u)); }
+  if (won) { g.k.pose = 'win'; hear('won'); } else { music(failed[0]); g.k.pose = 'down'; hear('collapse'); over(0.9, (u) => (g.k.u = u)); }
   await wait(won ? 1.6 : 1.4);
   $('done').hidden = false;
   $('result').textContent = won ? (g.kind === 'dragon' ? 'The dragon is dust' : 'The mine is quiet again') : 'The knight is down';
   $('detail').textContent = won ? `${g.of} sentences, ${g.wrong ? `${g.wrong} wrong word${g.wrong > 1 ? 's' : ''}` : 'not one wrong word'}${g.late ? `, ${g.late} time${g.late > 1 ? 's' : ''} too slow` : ''}. ${g.points} points, with ${g.slashes} of ${g.open} extra slashes.` : `${g.beaten} of ${g.of} sentences done. The word that was next: ${g.need[g.done]}.`;
   $('again').focus({ preventScroll: true });
 }
-const tuneName = () => { const k = game?.kind, t = k && tunes[k][picked[k]]; $('tune').textContent = t ? `${t.id.replace('REGIONAL', 'MINIBOSS')}: ${t.name}` : ''; $('music').setAttribute('aria-pressed', sound.music); $('effects').setAttribute('aria-pressed', sound.effects); $('voice').setAttribute('aria-pressed', sound.voice); };
+const tuneName = () => { const k = game?.kind, t = k && tunes[k][picked[k]]; $('tune').textContent = t ? `${t.id.replace('W1-', '')}: ${t.name}` : ''; $('music').setAttribute('aria-pressed', sound.music); $('effects').setAttribute('aria-pressed', sound.effects); $('voice').setAttribute('aria-pressed', sound.voice); };
 function leave() { round++; acts.clear(); game = null; music(null); document.body.dataset.at = ''; $('game').hidden = $('done').hidden = true; $('menu').hidden = false; }
 
 const bossDemo = (globalThis.bossDemo = { get game() { return game; }, say, hit, plain, pace: 1 }); // for the checks

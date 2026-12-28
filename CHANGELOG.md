@@ -317,7 +317,8 @@
 - What stands in the way depends on where one is: little goblins near the start, archers and wolves half way, wizards and big goblins
   near the boss, and a rare guest now and then. No wolves or spikes in the village.
 - Both knights breathe, blink and have the wind in their feathers while they stand still.
-- Who is felled falls apart into grey dust that crumbles into the floor.
+- Who is felled falls apart into grey dust: a big heap where the body was, little ones for what stuck out. They crumble into the floor.
+- The archer's arrow flies faster.
 - They have sounds: steps (quiet ones), sword, shield, every enemy, words and items. The dust makes none.
 - The words lie in a dark tray in the ground, the answer goes into the light box in the sky.
 - Beside the boss of each world are two endless runs with a record: endless questions, and an endless battle that gets faster and faster.
@@ -327,5 +328,6 @@
   in Latin America nothing teaches or asks *vosotros*; *ustedes* is the plural "you". Words of the other side still count as right
   where the answer allows several. Saved progress is the same in both, one can switch at any time.
 - Lessons say each Spanish word as it is placed, not when it is taken back, and a Spanish question when it appears. English is never
-  read out. It is the voice of the device; Options → Voice switches it off.
+  read out. It is the voice of the device; Options → Voice switches it off. A wrong word is said as well, and the last word of an
+  answer is no longer cut short by the next question.
 - The Spanish has been checked and put right: see `docs/spanish-check.md`. Flashcards show the corrected words too.

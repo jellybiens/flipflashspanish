@@ -7,7 +7,7 @@ const at = (list, u) => { let i = 0; while (i < list.length - 2 && u > list[i + 
 export function knight(c, { x, y, t, who = 'man', pose = 'idle', u = 0, side = 1, s: size = 1 }) {
   const cut = pose === 'cut', hurt = pose === 'hurt', guard = pose === 'guard', down = pose === 'down', win = pose === 'win';
   const breath = Math.sin(t * 2.4) * 0.8, lean = cut ? Math.sin(Math.min(1, u * 1.6) * Math.PI) * 5 * side : hurt ? Math.sin(u * Math.PI) * -9 * side : 0;
-  const low = down ? 26 * ease(u) : cut ? Math.sin(u * Math.PI) * 3 : hurt ? Math.sin(u * Math.PI) * 9 : 0;
+  const low = down ? 26 * ease(u) : guard ? 7 * u : cut ? Math.sin(u * Math.PI) * 3 : hurt ? Math.sin(u * Math.PI) * 9 : 0;
   c.save();
   c.translate(x + lean * size, y);
   c.scale(size, size);
@@ -39,9 +39,15 @@ export function knight(c, { x, y, t, who = 'man', pose = 'idle', u = 0, side = 1
     limb(c, [p(-6, 0), p(2, 0)], 3.4, C.n3);
   };
   // the shield on the left arm, from its back; up when it guards
-  const hl = guard ? [-16, top + 6] : hurt ? [-34, top + 30] : [-29, top + 36 + low * 0.3];
+  const hl = hurt ? [-34, top + 30] : [-29, top + 36 + low * 0.3];
   const shield = () => { shape(c, blob([hl[0] - 15, hl[1] - 17], [hl[0] + 9, hl[1] - 20], [hl[0] + 13, hl[1] + 4], [hl[0] - 1, hl[1] + 25], [hl[0] - 15, hl[1] + 6]), C.gold); shape(c, blob([hl[0] - 12, hl[1] - 13], [hl[0] + 7, hl[1] - 16], [hl[0] + 9, hl[1] + 3], [hl[0] - 1, hl[1] + 19], [hl[0] - 12, hl[1] + 5]), C.n2, 0); limb(c, [[hl[0] - 9, hl[1] + 2], [hl[0] + 7, hl[1] - 3]], 3, C.n4, 0); };
-  if (guard) { arm(-1, hl); shield(); }
+  // against fire: held up before him on the left arm, the sword stays in the right hand; big enough to be behind
+  if (guard) {
+    const q = 0.6 + 0.4 * u, m = [mix(-26, -4, u), mix(top + 30, top - 27, u)], leaf = (w, h) => blob([m[0] - w, m[1] - h * 0.8], [m[0], m[1] - h], [m[0] + w, m[1] - h * 0.8], [m[0] + w * 0.92, m[1] + h * 0.2], [m[0], m[1] + h], [m[0] - w * 0.92, m[1] + h * 0.2]);
+    shape(c, leaf(33 * q, 34 * q), C.gold); shape(c, leaf(28 * q, 29 * q), C.n2, 0); shape(c, leaf(20 * q, 24 * q), C.n3, 0);
+    limb(c, [[m[0] - 20 * q, m[1] - 4], [m[0] + 20 * q, m[1] - 4]], 4, C.n4, 1.4);
+    arm(-1, [m[0] - 15 * q, m[1] - 1]);
+  }
   if (win || (cut && Math.cos(a) > 0)) sword();
   arm(1, hr);
   if (!guard) { shield(); arm(-1, hl); }

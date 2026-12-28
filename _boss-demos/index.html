@@ -44,14 +44,21 @@ canvas { image-rendering: pixelated; display: block; width: 100%; }
 #words button::before { content: ''; position: absolute; inset: 5px 0; z-index: -1; background: var(--cream); border: 2px solid var(--ink); border-radius: 5px; box-shadow: inset 0 -3px 0 #e0cda0; }
 #words.is-busy button:not(.is-wrong, .half, .mark) { opacity: .5; } #words .is-wrong::before { background: #ff9d86; } #words .is-hint::before { background: var(--ember); box-shadow: 0 0 0 3px #fff6e0; }
 #words .is-leaving { opacity: 0 !important; transition: opacity .2s; }
-#words { touch-action: none; } #words .mark { width: 76px; height: 76px; padding: 0; } #words .mark::before { inset: 4px; border: 4px solid #fff; border-radius: 50%; background: radial-gradient(rgb(10 30 90 / .82) 40%, rgb(20 90 230 / .72)); box-shadow: 0 0 0 3px #0a1c50, 0 0 16px 7px #4cc8ff; animation: call .5s ease-in-out infinite alternate; } @keyframes call { to { box-shadow: 0 0 0 3px #0a1c50, 0 0 26px 13px #8fe3ff; } }
+#words { touch-action: none; }
+/* where to slash. On the bosses in blue: the ring behind it lets the boss shine through, the cut itself does not */
+#words .mark { width: 76px; height: 76px; padding: 0; } #words .mark::before { inset: 4px; opacity: .5; border: 4px solid #fff; border-radius: 50%; background: radial-gradient(rgb(10 30 90) 40%, rgb(20 90 230)); box-shadow: 0 0 0 3px #0a1c50, 0 0 16px 7px #4cc8ff; animation: call .5s ease-in-out infinite alternate; } @keyframes call { to { box-shadow: 0 0 0 3px #0a1c50, 0 0 26px 13px #8fe3ff; } }
 .mark i { position: absolute; left: 50%; top: 50%; width: 84px; height: 18px; margin: -9px 0 0 -42px; transform: rotate(var(--turn)); clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); background: #4cc8ff; animation: beat .5s ease-in-out infinite alternate; } .mark i::after { content: ''; position: absolute; inset: 4px 10px; clip-path: inherit; background: #fff; } @keyframes beat { to { filter: brightness(1.3); transform: rotate(var(--turn)) scale(1.12); } }
+/* on the small trolls as on the goblins of the lessons */
+#words .mark.is-red { width: 58px; height: 58px; } #words .mark.is-red::before { inset: 0; opacity: 1; border: 0; box-shadow: none; animation: none; background: radial-gradient(rgb(255 255 255 / .5), rgb(255 255 255 / 0) 68%); } .mark.is-red i { width: 66px; height: 11px; margin: -5.5px 0 0 -33px; background: #ff5a36; } .mark.is-red i::after { inset: 3px 9px; background: #fff2b8; }
+/* the button to get out of the way: as in the lessons (arcade.css, .ar-tap.is-pad) */
+#words .tap { left: 50%; top: calc(100% - 218px); min-width: 164px; height: 92px; padding: 6px 18px 8px; display: grid; place-items: center; align-content: center; gap: 4px; transform: translate(-50%, -50%); border: 3px solid #6d5a44; border-radius: 24px; background: #cdbfae; color: #3a2c1e; box-shadow: 0 5px 0 #6d5a44; font-size: 1.15rem; opacity: 1 !important; } #words .tap::before { content: none; } .tap svg { width: 40px; height: 40px; }
+#words .tap.is-now { border-color: #14612f; background: #37c863; color: #06260f; box-shadow: 0 5px 0 #14612f, 0 0 0 7px rgb(80 235 130 / .4); } #words .tap.is-done { opacity: .35 !important; }
+@media (max-height: 600px) { #words .tap { height: 74px; top: calc(100% - 178px); } .tap svg { width: 30px; height: 30px; } }
 #words .half { pointer-events: none; opacity: 1; animation: fall .6s ease-in forwards; } .half-0 { clip-path: polygon(0 0, 100% 0, 100% 35%, 0 65%); --to: translate(-14px, 60px) rotate(-22deg); } .half-1 { clip-path: polygon(0 65%, 100% 35%, 100% 100%, 0 100%); --to: translate(16px, 80px) rotate(16deg); }
 @keyframes fall { 20% { opacity: 1; } to { transform: var(--at) var(--to); opacity: 0; } }
 .shout { position: absolute; z-index: 4; transform: translate(-50%, -50%); font-size: 30px; white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px var(--ink), 0 3px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); animation: up 1s ease-out forwards; } .is-good { color: var(--ember); } .is-bad { color: #ff9d86; } @keyframes up { 0% { opacity: 0; margin-top: 14px; } 15%, 70% { opacity: 1; margin-top: 0; } 100% { opacity: 0; margin-top: -26px; } }
 .side { position: absolute; z-index: 3; left: 8px; right: 8px; bottom: 8px; display: flex; justify-content: space-between; align-items: end; gap: 6px; pointer-events: none; font-size: 14px; } .side button { pointer-events: auto; padding: 0 10px; background: rgb(36 16 44 / .85); } .side div { display: grid; gap: 6px; } #tune { max-width: 92px; text-align: right; line-height: 1.15; text-shadow: 0 1px 0 var(--ink), 0 0 4px var(--ink); font-size: 13px; }
 #done { position: absolute; inset: auto 16px 24%; z-index: 5; background: var(--cream); color: var(--ink); border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 5px 0 var(--ink); } #done h2 { font-size: 30px; } #done p { margin: 8px 0 16px; } #done button { padding: 0 20px; background: var(--ember); margin: 0 4px; } #home { background: #e0cda0 !important; }
-body[data-at="mine"] #words .mark { width: 58px; height: 58px; } body[data-at="mine"] .mark i { width: 62px; margin-left: -31px; }
 @media (max-height: 700px) { #tune { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; } .shout { animation: none; } }
 </style>
@@ -59,7 +66,7 @@ body[data-at="mine"] #words .mark { width: 58px; height: 58px; } body[data-at="m
 <body>
 <main id="menu">
   <h1>Boss fights</h1>
-  <p>Tap the words in the order of the Spanish sentence. A right word is a cut. A wrong one, and you get hurt. The bar is your time: too slow, and they strike. What is left of it when the sentence is right is yours for extra slashes.</p>
+  <p>Tap the words in the order of the Spanish sentence. A right word is a cut. A wrong one, and you get hurt. The bar is your time: too slow, and they strike. After a right sentence, slash; the dragon and the foreman strike once more before that, so dodge or lift your shield, or you lose a heart and cannot strike back. What is left of it when the sentence is right is yours for extra slashes.</p>
   <div class="who" role="group" aria-label="Knight"><button type="button" data-who="man" aria-pressed="true">Man</button><button type="button" data-who="woman" aria-pressed="false">Woman</button></div>
   <div class="fights">
     <button type="button" data-go="dragon"><canvas id="pic-dragon" aria-hidden="true"></canvas><h2>The dragon</h2><span>Eight sentences. He burns, and he strikes.</span></button>

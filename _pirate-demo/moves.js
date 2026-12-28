@@ -109,6 +109,7 @@ export function makeMoves({ W, over, hear, onScreen, calm, root, bank, hint }) {
       while (n < times) await W.over(0.05, () => {});
       done(b);
     },
+    // (the blow itself is heard when it lands, see meetings.js)
     // marks on the enemy itself: tapped, or cut with a finger pulled through them
     cuts(places) {
       hint('Slash through the marks!');
@@ -118,7 +119,7 @@ export function makeMoves({ W, over, hear, onScreen, calm, root, bank, hint }) {
           const el = document.createElement('button'), b = { el, at };
           el.type = 'button'; el.className = 'tap is-cut'; el.setAttribute('aria-label', 'Slash here'); el.style.setProperty('--turn', `${[-34, 30, -14, 42][i % 4]}deg`);
           el.innerHTML = `<i></i><svg viewBox="0 0 16 18" shape-rendering="crispEdges" aria-hidden="true">${CH_SIGNS.hand}</svg>`;
-          b.cut = () => { if (b.gone) return; b.gone = true; away(b); hear('sword', { up: 1 + i * 0.08 }); navigator.vibrate?.(14); cut?.(); if (!--left) return ok(); live.find((o) => o.cut)?.el.focus({ preventScroll: true }); };
+          b.cut = () => { if (b.gone) return; b.gone = true; away(b); navigator.vibrate?.(14); cut?.(); if (!--left) return ok(); live.find((o) => o.cut)?.el.focus({ preventScroll: true }); };
           el.addEventListener('pointerdown', (e) => { e.preventDefault(); b.cut(); }); el.addEventListener('click', b.cut); el.cut = b.cut;
           root.append(el); live.push(b);
         });

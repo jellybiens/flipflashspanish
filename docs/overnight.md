@@ -120,3 +120,21 @@ Everything can still be answered. I left it, since it is a choice: smaller words
 - The demos bring their own spoken words. In the game the voice of the phone speaks, now also where it calls Spanish "spa", and when words follow each other quickly.
 - Spanish pronouns can be left out in the demos too. The game itself had this right already (4134 answers looked at).
 - Flash cards: Latin America has no *vosotros* there either; now there is a test for it.
+
+## Notes on that, worked in
+
+- Voice: wrong words were silent, the last word was cut off by the next question, and the lessons demo missed some clips.
+- Bosses: about half the time for a sentence. After a right one the dragon or the foreman (not the small trolls) strikes once more, and one dodges or lifts the shield, then slashes. A wrong word is countered on the spot. The rings of the blue marks are half see-through; small trolls have the red marks of the goblins.
+- Dust falls in heaps that go with the shape, in the lessons too.
+- Pirate deck: no wave (kept in `wave.js`), room before each fight, one sound for each cut, dust stays where it fell, one runs over the barrels, the hat only leaves with the parrot and always comes back.
+- Left as it is, on purpose: a badly timed action costs no heart.
+
+## New music for the first world
+
+- The first 36 tunes are gone. 22 new ones, written after your notes (`_audio-studio/music-notes.md`): the map, three stretches of lessons, miniboss, dragon, a failed test.
+- Four new sounds each for moving a word and for a correction that opens.
+- In the studio and the boss demo only; no music is in the game yet.
+- Bosses, after that: the words of the sentence and one wrong one (two little ones when it is short) on the dragon and the foreman, close together and never over the head; the small trolls keep words that do not belong. The arrows on the dodge button point where one leaps, and the marks come at once after a dodge.
+- The fire of the dragon splits on the shield and flies off to the sides; not held off, it covers the knight.
+- Not dodged or shielded in time: a heart, and no slashes after it. The small trolls stay behind the knight when they strike.
+- Bosses: three hearts, as everywhere; the time is right as it is. Potions from the lessons are to work here too when the bosses go into the game.

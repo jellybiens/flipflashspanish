@@ -15,13 +15,13 @@ function spanishVoice() {
 
 export const Speech = {
   supported: !!synth,
-  // false when this device can't say it
-  say(text, slow = false) {
+  // after: when what is being said now is over, instead of cutting it short. Gives false when this device can't say it
+  say(text, slow = false, after = false) {
     if (!synth) return false;
     const voice = spanishVoice();
     if (!voice && synth.getVoices().length) return false; // voices, but none that speaks Spanish
-    const busy = synth.speaking || synth.pending;
-    this.stop();
+    const busy = !after && (synth.speaking || synth.pending);
+    if (!after) this.stop();
     const said = new SpeechSynthesisUtterance(text.replace(/ →/g, ',').replace(/___|…/g, ' ').replace(/^el\/la /, 'el '));
     said.lang = voice && /^es/i.test(voice.lang) ? voice.lang.replace('_', '-') : isLatin() ? 'es-MX' : 'es-ES'; // some phones only name their voices later
     if (voice) said.voice = voice;
@@ -34,8 +34,8 @@ export const Speech = {
     return true;
   },
   // In a lesson: only for those who want it.
-  lesson(text) {
-    if (settings.voice) this.say(text);
+  lesson(text, after) {
+    if (settings.voice) this.say(text, false, after);
   },
   stop() {
     clearTimeout(soon);

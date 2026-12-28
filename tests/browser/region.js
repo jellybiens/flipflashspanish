@@ -89,6 +89,22 @@ const URL = require('../support/app.cjs').url;
   r = await cards();
   ok('flash cards in Spain: with vosotros', r.much > 3 && r.words.length > 2 && r.buttons > 0, r);
 
+  // a wrong word is said as well, and the next question waits until the last word has been heard
+  await p.evaluate(() => { changeSetting('voice', true); });
+  r = await p.evaluate((car) => {
+    const all = CH.itemsFrom('noun', CH_DECKS.nouns.cats(), 'nouns'), it = { ...all.find((i) => i.id === car), dir: 'en2es', way: 'the' };
+    chStart({ makeSession: () => ({ items: [it], pool: all, fallback: [] }), title: 't', answerMode: 'immediate' });
+    const s = chState.session, q = s.q, wrong = q.tiles.find((x) => !q.accepted.some((a) => a.includes(x.text)));
+    said = [];
+    chPickTile(wrong.id);
+    let cut = 0;
+    speechSynthesis.speaking = true; speechSynthesis.cancel = () => cut++;
+    Speech.lesson('después', true);
+    speechSynthesis.speaking = false; speechSynthesis.cancel = () => {};
+    return { wrong: wrong.text, said: said.map((x) => x[0]), cut };
+  }, car);
+  ok('a wrong word is said too, and what comes next does not cut it off', r.said.join() === `${r.wrong},después` && r.cut === 0, r);
+
   // phones with a way of their own: another name for Spanish, and one that swallows what follows a cancel at once
   r = await p.evaluate(async () => {
     const s = speechSynthesis, voices = [{ lang: 'eng_USA', name: 'e', localService: true }, { lang: 'spa_ESP', name: 's', localService: true }];

@@ -12,7 +12,7 @@ export function where(W, G, t, m = {}, S = 1) {
   if (m.to) { hx = mix(hx, m.to[0], m.near); hy = mix(hy, m.to[1], m.near); }
   if (m.kick) { hx += m.kick[0]; hy += m.kick[1]; } // struck: it is thrown back
   const big = 1 + lean * 0.05 + (m.near || 0) * 0.1 - rear * 0.06;
-  return { x, G, S, at, local: [hx, hy], big, head: at(hx, hy), mouth: at(hx, hy + 60 * big), words: [[hx, hy - 32], [-86, -238], [86, -238], [-90, -188], [90, -188], [hx * 0.6, -84], [-88, -136], [88, -136], [-84, -82], [84, -82], [-78, -30], [78, -30], [0, -44]].map((p) => at(...p)) };
+  return { x, G, S, at, local: [hx, hy], big, head: at(hx, hy), mouth: at(hx, hy + 60 * big), words: [[-52, -172], [52, -172], [-52, -124], [52, -124], [0, -78], [-52, -76], [52, -76]].map(([dx, y]) => [at(0, y)[0] + dx, at(0, y)[1]]) };
 }
 // a horn or a neck: rings that get smaller along a curve
 function taper(c, a, b, e, r0, r1, col, light, bands) {
