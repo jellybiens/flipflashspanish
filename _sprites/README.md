@@ -21,7 +21,9 @@ The folder begins with `_` so that the website leaves it out.
   sheathe (the cheer), beaten, breath (on one knee, again and again). Approved.
 - `more/`: three small moves, both (`make/more.py`), 25 pictures of 208 x 128. `moves` in `meta.json`: dash (over the spikes), look (back at the wolves), march (the
   walk behind the shield, a round of 12). Approved.
-- `enemies/`: the enemies, standing. The archer still has to draw his bow, which comes with his moves.
+- `enemies/`: the enemies, standing. `enemies/archer/`: his moves (`make/archer.py`), 17 pictures of 176 x 104: aim, shoot, draw a new arrow, hit, lie;
+  and `arrow.png`, his arrow in flight. `meta.json` also says where the tip of the arrow is when he lets go. Approved.
+  `node make/enemies.mjs page.html` makes a page to watch the enemies with a knight opposite.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
 - `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,
   `python3 make/walk.py woman`. `make/man.py` and `make/woman.py` hold what is drawn again by hand. `make/cuff.py` holds the woman's metal cuff. `python3 make/check.py` looks for gaps,

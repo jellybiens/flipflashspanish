@@ -38,7 +38,18 @@ def check(sheet):
         for o in out:print(who,i+1,o,flush=True)
         bad+=len(out)
     return bad
+def archer(_):      # the enemies: from our own designs with more grain, and with loose things (the bow, once he drops it) and a string without a line round it
+    import archer as m;bad=0
+    for n,im in enumerate(m.pictures()):
+        p=im.load();out=[];px=[(x,y) for x in range(1,m.W-1) for y in range(1,m.H-1)]
+        if any(p[x,y][3] for x in range(m.W) for y in range(m.H) if x in(0,m.W-1) or y in(0,m.H-1)):out.append('touches the edge')
+        out+=[f'gap in the outline {q}' for q in px if p[q][3] and max(p[q][:3])>=60 and p[q]!=m.C['w'] and any(not p[q[0]+i,q[1]+j][3] for i,j in N4)]
+        out+=[f'pin hole {q}' for q in px if not p[q][3] and all(p[q[0]+i,q[1]+j][3] for i,j in N4)]
+        out+=[f'loose pixel {q}' for q in px if p[q][3] and not any(p[q[0]+i,q[1]+j][3] for i in(-1,0,1) for j in(-1,0,1) if i or j)]
+        for o in out:print('archer',n+1,o,flush=True)
+        bad+=len(out)
+    return bad
 if __name__=='__main__':      # the sheets side by side
     from multiprocessing import Pool
-    with Pool() as p:bad=sum(p.map(check,SHEETS,1))
+    with Pool() as p:e=p.map_async(archer,[0]);bad=sum(p.map(check,SHEETS,1))+sum(e.get())
     print('faults:',bad);raise SystemExit(bad>0)
