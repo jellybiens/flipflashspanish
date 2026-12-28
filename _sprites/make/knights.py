@@ -51,4 +51,6 @@ for y in range(12,29):
         X,Y=x-3,y+2
         if 0<=X<80:f.putpixel((X,Y),p)
 f.alpha_composite(w);w=f
+import cuff
+cuff.stand(w)
 m.save('knights/man.png');w.save('knights/woman.png')

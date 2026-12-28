@@ -258,14 +258,16 @@ def nopin(im):   # white dots on the brown of the blanket roll
 if WHO=='man':
     for k,g in enumerate(G):man.again(g,k)
 PP=[parts(g) for g in G]
+import cuff
+BOB=lambda i:round(math.cos(TAU*2*(i/N-.045)))   # lowest as a foot lands
 out=Image.new('RGBA',(W*N,H),(0,0,0,0));info=[]
 for i in range(N):
     t=i/N
-    bob=round(1.0*math.cos(TAU*2*(t-.045)))+0  # lowest as a foot lands
+    bob=BOB(i)
     bk,fr=PP[(i//2+SHIFT)%8];im=Image.new('RGBA',(W,H),(0,0,0,0))
     im.alpha_composite(Image.new('RGBA',(W,H),(0,0,0,0)))
     def put(l,dy):
         s=Image.new('RGBA',(W,H),(0,0,0,0));s.paste(l,(0,dy));im.alpha_composite(s)
-    put(bk,bob);im.alpha_composite(leg(t+.5,HIP+GAP/2,bob,TF,BF,2));im.alpha_composite(leg(t,HIP-GAP/2,bob,T,B,0));put(fr,bob);tidy(im);(touch(im,i),dead(im,CAPE,58),lone(im),man.last(im,i)) if WHO=='man' else (nopin(im),dead(im),lone(im));out.paste(im,(i*W,0))
+    put(bk,bob);im.alpha_composite(leg(t+.5,HIP+GAP/2,bob,TF,BF,2));im.alpha_composite(leg(t,HIP-GAP/2,bob,T,B,0));put(fr,bob);tidy(im);(touch(im,i),dead(im,CAPE,58),lone(im),man.last(im,i)) if WHO=='man' else (nopin(im),dead(im),lone(im),cuff.walk(im,i,BOB));out.paste(im,(i*W,0))
 out.save(f'walk/{WHO}.png');json.dump(dict(w=W,h=H,n=N,foot=FLOOR,step=4*STEP/N*68/94),open('walk/meta.json','w'))
 print(WHO,LOG)

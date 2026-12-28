@@ -2,9 +2,9 @@
 from PIL import Image
 W,H,N=96,104,16;N4=((1,0),(-1,0),(0,1),(0,-1));bad=0
 dark=lambda q:q[3] and max(q[:3])<30
-for who,W,H,N in(('walk/man',96,104,16),('walk/woman',96,104,16),('attack/man',160,128,16)):
-    if who=='attack/man':   # without the trail of the blade, which has no line round it
-        import attack;a=Image.new('RGBA',(W*N,H))
+for who,W,H,N in(('walk/man',96,104,16),('walk/woman',96,104,16),('attack/man',160,128,16),('attack/woman',160,128,16),('jump/man',160,128,11),('jump/woman',160,128,11)):
+    if who[:6]=='attack':   # without the trail of the blade, which has no line round it
+        import attack;attack.use(who[7:]);a=Image.new('RGBA',(W*N,H))
         for i in range(N):a.paste(attack.picture(i,False),(i*W,0))
     else:a=Image.open(f'{who}.png')
     for i in range(N):

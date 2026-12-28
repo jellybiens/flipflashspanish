@@ -1,6 +1,6 @@
-"""the two swipes of the man. One: the arm goes out to his side, then the sword goes diagonally up from his right to his left, and stops there.
+"""the two swipes of the man and of the woman (her own parts are in attack_woman.py). One: the arm goes out to his side, then the sword goes diagonally up from his right to his left, and stops there.
 Two: it drops low on his left, then goes diagonally up from his left to his right, stops, and comes down to rest. The two slanting ways cross before
-him; only the swipes themselves leave a trail. Body, head and cape come from source/attack-man.png; the arm with its shoulder guard, the sword, its
+him; only the swipes themselves leave a trail. His body, head and cape come from source/attack-man.png; the arm with its shoulder guard, the sword, its
 trail and the step are drawn here. Run in _sprites: python3 make/attack.py"""
 from PIL import Image,ImageDraw
 import math,json
@@ -107,7 +107,7 @@ def legs(lean,step,dip):
     return o
 def draw(im,fn):
     """fn draws big shapes with colours by letter; they are counted down to pixels and get a line round them"""
-    keys='#DPbBgctsSwr';L=Image.new('L',(W*S,H*S),0);D=ImageDraw.Draw(L)
+    keys='#DPbBgctsSwrhk';L=Image.new('L',(W*S,H*S),0);D=ImageDraw.Draw(L)
     fn(D,lambda c:keys.index(c)+1);s=L.load();fill={};p=im.load()
     bx=L.getbbox()
     for y in range(bx[1]//S,min(H,bx[3]//S+1)):
@@ -121,7 +121,7 @@ def draw(im,fn):
             if (x+i,y+j) not in fill and 0<=x+i<W and 0<=y+j<H:p[x+i,y+j]=C['#']
     for q,c in fill.items():p[q]=c
 # the arm as at rest: stripes along it, from its left edge to its right edge when it hangs down
-SLEEVE=(('P',.14),('c',.4),('P',.74),('c',1));CUFF=(('s',.2),('P',.32),('c',.55),('S',.75),('s',1))
+HAND=('t','g');SHOULDER=49.5;SLEEVE=(('P',.14),('c',.4),('P',.74),('c',1));CUFF=(('s',.2),('P',.32),('c',.55),('S',.75),('s',1))
 def limb(im,a,b,r0,r1,stripes):
     """a round limb from a to b with stripes along it"""
     L=math.hypot(b[0]-a[0],b[1]-a[1]) or 1;dx,dy=(b[0]-a[0])/L,(b[1]-a[1])/L;nx,ny=dy,-dx      # n: from the left edge to the right edge
@@ -151,7 +151,7 @@ def sword(im,h,v,grip=True):
         D.polygon([P(g,-2.3),P(ln,-2.3*m),P(ln+4,0),P(ln,2.3*m),P(g,2.3)],fill=c('S'))
         D.polygon([P(g,-2.3),P(ln,-2.3*m),P(ln+4,0),P(g,-.7)],fill=c('w'));D.polygon([P(g,.9),P(ln,.9),P(ln+3,.6),P(ln,2.3*m),P(g,2.3)],fill=c('s'))
     draw(im,blade)
-    if grip:draw(im,lambda D,c:(D.polygon([P(-6,-1.2),P(g,-1.2),P(g,1.2),P(-6,1.2)],fill=c('B')),D.ellipse([(h[0]-X*6.5-1.6)*S,(h[1]-Y*6.5-1.6)*S,(h[0]-X*6.5+1.6)*S,(h[1]-Y*6.5+1.6)*S],fill=c('g'))))
+    if grip and WHO=='man':draw(im,lambda D,c:(D.polygon([P(-6,-1.2),P(g,-1.2),P(g,1.2),P(-6,1.2)],fill=c('B')),D.ellipse([(h[0]-X*6.5-1.6)*S,(h[1]-Y*6.5-1.6)*S,(h[0]-X*6.5+1.6)*S,(h[1]-Y*6.5+1.6)*S],fill=c('g'))))
     draw(im,lambda D,c:(D.polygon([P(g-1,-5.2),P(g-1+t,-5.2),P(g-1+t,5.2),P(g-1,5.2)],fill=c('g')),D.polygon([P(g-1,1.5),P(g-1+t,1.5),P(g-1+t,5.2),P(g-1,5.2)],fill=c('t'))))
 def guard(im,s,e):
     """the shoulder guard sits on the upper arm and goes with it: gold edge towards the elbow"""
@@ -161,7 +161,7 @@ def guard(im,s,e):
         el(D,c0[0]+ux*.9,c0[1]+uy*.9,4.9,c('g'));x,y=c0[0]-ux*.5-.2,c0[1]-uy*.5-.2;el(D,x,y,4.4,c('s'));el(D,x+.4,y-.5,3.6,c('S'));el(D,x+1.4,y-.4,1.5,c('w'))
     draw(im,fn)
 def hand(im,h):
-    draw(im,lambda D,c:(D.ellipse([(h[0]-4.4)*S,(h[1]-4.2)*S,(h[0]+4.4)*S,(h[1]+4.4)*S],fill=c('t')),D.ellipse([(h[0]-3.6)*S,(h[1]-4.2)*S,(h[0]+4.4)*S,(h[1]+3.1)*S],fill=c('g'))))
+    draw(im,lambda D,c:(D.ellipse([(h[0]-4.4)*S,(h[1]-4.2)*S,(h[0]+4.4)*S,(h[1]+4.4)*S],fill=c(HAND[0])),D.ellipse([(h[0]-3.6)*S,(h[1]-4.2)*S,(h[0]+4.4)*S,(h[1]+3.1)*S],fill=c(HAND[1]))))
 def arc(im,path):
     """the trail of the blade through path [(hand, direction)], from thin to thick"""
     L=Image.new('L',(W*S,H*S),0);D=ImageDraw.Draw(L);n=len(path)-1;Q=[]
@@ -225,7 +225,7 @@ def clean(im):
             if not p[x,y][3] and all(p[x+i,y+j][3] for i,j in N4):p[x,y]=C['#']
 def arm(i,at=None):
     """shoulder, elbow, hand, direction of the sword"""
-    k,lean,dip,step,(h,v),*_=POSE[i];h,v=at or (h,v);x,y=h;w=max(0,min(1,-x/9))*max(0,min(1,(9-y)/5));s=(49.5+OX+lean+max(-1,min(1.5,x*.06)),65.5+dip+2.5*w+(1.5*max(0,min(1,(8-y)/5)) if x>8 else 0))   # the shoulder is where it is in the walk, below the scarf; it hardly moves with the arm
+    k,lean,dip,step,(h,v),*_=POSE[i];h,v=at or (h,v);x,y=h;w=max(0,min(1,-x/9))*max(0,min(1,(9-y)/5));s=(SHOULDER+OX+lean+max(-1,min(1.5,x*.06)),65.5+dip+2.5*w+(1.5*max(0,min(1,(8-y)/5)) if x>8 else 0))   # the shoulder is where it is in the walk, below the scarf; it hardly moves with the arm
     d=math.hypot(x,y);b=min(5,math.sqrt(max(0,13**2-(d/2)**2))*.6)*(.2 if i in AIM else 1);q=(-y/d,x/d)
     if (q[0]>0 if x<4 else q[1]<0):q=(-q[0],-q[1])          # the elbow bends outwards
     return s,(s[0]+x*.56+q[0]*b,s[1]+y*.56+q[1]*b),(s[0]+x,s[1]+y),v
@@ -236,9 +236,9 @@ def path(i):
     return out
 def picture(i,trail=True):
     im=Image.new('RGBA',(W,H),none)
-    if POSE[i] is None:im.paste(F[0],(OX,0));clean(im);return im
+    if POSE[i] is None:im.paste(REST,(OX,0));clean(im);return im
     k,lean,dip,step,_,tr,_=POSE[i];sh,E_,Hd,v=arm(i)
-    lay=Image.new('RGBA',(W,H),none);lay.paste(BODY[k],(OX+lean,dip));im.alpha_composite(lay);im.alpha_composite(legs(lean,step,dip))
+    lay=Image.new('RGBA',(W,H),none);lay.paste(BODY[k],(OX+lean,dip));im.alpha_composite(lay);im.alpha_composite(LEGS(lean,step,dip))
     t=Image.new('RGBA',(W,H),none);t.paste(BODY[k].crop((45,0,W0,97)),(OX+lean+45,dip));im.alpha_composite(t)
     def strap(D,c):         # the strap of the backpack: over the shoulder, down the chest and under the arm back to the pack, over the cape
         q=[(OX+lean+x,dip+y) for x,y in((50.5,64),(53.2,69),(53.8,75),(51.5,79.2),(47.5,81.5),(42,82.2),((36.5,80.5) if k==4 else (34,80.5)))]
@@ -246,8 +246,8 @@ def picture(i,trail=True):
             for a,b in zip(q,q[1:]):
                 for n in range(31):x,y=a[0]+(b[0]-a[0])*n/30+o*-.5,a[1]+(b[1]-a[1])*n/30+o;D.ellipse([(x-w/2)*S,(y-w/2)*S,(x+w/2)*S,(y+w/2)*S],fill=c(col))
     draw(im,strap)
-    b=im.load()             # the arm that holds the shield, in the shade
-    for y in range(68,90):
+    b=im.load()             # his arm that holds the shield, in the shade
+    for y in range(68,90 if WHO=='man' else 0):
         for x in range(69,73):b[OX+lean+x,y+dip]=C['#'] if y in(68,89) else C['P'] if x<71 and y<76 else C['D']
     s=Image.new('RGBA',(W,H),none);s.paste(SHIELD,(OX+lean,dip));im.alpha_composite(s)
     toward=math.hypot(*v)<.8 and Hd[0]<sh[0]+14        # the blade points at us: it is nearer than the hand
@@ -260,7 +260,28 @@ def picture(i,trail=True):
     if trail and tr is not None:        # the trail lies over him, and under arm and sword
         a=Image.new('RGBA',(W,H),none);arc(a,path(i));im.alpha_composite(a);t=Image.new('RGBA',(W,H),none);front(t);im.alpha_composite(t)
     return im
+def her_legs(lean,step,dip):
+    o=Image.new('RGBA',(W,H),none);p=o.load();q=HIS_LEGS.load()
+    for far,d in((1,HER_BOOTS[1]),(0,HER_BOOTS[0])):
+        for y in range(95,108):
+            sh=round(lean*(1-(y-95)/13)+(step if far else 0)*(y-95)/13)
+            for x in(range(60+OX,76+OX) if far else range(36+OX,59+OX)):
+                k=HIS.get(q[x,y])
+                if k:p[x+sh,y]=aw.C['#'] if k=='#' else (aw.FAR if far else aw.NEAR).get(k,aw.C['b'])
+        for (x,y),c in d.items():p[x+OX+(step if far else 0),y]=c
+    return o
+import attack_woman as aw
+HIS={v:k for k,v in C.items()};HIS_LEGS=legs(0,0,0);HIM=dict(C=dict(C),BODY=BODY,SHIELD=SHIELD,REST=F[0],LEGS=legs,HAND=HAND,SHOULDER=SHOULDER,SLEEVE=SLEEVE,CUFF=CUFF)
+r=Image.new('RGBA',(W0,H),none);r.paste(aw.black(aw.stand),(13,27));HER_BOOTS=aw.boots()
+HER=dict(C=aw.C,BODY={k:aw.body(BODY[k],k,HIM['C']) for k in BODY},SHIELD=aw.shield(),REST=r,LEGS=her_legs,HAND=aw.HAND,SHOULDER=aw.SHOULDER,SLEEVE=aw.SLEEVE,CUFF=aw.CUFF)
+def use(who):
+    """draw him, or her"""
+    globals().update(HER if who=='woman' else HIM);globals()['WHO']=who
+use('man')
 if __name__=='__main__':
-    N=len(POSE);out=Image.new('RGBA',(W*N,H),none)
-    for i in range(N):out.paste(picture(i),(i*W,0))
-    out.save('attack/man.png');json.dump(dict(w=W,h=H,n=N,foot=FLOOR+1,x=22,ms=[0]+[p[-1] for p in POSE[1:]],moves=MOVES),open('attack/meta.json','w'))
+    N=len(POSE)
+    for who in('man','woman'):
+        use(who);out=Image.new('RGBA',(W*N,H),none)
+        for i in range(N):out.paste(picture(i),(i*W,0))
+        out.save(f'attack/{who}.png')
+    json.dump(dict(w=W,h=H,n=N,foot=FLOOR+1,x=22,ms=[0]+[p[-1] for p in POSE[1:]],moves=MOVES),open('attack/meta.json','w'))
