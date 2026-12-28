@@ -19,6 +19,8 @@ The folder begins with `_` so that the website leaves it out.
   Approved.
 - `last/`: the last moves, both (`make/last.py`), 30 pictures of 208 x 128. `moves` in `meta.json`: raise, hold, hit, lower (the block), parry, hop, wave,
   sheathe (the cheer), beaten, breath (on one knee, again and again). Approved.
+- `more/`: three small moves, both (`make/more.py`), 25 pictures of 208 x 128. `moves` in `meta.json`: dash (over the spikes), look (back at the wolves), march (the
+  walk behind the shield, a round of 12). Approved.
 - `enemies/`: the enemies, standing. The archer still has to draw his bow, which comes with his moves.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
 - `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,

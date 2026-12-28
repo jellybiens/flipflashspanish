@@ -48,27 +48,31 @@ def spark(im,at,late):
 def picture(who,i,extra=True):
     a.use(who);im=Image.new('RGBA',(W,H),a.none)
     if A[i] is None:im.paste(a.REST,(u.OX,0));a.clean(im);return im
-    k,deg,hx,up,near,far,hd,v,fh,sc,turn,flat,closed,_=A[i];to=(X+hx,FL-up);t=math.radians(deg);B,front=u.torso(who,k,closed,False)
+    im=figure(who,A[i],i>=26)
+    if extra and i in SPARK:spark(im,SPARK[i],i==6)
+    return im
+def figure(who,pose,last=False,body=None):
+    """last: both hands on the sword, the shield on the ground. body: another body and what is in front of the legs, with the chest towards us"""
+    im=Image.new('RGBA',(W,H),a.none);k,deg,hx,up,near,far,hd,v,fh,sc,turn,flat,closed,_=pose;to=(X+hx,FL-up);t=math.radians(deg);B,front=body or u.torso(who,k,closed,False)
     im.alpha_composite(u.turn(B,deg,to))
     for fa,foot,tone in((1,far,j.TONE[who][1]),(0,near,j.TONE[who][0])):
         g=FL-(1 if fa else 0);h=(to[0]+(6 if fa else -5)*math.cos(t),to[1]-(6 if fa else -5)*math.sin(t)*.5)
         if len(foot)==2:j.leg(im,h,(X+foot[0],g-f_low(foot[1])),foot[1],tone,g)
         else:j.leg(im,h,(h[0]+foot[0],min(h[1]+foot[1],g-f_low(foot[2]))),foot[2],tone,g)
-    fs=u.place((65 if who=='man' else 68,67),deg,to);fh=(X+fh[0],fh[1]);sc=(X+sc[0],sc[1]);last=i>=26
+    fs=u.place((68.8,66.6) if body else (65 if who=='man' else 68,67),deg,to);fh=(X+fh[0],fh[1]);sc=(X+sc[0],sc[1])
     if last:im.alpha_composite(f.shield(sc,turn,flat,True))
-    if not last:a.armour(im,fs,u.bent(fs,fh,3),fh,True);a.hand(im,fh)
+    if body:a.armour(im,fs,(fs[0]+4,(fs[1]+fh[1])/2+1),fh);a.hand(im,fh)       # the far shoulder is behind the chest, its plate only just shows
+    elif not last:a.armour(im,fs,u.bent(fs,fh,3),fh,True);a.hand(im,fh)
     im.alpha_composite(u.turn(front,deg,to))
     if not last:im.alpha_composite(f.shield(sc,turn,flat,True))
     if closed:u.eye(im,who,k,deg,to)
-    sh=u.place((a.SHOULDER,65.5),deg,to);h=(sh[0]+hd[0],sh[1]+hd[1])
+    sh=u.place((46.5 if body else a.SHOULDER,66 if body else 65.5),deg,to);h=(sh[0]+hd[0],sh[1]+hd[1])
     if h[1]+v[1]*37>FL:v=(v[0],(FL-h[1])/37)
     if last:a.armour(im,fs,u.bent(fs,(h[0]+3,h[1]+1),3),(h[0]+3,h[1]+1),True)
     a.sword(im,h,v);a.armour(im,sh,u.bent(sh,h),h,hd[1]<5);a.hand(im,h);p=im.load()
     for y in range(FL+1,H):
         for x in range(W):p[x,y]=a.none
-    a.clean(im)
-    if extra and i in SPARK:spark(im,SPARK[i],i==6)
-    return im
+    a.clean(im);return im
 def f_low(t):return max(5.6,u.low(t)) if t else 5.6
 if __name__=='__main__':
     for who in('man','woman'):

@@ -2,14 +2,14 @@
 from PIL import Image
 N4=((1,0),(-1,0),(0,1),(0,-1))
 dark=lambda q:q[3] and max(q[:3])<30
-SHEETS=(('walk/man',96,104,16),('walk/woman',96,104,16),('attack/man',160,128,16),('attack/woman',160,128,16),('jump/man',160,128,11),('jump/woman',160,128,11),('run/man',160,128,12),('run/woman',160,128,12),('hurt/man',208,128,13),('hurt/woman',208,128,13),('last/man',208,128,30),('last/woman',208,128,30),('fall/man',208,128,14),('fall/woman',208,128,14))
+SHEETS=(('walk/man',96,104,16),('walk/woman',96,104,16),('attack/man',160,128,16),('attack/woman',160,128,16),('jump/man',160,128,11),('jump/woman',160,128,11),('run/man',160,128,12),('run/woman',160,128,12),('hurt/man',208,128,13),('hurt/woman',208,128,13),('more/man',208,128,25),('more/woman',208,128,25),('last/man',208,128,30),('last/woman',208,128,30),('fall/man',208,128,14),('fall/woman',208,128,14))
 def check(sheet):
     who,W,H,N=sheet;bad=0
     if who[:6]=='attack':   # without the trail of the blade, which has no line round it
         import attack;attack.use(who[7:]);a=Image.new('RGBA',(W*N,H))
         for i in range(N):a.paste(attack.picture(i,False),(i*W,0))
-    elif who[:4] in('hurt','fall','last'):   # without the stars, which hang in the air
-        import hurt,fall,last;m=dict(hurt=hurt,fall=fall,last=last)[who[:4]];a=Image.new('RGBA',(W*N,H))
+    elif who[:4] in('hurt','fall','last','more'):   # without the stars, which hang in the air
+        import hurt,fall,last,more;m=dict(more=more,hurt=hurt,fall=fall,last=last)[who[:4]];a=Image.new('RGBA',(W*N,H))
         for i in range(N):a.paste(m.picture(who[5:],i,False),(i*W,0))
     else:a=Image.open(f'{who}.png')
     for i in range(N):

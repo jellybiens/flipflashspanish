@@ -73,6 +73,18 @@ def turn(im,deg,to):
 def place(pt,deg,to):
     """where a point of the body picture comes to lie"""
     c,s=math.cos(math.radians(deg)),math.sin(math.radians(deg));x,y=pt[0]-HX,pt[1]-HY;return to[0]+x*c+y*s,to[1]-x*s+y*c
+def look_back(b,who):
+    """the head the other way round; her ponytail goes with it"""
+    n=62 if who=='woman' else 61;o=b.copy();p=o.load();q=b.load()
+    for y in range(n):
+        for x in range(b.width):p[x,y]=q[115-x,y] if 0<=115-x<b.width else a.none
+    if who=='woman':
+        for y in(62,63):
+            for x in range(40,46):
+                if q[x,y][3] and q[x,y][0]>180:p[x,y]=a.C['#'] if y==62 else a.C['m']
+    for x in range(b.width):
+        if p[x,n-1][3] and p[x,n-1]!=a.C['#'] and not p[x,n][3]:p[x,n]=a.C['#']
+    return o
 def torso(who,k,closed,arm=True):
     """the body, and what of it is in front of the legs, with the strap; no shield. arm: his arm hangs down as at rest"""
     B=j.cape(a.BODY[k])
