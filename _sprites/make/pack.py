@@ -70,6 +70,22 @@ for f in sorted({l['file'] for p in Z['places'].values() for l in p.values()}|{l
 shutil.rmtree(OUT+'/pirate',ignore_errors=True);os.makedirs(OUT+'/pirate')          # and the same for the pirate world (pirate_places.py)
 for f in sorted({l['file'] for p in Y['places'].values() for l in p.values()}|{l['file'] for l in Y['live'].values()}):F[f]=save(Image.open(f'scenery/pirate/{f}.png').convert('RGBA'),'pirate/'+f)
 for k in('skies','places','live'):Z[k].update(Y[k])
+# Where the sea begins behind the road, for who leaps into it (pirate/world.js): every 8 pixels of the shore so many pixels above the feet, and 0 where something stands before the water; then what stands by the roadside, which hides it too
+def coast(p):
+    q={**Y['places']['pirate'],**Y['places'][p]};out=[]
+    if q['forest']['speed']==1:out.append([43])        # on board: over the rail
+    for n in('forest','roadside')[len(out):]:
+        l=q[n];a=Image.open(f"scenery/pirate/{l['file']}.png").convert('RGBA').split()[3].load();foot=(127-l['y'])/(68/94);H=l['h'];v=[]
+        for x in range(l['w']):
+            if n=='forest':
+                y=H-1
+                while y>=0 and a[x,y]:y-=1
+                v.append(H-1-y)
+            else:v.append(next((round(foot-y) for y in range(H) if a[x,y]),0))
+        if n=='roadside':out.append([int(max(v[i:i+8])>(46 if out[0]==[43] else 30)) for i in range(0,len(v),8)]);continue
+        low=sorted(v)[len(v)//10]+8;rise=foot-H
+        out.append([22]*(l['w']//8) if p=='jetty' else [round(sorted(v[i:i+8])[4]+rise) if max(v[i:i+8])<=low else 0 for i in range(0,len(v),8)])        # at the jetty it is all water up to the harbour wall
+    return dict(at=out[0],speed=q['forest']['speed'],near=out[1])
 PL={p:{n:dict(src=F[l['file']],w=l['w'],h=l['h'],y=l['y'],speed=l['speed'],**({'drift':l['drift']} if l['drift'] else {}),**({'deep':True} if L[n].get('deep') else {}),**({'live':[[v['id'],v['x'],v['y'],v['ms']] for v in l['live']]} if l['live'] else {})) for n,l in q.items()} for p,q in Z['places'].items()}
 js='// Made by _sprites/make/pack.py; do not change it by hand.\n// A sheet: its picture, frames as [x, y, width, height on it, and where the corner is from the point between the feet], moves as [frame, milliseconds, lift].\n'
 d=lambda v:json.dumps(v,separators=(',',':'))
@@ -78,6 +94,7 @@ js+='// The layers of the scenery: size in pixels, y in units, speed against the
 obj=lambda v:'{ '+', '.join(f"{a}: "+(f"'{b}'" if a=='src' else d(b)) for a,b in v.items())+' }'
 key=lambda k:d(k) if '-' in k else k
 js+='// The places of the map: the layers that are different there. live: what moves on a layer, [what, x, y in pixels, milliseconds a picture].\nexport const CH_PLACES = {\n'+''.join(f"  {key(p)}: {{\n"+(f"    air: '{Z['skies'][p]}',\n" if p in Z['skies'] else '')+''.join(f"    {n}: {obj(l)},\n" for n,l in q.items())+'  },\n' for p,q in PL.items())+'};\n'
+js+='// Where the sea begins behind the road of the pirate world (pack.py, coast): at: every 8 pixels so many above the feet, 0 where something stands before it; near: 1 where something stands by the roadside.\nexport const CH_COASTS = {\n'+''.join(f"  {key(p)}: {obj(coast(p))},\n" for p in Y['places'] if 'forest' in Y['places'][p])+'};\n'
 js+='// What moves in the scenery: n pictures side by side, each so big.\nexport const CH_LIVE = {\n'+''.join(f"  {key(k)}: {obj(dict(src=F[v['file']],w=v['w'],h=v['h'],n=v['n']))},\n" for k,v in Z['live'].items())+'};\n'
 open(JS,'w').write(js)
 print({k:(v['w'],v['h'],len(v['frames'])) for k,v in S.items()},len(js))

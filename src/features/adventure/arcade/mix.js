@@ -18,10 +18,11 @@ export function chLikely({ most, never = [] }, { along = 0.5, place = '', many =
 }
 // where: { world, place, along: how far along the road (0 to 1), many: how many questions, hard: how long this one is (0 to 1),
 //   recent: what came last, the newest first }. Never the same twice in a row when there is another.
-export function chNextChallenge({ world, recent = [], ...where } = {}) {
-  const ids = Object.keys(CH_CHALLENGES).filter((id) => !CH_CHALLENGES[id].worlds || CH_CHALLENGES[id].worlds.includes(world));
+// from: the list of what there is, CH_CHALLENGES or that of another world
+export function chNextChallenge({ world, recent = [], from = CH_CHALLENGES, ...where } = {}) {
+  const ids = Object.keys(from).filter((id) => !from[id].worlds || from[id].worlds.includes(world));
   const all = ids.flatMap((id) => {
-    const def = CH_CHALLENGES[id], again = recent.indexOf(id);
+    const def = from[id], again = recent.indexOf(id);
     return (def.kinds || [{}]).map((kind) => {
       const one = { ...def, ...kind, key: kind.id ? `${id}:${kind.id}` : id };
       return { id, def: one, w: again === 0 ? 0 : chLikely(one, where) * (again === 1 ? 0.35 : again === 2 ? 0.7 : 1) };

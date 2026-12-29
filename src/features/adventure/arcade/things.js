@@ -42,6 +42,6 @@ export function chMakeThing(id, def) {
   e.chDo('');
   return e;
 }
-export const chThingIcon = (def) => chStill(...def.icon, 36, 32);
+export const chThingIcon = (def) => (def.picture ? def.picture() : chStill(...def.icon, 36, 32));
 // All there is, so that nothing has to be waited for.
 export const chLoadThings = () => Object.values(CH_CHALLENGES).forEach((c) => (c.kinds || [c]).forEach((k) => k.figures.forEach(([sheet]) => chLoadSheet(sheet))));

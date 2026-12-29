@@ -6,7 +6,6 @@ import { settings } from '../../../services/settings.js';
 import { escapeHtml } from '../../../shared/dom.js';
 import { tr } from '../../../shared/language/interface.js';
 import { chs } from '../../../shared/language/text.js';
-import { chMakeCharacter } from '../arcade/character.js';
 import { chIcon } from '../../../shared/icons.js';
 import { chAfterLosing } from '../learn-offer.js';
 import { chLesson } from '../rules/lessons.js';
@@ -95,5 +94,5 @@ export function chShowSummary(s, meta, { won, timeout, boss, timed, left, elapse
       ? `<button type="button" class="primary-button" data-act="exit" aria-label="${escapeHtml(`${es} ${chs('backToMap')}`)}"><span lang="es">${escapeHtml(es)}</span>${settings.lang === 'es' ? '' : `<small>${escapeHtml(en)}</small>`}</button>`
       : chRetryButtons(meta)) +
     `</div>`;
-  if (tale) chEl.end.querySelector('.ar-end').append(chMakeCharacter(won ? 'cheer' : 'collapse'));
+  if (tale) chEl.end.querySelector('.ar-end').append(tale.hero(won));
 }

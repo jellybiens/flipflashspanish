@@ -39,9 +39,11 @@ a dragon flies past now and then. A lesson that isn't in the list has the open f
 light (`is-evening`).
 
 The Pirate Archipelago has a sea with a horizon instead of peaks and hills, and what one sees across it are the very islands of
-the map: the beach and the jetty under the fort, the town on its cliff, the lighthouse, the lagoon, the sand islands, the two cliffs,
-the burning wreck, the ruins, the treasure island, the skull fortress in the evening, and the dark water of the Kraken. On the
-jetty one walks on planks, and the words lie in the water below. `all` in `themes.js` names the layers every place of a world shares.
+the map. A lesson that lies on an island (`CH_ASHORE`) is played there: on the beach, the jetty, by the wreck, the waterfall, the
+cliffs, the ruins, the treasure or the skull fortress. All others lie in the open sea, so one is on the deck of a ship (`ship`), and
+the islands of that place go by. Near the Kraken the ship is dark, and of the Kraken itself there is only a shadow under the water,
+two eyes that open and shut, one arm in the haze and a ship that is being pulled down. `all` in `themes.js` names the layers every
+place of a world shares.
 
 ## What happens (`scene.js`)
 
@@ -61,6 +63,22 @@ jetty one walks on planks, and the words lie in the water below. `all` in `theme
 - If anything in the scene goes wrong it is taken away, and the lesson goes on with the usual waits.
 - With reduced motion there are only poses.
 - In a lesson of 20 questions this takes about half a minute more than the plain screen (worked out from prompt actions: about 2 seconds each).
+
+## The pirate world (`pirate/`)
+
+Who walks in the pirate world has a stage of their own: one canvas over the scenery, with its own clock. `scene.js` hands over to it (`chStage.crew`)
+when the theme says `crew`; the states above are the same.
+
+- `meetings.js`: the fourteen meetings: holes, a rope over the sea, small fish, barrels, a corsair with a sword, a cannon, the parrot,
+  the mermaid, the chest that bites, the hammerhead, the bomb fish, the clumsy hammerhead, the captain's pistol and the fish-man.
+- `scenes.js`: how each looks when answered right and wrong, one step after the other. A wrong answer always costs a heart.
+- `cues.js`: the moves one is asked for (jump, grab and let go, cut, parry, aim, throw, kick, cover the ears). `play.js`: when what comes.
+- `world.js`: who is where, the camera and the picture. Whoever is beaten off leaps into the sea: `CH_COASTS` (made by `pack.py`) says where the
+  water is open and how high it begins, and the leap goes to the nearest such place, on a ship over the rail.
+- `road.js`: holes and gaps, cut into sand, earth or boards; between two ships there is a gap in the rail too.
+- `crew.js` and `crew-data.js` (made by `_sprites/make/pirate_pack.py`): the figures and their moves. `heard.js`: the noise of each move.
+
+Checked by `tests/browser/arcade-pirate.js`.
 
 ## What the learner does (`actions.js`)
 

@@ -21,6 +21,9 @@ import { chHear, chPrepareNoises } from './noises.js';
 import { CH_PIXEL, chFigure, chLasts, chMoves } from './sprites.js';
 import { CH_STAGE, chDragon, chLayerImage, chLayerLife, chThemeOf } from './themes.js';
 import { chLoadThings, chMakeThing, chThingIcon } from './things.js';
+import { CH_MEETINGS } from './pirate/meetings.js';
+import { chCrewLive } from './pirate/crew.js';
+import { chPirateHero, chPirates } from './pirate/play.js';
 import { CH_WORDS } from './words.js';
 
 const PACE_MS = 36, APPROACH_MS = [1800, 5400], RUNNING = 0.055, AHEAD = 20, RUSH_MS = 320, LAND_MS = 200, COAST_MS = 1300, CHEER_MS = 1500, COLLAPSE_MS = 1700, AFTER_MS = 600, STEADY = 0.68; // PACE_MS: how long the way to the next thing takes, for one unit, but not less or more than APPROACH_MS; RUNNING: units in a millisecond from which on one runs; AHEAD: how far out of sight things start; STEADY: how much of the approach is at full speed
@@ -86,7 +89,7 @@ function chDraw() {
   const { dist, thing, layers } = chStage, now = performance.now(), dt = now - chStage.drawn;
   if (dt > 4) Object.assign(chStage, { speed: dt < 80 ? Math.max(0, (dist - chStage.was) / dt) : 0, was: dist, drawn: now });
   chTread(dist + chStage.shift);
-  layers.forEach(({ e, l }) => (e.style.transform = `translateX(${-((dist * l.speed) % l.w)}px)`));
+  layers.forEach(({ e, l }) => (e.style.transform = `translateX(${-((((dist * l.speed) % l.w) + l.w) % l.w)}px)`));
   if (thing) thing.el.style.transform = `translateX(${thing.x - dist}px)`;
   // what lies behind goes on out of the picture
   chStage.passed = chStage.passed.filter((q) => {
@@ -177,6 +180,7 @@ function chFitStage() {
     thing.x = thing.stop + chPlace() + thing.def.room;
     chDraw();
   }
+  if (chStage.crew) chStage.crew.draw();
   chAim(); // the zoom itself goes on as it was
   chStage.marks.forEach((m) => m.lay());
 }
@@ -625,6 +629,18 @@ async function chRise(run) {
   chPose('rise');
   await chWait(chPoseLasts('up'));
 }
+// Where the pirates are, they play the scenes on a stage of their own (pirate/play.js); this is what they are lent.
+function chCrew({ ground, coast }) {
+  const never = new Promise(() => {});
+  return chPirates({
+    stage: chStage, ground, coast, draw: chDraw, frame: chFrame, wait: chWait, broke: chGiveUp, state: chSetState,
+    tool: () => chMakeMove(chStage.run, never),
+    hear: chSound, punch: chJolt, buzz: (kind) => Haptics[kind](),
+    act: (hint) => { if (!hint) chStage.fire = null; chStage.act(hint && { hint, fire: () => chStage.fire && chStage.fire() }); },
+    shout: (es) => chFleeting('ar-say is-good', `<span lang="es">${es}</span>`, chPlace() + 24, 56, 800),
+    press: (run, pace) => chMove(run, pace),
+  });
+}
 // Something in here went wrong: the lesson goes on without a picture.
 function chGiveUp(error) {
   console.error('arcade', error);
@@ -647,6 +663,8 @@ export const chScene = {
   tale: () => ({
     beaten: Object.values(chStage.beaten).map(({ def, n }) => ({ n, name: def.name, picture: chThingIcon(def) })),
     felledBy: chStage.felledBy && chStage.felledBy.name,
+    // who stands above the summary
+    hero: ((crew) => (won) => (crew ? chCrewLive(chPirateHero(), won ? ['cheer', 'idle'] : ['beaten', 'breath'], CH_PIXEL) : chMakeCharacter(won ? 'cheer' : 'collapse')))(!!chStage.crew),
   }),
   on: () => !!chStage.box,
   state: () => chStage.state,
@@ -665,9 +683,11 @@ export const chScene = {
       box.innerHTML = `<div class="ar-cam"><div class="ar-stage">${theme.layers.map(() => '<div class="ar-layer"></div>').join('')}</div></div>`;
       box.style.background = theme.sky;
       box.dataset.place = theme.place;
-      Object.assign(chStage, { box, cam: box.firstChild, el: box.firstChild.firstChild, ground, layer, pad, words, air: null, where: { world, place: theme.place, along, many }, recent: [], hurry: false, press, act, going: false, speed: 0, was: 0, drawn: 0, zoom: 1, shift: 0, dist: 0, passed: [], beaten: {}, felledBy: null, quiet: chReduced(), knight: chMakeCharacter('idle', () => chStage.dist + chStage.shift) });
-      chLoadCharacter();
-      chLoadThings();
+      Object.assign(chStage, { box, cam: box.firstChild, el: box.firstChild.firstChild, ground, layer, pad, words, air: null, where: { world, place: theme.place, along, many }, recent: [], hurry: false, press, act, going: false, speed: 0, was: 0, drawn: 0, crew: null, zoom: 1, shift: 0, dist: 0, passed: [], beaten: {}, felledBy: null, quiet: chReduced(), knight: chMakeCharacter('idle', () => chStage.dist + chStage.shift) });
+      if (!theme.crew) {
+        chLoadCharacter();
+        chLoadThings();
+      }
       chPrepareNoises();
       chStage.layers = theme.layers.map((l, i) => {
         const e = chStage.el.children[i];
@@ -685,9 +705,16 @@ export const chScene = {
       if (theme.dragon && !chStage.quiet) chStage.layers.find(({ l }) => l.id === 'hills').e.before(chDragon(theme.dragon));
       chStage.knight.style.top = `${FEET - CH_CHARACTER.feet[1]}px`;
       chStage.el.append(chStage.knight);
+      if (theme.crew) {
+        chStage.knight.hidden = true;
+        chStage.crew = chCrew(theme);
+        chStage.el.append(chStage.crew.e);
+      }
       box.hidden = layer.hidden = false;
       chSetState('walk');
       layer.onpointermove = chSwipe;
+      chFitStage();
+      if (chStage.crew) chStage.crew.start(words);
       chStage.watch = new ResizeObserver(chFitStage);
       chStage.watch.observe(box);
       chStage.watch.observe(ground);
@@ -702,10 +729,17 @@ export const chScene = {
     chStage.pace = pace;
     const run = ++chStage.run;
     chClearOver();
+    chStage.hurry = false;
+    if (chStage.crew) {
+      const { id, def } = chNextChallenge({ ...chStage.where, from: CH_MEETINGS, hard, recent: chStage.recent });
+      chStage.recent = [id, ...chStage.recent].slice(0, 3);
+      chStage.thing = { id, def, el: document.createElement('div'), x: 0, stop: 0, halt: 0, loose: true };
+      chStage.box.dataset.meets = id;
+      return chStage.crew.next(id, { pace });
+    }
     chLook(1, 1200);
     chLeaveThing();
     chFitStage();
-    chStage.hurry = false;
     chLift();
     const { id, def } = chNextChallenge({ ...chStage.where, hard, recent: chStage.recent }), el = chMakeThing(id, def);
     chStage.recent = [id, ...chStage.recent].slice(0, 3);
@@ -736,6 +770,7 @@ export const chScene = {
   fight: chSafely(async (pace) => {
     const { thing } = chStage, run = ++chStage.run;
     if (!thing) return false;
+    if (chStage.crew) return chStage.crew.fight(run, pace);
     chAppear();
     chSetState('ready');
     await chCatchUp(false, thing.halt);
@@ -748,6 +783,7 @@ export const chScene = {
   word: chSafely(async (left, quick) => {
     const { thing } = chStage, was = thing.done || 0;
     thing.done = left ? was + (1 - was) / (left + 1) : 1;
+    if (chStage.crew) return quick ? undefined : chStage.crew.word(thing.done);
     if (quick || chStage.quiet || thing.busy) return;
     thing.busy = chParts(thing);
     await thing.busy;
@@ -763,6 +799,17 @@ export const chScene = {
     if (res.correct && thing.busy) await thing.busy; // the words have done it
     if (chStage.thing !== thing) return;
     const run = ++chStage.run, same = () => run === chStage.run;
+    if (chStage.crew) {
+      chStage.hurry = false;
+      if (res.correct) {
+        await chStage.crew.right(run, { quick, fought });
+        if (same()) chCount(thing.def);
+        return;
+      }
+      if (lost) chStage.felledBy = thing.def;
+      const read = quick || lost || explain ? null : chStage.press().then(() => same() && chScene.hurry());
+      return chStage.crew.wrong(run, { quick, lost, rest: () => (explain ? explain() : read) });
+    }
     chAppear();
     chStage.hurry = !!quick;
     if (thing.def.chase) thing.stop = chStage.dist; // it is where it is
@@ -823,7 +870,8 @@ export const chScene = {
     await chRise(run);
   }),
   end: chSafely(async (won, quick) => {
-    chStage.run++;
+    const run = ++chStage.run;
+    if (chStage.crew) return chStage.crew.end(won, quick, run);
     chLook(won ? 1.25 : 1.4, won ? 400 : 1100);
     chStage.hurry = !!quick;
     if (!won && !quick) await chRise(chStage.run); // up once more, but that was too much
@@ -839,6 +887,7 @@ export const chScene = {
     if (!['win', 'fail', 'cheer', 'collapse'].includes(chStage.state) || (tap && performance.now() - chStage.since < 350)) return;
     chStage.hurry = true;
     [...chStage.ends].forEach((end) => end());
+    if (chStage.crew) chStage.crew.hurry();
   },
   stop() {
     if (!chStage.box) return;
@@ -849,8 +898,10 @@ export const chScene = {
     cancelAnimationFrame(chStage.frame);
     if (chStage.watch) chStage.watch.disconnect();
     chStage.box.hidden = chStage.layer.hidden = true;
+    if (chStage.crew) chStage.crew.stop();
     chStage.box.innerHTML = '';
     delete chStage.box.dataset.state;
-    Object.assign(chStage, { box: null, el: null, watch: null, thing: null, passed: [], move: null, frame: 0, knight: null, layers: [], state: 'stopped' });
+    delete chStage.box.dataset.meets;
+    Object.assign(chStage, { box: null, crew: null, el: null, watch: null, thing: null, passed: [], move: null, frame: 0, knight: null, layers: [], state: 'stopped' });
   },
 };

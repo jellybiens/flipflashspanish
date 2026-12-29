@@ -40,7 +40,7 @@ The folder begins with `_` so that the website leaves it out.
 - `scenery/places/`: what is different in each place of the map (`make/places.py`, after `make/scenery.py`), with `live-*.png` for what moves there. `meta.json`: the layers of
   each place and where things move on them. The sheep, the garden, the banner, the mine cart, the fire, the dead trees and the flying dragon are drawn by the script; the
   smoke is the map's.
-- `scenery/pirate/`: the pirate world the same way (`make/pirate_places.py`, after `make/scenery.py`): `pirate` is what all its places share, and twelve places have layers of their own.
+- `scenery/pirate/`: the pirate world the same way (`make/pirate_places.py`, after `make/scenery.py`): `pirate` is what all its places share, `ship` the deck for lessons in the open sea, and the places have layers of their own.
   The islands far off are cut out of the map's picture, with what moves on them there; the palms and the things on the shore come from Retro Diffusion (`source/scene/palms.png`, `jetty.png`);
   the sea, the sand, the jetty, the ruins, the wreck and the skulls are drawn by the script; the houses, the stall and the rock are the medieval ones.
 - `make/pack.py` puts it all into the game: `assets/arcade/` and `src/features/adventure/arcade/sprite-data.js`. Run it last, after any change to a picture.
@@ -59,7 +59,7 @@ Nothing may touch the ground but the feet, the backpack stays in every picture, 
   Drawn with Retro Diffusion (`source/pirates/`) from our own knights and the goblin as the pattern, cut out and put right by `make/pirate_heroes.py` and `make/pirate_crew.py`.
   Every version of each figure is on the page `_sprite-picker/`, cut out by `make/pirate_picker.py`.
   `drafts/pirates/chosen/` holds the chosen ones with the owner's changes, put together by `make/pirate_final.py`; `chosen-sheet.png` shows them.
-- `pirates/`: **all moves of the pirate world, not in the game yet**: `man` and `woman` (62 moves each, `make/pirate_heroes_move.py`), the enemies, the cannon and the chest with their colours
+- `pirates/`: **all moves of the pirate world**; `make/pirate_pack.py` puts them into the game (`assets/arcade/crew/`, `arcade/pirate/crew-data.js`): `man` and `woman` (62 moves each, `make/pirate_heroes_move.py`), the enemies, the cannon and the chest with their colours
   (`make/pirate_enemies_move.py`), what flies, bursts and splashes, and the deck (`make/pirate_props.py`). `make/rig.py` takes the standing pictures apart and turns them at the joints. Each `.json`: the size of a
   picture, where the figure stands in it (`x`, `foot`), and of each move the pictures, their times, the `step`, and the picture in which something happens (`hit`, `release`, `air`). Times and steps follow the knights and goblins.
   The pistol is in the left hand, the cutlass in the right; it is drawn (`drawsword`) when an enemy is met who is beaten with it. `edge`, `hang`, `climb` and `climbsea` are drawn 14 px before the far edge of the hole; `ends` says how far on the figure then stands. The climb is the knights' (`make/fall.py`), picture by picture: `as_knight` puts the pirate's shoulders, elbows, hands and feet where the knight's are.
