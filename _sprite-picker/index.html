@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pirate figure picker</title>
+<meta name="claude:search" content="A page for choosing pixel art figures for a pirate world in a retro game. Similar versions of each figure stand side by side: hero, heroine, fish crew, hammerhead, mermaid, parrot, chest, kraken. Mark the one to use, favourites and rejects, write notes, and copy a report. Sea blue with a wooden deck. Also: sprite chooser, art review board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="picker.css">
+</head>
+<body>
+<header>
+  <h1>Pirate figures</h1>
+  <div class="crew" id="crew" aria-hidden="true"></div>
+</header>
+<nav id="jump" aria-label="Figures"></nav>
+<main>
+  <p class="lead">Tap a picture to see it large. <b>Use it</b> is your final pick, <b>Like</b> can go on as many as you want. In a note you can mix them, such as “A, with the teeth of B”.</p>
+  <div id="list"></div>
+  <section id="mine">
+    <h2>My choices</h2>
+    <p id="count"></p>
+    <pre id="text" tabindex="0"></pre>
+    <button type="button" id="copy" class="main">Copy my choices</button> <span id="copied" role="status"></span>
+  </section>
+</main>
+<footer><p id="saved" role="status"></p></footer>
+<dialog id="big"><button type="button" id="close">Close</button><div class="sea"><img id="big-img" alt=""></div><p id="big-name"></p></dialog>
+<script type="module" src="picker.js"></script>
+</body>
+</html>

@@ -52,5 +52,6 @@ What was learned with the walk, for the moves that follow: the bodies are half t
 further forward and 2 pixels higher, and the near hip stays under the body when that leg is back. The sword arm swings against the near leg.
 Nothing may touch the ground but the feet, the backpack stays in every picture, and there are no gaps in the outline and no loose pixels.
 - `icons/`: the items, the hearts (whole and lost), the flame, the coin and the plain arrow back (`make/icons.py`, which also writes `src/shared/icon-data.js`). In the game.
-- `drafts/pirates/`: **drafts, not approved and not used**: captain and kraken (bosses, 64 x 64), crew, lookout, skeleton (32 x 32), chest, cannon (32 x 28), parrot, cook (24 x 24), two pictures each.
-  Drawn by `make/pirate_drafts.py`, without Retro Diffusion. `png/` the pictures, `sprites.json` the same pixels as text, `sheet.png` all of them, four times as large.
+- `drafts/pirates/`: **drafts, not approved and not used**: the hero and the heroine in pirate clothes (standing, 88 x 104), and the enemies of `_pirate-demo/`: goby, corsair, hammerhead, lantern-fish, duellist, mermaid, parrot, chest. `sheet.png` shows them beside the medieval figures, three times as large.
+  Drawn with Retro Diffusion (`source/pirates/`) from our own knights and the goblin as the pattern, cut out and put right by `make/pirate_heroes.py` and `make/pirate_crew.py`.
+  Every version of each figure is on the page `_sprite-picker/`, cut out by `make/pirate_picker.py`.

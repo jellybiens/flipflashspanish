@@ -80,7 +80,9 @@ export function chOpenLesson(id) {
     makeSession: () => {
       run.reset();
       was = chLessonProgress(l);
-      return { items: chLessonSession(l), pool: chWordPool(), fallback: [] };
+      const items = chLessonSession(l);
+      // a new word is asked again at the end, the other way round. By then the lesson counts, however the rest of it goes.
+      return { items, pool: chWordPool(), fallback: [], twice: l.kind === 'words' ? items.filter((i) => !chItemKnown(i)).map((i) => i.id) : [] };
     },
     onCorrect: run.onCorrect,
     // From the first mistake on, walking out of a shortcut is a failed try.

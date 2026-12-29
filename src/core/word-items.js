@@ -72,6 +72,12 @@ export const chAltsOf = (p) => p.alts || chMeaningsOf(p.en);
 // Of several meanings one is asked at a time: the first two take turns, the rest are only told afterwards. Each is right.
 export const chTurns = (alts) => alts.slice(0, 2);
 export const chOneMeaning = (p) => (p.way !== 'some' && p.alts && p.alts.length > 1 ? Object.assign({}, p, { en: chPick(chTurns(p.alts)) }) : p);
+// Another of its meanings than the one already asked, if it has one.
+export const chOtherMeaning = (p, en) => {
+  const bare = (x) => x.replace(/^(the|an?) /, ''); // "the child" and "a child" are one meaning
+  const other = p.way !== 'some' && p.alts && chTurns(p.alts).find((x) => bare(x) !== bare(en));
+  return other ? Object.assign({}, p, { en: other }) : null;
+};
 // An adjective in its four forms: alto, alta, altos, altas; grande, grande, grandes, grandes.
 export function chAdjForms(es) {
   if (es === 'gratis' || /^de /.test(es)) return [es, es, es, es]; // "de pie", "de plástico"

@@ -52,7 +52,7 @@ export function chStart(meta) {
   chState.ended = null;
   Sounds.prepare();
   const made = meta.makeSession();
-  chState.session = CH.createSession(made.items, made.pool, { fallback: made.fallback, onCorrect: meta.onCorrect, onWrong: meta.onWrong }, { mode: meta.mode || 'normal', answerMode: chTimed() ? 'immediate' : meta.answerMode || 'build' });
+  chState.session = CH.createSession(made.items, made.pool, { fallback: made.fallback, onCorrect: meta.onCorrect, onWrong: meta.onWrong }, { mode: meta.mode || 'normal', answerMode: chTimed() ? 'immediate' : meta.answerMode || 'build', twice: made.twice });
   chState.startedAt = Date.now();
   chEl.instruction.hidden = chData.firstDone;
   if (chTimed()) {
@@ -65,7 +65,7 @@ export function chStart(meta) {
   chEl.screen.classList.toggle('is-arcade', chIsArcade());
   chEl.screen.classList.toggle('is-evening', chIsArcade() && chScene.dark(world, place));
   chEl.screen.classList.toggle('is-fight', fights);
-  if (chIsArcade()) chScene.start(chEl.scene, { world, lesson: place, along: chHowFar(meta.lesson), many: meta.endless ? 40 : made.items.length, press: chPress, act: chAct, ground: chEl.ground, layer: chEl.act, pad: chEl.tiles, words: chState.session.answerMode === 'immediate' });
+  if (chIsArcade()) chScene.start(chEl.scene, { world, lesson: place, along: chHowFar(meta.lesson), many: meta.endless ? 40 : chState.session.total, press: chPress, act: chAct, ground: chEl.ground, layer: chEl.act, pad: chEl.tiles, words: chState.session.answerMode === 'immediate' });
   else chScene.stop();
   showScreen('challenge');
   chRenderHud();

@@ -59,7 +59,7 @@ const log = [], sessions = [], coinsAt = {};
 let asked = 0, bought = 0;
 const seenAt = new Map(), firstSeen = new Map(), review = [], uses = new Map();
 function play(meta, id, tries) {
-  const x = meta.makeSession(), s = CH.createSession(x.items, x.pool, { onCorrect: meta.onCorrect, onWrong: meta.onWrong }, { mode: meta.mode, answerMode: meta.answerMode || (meta.mode === 'boss' ? 'immediate' : 'build') });
+  const x = meta.makeSession(), s = CH.createSession(x.items, x.pool, { onCorrect: meta.onCorrect, onWrong: meta.onWrong }, { mode: meta.mode, answerMode: meta.answerMode || (meta.mode === 'boss' ? 'immediate' : 'build'), twice: x.twice });
   s.fallback = x.fallback;
   const rec = { id, tries, n: 0, miss: 0, time: 0, en2es: 0, es2en: 0, tiles: [], fresh: 0, row: 0, late: false, won: false, limit: meta.seconds || 0, size: x.items.length }, triedOnce = new Set();
   let run = 0, potions = 0;

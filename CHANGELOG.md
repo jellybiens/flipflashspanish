@@ -353,3 +353,6 @@
 ## The course check (December 2026)
 - Four invented learners played the whole course 48 times with the real lessons: `docs/course-check/`, with every word and verb and where it comes back.
 - 124 new sentence patterns in Worlds 2 to 10, so that nearly every word and every verb that is taught is also used in a sentence. A few sentences that were odd or unclear say something better now.
+
+## New words come twice (December 2026)
+- A word lesson asks each new word a second time, later in the same lesson: the other way round, and where a word has two meanings, with the other one. The word counts as learned after the first right answer, so running out of hearts in the second round loses nothing. In all worlds, the first included.

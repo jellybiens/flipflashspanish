@@ -43,3 +43,36 @@ test('every question right wins it', () => {
   assert.equal(s.status, 'won');
   assert.equal(s.done.size, s.total);
 });
+
+test('new words come a second time, after all the others, the other way round and with another meaning if they have one', () => {
+  for (let k = 0; k < 40; k++) {
+    const list = [...items, ...pool.filter((i) => i.alts && i.alts.length > 1 && items.every((x) => x.id !== i.id)).slice(0, 4)], ids = list.map((i) => i.id);
+    const s = CH.createSession(list, pool, {}, { twice: ids }), asked = [];
+    assert.equal(s.total, list.length * 2);
+    while (s.status === 'playing') {
+      const q = CH.nextQuestion(s);
+      asked.push(q);
+      CH._resolve(s, q, true);
+      if (asked.length === list.length) assert.ok(ids.every((id) => s.done.has(id)), 'each was right once by then');
+    }
+    assert.equal(s.status, 'won');
+    assert.equal(s.done.size, s.total);
+    asked.slice(0, list.length).forEach((a) => {
+      const b = asked.slice(list.length).find((q) => q.id === a.id);
+      assert.notEqual(a.dir, b.dir);
+      if (a.item.alts && a.item.alts.length > 1 && a.way !== 'some' && b.way !== 'some') assert.notEqual(a.en.replace(/^(the|an?) /, ''), b.en.replace(/^(the|an?) /, ''));
+    });
+  }
+});
+
+test('a word missed the second time comes back until it is right', () => {
+  const s = CH.createSession(items, pool, {}, { twice: items.map((i) => i.id) });
+  for (let i = 0; i < items.length; i++) CH._resolve(s, CH.nextQuestion(s), true);
+  const q = CH.nextQuestion(s);
+  CH._resolve(s, q, false);
+  assert.ok(s.queue.includes(q.id));
+  let n = 0;
+  while (s.status === 'playing' && n++ < 50) CH._resolve(s, CH.nextQuestion(s), true);
+  assert.equal(s.status, 'won');
+  assert.equal(s.done.size, s.total);
+});

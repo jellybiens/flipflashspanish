@@ -68,15 +68,15 @@ const KEY = 'spanish-flashcards:challenge';
   await p.context().close();
 
   // lost: by a whole answer, and by a single word
-  for (const mode of ['build', 'immediate']) {
+  for (const [mode, second] of [['build', false], ['immediate', false], ['build', true]]) {
     p = await open();
-    r = await p.evaluate(async (mode) => {
+    r = await p.evaluate(async ([mode, second]) => {
       let ends = 0; const m = chOpenLesson('words:subject'), was = m.onFinish; m.answerMode = mode; m.onFinish = (...a) => { ends++; was(...a); };
-      const s = upTo(m, 3); s.lives = 1; last(false); const now = { ends, view: view(), status: s.status, won: m.result && m.result.won };
+      const s = upTo(m, second ? 3 : chOpenLesson('words:subject').makeSession().items.length + 3); s.lives = 1; last(false); const now = { ends, view: view(), status: s.status, won: m.result && m.result.won };
       await new Promise((f) => setTimeout(f, 300)); chCloseTip(); // the tip about hearts, in a first lesson
-      await new Promise((f) => setTimeout(f, 1500)); return { now, ends, view: view(), count: kept('words:subject').count, coins: kept('words:subject').coins };
-    }, mode);
-    ok(`out of hearts (${mode}): written down once, at once, and no win`, r.now.ends === 1 && r.now.view === 'lesson' && r.now.status === 'lost' && r.now.won === false && r.ends === 1 && r.view === 'summary' && r.count === 0 && r.coins === 0, r);
+      await new Promise((f) => setTimeout(f, 1500)); return { now, ends, view: view(), count: kept('words:subject').count, coins: kept('words:subject').coins, done: chLessonDone('words:subject') };
+    }, [mode, second]);
+    ok(second ? 'out of hearts when the words come a second time: no win, but the lesson counts, because each was right once' : `out of hearts (${mode}): written down once, at once, and no win`, r.now.ends === 1 && r.now.view === 'lesson' && r.now.status === 'lost' && r.now.won === false && r.ends === 1 && r.view === 'summary' && r.count === 0 && r.done === second && r.coins > 0 === second, r);
     await p.context().close();
   }
 

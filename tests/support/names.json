@@ -131,6 +131,7 @@
 "chRegion",
 "chRegionArt",
 "chReminderId",
+"chRenderHud",
 "chRenderTiles",
 "chReqMet",
 "chReviewLists",

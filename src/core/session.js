@@ -8,8 +8,8 @@ import { chForm } from './persons.js';
 import { chArticle, chCap, chLower, chNorm, chPick, chSameWords, chShuffle, chWords } from './text.js';
 import { chMayStandBeside, chWho } from './verb-items.js';
 import {
-  chAltsOf, chInWay, chKin, chOneMeaning, chOtherArticle, chPlain, chSameKin, chSameTags, chShare, chSomeOf,
-  chWaysOf, chWordItem, grammarHere,
+  chAltsOf, chInWay, chKin, chOneMeaning, chOtherArticle, chOtherMeaning, chPlain, chSameKin, chSameTags, chShare,
+  chSomeOf, chWaysOf, chWordItem, grammarHere,
 } from './word-items.js';
 import { adjectiveCategories, nounCategories, verbs } from './words.js';
 
@@ -107,7 +107,9 @@ CH.createSession = (items, pool, hooks, opts) => {
     fallback: hooks && hooks.fallback ? hooks.fallback : [],
     hooks: hooks || {},
     queue: chShuffle(items.map((i) => i.id)),
-    total: items.length,
+    twice: new Set((opts && opts.twice) || []), // ids that are asked a second time, after all the others
+    first: new Map(), // ... and how they were asked the first time
+    total: items.length + ((opts && opts.twice) || []).length,
     done: new Set(),
     lives: CH.LIVES,
     streak: 0,
@@ -145,10 +147,11 @@ CH.nextQuestion = (s) => {
   const id = s.queue[at];
   const own = s.items.get(id);
   // a noun comes with "the" or, two times in five, with "a" or "some"; the words around it follow
-  const ways = chWaysOf(own), way = own.way || (ways.length > 1 && Math.random() < 0.4 ? ways[1] : 'the');
-  const item = chOneMeaning(way === 'some' ? chSomeOf(own) : chInWay(own, way)), inWay = (list) => (way === 'the' ? list : (list || []).map((p) => chInWay(p, chWaysOf(p)[1] || 'the')));
+  const ways = chWaysOf(own), before = s.done.has(id) && s.first.get(id);
+  const way = own.way || (ways.length > 1 && (before ? before.way === 'the' : Math.random() < 0.4) ? ways[1] : 'the');
+  const inThisWay = way === 'some' ? chSomeOf(own) : chInWay(own, way), item = (before && chOtherMeaning(inThisWay, before.en)) || chOneMeaning(inThisWay), inWay = (list) => (way === 'the' ? list : (list || []).map((p) => chInWay(p, chWaysOf(p)[1] || 'the')));
   const pool = inWay(s.pool), fallback = inWay(s.fallback);
-  const dir = own.dir || CH.pickDirection(s);
+  const dir = own.dir || (before ? (before.dir === 'en2es' ? 'es2en' : 'en2es') : CH.pickDirection(s));
   const side = dir === 'en2es' ? 'es' : 'en';
   const prompt = dir === 'en2es' ? 'en' : 'es';
   // Conjugation questions bring their own wrong answers (tiers, best first); exact
@@ -198,6 +201,7 @@ CH.nextQuestion = (s) => {
     item: own,
     way,
     dir,
+    en: item.en,
     label: item.label || '',
     prompt: built ? built.prompt : item.enVariants && dir === 'en2es' ? chPick(item.enVariants[0].ask) : dir === 'es2en' && item.esAlts ? chPick(item.esAlts) : item[prompt],
     asides: tileSet.asides,
@@ -345,7 +349,12 @@ CH._resolve = (s, q, correct, late) => {
   const aside = correct && (q.asides || []).find((a) => chSameWords(chLower(CH.builtWords(q)), chLower(a.words)));
   if (aside) q.note = aside.note;
   if (correct) {
-    s.done.add(q.id);
+    const again = s.twice.has(q.id) && !s.done.has(q.id);
+    s.done.add(s.done.has(q.id) ? `${q.id} again` : q.id);
+    if (again) {
+      s.first.set(q.id, { dir: q.dir, way: q.way, en: q.en });
+      s.queue.push(q.id);
+    }
     s.streak++;
     s.best = Math.max(s.best, s.streak);
     if (CH.MILESTONES.includes(s.streak)) result.milestone = s.streak;
