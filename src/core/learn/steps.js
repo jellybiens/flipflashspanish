@@ -6,21 +6,25 @@ import { LEARN_LESSONS } from '../../data/learn/lessons.js';
 import { LEARN_SENTENCES } from '../../data/learn/sentences.js';
 import { LEARN_TOPICS } from '../../data/learn/topics.js';
 import { LEARN_VERBS } from '../../data/learn/verb-lessons.js';
+import { LEARN_WORLD_LESSONS } from '../../data/learn/world-lessons.js';
 import { chShuffle } from '../text.js';
+import { guidedSteps } from './guided.js';
 import { verbLesson } from './verb-lesson.js';
 import { learnWord } from './words.js';
 
 function conversationSteps(c) {
-  const turns = c.rounds.flatMap((round, r) => round.turns.map((turn, n) => ({ type: 'turn', phase: round.help ? 'guided' : 'check', them: c.them, help: round.help, round: r, n, before: round.turns.slice(0, n), ...turn })));
+  const rounds = c.rounds || [{ help: true, turns: c.turns }, { help: false, turns: c.turns }];
+  const scene = c.scene || c.turns.flatMap((t) => [['them', ...t.say], ['you', ...t.options.find((o) => o[2]).slice(0, 2)]]);
+  const turns = rounds.flatMap((round, r) => round.turns.map((turn, n) => ({ type: 'turn', phase: round.help ? 'guided' : 'check', them: c.them, help: round.help, round: r, n, before: round.turns.slice(0, n), ...turn })));
   const second = turns.findIndex((t) => t.round === 1);
   return [
     { type: 'intro', emoji: c.emoji, title: c.title, text: c.intro },
-    { type: 'scene', title: 'Read along', them: c.them, lines: c.scene },
+    { type: 'scene', title: 'Read along', them: c.them, lines: scene },
     { type: 'note', ...c.useful },
     ...c.quiz.map((q) => ({ type: 'choice', phase: 'guided', ...q })),
     { type: 'intro', emoji: '🗣️', title: 'Your turn', text: 'Choose what you say. The English is still there to help you. Sometimes more than one answer is fine.' },
     ...turns.slice(0, second),
-    { type: 'intro', emoji: '💪', title: 'Now without the English', text: 'It is afternoon and you are back at the café. If you get stuck, tap *Show English*.' },
+    { type: 'intro', emoji: '💪', title: 'Now without the English', text: `${c.again} If you get stuck, tap “Show English”.` },
     ...turns.slice(second),
   ];
 }
@@ -39,6 +43,7 @@ function topicSteps(topic) {
 // Everything that can be played: { id, kind, title, sub, emoji, mins, words, steps() }
 export const LEARN_ACTIVITIES = [
   ...LEARN_LESSONS.map((l) => ({ ...l, kind: 'lesson', steps: () => l.steps })),
+  ...LEARN_WORLD_LESSONS.map((l) => ({ ...l, kind: 'lesson', mins: 5, words: l.words.map((w) => w[0]), steps: () => guidedSteps(l) })),
   ...LEARN_SENTENCES.map((s) => ({ ...s, kind: 'build', steps: () => sentenceSteps(s) })),
   ...LEARN_CONVERSATIONS.map((c) => ({ ...c, kind: 'talk', steps: () => conversationSteps(c) })),
   ...LEARN_VERBS.map((v) => ({ ...v, kind: 'verb', words: [`inf:${v.inf}`], steps: () => verbLesson(v) })),
@@ -47,11 +52,11 @@ export const LEARN_ACTIVITIES = [
 export const learnActivity = (id) => LEARN_ACTIVITIES.find((a) => a.id === id);
 export const learnTopic = (key) => LEARN_TOPICS.find((t) => t.key === key);
 // what there is to do, in the order of the course
-export const LEARN_ORDER = LEARN_COURSE.flatMap((s) => s.items).filter((i) => typeof i === 'string');
+export const LEARN_ORDER = LEARN_COURSE.flatMap((s) => s.items);
 
-export const isQuestion = (step) => ['choice', 'build', 'turn'].includes(step.type);
-// The questions that count for the result: those of the check, or else all of them.
+export const isQuestion = (step) => ['choice', 'build', 'turn', 'spot'].includes(step.type);
+// The questions that count for the result: those of the check, or all of them when that is only two.
 export function countingSteps(steps) {
   const check = steps.filter((s) => isQuestion(s) && s.phase === 'check');
-  return check.length ? check : steps.filter(isQuestion);
+  return check.length > 2 ? check : steps.filter(isQuestion);
 }

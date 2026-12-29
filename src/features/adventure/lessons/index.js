@@ -1,8 +1,10 @@
 // The buttons, tiles and keys of a session, tied to the page.
 
 import { CH } from '../../../core/session.js';
+import { showScreen } from '../../../shared/navigation.js';
 import { chSpreadRows } from '../arcade/rows.js';
 import { chScene } from '../arcade/scene.js';
+import { chOpenLearn } from '../learn-offer.js';
 import { chFitNotes, chHideMarkTip } from './marks.js';
 import { chCheck, chEdited, chExit, chPickTile, chRetry, chUnpick, chUseItem } from './play.js';
 import { chEl, chIsArcade, chState } from './state.js';
@@ -94,6 +96,11 @@ chEl.tip.addEventListener('click', (e) => {
   if (e.target.closest('[data-tip-close]') || (e.target === chEl.tip && !chEl.tip.classList.contains('is-note'))) chCloseTip(); // an explanation waits for its button
 });
 chEl.end.addEventListener('click', (e) => {
+  const learn = e.target.closest('[data-learn]');
+  if (learn) {
+    showScreen('setup');
+    return chOpenLearn(learn.dataset.learn, () => showScreen('challenge')); // back to this summary, as it was
+  }
   const b = e.target.closest('button[data-act]');
   if (b && !b.disabled) (b.dataset.act === 'retry' ? chRetry : chExit)();
 });

@@ -1,65 +1,50 @@
-// The screens of Learn around the lessons: its menu, the lists, the course, and words by topic.
+// The screens of Learn around the lessons: its menu with the ten worlds, and words by topic.
 
-import { LEARN_ACTIVITIES, LEARN_ORDER, learnActivity, learnTopic } from '../../core/learn/steps.js';
+import { LEARN_ORDER, learnActivity, learnTopic } from '../../core/learn/steps.js';
 import { learnWord } from '../../core/learn/words.js';
-import { LEARN_CONVERSATIONS_SOON } from '../../data/learn/conversations.js';
 import { LEARN_COURSE } from '../../data/learn/course.js';
-import { LEARN_VERBS_SOON } from '../../data/learn/verb-lessons.js';
 import { el, escapeHtml } from '../../shared/dom.js';
 import { moved, showSetupStep } from '../../shared/navigation.js';
-import { card, make } from './parts.js';
+import { card, make, rich } from './parts.js';
 import { progressBar, show, startActivity } from './player.js';
 import { activityState, doneCount, isDone, isStarted, nextActivity, topicSeen, visitTopic } from './progress.js';
 import { STEPS } from './steps.js';
 
-const MODES = [
-  { go: 'list:lesson', emoji: '📖', title: 'Guided lessons', sub: 'New words and grammar, step by step.' },
-  { go: 'list:build', emoji: '🧱', title: 'Build a sentence', sub: 'Put words in order and see why it works.' },
-  { go: 'list:talk', emoji: '💬', title: 'Everyday conversations', sub: 'Practise what to say in real situations.' },
-  { go: 'list:topic', emoji: '🖼️', title: 'Discover words', sub: 'Words by topic, with pictures.' },
-  { go: 'list:verb', emoji: '🔑', title: 'Verbs', sub: 'See how a verb changes, a little at a time.' },
-  { go: 'course', emoji: '🗺️', title: 'The whole course', sub: 'Everything there is, and what comes next.' },
-];
-const INTRO = {
-  lesson: 'Each lesson teaches first and asks later.', build: 'Every answer comes with the reason why.',
-  talk: 'First with English beside it, then without.', topic: 'Open a word to hear it and see it in a sentence.',
-  verb: 'A few forms at a time, then practice.',
-};
-const soon = '<span class="ln-mark is-soon">Coming soon</span>';
+const KINDS = { lesson: 'Lesson', build: 'Sentences', talk: 'Conversation', topic: 'Words', verb: 'Verb' };
 
 function mark(id) {
   if (isDone(id)) { const { right, of } = activityState(id); return `<span class="ln-mark is-done">✓ ${of ? `${right} / ${of}` : 'Done'}</span>`; }
   return isStarted(id) ? '<span class="ln-mark is-started">Started</span>' : `<span class="ln-mark">${learnActivity(id).mins} min</span>`;
 }
-const activityCard = (id) => { const a = learnActivity(id); return card({ go: a.kind === 'topic' ? `topic:${a.key}` : `play:${id}`, emoji: a.emoji, title: a.title, sub: a.sub, mark: mark(id) }); };
-const soonCard = ([emoji, title]) => card({ emoji, title, mark: soon, off: true });
+const activityCard = (id) => { const a = learnActivity(id); return card({ go: a.kind === 'topic' ? `topic:${a.key}` : `play:${id}`, emoji: a.emoji, title: a.title, sub: a.sub, kind: KINDS[a.kind], mark: mark(id) }); };
 
 // ---- The menu ----
+// Which world the learner has reached in Adventure (app/learn-and-adventure.js knows).
+let reached = () => 'w1';
+export const whereInAdventure = (fn) => (reached = fn);
+
+const opened = new Map(); // what was opened or closed by hand, until the app is closed
+function worldHtml(world, i, here) {
+  const done = world.items.filter(isDone).length, all = world.items.length, mine = world.id === here;
+  return `<details class="ln-world${mine ? ' is-here' : ''}" data-world="${world.id}"${opened.has(world.id) ? (opened.get(world.id) ? ' open' : '') : mine ? ' open' : ''}><summary><span class="ln-emoji" aria-hidden="true">${world.emoji}</span><span class="ln-text"><span class="ln-kicker"><span>World ${i + 1}</span>${mine ? '<b class="ln-here">You are here</b>' : ''}</span><span class="ln-title">${escapeHtml(world.title)}</span><span class="ln-sub">${escapeHtml(world.sub)}</span></span><span class="ln-mark${done === all ? ' is-done' : ''}">${done} / ${all}</span></summary><div class="ln-cards">${world.items.map(activityCard).join('')}</div></details>`;
+}
+const isIn = (world, id) => world.items.includes(id);
+
 export function drawMenu() {
-  const next = nextActivity(), done = doneCount(), a = next && learnActivity(next), go = a && (a.kind === 'topic' ? `topic:${a.key}` : `play:${next}`);
+  const here = reached(), worlds = LEARN_COURSE.filter((w) => w.items.length), next = nextActivity(here), done = doneCount(), a = next && learnActivity(next), go = a && (a.kind === 'topic' ? `topic:${a.key}` : `play:${next}`);
   el.stepLearn.innerHTML = `<h2>Learn</h2>
     <section class="ln-today">${a
-    ? `<p class="ln-today-label">${isStarted(next) ? 'Carry on with' : done ? 'Up next' : 'Start here'}</p><div class="ln-today-row"><span class="ln-emoji" aria-hidden="true">${a.emoji}</span><span class="ln-text"><span class="ln-title">${escapeHtml(a.title)}</span><span class="ln-sub">${escapeHtml(a.sub)}</span></span></div><button type="button" class="primary-button" data-go="${escapeHtml(go)}">${isStarted(next) ? 'Continue' : 'Start'}</button>`
+    ? `<p class="ln-today-label"><span>${isStarted(next) ? 'Carry on with' : done ? 'Up next' : 'Start here'}</span> · <span>World ${LEARN_COURSE.findIndex((w) => isIn(w, next)) + 1}</span></p><div class="ln-today-row"><span class="ln-emoji" aria-hidden="true">${a.emoji}</span><span class="ln-text"><span class="ln-title">${escapeHtml(a.title)}</span><span class="ln-sub">${rich(a.sub)}</span></span></div><button type="button" class="primary-button" data-go="${escapeHtml(go)}">${isStarted(next) ? 'Continue' : 'Start'}</button>`
     : '<p class="ln-today-label">You have done everything that is here so far!</p>'}
       <div class="ln-bar" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="${LEARN_ORDER.length}" aria-valuenow="${done}"><i style="width:${(done / LEARN_ORDER.length) * 100}%"></i></div><p class="ln-sub">${done} of ${LEARN_ORDER.length} done</p></section>
-    <div class="ln-grid">${MODES.map(card).join('')}</div>`;
+    <p class="ln-why">The same ten worlds as in Adventure. Every world is open: pick what you need.</p>
+    <div class="ln-worlds">${worlds.map((w) => worldHtml(w, LEARN_COURSE.indexOf(w), here)).join('')}</div>`;
+  el.stepLearn.querySelectorAll('.ln-world').forEach((d) => d.querySelector('summary').addEventListener('click', () => opened.set(d.dataset.world, !d.open)));
 }
 
 // ---- Pages, one on top of the other ----
 let stack = [];
 const PAGES = {
-  list(kind) {
-    const mode = MODES.find((m) => m.go === `list:${kind}`);
-    const extra = kind === 'talk' ? LEARN_CONVERSATIONS_SOON.map(soonCard) : kind === 'verb' ? LEARN_VERBS_SOON.map((v) => card({ emoji: '🔒', title: v, sub: learnWord(`inf:${v}`).en, mark: soon, off: true })) : [];
-    return `<h2 tabindex="-1">${mode.title}</h2><p>${INTRO[kind]}</p><div class="ln-cards">${LEARN_ACTIVITIES.filter((a) => a.kind === kind).map((a) => activityCard(a.id)).join('')}${extra.join('')}</div>`;
-  },
-  course() {
-    return `<h2 tabindex="-1">The whole course</h2><p>Work through it from top to bottom, or pick what you need.</p><ol class="ln-course">${LEARN_COURSE.map((s, i) => {
-      const ids = s.items.filter((x) => typeof x === 'string'), done = ids.filter(isDone).length;
-      return `<li class="ln-section${ids.length ? '' : ' is-later'}"><div class="ln-section-head"><span class="ln-emoji" aria-hidden="true">${s.emoji}</span><span class="ln-text"><h3>${i + 1}. <span>${escapeHtml(s.title)}</span></h3><span class="ln-sub">${escapeHtml(s.sub)}</span></span>${ids.length ? `<span class="ln-mark${done === ids.length ? ' is-done' : ''}">${done} / ${ids.length}</span>` : soon}</div>
-        <div class="ln-cards">${s.items.map((x) => (typeof x === 'string' ? activityCard(x) : `<p class="ln-soon"><span data-no-i18n>${escapeHtml(x.soon)}</span>${soon}</p>`)).join('')}</div></li>`;
-    }).join('')}</ol>`;
-  },
   topic(key) {
     const t = learnTopic(key), seen = topicSeen(key);
     return `<h2 tabindex="-1">${escapeHtml(t.title)}</h2><p>${seen.length ? `${seen.length} of ${t.words.length} opened` : 'Tap a picture to open the word.'}</p><div class="ln-words" data-no-i18n>${t.words.map(([id, emoji], i) => `<button type="button" class="ln-wordcard${seen.includes(id) ? ' is-seen' : ''}" data-go="word:${key}:${i}"><span aria-hidden="true">${emoji}</span><b lang="es">${escapeHtml(learnWord(id).es)}</b><span class="ln-sub">${escapeHtml(learnWord(id).en)}</span></button>`).join('')}</div>`;
@@ -89,6 +74,22 @@ function draw() {
 let onRevise = () => {};
 export const whenReviseTopic = (fn) => (onRevise = fn);
 
+// Learn opened from Adventure: the way back to exactly where that was. Without one, to the map.
+let way = null, onAdventure = () => {};
+export const whenOnToAdventure = (fn) => (onAdventure = fn);
+export function openLearnFrom(id, back) {
+  stack = [];
+  way = back;
+  openLearn(`play:${id}`);
+}
+function backToAdventure() {
+  const to = way || onAdventure;
+  way = null;
+  stack = [];
+  to();
+}
+export const forgetWay = () => (way = null);
+
 export function openLearn(to) {
   if (to === 'back') return learnBack();
   if (to.startsWith('revise:')) return onRevise(to.slice(7));
@@ -99,18 +100,21 @@ export function openLearn(to) {
   moved();
 }
 
-// One page back; from the first one to the menu of Learn.
+// One page back; from the first one to the menu of Learn, or to Adventure if that is where it was opened.
 export function learnBack() {
   stack.pop();
   if (stack.length) draw();
+  else if (way) return backToAdventure();
   else showSetupStep(el.stepLearn);
   moved();
 }
 export const learnDepth = () => stack.length;
 
-// After a lesson: on to another one, or home to the menu of Learn.
-export function learnAfter(id) {
+// After a lesson: 'adventure', 'again', another one by its id, or home to the menu of Learn.
+export function learnAfter(id, played) {
+  if (id === 'adventure') return backToAdventure();
   stack = [];
   if (!id) return showSetupStep(el.stepLearn);
+  if (id === 'again') return openLearn(`play:${played}`);
   openLearn(id.startsWith('topic:') ? id : `play:${id}`);
 }

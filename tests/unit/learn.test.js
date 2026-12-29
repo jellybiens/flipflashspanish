@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkSentence, sentenceAnswers, sentenceTiles } from '../../src/core/learn/sentences.js';
-import { countingSteps, isQuestion, LEARN_ACTIVITIES, LEARN_ORDER, learnActivity } from '../../src/core/learn/steps.js';
+import { countingSteps, isQuestion, LEARN_ACTIVITIES, LEARN_ORDER } from '../../src/core/learn/steps.js';
 import { verbEndings, verbLesson } from '../../src/core/learn/verb-lesson.js';
 import { adjectiveFor, learnWord, verbRow } from '../../src/core/learn/words.js';
 import { chVerbForms } from '../../src/core/verb-forms.js';
@@ -10,6 +10,9 @@ import { adjectiveCategories, grammarCategories, nounCategories } from '../../sr
 import { LEARN_COURSE } from '../../src/data/learn/course.js';
 import { LEARN_SENTENCES } from '../../src/data/learn/sentences.js';
 import { LEARN_TOPICS } from '../../src/data/learn/topics.js';
+import { LEARN_WORLD_LESSONS } from '../../src/data/learn/world-lessons.js';
+import { CH_WORLD_DEFS } from '../../src/features/adventure/curriculum/worlds.js';
+import { CH_THEMES } from '../../src/features/adventure/map/world-themes.js';
 import { LEARN_WORDS } from '../../src/data/learn/words.js';
 
 const all = LEARN_ACTIVITIES.map((a) => [a, a.steps()]);
@@ -25,18 +28,39 @@ test('its own words are in no other list, so no card comes twice', () => {
   LEARN_WORDS.forEach(([, es]) => assert.ok(!others.has(es), es));
 });
 
-test('the course has nine sections, and everything in it exists', () => {
-  assert.equal(LEARN_COURSE.length, 9);
+test('the course has the ten worlds of Adventure, and everything in it exists, once', () => {
+  assert.deepEqual(LEARN_COURSE.map((w) => w.title), CH_WORLD_DEFS.map((w) => CH_THEMES[w.theme].en));
+  assert.deepEqual(LEARN_COURSE.map((w) => w.emoji), CH_WORLD_DEFS.map((w) => CH_THEMES[w.theme].emoji));
   assert.deepEqual([...LEARN_ORDER].sort(), LEARN_ACTIVITIES.map((a) => a.id).sort());
-  LEARN_COURSE.flatMap((s) => s.items).forEach((i) => assert.ok(typeof i === 'string' ? learnActivity(i) : i.soon, JSON.stringify(i)));
-  assert.equal(new Set(LEARN_ACTIVITIES.map((a) => a.id)).size, LEARN_ACTIVITIES.length);
+  LEARN_COURSE.forEach((w) => { if (w.guide) assert.ok(w.items.includes(w.guide) && w.before.length, w.id); });
+});
+
+test('Adventure offers a lesson where its world first asks for it', () => {
+  LEARN_COURSE.forEach((w, i) => { const d = CH_WORLD_DEFS[i], here = [...d.intro, ...d.forks.flatMap((f) => [...f.lanes.flat(), ...f.then])]; (w.before || []).forEach((id) => assert.ok(here.includes(id), `${w.id}: ${id}`)); });
+});
+
+test('the lessons of the worlds are short, and explain every answer', () => {
+  LEARN_WORLD_LESSONS.forEach((l) => {
+    assert.ok(l.words.length >= 4 && l.words.length <= 8, `${l.id}: words`);
+    assert.equal(l.ask.length, 6, l.id);
+    assert.ok(l.explain.text.replaceAll('*', '').split(/\s+/).length <= 60, `${l.id}: ${l.explain.text.split(/\s+/).length} words`);
+    assert.ok(l.goal.length === 3 && l.focus && l.explain.rows.length >= 3, l.id);
+    const { spot } = l;
+    assert.ok(spot.a[0].includes(spot.a[2]) && spot.b[0].includes(spot.b[2]) && spot.options.length === 3 && spot.options.slice(1).every((o) => spot.not[o]), l.id);
+    l.ask.forEach((q, i) => {
+      assert.ok(q.why && Object.keys(q.not).length === 2 && Object.values(q.not).every((n) => n.length > 15), `${l.id}: ${q.en}`);
+      if (i < 2) assert.ok(q.hint, `${l.id}: ${q.en} has no hint`);
+      if (/^\p{Ll}/u.test(q.es)) assert.ok(q.order && !/[.,¿?¡!]/.test(q.es) && Object.keys(q.not).every((w) => !q.es.split(' ').includes(w)), `${l.id}: ${q.es}`);
+      else assert.ok(!(q.es in q.not) && /[.!?]$/.test(q.es), `${l.id}: ${q.es}`);
+    });
+  });
 });
 
 test('every question can be answered, and says why', () => {
   all.forEach(([a, steps]) => {
     assert.ok(countingSteps(steps).length > 2, a.id);
     steps.filter(isQuestion).forEach((s) => {
-      if (s.type === 'choice') assert.ok(s.options[s.right] && s.why && new Set(s.options).size === s.options.length && Object.keys(s.not || {}).every((o) => s.options.includes(o) && o !== s.options[s.right]), `${a.id}: ${s.ask}`);
+      if (['choice', 'spot'].includes(s.type)) assert.ok(s.options[s.right] && s.why && new Set(s.options).size === s.options.length && Object.keys(s.not || {}).every((o) => s.options.includes(o) && o !== s.options[s.right]), `${a.id}: ${s.ask}`);
       if (s.type === 'turn') assert.ok(s.options.some((o) => o[2]) && s.options.some((o) => !o[2]) && s.options.every((o) => o[0] && o[1] && o[3]) && (s.say || s.task), `${a.id}: ${s.n}`);
     });
   });
@@ -56,7 +80,8 @@ test('sentences: the right answers count, and every wrong word is explained', ()
       assert.ok(checkSentence(s, a).right, `${id}: ${a.join(' ')}`);
       const left = tiles.slice();
       a.forEach((w) => { const at = left.indexOf(w); assert.ok(at >= 0, `${id}: no tile "${w}"`); left.splice(at, 1); });
-      assert.ok(!checkSentence(s, a.slice().reverse()).right);
+      const back = a.slice().reverse();
+      assert.ok(!checkSentence(s, back).right || sentenceAnswers(s).some((o) => o.join() === back.join()));
       assert.ok(!checkSentence(s, a.slice(1)).right || sentenceAnswers(s).some((o) => o.join() === a.slice(1).join()));
     });
     s.wrong.forEach((w) => sentenceAnswers(s)[0].forEach((_, i) => { const a = sentenceAnswers(s)[0].slice(); a[i] = w; const r = checkSentence(s, a); assert.ok(!r.right && r.note.length > 10, `${id}: ${a.join(' ')}`); }));

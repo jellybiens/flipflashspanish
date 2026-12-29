@@ -6,22 +6,23 @@ import { chReduced, el, escapeHtml } from '../../../shared/dom.js';
 import { chs } from '../../../shared/language/text.js';
 import { showSetupStep } from '../../../shared/navigation.js';
 import { chIcon } from '../../../shared/icons.js';
+import { chOpenLearn, chWelcome, chWelcomeId } from '../learn-offer.js';
 import { chStart, chWhenLeft } from '../lessons/play.js';
-import { chBossById, chBosses, chBossesAvailable, chWorldInfo } from '../rules/bosses.js';
+import { chBossById, chBosses, chBossesAvailable, chWorldInfo, chWorldReached } from '../rules/bosses.js';
 import {
   chCurriculum, chLeft, chLesson, chLessonProgress, chLessonStatus, chWorlds,
 } from '../rules/lessons.js';
 import { chOpenBoss, chOpenEndless, chOpenLesson } from '../rules/sessions.js';
 import { chOpenChest } from '../rules/treasure.js';
 import { chCoins } from '../rules/wallet.js';
-import { chData, chGreeted } from '../save.js';
+import { chData, chGreeted, chTipSeen } from '../save.js';
 import { chAtlas, chGeo, chProps } from './atlas.js';
 import { chApplyView, chGoTo, chRecentre } from './camera.js';
 import { chClouds, chLiftMist } from './clouds.js';
 import { chDrawLand, chLoadArt, chMistOver } from './land.js';
 import { chHereFlag } from './marks.js';
 import { chClosePanel, chLeaveMap, chOpenPanel, chPanelSpot } from './panel.js';
-import { chBoardPanel, chBossPanel, chChestPanel, chJourneyPanel, chTravel } from './panels.js';
+import { chBoardPanel, chBossPanel, chChestPanel, chJourneyPanel, chLessonPanel, chTravel } from './panels.js';
 import { chPaintRegion, chPlaceEndless } from './places.js';
 import { chDiscovered, chMapEls, chMapView, chRect, chWorld } from './state.js';
 import { chArtOf } from './world-pictures.js';
@@ -97,6 +98,15 @@ function chGreet() {
   chGreeted();
   chOpenPanel(`<h3>${escapeHtml(chs('greetTitle'))}</h3><p class="ch-panel-obj">${escapeHtml(chs('greetKept', chCoins()))}</p><p class="ch-note">${escapeHtml(chs('greetNew'))}</p><button type="button" class="primary-button ch-go" data-sheet-close>${escapeHtml(chs('gotIt'))}</button>`, null);
 }
+// The first time in a new world (the first one has its own beginning): what Learn has about it. The map stays usable.
+function chWelcomeIn() {
+  const w = chWorldReached();
+  if (w.n === 1 || el.stepChMap.hidden || !chMapEls.sheet.hidden) return;
+  const html = chWelcome(w.id, !w.route.some((id) => chLessonProgress(chLesson(id)).sessions));
+  if (!html) return;
+  chTipSeen(chWelcomeId(w.id));
+  chOpenPanel(html, null);
+}
 // from: the lesson or boss the learner comes back from; the camera glides on to what is next.
 // keep: stay exactly where the camera was (coming back from the shop).
 // The camera belongs to the learner. The first time the map opens it shows where to go on; after that it stays
@@ -112,6 +122,7 @@ export function chOpenMap(from) {
   const v = chMapView, r = chRect(), opened = chLiftMist([-v.x / v.k, -v.y / v.k, (r.width - v.x) / v.k, (r.height - v.y) / v.k]);
   chPaintRest();
   if (chData.greet && !from) setTimeout(chGreet, chReduced() ? 0 : 700);
+  else setTimeout(chWelcomeIn, !stay || !opened || chReduced() ? 700 : 3600);
   chWorld.placed = true;
   if (stay) chApplyView();
   else chRecentre({ instant: true });
@@ -146,6 +157,14 @@ chMapEls.sheet.addEventListener('click', (e) => {
   if (hit('[data-leave]')) {
     chClosePanel(true);
     return chLeaveAdventure();
+  }
+  if ((b = hit('[data-learn]'))) {
+    const lesson = chPanelSpot && chPanelSpot.type === 'lesson' && chPanelSpot.id;
+    chLeaveMap();
+    return chOpenLearn(b.dataset.learn, () => {
+      chOpenMap();
+      if (lesson) chOpenPanel(chLessonPanel(lesson), chWorld.spots[lesson], chMapEls.world.querySelector(`[data-node="${lesson}"]`));
+    });
   }
   if ((b = hit('[data-start-lesson]'))) {
     const meta = chOpenLesson(b.dataset.startLesson);

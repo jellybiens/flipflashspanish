@@ -26,6 +26,7 @@ const without = (list, others) => { const left = others.slice(); return list.fil
 
 // Why this word doesn't belong, or '' when nothing useful can be said about it.
 function whyNot(s, word, missing) {
+  if (s.not && s.not[word]) return s.not[word];
   if (s.verb) {
     const [inf, person] = s.verb, forms = formsOf(inf), right = forms[person], who = WHO[person];
     if (word === inf) return `*${inf}* is the infinitive, as you find it in a dictionary. For “${who}” its ending changes: *${right}*.`;
@@ -62,7 +63,9 @@ export function checkSentence(s, words) {
 
 // "quiero un café" as it is written: Quiero un café.
 const MARKS = { 'hola cómo estás': 'Hola, ¿cómo estás?', 'estoy bien gracias': 'Estoy bien, gracias.' };
-export function writtenSentence(es) {
+export function writtenSentence(es, s = {}) {
+  if (s.said && es === s.es) return s.said;
+  if (s.said && /^[¿¡]/.test(s.said)) return `${s.said[0]}${es[0].toUpperCase()}${es.slice(1)}${s.said.slice(-1)}`;
   if (MARKS[es]) return MARKS[es];
   const text = es.replace(/ por favor$/, ', por favor');
   return `${text[0].toUpperCase()}${text.slice(1)}.`;

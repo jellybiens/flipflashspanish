@@ -8,6 +8,7 @@ import { CH_ECON } from '../curriculum/economy.js';
 import { chIcon } from '../../../shared/icons.js';
 import { chClock } from '../lessons/state.js';
 import { chQuestionCount } from '../questions/session.js';
+import { chLearnFirst } from '../learn-offer.js';
 import { chBossById, chBossesAvailable, chBossIcon, chBossTitle, chWorldInfo } from '../rules/bosses.js';
 import { chEndlessById } from '../rules/endless.js';
 import { chIsMastery, chKeyEarned, chLesson, chLessonStatus, chNeedText, chTeaches, chWorlds } from '../rules/lessons.js';
@@ -37,12 +38,13 @@ export function chMapSelect(hit) {
 const chBadge = (cls, key) => `<span class="ch-badge is-${cls}">${escapeHtml(chs(key))}</span>`;
 const chNeedList = (needs) => `<ul class="ch-needs">${needs.map((r) => `<li>${escapeHtml(typeof r === 'string' ? r : chNeedText(r))}</li>`).join('')}</ul>`;
 const chChips = (list) => `<p class="ch-chips">${list.filter(Boolean).map((t) => `<span data-no-i18n>${escapeHtml(t)}</span>`).join('')}</p>`;
-function chLessonPanel(id) {
+export function chLessonPanel(id) {
   const st = chLessonStatus(id), l = st.l, p = st.progress;
   const n = chQuestionCount(l);
   const badge = st.mastered ? chBadge('mastered', 'stMastered') : st.state === 'complete' ? chBadge('complete', 'stComplete') : st.state === 'locked' ? chBadge('locked', 'stLocked') : st.bypassed ? chBadge('optional', 'stBypassed') : chTeaches(l) && (p.done || p.sessions) ? chBadge('available', 'stInProgress') : chBadge('available', 'stAvailable');
   let h = `<h3 data-no-i18n>${escapeHtml(chName(l))}</h3><p class="ch-panel-obj" data-no-i18n>${escapeHtml(chName(l.obj))}</p>`;
   h += `<p class="ch-panel-tags">${badge}${l.kind === 'irregular' ? chBadge('irregular', 'kind_irregular') : `<span class="ch-badge">${escapeHtml(chs('kind_' + l.kind))}</span>`}${l.optional || st.bypassed ? chBadge('optional', 'optionalBoss') : ''}</p>`;
+  h += chLearnFirst(id, p.complete);
   const time = l.kind === 'time' ? chs('questionsTime', n, chClock(CH_ECON.timeAttackSeconds * 1000)) : chs('about', n);
   if (l.kind === 'cut') h += `<p class="ch-note" data-no-i18n>${escapeHtml(chs('cutCovers', l.covers.map((x) => chName(chLesson(x))).join(', ')))}</p>`;
   if (st.state === 'locked') return h + chChips([chs('diff' + l.difficulty), time]) + chNeedList(l.orCut && chLessonStatus(l.orCut).state === 'available' ? [...st.needs, chs('orCut', chName(chLesson(l.orCut)))] : st.needs);

@@ -1,13 +1,13 @@
 // Plays an activity: one step at a time, with Back and Next, and the result at the end.
 
-import { countingSteps, isQuestion, learnActivity } from '../../core/learn/steps.js';
+import { countingSteps, isQuestion, LEARN_ORDER, learnActivity } from '../../core/learn/steps.js';
 import { learnWord } from '../../core/learn/words.js';
 import { Haptics } from '../../services/haptics.js';
 import { Sounds } from '../../services/sounds.js';
 import { Speech } from '../../services/speech.js';
 import { escapeHtml } from '../../shared/dom.js';
 import { make, rich } from './parts.js';
-import { activityState, finishActivity, nextActivity, noteTry, reachStep, startOver } from './progress.js';
+import { activityState, finishActivity, isDone, noteTry, reachStep, startOver } from './progress.js';
 import { STEPS } from './steps.js';
 
 const page = { body: document.getElementById('ln-body'), foot: document.getElementById('ln-foot'), bar: document.getElementById('ln-bar'), count: document.getElementById('ln-count') };
@@ -88,6 +88,8 @@ function showStep() {
 let onRevise = () => {}, onLeave = () => {};
 export const whenRevise = (fn) => (onRevise = fn);
 export const whenPlayed = (fn) => (onLeave = fn);
+// the one after it in the course that is still to do
+const after = (id) => { const at = LEARN_ORDER.indexOf(id); return [...LEARN_ORDER.slice(at + 1), ...LEARN_ORDER.slice(0, at)].find((x) => !isDone(x)) || null; };
 
 function finish() {
   const { id, steps } = play, a = learnActivity(id), counted = countingSteps(steps);
@@ -97,11 +99,12 @@ function finish() {
   Sounds.lesson();
   Haptics.complete();
   progressBar(steps.length, steps.length);
-  const words = (a.words || []).map(learnWord).filter(Boolean), then = a.next || nextActivity(), after = then && then !== id && learnActivity(then);
-  const body = make(`<section class="ln-step is-intro ln-finish"><span class="ln-picture" aria-hidden="true">🎉</span><h2 tabindex="-1">Lesson complete!</h2><p data-no-i18n>${escapeHtml(a.title)}</p><p class="ln-score">${right} of ${counted.length} right the first time</p>${words.length ? `<h3>You can now revise these</h3><ul class="ln-chips" data-no-i18n>${words.map((w) => `<li><b lang="es">${escapeHtml(w.es)}</b> <span>${escapeHtml(w.en)}</span></li>`).join('')}</ul>` : ''}</section>`);
-  const foot = [];
-  if (words.length) foot.push(button('Revise with flashcards', 'primary-button ln-revise', () => onRevise(id)));
-  if (after) { const b = button('', `${words.length ? 'secondary' : 'primary'}-button ln-after`, () => onLeave(after.id)); b.innerHTML = `<span>Next:</span> <span data-no-i18n>${escapeHtml(after.title)}</span>`; foot.push(b); }
-  foot.push(button('Back to Learn', 'secondary-button ln-home', () => onLeave(null)));
+  const words = (a.words || []).map(learnWord).filter(Boolean), then = after(id), next = then && then !== id && learnActivity(then);
+  const praise = counted.length && right === counted.length ? 'Everything right the first time. Very good!' : right * 2 >= counted.length ? 'Well done. A second round makes it stick.' : 'You got to the end, and that is what counts. Try it again tomorrow.';
+  const body = make(`<section class="ln-step is-intro ln-finish"><span class="ln-picture" aria-hidden="true">🎉</span><h2 tabindex="-1">Lesson complete!</h2><p data-no-i18n>${escapeHtml(a.title)}</p>${a.focus ? `<p class="ln-focus"><span>You practised:</span> <b data-no-i18n>${rich(a.focus)}</b></p>` : ''}<p class="ln-score">${right} of ${counted.length} right the first time</p><p class="ln-praise">${praise}</p>${words.length ? `<h3>You can now revise these</h3><ul class="ln-chips" data-no-i18n>${words.map((w) => `<li><b lang="es">${escapeHtml(w.es)}</b> <span>${escapeHtml(w.en)}</span></li>`).join('')}</ul>` : ''}</section>`);
+  const foot = [button('Continue to Adventure', 'primary-button ln-onward', () => onLeave('adventure', id)), button('Practise again', 'secondary-button ln-again', () => onLeave('again', id))];
+  if (words.length) foot.push(button('Revise with flashcards', 'secondary-button ln-revise', () => onRevise(id)));
+  if (next) { const b = button('', 'secondary-button ln-after', () => onLeave(next.id, id)); b.innerHTML = `<span>Next:</span> <span data-no-i18n>${escapeHtml(next.title)}</span>`; foot.push(b); }
+  foot.push(button('Back to Learn', 'link-button ln-home', () => onLeave(null, id)));
   show(body, foot);
 }

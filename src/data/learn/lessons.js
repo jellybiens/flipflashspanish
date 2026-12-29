@@ -31,7 +31,6 @@ export const LEARN_LESSONS = [
   {
     id: 'lesson:cafe', emoji: '☕', title: 'At the café', sub: 'Name food and drinks, and order politely.', mins: 5,
     words: ['noun:coffee|el café', 'learn:tea|el té', 'learn:toast|la tostada', 'noun:juice|el jugo', 'learn:I would like|quisiera', 'noun:please|por favor', 'noun:bill / check|la cuenta'],
-    next: 'talk:cafe',
     steps: [
       { type: 'intro', emoji: '☕', title: 'At the café', text: 'By the end you can order something to eat and drink, and ask for the bill.', list: ['Learn four things to order', 'Find out when to say *un* or *una*', 'Order politely, first with help and then without'] },
       { type: 'word', id: 'noun:coffee|el café', emoji: '☕', sounds: 'ka-FEH', ex: ['Un café con leche, por favor.', 'A coffee with milk, please.'], note: 'The accent on *é* shows which part to stress.' },

@@ -1,12 +1,16 @@
-// The course, section by section: what there is (by its id) and what is still to come (a title).
+// The course of Learn: the same ten worlds as Adventure, in the same order.
+//   guide   the lesson that explains what is new in this world; Adventure offers it on the way in
+//   before  the lessons of Adventure that first ask for it, where it is offered too
+//   items   everything there is to do in this world, in order
 export const LEARN_COURSE = [
-  { emoji: '🌱', title: 'Foundations', sub: 'Greetings, pronunciation and basic sentences', items: ['lesson:hello', 'build:first', { soon: 'Spanish sounds and accents' }] },
-  { emoji: '🏡', title: 'Everyday life', sub: 'Family, food, home and routines', items: ['lesson:cafe', 'topic:food', 'topic:people', 'topic:home', { soon: 'My day' }] },
-  { emoji: '🔑', title: 'Essential verbs', sub: 'Ser, estar, tener and regular verbs', items: ['verb:hablar', { soon: 'Ser or estar?' }, { soon: 'Tener: to have, and much more' }, { soon: 'Verbs in -er and -ir' }] },
-  { emoji: '🧱', title: 'Building sentences', sub: 'Articles, gender, adjectives and word order', items: ['build:describe', { soon: 'Asking questions' }, { soon: 'Joining sentences' }] },
-  { emoji: '🧭', title: 'Getting around', sub: 'Travel, directions and shopping', items: ['topic:travel', { soon: 'Asking the way' }, { soon: 'In a shop' }] },
-  { emoji: '💛', title: 'Talking about yourself', sub: 'Likes, feelings and hobbies', items: [{ soon: 'Me gusta: what you like' }, { soon: 'How you feel' }, { soon: 'Your free time' }] },
-  { emoji: '⏪', title: 'Talking about the past', sub: 'Past tense and experiences', items: [{ soon: 'What happened yesterday' }, { soon: 'How things used to be' }, { soon: 'Have you ever…?' }] },
-  { emoji: '⏩', title: 'Talking about the future', sub: 'Plans, intentions and future tense', items: [{ soon: 'Going to do something' }, { soon: 'Plans and promises' }] },
-  { emoji: '💬', title: 'Real conversations', sub: 'Combining everything naturally', items: ['talk:cafe', { soon: 'Meeting someone new' }, { soon: 'A day in the city' }] },
+  { id: 'w1', emoji: '🏰', title: 'Medieval Kingdom', sub: 'First words, people, food and greetings', guide: 'lesson:present', before: ['verbs:1', 'words:basic'], items: ['lesson:hello', 'lesson:present', 'lesson:cafe', 'build:first', 'verb:hablar', 'topic:people'] },
+  { id: 'w2', emoji: '🏴‍☠️', title: 'Pirate Archipelago', sub: 'Home, family, clothes and describing things', guide: 'lesson:stem', before: ['pres-stem'], items: ['lesson:stem', 'build:describe', 'topic:home'] },
+  { id: 'w3', emoji: '🦖', title: 'Prehistoric Wilderness', sub: 'Your day, and what you are going to do', guide: 'lesson:routines', before: ['go-inf', 'say:me'], items: ['lesson:routines'] },
+  { id: 'w4', emoji: '⚙️', title: 'Steampunk Empire', sub: 'What you like, eating out and shops', guide: 'lesson:likes', before: ['say:gustar'], items: ['lesson:likes', 'topic:food', 'talk:cafe', 'talk:restaurant'] },
+  { id: 'w5', emoji: '🚀', title: 'Sci-Fi Frontier', sub: 'The city, the way and getting around', guide: 'lesson:directions', before: ['cmd-tu'], items: ['lesson:directions', 'topic:travel', 'talk:directions'] },
+  { id: 'w6', emoji: '🧚', title: 'Enchanted Forest', sub: 'What happened, the weather and trips', guide: 'lesson:past', before: ['pret-reg', 'pret-serir'], items: ['lesson:past'] },
+  { id: 'w7', emoji: '🏜️', title: 'Desert Kingdom', sub: 'Telling a story, parties and feelings', guide: 'lesson:story', before: ['imp'], items: ['lesson:story'] },
+  { id: 'w8', emoji: '🐠', title: 'Underwater World', sub: 'Saying it shorter, your body and health', guide: 'lesson:pronouns', before: ['words:object', 'perf'], items: ['lesson:pronouns', 'talk:doctor'] },
+  { id: 'w9', emoji: '🏛️', title: 'Ancient Civilisations', sub: 'Comparing, plans, work and study', guide: 'lesson:compare', before: ['say:compare', 'fut'], items: ['lesson:compare', 'talk:plans'] },
+  { id: 'w10', emoji: '🌌', title: 'Cosmic Realm', sub: 'Wishes, doubts, ideas and emergencies', guide: 'lesson:ideas', before: ['subj', 'neg-tu'], items: ['lesson:ideas', 'talk:emergency'] },
 ];

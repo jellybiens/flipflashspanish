@@ -247,3 +247,6 @@ body:has(.challenge-screen:not([hidden]) > .ch-play:not([hidden])) { overflow: h
 @media (max-height: 340px) and (min-width: 560px) { .challenge-screen { --tile-gap: 4px; } .ch-play { row-gap: 4px; } .ch-play .ch-built { --pad: 0px; max-height: 96px; } .ch-play .ch-question { padding: 0 4px; } }
 @media (max-height: 480px) and (min-width: 560px) and (max-width: 640px) { .ch-play .ch-coins { display: none; } .ch-play .back-button { padding-left: 2px; padding-right: 2px; } .ch-play .ch-top { gap: 5px; } .ch-play .ch-streak, .ch-play .ch-timer { font-size: 0.85rem; padding-left: 6px; padding-right: 6px; } .ch-play .ch-streak { padding: 0; } .ch-play .ch-heart { width: 20px; } .ch-play .ch-heart svg { width: 20px; height: 20px; } }
 @media (prefers-reduced-motion: reduce) { .ch-tile.is-wrong { animation: none; } .ch-tile { transition: none; } }
+/* after losing twice: the way to Learn */
+.ch-learn-now { margin-top: 12px; }
+.ch-learn-now button { width: 100%; min-height: 48px; margin-top: 8px; white-space: normal; }

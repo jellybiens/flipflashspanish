@@ -18,6 +18,8 @@ export function chWorldInfo(w) {
   const final = { id: `wb3:${w.id}`, kind: 'final', world: w.id, lessons: w.route, appears: chDev() || reqDone || !!chData.opened[`wb3:${w.id}`], defeated: chBossDone(`wb3:${w.id}`) };
   return { w, unlocked: chWorldOpen(w), required: w.route.length, requiredDone, bypassed: w.route.filter(chBypassed).length, optional: w.side.length, optionalDone: w.side.filter(done).length, mini, final, reqDone, complete: final.defeated };
 }
+// The world the journey is in: the first open one whose boss still stands, or else the last one.
+export const chWorldReached = () => { const open = chWorlds().filter(chWorldOpen); return open.find((w) => !chBossDone(`wb3:${w.id}`)) || open[open.length - 1]; };
 export function chBosses() {
   const out = [];
   chWorlds().forEach((w) => {

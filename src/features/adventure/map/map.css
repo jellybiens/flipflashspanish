@@ -129,3 +129,6 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
   .ch-sheet, .ch-drift { animation: none; }
   .is-next .ch-node-pulse, .ch-treasure.is-ready .ch-node-pulse { animation: none; opacity: 0.8; }
 }
+/* the way to Learn, under what a lesson is about */
+.ch-learn { margin: 8px 0; }
+.ch-learn button { max-width: 100%; min-height: 40px; white-space: normal; text-align: left; }

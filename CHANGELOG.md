@@ -340,3 +340,8 @@
 - Ten worlds instead of eight. After the first world, which is unchanged, the lessons follow a new course: daily life first, then the past, the perfect, the future and the subjunctive, with new sentences where roads meet. Ancient Civilisations and the Cosmic Realm are new on the map. A few lessons practise one way of speaking (*me lo da*, *me gusta*, *más que*, *si*).
 - 41 new verbs, 191 in all, among them *deber*, *lavar*, *celebrar*, *vestirse* and *ducharse*. The adventure teaches 150; the rest are in Flashcards.
 - An older adventure starts anew in the ten worlds. Coins and items stay, and the old save is kept on the device.
+
+## Learn follows the ten worlds (December 2026)
+- The menu of Learn shows the same ten worlds as Adventure. All of them are open, and the one the journey has reached is marked. What was there has found its place in them, and what was finished stays finished. Nothing says "Coming soon" any more.
+- Ten new guided lessons, one for what is new in each world, and five new conversations: restaurant, directions, doctor, plans, emergency. A new kind of step, "Spot the change", puts two sentences side by side that differ in one thing.
+- Adventure offers the lesson that fits: before something new, the first time in a new world, and after losing twice. It never has to be done, and the way back leads to exactly where one was.

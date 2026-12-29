@@ -5,6 +5,12 @@ import { settings } from '../../services/settings.js';
 // ---- Bilingual text for the Challenge UI: chs('key', ...args) ----
 const CH_S = {
   tipOff: ['Don\u2019t show this reminder again', 'No volver a mostrar este aviso'],
+  learnFirst: [(n) => `Learn it first: ${n}`, (n) => `Apréndelo antes: ${n}`],
+  learnNew: ['New here?', '¿Nuevo por aquí?'],
+  learnNewWhy: ['Learn the grammar for this world before starting your adventure.', 'Aprende la gramática de este mundo antes de empezar la aventura.'],
+  learnStart: ['Start Learn', 'Empezar a aprender'],
+  learnCalm: ['This is a good time to practise without losing hearts.', 'Buen momento para practicar sin perder corazones.'],
+  learnOpen: ['Open a guided lesson', 'Abrir una lección guiada'],
   gotIt: ['Got it', 'Entendido'],
   instrBuild: ['Tap the words in order, then press Check.', 'Toca las palabras en orden y pulsa Comprobar.'],
   instrImmediate: ['Tap the next word. A wrong one costs a heart.', 'Palabra a palabra: cada error cuesta un corazón.'],

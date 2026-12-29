@@ -23,5 +23,5 @@ export function wireSpeakers(root) {
   });
 }
 
-export const card = ({ go, emoji, title, sub, mark = '', off = false }) =>
-  `<button type="button" class="ln-card" ${off ? 'disabled' : `data-go="${escapeHtml(go)}"`}><span class="ln-emoji" aria-hidden="true">${emoji}</span><span class="ln-text"><span class="ln-title">${escapeHtml(title)}</span>${sub ? `<span class="ln-sub">${escapeHtml(sub)}</span>` : ''}</span>${mark}</button>`;
+export const card = ({ go, emoji, title, sub, kind = '', mark = '' }) =>
+  `<button type="button" class="ln-card" data-go="${escapeHtml(go)}"><span class="ln-emoji" aria-hidden="true">${emoji}</span><span class="ln-text">${kind ? `<span class="ln-kicker">${kind}</span>` : ''}<span class="ln-title">${escapeHtml(title)}</span>${sub ? `<span class="ln-sub">${rich(sub)}</span>` : ''}</span>${mark}</button>`;

@@ -50,9 +50,17 @@ export const STEPS = {
     : `<li class="is-later"><span class="ln-who" lang="es">${escapeHtml(r.who)}</span><span class="ln-form">?</span></li>`)).join('')}</ul></section>`),
 
   choice(s, state, tools) {
-    const step = make(`<section class="ln-step">${chip(s)}${s.emoji ? `<span class="ln-picture" aria-hidden="true">${s.emoji}</span>` : ''}<h2 class="ln-ask" tabindex="-1" data-no-i18n>${rich(s.ask)}</h2>${s.show ? `<div class="ln-show" data-no-i18n><b lang="es">${escapeHtml(s.show)}</b>${s.show.includes('___') ? '' : speaker(s.show)}</div>` : ''}</section>`);
-    step.append(optionList(s.options.map((o, i) => ({ html: escapeHtml(o), right: i === s.right, why: i === s.right ? s.why : (s.not || {})[o] || 'Not this one. Try again.' })), state, tools));
+    const step = make(`<section class="ln-step">${chip(s)}${s.emoji ? `<span class="ln-picture" aria-hidden="true">${s.emoji}</span>` : ''}${s.spoken ? '<p class="ln-task">How do you say this in Spanish?</p>' : ''}<h2 class="ln-ask" tabindex="-1" data-no-i18n>${rich(s.ask)}</h2>${s.show ? `<div class="ln-show" data-no-i18n><b lang="es">${escapeHtml(s.show)}</b>${s.show.includes('___') ? '' : speaker(s.show)}</div>` : ''}</section>`);
+    step.append(optionList(s.options.map((o, i) => ({ html: s.spoken ? `<b lang="es">${escapeHtml(o)}</b>` : escapeHtml(o), right: i === s.right, why: i === s.right ? s.why : (s.not || {})[o] || 'Not this one. Try again.' })), state, tools));
     if (s.hint) step.append(make(hintHtml(s)));
+    return step;
+  },
+
+  // two sentences with one difference, and what that difference does
+  spot(s, state, tools) {
+    const row = ([es, en, word]) => { const [before, after] = es.split(word); return `<li>${speaker(es)}<span><b lang="es">${escapeHtml(before)}<em>${escapeHtml(word)}</em>${escapeHtml(after)}</b><span>${escapeHtml(en)}</span></span></li>`; };
+    const step = make(`<section class="ln-step"><p class="ln-chip">Spot the change</p><ul class="ln-pairs is-spot" data-no-i18n>${row(s.a)}${row(s.b)}</ul><h2 class="ln-ask" tabindex="-1" data-no-i18n>${rich(s.ask)}</h2></section>`);
+    step.append(optionList(s.options.map((o, i) => ({ html: rich(o), right: i === s.right, why: i === s.right ? s.why : s.not[o] })), state, tools));
     return step;
   },
 
@@ -62,7 +70,7 @@ export const STEPS = {
     state.tiles = state.tiles || sentenceTiles(s);
     const paint = () => { check.disabled = !(state.words || []).length || state.solved; clear.disabled = check.disabled; show.hidden = state.solved || (state.tries || 0) < 2; step.querySelector('.ln-actions').hidden = Boolean(state.solved); box.classList.toggle('is-done', Boolean(state.solved)); };
     const tiles = wordTiles(box, state.tiles, state.words || [], (words) => { state.words = words; tools.quiet(); paint(); });
-    const solved = (note) => { tools.solve(`<b class="ln-written" lang="es">${escapeHtml(writtenSentence(state.words.join(' ')))}</b> ${speaker(writtenSentence(state.words.join(' ')))}`, note); paint(); };
+    const solved = (note) => { tools.solve(`<b class="ln-written" lang="es">${escapeHtml(writtenSentence(state.words.join(' '), s))}</b> ${speaker(writtenSentence(state.words.join(' '), s))}`, note); paint(); };
     check.addEventListener('click', () => {
       const result = checkSentence(s, tiles.words());
       if (result.right) return solved(result.note);

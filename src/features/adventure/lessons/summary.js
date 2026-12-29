@@ -8,6 +8,7 @@ import { tr } from '../../../shared/language/interface.js';
 import { chs } from '../../../shared/language/text.js';
 import { chMakeCharacter } from '../arcade/character.js';
 import { chIcon } from '../../../shared/icons.js';
+import { chAfterLosing } from '../learn-offer.js';
 import { chLesson } from '../rules/lessons.js';
 import { chCutState } from '../rules/shortcuts.js';
 import { chCoins } from '../rules/wallet.js';
@@ -88,6 +89,7 @@ export function chShowSummary(s, meta, { won, timeout, boss, timed, left, elapse
     `<div class="ch-stats${run ? ' is-run' : ''}" data-no-i18n>${stats.join('')}</div>` +
     (rewards.length ? `<div class="ch-rewards">${rewards.join('')}</div>` : '') +
     notes.map((t) => `<p class="ch-note">${escapeHtml(tr(t))}</p>`).join('') +
+    (run ? '' : chAfterLosing(meta.lesson || meta.bossId || '', meta.bossId ? meta.bossId.split(':')[1] : (chLesson(meta.lesson) || {}).world, won)) +
     `</div></div><div class="ch-end-actions" data-no-i18n>` +
     (won
       ? `<button type="button" class="primary-button" data-act="exit" aria-label="${escapeHtml(`${es} ${chs('backToMap')}`)}"><span lang="es">${escapeHtml(es)}</span>${settings.lang === 'es' ? '' : `<small>${escapeHtml(en)}</small>`}</button>`

@@ -4,6 +4,7 @@
 //   topics      { key: { seen: [word ids] } }             being there means it was visited
 
 import { LEARN_ACTIVITIES, LEARN_ORDER, learnActivity, learnTopic } from '../../core/learn/steps.js';
+import { LEARN_COURSE } from '../../data/learn/course.js';
 import { KEYS, readSaved, writeSaved } from '../../services/storage.js';
 
 const isObject = (x) => Boolean(x) && typeof x === 'object' && !Array.isArray(x);
@@ -58,7 +59,11 @@ export function isDone(id) {
 }
 export const isStarted = (id) => { const a = learnActivity(id); return !isDone(id) && (activityState(id).at > 0 || (a.kind === 'topic' && seenIn(a.key).length > 0)); };
 
-export const nextActivity = () => LEARN_ORDER.find((id) => !isDone(id)) || null;
+// What to do next: in the world that was reached in Adventure, or else the first thing that was left out.
+export function nextActivity(world) {
+  const here = LEARN_COURSE.find((w) => w.id === world);
+  return [...(here ? here.items : []), ...LEARN_ORDER].find((id) => !isDone(id)) || null;
+}
 export const doneCount = () => LEARN_ORDER.filter(isDone).length;
 
 // The words of everything that is finished, for revision with Flashcards.
