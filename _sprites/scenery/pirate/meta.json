@@ -1,0 +1,806 @@
+{
+ "skies": {
+  "skull": "#1c1440",
+  "kraken": "#0c1230"
+ },
+ "places": {
+  "pirate": {
+   "peaks": {
+    "file": "pirate-peaks",
+    "w": 640,
+    "h": 126,
+    "y": 43.19,
+    "speed": 0.05,
+    "drift": 0,
+    "live": []
+   },
+   "hills": {
+    "file": "pirate-hills",
+    "w": 640,
+    "h": 140,
+    "y": -6.28,
+    "speed": 0.16,
+    "drift": 0,
+    "live": []
+   },
+   "wood": {
+    "file": "pirate-wood",
+    "w": 560,
+    "h": 84,
+    "y": 60.23,
+    "speed": 0.4,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "pirate-forest",
+    "w": 760,
+    "h": 160,
+    "y": 3.74,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "road": {
+    "file": "pirate-road",
+    "w": 320,
+    "h": 82,
+    "y": 107.28,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "soil": {
+    "file": "pirate-soil",
+    "w": 192,
+    "h": 96,
+    "y": 150,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "pirate-roadside",
+    "w": 1040,
+    "h": 70,
+    "y": 75.15,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "beach": {
+   "hills": {
+    "file": "beach-hills",
+    "w": 640,
+    "h": 140,
+    "y": -6.28,
+    "speed": 0.16,
+    "drift": 0,
+    "live": [
+     {
+      "id": "beach-flag-fort",
+      "n": 16,
+      "ms": 125,
+      "x": 125,
+      "y": 1
+     }
+    ]
+   },
+   "forest": {
+    "file": "beach-forest",
+    "w": 760,
+    "h": 160,
+    "y": 3.74,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "jetty": {
+   "road": {
+    "file": "jetty-road",
+    "w": 320,
+    "h": 82,
+    "y": 107.7,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "soil": {
+    "file": "jetty-soil",
+    "w": 192,
+    "h": 96,
+    "y": 150,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "hills": {
+    "file": "jetty-hills",
+    "w": 640,
+    "h": 140,
+    "y": -6.28,
+    "speed": 0.16,
+    "drift": 0,
+    "live": [
+     {
+      "id": "jetty-flag-fort",
+      "n": 16,
+      "ms": 125,
+      "x": 385,
+      "y": 1
+     }
+    ]
+   },
+   "forest": {
+    "file": "jetty-forest",
+    "w": 760,
+    "h": 168,
+    "y": -7.53,
+    "speed": 0.6,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "jetty-roadside",
+    "w": 1040,
+    "h": 70,
+    "y": 75.15,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "town": {
+   "hills": {
+    "file": "town-hills",
+    "w": 640,
+    "h": 140,
+    "y": -6.28,
+    "speed": 0.16,
+    "drift": 0,
+    "live": [
+     {
+      "id": "town-flag-town",
+      "n": 16,
+      "ms": 125,
+      "x": 108,
+      "y": 32
+     }
+    ]
+   },
+   "forest": {
+    "file": "town-forest",
+    "w": 760,
+    "h": 160,
+    "y": 3.74,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "town-roadside",
+    "w": 1040,
+    "h": 70,
+    "y": 75.15,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "lighthouse": {
+   "hills": {
+    "file": "lighthouse-hills",
+    "w": 640,
+    "h": 160,
+    "y": -20.74,
+    "speed": 0.16,
+    "drift": 0,
+    "live": [
+     {
+      "id": "lighthouse-lighthouse",
+      "n": 16,
+      "ms": 250,
+      "x": 132,
+      "y": 67
+     }
+    ]
+   },
+   "wood": {
+    "file": "lighthouse-wood",
+    "w": 560,
+    "h": 84,
+    "y": 60.23,
+    "speed": 0.4,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "lighthouse-forest",
+    "w": 760,
+    "h": 160,
+    "y": 3.74,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "lagoon": {
+   "hills": {
+    "file": "lagoon-hills",
+    "w": 640,
+    "h": 140,
+    "y": -6.28,
+    "speed": 0.16,
+    "drift": 0,
+    "live": [
+     {
+      "id": "lagoon-waterfall",
+      "n": 16,
+      "ms": 200,
+      "x": 367,
+      "y": 93
+     }
+    ]
+   },
+   "forest": {
+    "file": "lagoon-forest",
+    "w": 760,
+    "h": 236,
+    "y": -51.23,
+    "speed": 0.68,
+    "drift": 0,
+    "live": [
+     {
+      "id": "p-water",
+      "n": 6,
+      "ms": 90,
+      "x": 146,
+      "y": 38
+     }
+    ]
+   },
+   "road": {
+    "file": "lagoon-road",
+    "w": 320,
+    "h": 82,
+    "y": 107.28,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "lagoon-roadside",
+    "w": 1040,
+    "h": 70,
+    "y": 75.15,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "isles": {
+   "hills": {
+    "file": "isles-hills",
+    "w": 640,
+    "h": 140,
+    "y": -6.28,
+    "speed": 0.16,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "isles-forest",
+    "w": 760,
+    "h": 160,
+    "y": 3.74,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "cliffs": {
+   "hills": {
+    "file": "cliffs-hills",
+    "w": 640,
+    "h": 140,
+    "y": -6.28,
+    "speed": 0.16,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "cliffs-forest",
+    "w": 760,
+    "h": 176,
+    "y": -7.83,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "road": {
+    "file": "lagoon-road",
+    "w": 320,
+    "h": 82,
+    "y": 107.28,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "cliffs-roadside",
+    "w": 1040,
+    "h": 70,
+    "y": 75.15,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "wreck": {
+   "hills": {
+    "file": "wreck-hills",
+    "w": 640,
+    "h": 140,
+    "y": -6.28,
+    "speed": 0.16,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "wreck-forest",
+    "w": 760,
+    "h": 160,
+    "y": 3.74,
+    "speed": 0.68,
+    "drift": 0,
+    "live": [
+     {
+      "id": "p-fire",
+      "n": 6,
+      "ms": 110,
+      "x": 118,
+      "y": 82
+     },
+     {
+      "id": "p-fire",
+      "n": 6,
+      "ms": 110,
+      "x": 74,
+      "y": 66
+     }
+    ]
+   },
+   "roadside": {
+    "file": "wreck-roadside",
+    "w": 1040,
+    "h": 70,
+    "y": 75.15,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "ruins": {
+   "hills": {
+    "file": "ruins-hills",
+    "w": 640,
+    "h": 140,
+    "y": -6.28,
+    "speed": 0.16,
+    "drift": 0,
+    "live": [
+     {
+      "id": "ruins-cave-glow",
+      "n": 16,
+      "ms": 250,
+      "x": 149,
+      "y": 95
+     }
+    ]
+   },
+   "forest": {
+    "file": "ruins-forest",
+    "w": 760,
+    "h": 160,
+    "y": 3.74,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "road": {
+    "file": "lagoon-road",
+    "w": 320,
+    "h": 82,
+    "y": 107.28,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "ruins-roadside",
+    "w": 1040,
+    "h": 70,
+    "y": 75.15,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "treasure": {
+   "hills": {
+    "file": "treasure-hills",
+    "w": 640,
+    "h": 140,
+    "y": -6.28,
+    "speed": 0.16,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "treasure-forest",
+    "w": 760,
+    "h": 160,
+    "y": 3.74,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "treasure-roadside",
+    "w": 1040,
+    "h": 70,
+    "y": 75.15,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   }
+  },
+  "skull": {
+   "sky": {
+    "file": "skull-sky",
+    "w": 16,
+    "h": 256,
+    "y": -122,
+    "speed": 0,
+    "drift": 0,
+    "live": []
+   },
+   "high": {
+    "file": "skull-high",
+    "w": 520,
+    "h": 80,
+    "y": -112,
+    "speed": 0.04,
+    "drift": 260,
+    "live": []
+   },
+   "clouds": {
+    "file": "skull-clouds",
+    "w": 620,
+    "h": 96,
+    "y": -62,
+    "speed": 0.08,
+    "drift": 190,
+    "live": []
+   },
+   "peaks": {
+    "file": "skull-peaks",
+    "w": 640,
+    "h": 126,
+    "y": 43.19,
+    "speed": 0.05,
+    "drift": 0,
+    "live": []
+   },
+   "hills": {
+    "file": "skull-hills",
+    "w": 640,
+    "h": 150,
+    "y": -13.51,
+    "speed": 0.16,
+    "drift": 0,
+    "live": [
+     {
+      "id": "skull-skull-glow",
+      "n": 16,
+      "ms": 250,
+      "x": 153,
+      "y": 30
+     },
+     {
+      "id": "skull-flag-skull",
+      "n": 16,
+      "ms": 125,
+      "x": 196,
+      "y": 37
+     },
+     {
+      "id": "skull-flag-tower",
+      "n": 16,
+      "ms": 125,
+      "x": 227,
+      "y": 18
+     }
+    ]
+   },
+   "wood": {
+    "file": "skull-wood",
+    "w": 560,
+    "h": 84,
+    "y": 60.23,
+    "speed": 0.4,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "skull-forest",
+    "w": 760,
+    "h": 160,
+    "y": 3.74,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "road": {
+    "file": "skull-road",
+    "w": 320,
+    "h": 82,
+    "y": 107.28,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "soil": {
+    "file": "skull-soil",
+    "w": 192,
+    "h": 96,
+    "y": 150,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "skull-roadside",
+    "w": 1040,
+    "h": 90,
+    "y": 60.68,
+    "speed": 1,
+    "drift": 0,
+    "live": [
+     {
+      "id": "p-flame",
+      "n": 6,
+      "ms": 110,
+      "x": 35,
+      "y": 13
+     },
+     {
+      "id": "p-flame",
+      "n": 6,
+      "ms": 110,
+      "x": 395,
+      "y": 13
+     },
+     {
+      "id": "p-flame",
+      "n": 6,
+      "ms": 110,
+      "x": 735,
+      "y": 13
+     },
+     {
+      "id": "p-flame",
+      "n": 6,
+      "ms": 110,
+      "x": 985,
+      "y": 13
+     }
+    ]
+   }
+  },
+  "kraken": {
+   "sky": {
+    "file": "kraken-sky",
+    "w": 16,
+    "h": 256,
+    "y": -122,
+    "speed": 0,
+    "drift": 0,
+    "live": []
+   },
+   "high": {
+    "file": "kraken-high",
+    "w": 520,
+    "h": 80,
+    "y": -112,
+    "speed": 0.04,
+    "drift": 260,
+    "live": []
+   },
+   "clouds": {
+    "file": "kraken-clouds",
+    "w": 620,
+    "h": 96,
+    "y": -62,
+    "speed": 0.08,
+    "drift": 190,
+    "live": []
+   },
+   "peaks": {
+    "file": "kraken-peaks",
+    "w": 640,
+    "h": 126,
+    "y": 43.19,
+    "speed": 0.05,
+    "drift": 0,
+    "live": []
+   },
+   "hills": {
+    "file": "kraken-hills",
+    "w": 640,
+    "h": 150,
+    "y": -13.51,
+    "speed": 0.16,
+    "drift": 0,
+    "live": [
+     {
+      "id": "kraken-kraken",
+      "n": 16,
+      "ms": 250,
+      "x": 130,
+      "y": 41
+     }
+    ]
+   },
+   "wood": {
+    "file": "kraken-wood",
+    "w": 560,
+    "h": 84,
+    "y": 60.23,
+    "speed": 0.4,
+    "drift": 0,
+    "live": []
+   },
+   "forest": {
+    "file": "kraken-forest",
+    "w": 760,
+    "h": 160,
+    "y": 3.74,
+    "speed": 0.68,
+    "drift": 0,
+    "live": []
+   },
+   "road": {
+    "file": "skull-road",
+    "w": 320,
+    "h": 82,
+    "y": 107.28,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "soil": {
+    "file": "skull-soil",
+    "w": 192,
+    "h": 96,
+    "y": 150,
+    "speed": 1,
+    "drift": 0,
+    "live": []
+   },
+   "roadside": {
+    "file": "kraken-roadside",
+    "w": 1040,
+    "h": 90,
+    "y": 60.68,
+    "speed": 1,
+    "drift": 0,
+    "live": [
+     {
+      "id": "p-flame",
+      "n": 6,
+      "ms": 110,
+      "x": 35,
+      "y": 13
+     },
+     {
+      "id": "p-flame",
+      "n": 6,
+      "ms": 110,
+      "x": 395,
+      "y": 13
+     },
+     {
+      "id": "p-flame",
+      "n": 6,
+      "ms": 110,
+      "x": 695,
+      "y": 13
+     }
+    ]
+   }
+  }
+ },
+ "live": {
+  "beach-flag-fort": {
+   "file": "live-beach-flag-fort",
+   "w": 20,
+   "h": 26,
+   "n": 16
+  },
+  "jetty-flag-fort": {
+   "file": "live-jetty-flag-fort",
+   "w": 20,
+   "h": 26,
+   "n": 16
+  },
+  "town-flag-town": {
+   "file": "live-town-flag-town",
+   "w": 16,
+   "h": 15,
+   "n": 16
+  },
+  "lighthouse-lighthouse": {
+   "file": "live-lighthouse-lighthouse",
+   "w": 137,
+   "h": 59,
+   "n": 16
+  },
+  "lagoon-waterfall": {
+   "file": "live-lagoon-waterfall",
+   "w": 49,
+   "h": 34,
+   "n": 16
+  },
+  "p-water": {
+   "file": "live-p-water",
+   "w": 42,
+   "h": 195,
+   "n": 6
+  },
+  "p-fire": {
+   "file": "live-p-fire",
+   "w": 34,
+   "h": 31,
+   "n": 6
+  },
+  "ruins-cave-glow": {
+   "file": "live-ruins-cave-glow",
+   "w": 35,
+   "h": 20,
+   "n": 16
+  },
+  "skull-skull-glow": {
+   "file": "live-skull-skull-glow",
+   "w": 104,
+   "h": 105,
+   "n": 16
+  },
+  "skull-flag-skull": {
+   "file": "live-skull-flag-skull",
+   "w": 18,
+   "h": 22,
+   "n": 16
+  },
+  "skull-flag-tower": {
+   "file": "live-skull-flag-tower",
+   "w": 23,
+   "h": 24,
+   "n": 16
+  },
+  "kraken-kraken": {
+   "file": "live-kraken-kraken",
+   "w": 163,
+   "h": 103,
+   "n": 16
+  },
+  "p-flame": {
+   "file": "live-p-flame",
+   "w": 22,
+   "h": 27,
+   "n": 6
+  }
+ }
+}

@@ -40,6 +40,9 @@ The folder begins with `_` so that the website leaves it out.
 - `scenery/places/`: what is different in each place of the map (`make/places.py`, after `make/scenery.py`), with `live-*.png` for what moves there. `meta.json`: the layers of
   each place and where things move on them. The sheep, the garden, the banner, the mine cart, the fire, the dead trees and the flying dragon are drawn by the script; the
   smoke is the map's.
+- `scenery/pirate/`: the pirate world the same way (`make/pirate_places.py`, after `make/scenery.py`): `pirate` is what all its places share, and twelve places have layers of their own.
+  The islands far off are cut out of the map's picture, with what moves on them there; the palms and the things on the shore come from Retro Diffusion (`source/scene/palms.png`, `jetty.png`);
+  the sea, the sand, the jetty, the ruins, the wreck and the skulls are drawn by the script; the houses, the stall and the rock are the medieval ones.
 - `make/pack.py` puts it all into the game: `assets/arcade/` and `src/features/adventure/arcade/sprite-data.js`. Run it last, after any change to a picture.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
 - `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,

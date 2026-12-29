@@ -3,15 +3,17 @@
 // below it the ground. Each layer is a strip that repeats, and moves at its own speed, the
 // nearer the faster: that gives the depth. deep: repeats downwards too. drift: also moves
 // by itself, once round in so many seconds. The strips are made by _sprites/make/scenery.py.
-// Where the lesson is on the map changes what is there: the places have layers of their own, by _sprites/make/places.py.
+// Where the lesson is on the map changes what is there: the places have layers of their own, by _sprites/make/places.py and pirate_places.py.
 
 import { CH_LAYERS, CH_LIVE, CH_PLACES } from './sprite-data.js';
 import { CH_PIXEL } from './sprites.js';
 
 export const CH_STAGE = { grass: 120, hole: 26, deep: 400 }; // hole: how deep one may go into the ground
 
+const LAYERS = ['sky', 'high', 'clouds', 'peaks', 'hills', 'wood', 'forest', 'soil', 'road', 'roadside'];
 const CH_THEMES = {
-  medieval: { sky: '#63b4ee', layers: ['sky', 'high', 'clouds', 'peaks', 'hills', 'wood', 'forest', 'soil', 'road', 'roadside'] },
+  medieval: { sky: '#63b4ee', layers: LAYERS },
+  pirate: { sky: '#63b4ee', layers: LAYERS, all: 'pirate' }, // all: the place whose layers the whole world has, unless a place has its own
 };
 // The lessons by what is near them on the map. A lesson that is not here has the open fields.
 const CH_WHERE = {
@@ -24,6 +26,19 @@ const CH_WHERE = {
   waterfall: ['pres-reg'],
   'dragon-far': ['prog-reg'],
   dragon: ['mix:1b', 'wb3:w1'],
+  // the Pirate Archipelago
+  beach: ['verbs:5'],
+  jetty: ['words:possessives'],
+  town: ['pres-stem'],
+  lagoon: ['words:relatives', 'words:home'],
+  isles: ['cut:2a', 'words:fashion'],
+  lighthouse: ['verbs:6', 'tb-1'],
+  cliffs: ['mix:2a', 'verbs:7', 'cut:2b'],
+  wreck: ['words:colours'],
+  ruins: ['words:animals', 'prog-irr'],
+  treasure: ['words:size', 'words:demonstratives'],
+  skull: ['cp3:w2', 'bonus:skull'],
+  kraken: ['mix:2b', 'wb3:w2'],
 };
 // Where a dragon flies past now and then: how high, how big and how often, in seconds.
 const CH_DRAGON = { waterfall: [24, 0.45, 40], 'dragon-far': [14, 0.7, 30], dragon: [6, 1, 24] };
@@ -33,7 +48,7 @@ const chSized = (l) => ({ ...l, w: l.w * CH_PIXEL, h: l.h * CH_PIXEL });
 // The other worlds have the scenery of the first until they get their own.
 // dark: the sky needs light letters
 export function chThemeOf(world, lesson) {
-  const { sky, layers } = CH_THEMES[{ w1: 'medieval' }[world]] || CH_THEMES.medieval, place = chPlaceOf(lesson), own = CH_PLACES[place] || {};
+  const { sky, layers, all } = CH_THEMES[{ w1: 'medieval', w2: 'pirate' }[world]] || CH_THEMES.medieval, place = chPlaceOf(lesson), own = { ...CH_PLACES[all], ...CH_PLACES[place] };
   return { place, dark: !!own.air, sky: own.air || sky, layers: layers.map((id) => chSized({ ...CH_LAYERS[id], ...own[id] })), dragon: CH_DRAGON[place] };
 }
 export const chLayerImage = (l) => `url("${l.src}")`;

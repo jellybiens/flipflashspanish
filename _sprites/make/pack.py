@@ -64,9 +64,12 @@ S['traps']=sheet('traps',[('traps/spikes.png',m['w'],m['foot'],m['x'],{**flat(m)
 Z=load('scenery/meta.json');L={}
 os.makedirs(OUT+'/scenery',exist_ok=True)
 for l in Z['layers']:L[l['id']]=dict(src=save(Image.open(f"scenery/{l['id']}.png").convert('RGBA'),'scenery/'+l['id']),w=l['w'],h=l['h'],y=l['y'],speed=l['speed'],**({'drift':l['drift']} if l['drift'] else {}),**({'deep':True} if l['deep'] else {}))
-Z=load('scenery/places/meta.json');F={}          # what is different in each place of the map, and what moves there; a picture that two places share is only there once
+Z=load('scenery/places/meta.json');Y=load('scenery/pirate/meta.json');F={}          # what is different in each place of the map, and what moves there; a picture that two places share is only there once
 os.makedirs(OUT+'/places',exist_ok=True)
 for f in sorted({l['file'] for p in Z['places'].values() for l in p.values()}|{l['file'] for l in Z['live'].values()}):F[f]=save(Image.open(f'scenery/places/{f}.png').convert('RGBA'),'places/'+f)
+shutil.rmtree(OUT+'/pirate',ignore_errors=True);os.makedirs(OUT+'/pirate')          # and the same for the pirate world (pirate_places.py)
+for f in sorted({l['file'] for p in Y['places'].values() for l in p.values()}|{l['file'] for l in Y['live'].values()}):F[f]=save(Image.open(f'scenery/pirate/{f}.png').convert('RGBA'),'pirate/'+f)
+for k in('skies','places','live'):Z[k].update(Y[k])
 PL={p:{n:dict(src=F[l['file']],w=l['w'],h=l['h'],y=l['y'],speed=l['speed'],**({'drift':l['drift']} if l['drift'] else {}),**({'deep':True} if L[n].get('deep') else {}),**({'live':[[v['id'],v['x'],v['y'],v['ms']] for v in l['live']]} if l['live'] else {})) for n,l in q.items()} for p,q in Z['places'].items()}
 js='// Made by _sprites/make/pack.py; do not change it by hand.\n// A sheet: its picture, frames as [x, y, width, height on it, and where the corner is from the point between the feet], moves as [frame, milliseconds, lift].\n'
 d=lambda v:json.dumps(v,separators=(',',':'))
@@ -75,6 +78,6 @@ js+='// The layers of the scenery: size in pixels, y in units, speed against the
 obj=lambda v:'{ '+', '.join(f"{a}: "+(f"'{b}'" if a=='src' else d(b)) for a,b in v.items())+' }'
 key=lambda k:d(k) if '-' in k else k
 js+='// The places of the map: the layers that are different there. live: what moves on a layer, [what, x, y in pixels, milliseconds a picture].\nexport const CH_PLACES = {\n'+''.join(f"  {key(p)}: {{\n"+(f"    air: '{Z['skies'][p]}',\n" if p in Z['skies'] else '')+''.join(f"    {n}: {obj(l)},\n" for n,l in q.items())+'  },\n' for p,q in PL.items())+'};\n'
-js+='// What moves in the scenery: n pictures side by side, each so big.\nexport const CH_LIVE = {\n'+''.join(f"  {k}: {obj(dict(src=F[v['file']],w=v['w'],h=v['h'],n=v['n']))},\n" for k,v in Z['live'].items())+'};\n'
+js+='// What moves in the scenery: n pictures side by side, each so big.\nexport const CH_LIVE = {\n'+''.join(f"  {key(k)}: {obj(dict(src=F[v['file']],w=v['w'],h=v['h'],n=v['n']))},\n" for k,v in Z['live'].items())+'};\n'
 open(JS,'w').write(js)
 print({k:(v['w'],v['h'],len(v['frames'])) for k,v in S.items()},len(js))

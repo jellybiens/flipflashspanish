@@ -38,6 +38,11 @@ which it differs. The castle of the dragon is seen from the mountains, small, an
 a dragon flies past now and then. A lesson that isn't in the list has the open fields. Where the sky is dark, the letters are
 light (`is-evening`).
 
+The Pirate Archipelago has a sea with a horizon instead of peaks and hills, and what one sees across it are the very islands of
+the map: the beach and the jetty under the fort, the town on its cliff, the lighthouse, the lagoon, the sand islands, the two cliffs,
+the burning wreck, the ruins, the treasure island, the skull fortress in the evening, and the dark water of the Kraken. On the
+jetty one walks on planks, and the words lie in the water below. `all` in `themes.js` names the layers every place of a world shares.
+
 ## What happens (`scene.js`)
 
 | State | What one sees |

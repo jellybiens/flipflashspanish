@@ -399,10 +399,13 @@ r = await p.evaluate(async () => { chData.inv = { skip: 3 }; chRenderTiles(); aw
         chExit(); return a;
       };
       for (const id of ['words:subject', 'words:people', 'verbs:2', 'words:connectors', 'words:food', 'words:numbers', 'pres-reg', 'pres-irr', 'prog-reg', 'mix:1b']) out[id] = await see(id);
-      return { out, bad, known: Object.keys(out).filter((id) => !chLesson(id)) };
+      const sea = {}; for (const id of ['verbs:5', 'words:possessives', 'pres-stem', 'words:relatives', 'verbs:6', 'cut:2a', 'words:fashion', 'mix:2a', 'verbs:7', 'cut:2b', 'words:colours', 'words:animals', 'prog-irr', 'words:size', 'words:demonstratives', 'words:home', 'mix:2b']) sea[id] = await see(id);
+      return { out, sea, bad, known: Object.keys({ ...out, ...sea }).filter((id) => !chLesson(id)) };
     });
     const o = r.out;
     ok('the country is as on the map: village, river, castle, great tree, fields, mountains, waterfall, mine and dragon', Object.values(o).map((x) => x[0]).join() === 'village,river,castle,tree,,mountains,waterfall,mine,dragon-far,dragon' && !r.bad.length && !r.known.length && Object.values(o).every((x) => x[4] === 10), r);
+    const p2 = Object.values(r.sea);
+    ok('and so are the pirate islands, with the sea behind every lesson, and dark letters by day', p2.map((x) => x[0]).join() === 'beach,jetty,town,lagoon,lighthouse,isles,isles,cliffs,cliffs,cliffs,wreck,ruins,ruins,treasure,treasure,lagoon,kraken' && p2.every((x) => x[4] === 10) && r.sea['verbs:5'][1] > 0 && r.sea['mix:2b'][3] !== r.sea['verbs:5'][3], r);
     ok('smoke, water and fire move there, and the dragon only flies near its castle', o['words:subject'][1] > 0 && o['pres-reg'][1] > 0 && o['pres-irr'][1] > 0 && Object.keys(o).filter((id) => o[id][2]).join() === 'pres-reg,prog-reg,mix:1b', r);
     ok('in the evening the letters are light', o['mix:1b'][3] !== o['words:food'][3] && o['prog-reg'][3] === o['mix:1b'][3], r);
     await p.context().close();
