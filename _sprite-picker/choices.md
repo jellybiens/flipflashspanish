@@ -17,3 +17,17 @@
 | skeleton | later | for the skull island, in a fight like the one with the trolls in the mines |
 | goblin with the bomb | idea | as an ugly little fish-man: throws the bomb after a wrong answer, it goes off in his hands after a right one |
 | cook | keep | not an enemy; no part for him yet |
+
+## Second round, the same day
+Chosen: hero A, tall corsair C, plain fish-man C, captain D, chest B, cannon A; goby in every colour (A, C to F), lantern fish in every colour (A, C to F), parrot B and D.
+To change, and done since: the heroine has the knight's own hair; the hammerhead has big eyes at both ends of the hammer; the clumsy hammerhead stands
+on his own; the mermaid keeps both bodies, with one face made of the two; the little fish-man with the bomb is drawn afresh. These wait for a yes.
+
+## Third round
+Chosen: heroine F with the ponytail a little further up and to the right (G), clumsy hammerhead A, mermaid F, bomb fish B.
+How they are used: gobies in all five colours, **two different colours at random in each level**; the parrot with the black hat (D) turns up **once in 30**;
+the lantern fish and the bomb fish in all their colours. The hammerhead's eyes were too big and silly: now small and sinister (G).
+The bomb fish has three more colours (C, D, E).
+
+## Fourth round
+Heroine: the same ponytail, a little further to the right (H). Hammerhead: both eyes on the front of the hammer (H). Everything else is settled.

@@ -22,6 +22,7 @@ nav button.done { background: var(--grass); color: #17300c; }
 [data-do='note'][aria-pressed='true'], [data-do='more'][aria-pressed='true'] { background: var(--gold); color: #3b2417; }
 .fig { padding: 26px 0; border-bottom: 3px solid var(--deck); }
 .fig h2 { font-size: 28px; }
+details { margin-top: 12px; } summary { cursor: pointer; padding: 10px 0; color: var(--dim); }
 .demo { display: flex; align-items: center; gap: 12px; margin: 8px 0 0; color: var(--dim); font-size: 14px; }
 .demo img { background: var(--deck); padding: 6px; border-radius: 8px; }
 .vs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 12px; margin-top: 12px; }
@@ -30,6 +31,7 @@ nav button.done { background: var(--grass); color: #17300c; }
 .v.is-final { box-shadow: 0 0 0 4px var(--grass); }
 .v.is-no .pic img { opacity: 0.3; }
 .pic { position: relative; width: 100%; height: 190px; padding: 6px; background: var(--sea); display: flex; align-items: flex-end; justify-content: center; }
+.pic i { position: absolute; top: 6px; right: 6px; background: var(--gold); color: #3b2417; border-radius: 6px; padding: 0 8px; font-style: normal; font-size: 14px; }
 .wide .pic { height: 150px; }
 .pic b { position: absolute; top: 4px; left: 8px; color: #10283a; font: 600 24px 'Pixelify Sans', sans-serif; }
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }

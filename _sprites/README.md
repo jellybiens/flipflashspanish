@@ -55,3 +55,4 @@ Nothing may touch the ground but the feet, the backpack stays in every picture, 
 - `drafts/pirates/`: **drafts, not approved and not used**: the hero and the heroine in pirate clothes (standing, 88 x 104), and the enemies of `_pirate-demo/`: goby, corsair, hammerhead, lantern-fish, duellist, mermaid, parrot, chest. `sheet.png` shows them beside the medieval figures, three times as large.
   Drawn with Retro Diffusion (`source/pirates/`) from our own knights and the goblin as the pattern, cut out and put right by `make/pirate_heroes.py` and `make/pirate_crew.py`.
   Every version of each figure is on the page `_sprite-picker/`, cut out by `make/pirate_picker.py`.
+  `drafts/pirates/chosen/` holds the chosen ones with the owner's changes, put together by `make/pirate_final.py`; `chosen-sheet.png` shows them.

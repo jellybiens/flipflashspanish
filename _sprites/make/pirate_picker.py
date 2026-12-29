@@ -55,10 +55,21 @@ G=[('man','Hero',None,[trim(Image.open(heroes+'man.png'))]),('woman','Heroine',N
  ('lantern','Lantern fish with torch',P0[3],[h1[1],h2[1]]),('fish','Plain fish-man, an extra',None,[f1[3],f2[3]]),('duellist','Duellist or captain',P1[0],[D0[0],D1[0],BO[0]]),
  ('mermaid','Mermaid',P1[1],[E1[0],E2[0],D0[1],D1[2]]),('parrot','Parrot',P1[2],[B0,D1[1],TH[2]]),('chest','Chest with teeth',None,[E1[1],E2[1],TH[0]]),
  ('kraken','Kraken, the final boss',None,[BO[1]]),('cannon','Cannon',None,[TH[1]]),('others','Earlier ones: sailor, skeleton, gunman, goblin, cook',None,CR+[TH[3]])]
+# what was changed after the first choice (make/pirate_final.py): it gets the next letters
+new=lambda *n:[trim(Image.open(heroes+('' if i=='woman' else 'chosen/')+i+'.png').convert('RGBA')) for i in n]
+women4=trim(Image.open(heroes+'hair/4.png'))
+NEW={'woman':[women4,trim(Image.open(heroes+'hair/5.png')),trim(Image.open(heroes+'hair/6.png'))],'goby':new('goby-orange','goby-purple','goby-blue','goby-green'),'corsair':new('corsair'),'hammerhead':new('hammerhead-old','hammerhead-bulging','hammerhead-side'),
+ 'lantern':new('lantern-spotted','lantern-purple','lantern-blue','lantern-rust'),'fish':new('fish-man'),'duellist':new('captain'),'mermaid':new('mermaid','mermaid-2','mermaid-3','mermaid-4'),'parrot':new('parrot-hat')}
 os.makedirs(OUT+'img',exist_ok=True);out=[]
+G.append(('bomber','Little fish-man with a bomb',None,[]));NEW['bomber']=new('bomber-old','bomber','bomber-green','bomber-blue','bomber-purple')
+G.insert(5,('clumsy','Clumsy hammerhead',None,[h2[0]]))
+# and what came in the last round, which the page marks as new
+ROUND3={'woman':new('woman'),'hammerhead':new('hammerhead')}
 for id,name,demo,v in G:
     e={'id':id,'name':name,'v':[]}
-    for n,a in zip('ABCDEFG',v):a.save(OUT+f'img/{id}-{n}.png',optimize=True);e['v'].append(a.size)
+    v=v+NEW.get(id,[])
+    if id in ROUND3:e['fresh']=len(v) if ROUND3[id] else 0;v=v+ROUND3[id]
+    for n,a in zip('ABCDEFGHIJ',v):a.save(OUT+f'img/{id}-{n}.png',optimize=True);e['v'].append(a.size)
     if demo:demo.save(OUT+f'img/{id}-demo.png',optimize=True);e['demo']=demo.size
     out.append(e)
 open(OUT+'versions.js','w').write('// Made by _sprites/make/pirate_picker.py: every figure, with the size of each of its versions\nexport const FIGURES = '+json.dumps(out,indent=1).replace('\n   ','').replace('],[','], [')+';\n')
