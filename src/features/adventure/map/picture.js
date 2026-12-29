@@ -10,17 +10,20 @@ const CH_SAND = [[2.55, [253, 224, 162]], [3.55, [250, 207, 115]], [4.65, [192, 
 const SHUT = { land: 0.42, light: 0.6 }; // a path that is not open yet: how much of the land shows through, and how bright it is
 const PLACE = 3.45; // how much wider the sand is round a place
 
-// Paths over the sea are dashed lines, all in one light blue; darker while they are shut.
-const CH_DASH = { open: '#a6e6ff', shut: '#4676b4', rim: '#0b2a66' };
+// Paths over the sea are dashed lines, all in one light blue; where one runs over land it is cream. Darker while they are shut.
+const CH_DASH = { sea: { open: '#a6e6ff', shut: '#4676b4', rim: '#0b2a66' }, land: { open: '#fff2c4', shut: '#a08a5c', rim: '#4a2a12' } };
 function chDash(art, c, g, shut) {
-  const paths = Object.assign(document.createElement('canvas'), { width: art.w, height: art.h }), free = paths.getContext('2d'), dark = [], rim = [], line = [];
+  const paths = Object.assign(document.createElement('canvas'), { width: art.w, height: art.h }), free = paths.getContext('2d'), base = g.getImageData(0, 0, art.w, art.h).data, dark = [], rim = [], line = [];
   Object.entries(art.routes).filter(([, p]) => p.length > 3).forEach(([name, p]) => {
-    const closed = shut.has(name), parts = closed ? [[dark, 1, CH_DASH.shut]] : [[rim, 2, CH_DASH.rim], [line, 1, CH_DASH.open]];
-    let run = 0, last = null;
+    const closed = shut.has(name), parts = closed ? [[dark, 1, 'shut']] : [[rim, 2, 'rim'], [line, 1, 'open']];
+    let run = 0, last = null, over = '';
     chAlong({ seg: chPathCurve(p) }, art.s / 2).forEach((q) => {
       if (last) run += Math.hypot(q.x - last.x, q.y - last.y) / art.s;
       last = q;
-      if (run % 8 < 3.5) parts.forEach(([list, r, colour]) => list.push([Math.round((q.x - art.x) / art.s - 0.5) - r + 1, Math.round((q.y - art.y) / art.s - 0.5) - r + 1, r * 2, colour]));
+      if (run % 8 >= 3.5) return (over = '');
+      const x = Math.round((q.x - art.x) / art.s - 0.5), y = Math.round((q.y - art.y) / art.s - 0.5), k = (y * art.w + x) * 4;
+      over = over || (base[k + 2] > base[k] + 40 && base[k + 2] > base[k + 1] + 20 ? 'sea' : 'land'); // a dash has one colour from end to end
+      parts.forEach(([list, r, tone]) => list.push([x - r + 1, y - r + 1, r * 2, CH_DASH[over][tone]]));
     });
   });
   dark.concat(rim, line).forEach(([x, y, size, colour]) => {

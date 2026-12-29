@@ -48,10 +48,10 @@ const shots = process.argv[2];
   r = await p.evaluate(async () => {
     const a = CH_ART.w2, R = chRegion('w2'), land = new Image(), name = (e) => `${e.a.id || e.a.type}>${e.b.id || e.b.type}`, roads = R.edges.filter((e) => a.routes[name(e)].length > 3); land.src = a.src; await land.decode();
     // how much of every path has this colour, in percent
-    const share = (shut, colour) => { const g = chPutTogether(a, [], land, [], shut).getContext('2d'); return roads.map((e) => { const p = chAlong({ seg: chRoute(R, e) }, 4); return Math.round((p.filter((q) => [...g.getImageData(Math.floor((q.x - a.x) / a.s), Math.floor((q.y - a.y) / a.s), 1, 1).data].slice(0, 3).join() === colour).length / p.length) * 100); }); };
-    return { open: share(new Set(), '166,230,255'), shut: share(new Set(roads.map(name)), '70,118,180') };
+    const share = (shut, ...colours) => { const g = chPutTogether(a, [], land, [], shut).getContext('2d'); return roads.map((e) => { const p = chAlong({ seg: chRoute(R, e) }, 4); return Math.round((p.filter((q) => colours.includes([...g.getImageData(Math.floor((q.x - a.x) / a.s), Math.floor((q.y - a.y) / a.s), 1, 1).data].slice(0, 3).join())).length / p.length) * 100); }); };
+    return { open: share(new Set(), '166,230,255', '255,242,196'), shut: share(new Set(roads.map(name)), '70,118,180', '160,138,92') };
   });
-  ok('all paths are dashed lines in one light blue', r.open.length > 25 && r.open.every((v) => v > 20 && v < 75), r.open);
+  ok('all paths are dashed lines, light blue on the sea and cream on land', r.open.length > 25 && r.open.every((v) => v > 20 && v < 75), r.open);
   ok('and darker while they are shut', r.shut.every((v) => v > 20 && v < 75), r.shut);
   // it moves, and the water leaves the paths free
   await see(p, 626, -5700, 0.24);
