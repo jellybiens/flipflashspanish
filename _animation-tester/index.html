@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pirate animation tester</title>
+<meta name="claude:search" content="A page for trying every pixel art animation of a pirate game world: fourteen encounters on a ship's deck, each with the right and the wrong answer, and every single move of the hero, the heroine, the fish crew, captain, mermaid, parrot, chest and cannon. Slow down, stop, step, mark what is good and write notes. Sea blue with a wooden deck. Also: sprite animation viewer, move tester.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><h1>Pirate animations</h1></header>
+<div class="bar">
+  <nav id="jump" aria-label="Groups"></nav>
+  <div class="tools">
+    <span class="seg" role="group" aria-label="Who plays"><button type="button" data-hero="man">Hero</button><button type="button" data-hero="woman">Heroine</button></span>
+    <span class="seg" role="group" aria-label="Speed"><button type="button" data-speed="1">Full</button><button type="button" data-speed="0.5">Half</button><button type="button" data-speed="0.2">Slow</button></span>
+    <span class="seg"><button type="button" data-go="stop" aria-pressed="false">Stop</button><button type="button" data-go="step">Step</button></span>
+  </div>
+</div>
+<main>
+  <section id="group"><p class="lead">Loading the animations…</p></section>
+  <section id="mine">
+    <h2>My notes</h2>
+    <p id="count"></p>
+    <pre id="text" tabindex="0"></pre>
+    <button type="button" id="copy" class="main">Copy my notes</button> <span id="copied" role="status"></span>
+  </section>
+</main>
+<footer><p id="saved" role="status"></p></footer>
+<dialog id="big"><button type="button" id="close">Close</button><canvas id="big-c"></canvas><div class="tools"><span class="seg" role="group" aria-label="Speed"><button type="button" data-speed="1">Full</button><button type="button" data-speed="0.5">Half</button><button type="button" data-speed="0.2">Slow</button></span> <span class="seg"><button type="button" data-go="stop" aria-pressed="false">Stop</button><button type="button" data-go="step">Step</button></span></div><p id="big-name"></p></dialog>
+<script type="module" src="page.js"></script>
+</body>
+</html>

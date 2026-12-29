@@ -31,3 +31,9 @@ The bomb fish has three more colours (C, D, E).
 
 ## Fourth round
 Heroine: the same ponytail, a little further to the right (H). Hammerhead: both eyes on the front of the hammer (H). Everything else is settled.
+
+After the fourth round of the animation tester: the parrot has the dark or the light beak at random (the black hat stays 1 in 30); the clumsy hammerhead has a wooden left leg.
+
+Rounds 5 to 13 of the animation tester: the climb out of the hole is the knights' own, the fish-man's trousers are one piece that goes with his legs, the mermaid's hair joins up behind her head, the clumsy hammerhead has clear teeth and a stiff wooden leg.
+
+Hearts (29 December 2026): a mistake always costs a heart, in the second round of a word lesson too. Lessons play the same way each time.

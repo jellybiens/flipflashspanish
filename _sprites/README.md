@@ -56,3 +56,9 @@ Nothing may touch the ground but the feet, the backpack stays in every picture, 
   Drawn with Retro Diffusion (`source/pirates/`) from our own knights and the goblin as the pattern, cut out and put right by `make/pirate_heroes.py` and `make/pirate_crew.py`.
   Every version of each figure is on the page `_sprite-picker/`, cut out by `make/pirate_picker.py`.
   `drafts/pirates/chosen/` holds the chosen ones with the owner's changes, put together by `make/pirate_final.py`; `chosen-sheet.png` shows them.
+- `pirates/`: **all moves of the pirate world, not in the game yet**: `man` and `woman` (62 moves each, `make/pirate_heroes_move.py`), the enemies, the cannon and the chest with their colours
+  (`make/pirate_enemies_move.py`), what flies, bursts and splashes, and the deck (`make/pirate_props.py`). `make/rig.py` takes the standing pictures apart and turns them at the joints. Each `.json`: the size of a
+  picture, where the figure stands in it (`x`, `foot`), and of each move the pictures, their times, the `step`, and the picture in which something happens (`hit`, `release`, `air`). Times and steps follow the knights and goblins.
+  The pistol is in the left hand, the cutlass in the right; it is drawn (`drawsword`) when an enemy is met who is beaten with it. `edge`, `hang`, `climb` and `climbsea` are drawn 14 px before the far edge of the hole; `ends` says how far on the figure then stands. The climb is the knights' (`make/fall.py`), picture by picture: `as_knight` puts the pirate's shoulders, elbows, hands and feet where the knight's are.
+  Felled enemies lie with the back on the deck and then fall to dust as in the medieval world (`dust.js`), **in every world to come as well**.
+  `make/pirate_test_page.py` brings them to the page `_animation-tester/`, where the owner judges them.
