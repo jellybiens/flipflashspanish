@@ -57,5 +57,5 @@ export default [
   { files: ['src/**/*.worker.js'], languageOptions: { globals: globals.worker } },
   // the tests run code inside the page, where the app's names exist
   { files: ['tests/browser/**', 'tests/support/*.cjs'], languageOptions: { sourceType: 'commonjs', globals: { ...globals.node, ...globals.browser } }, rules: { 'no-undef': 'off', 'no-unused-vars': 'off', 'no-useless-assignment': 'off', 'no-useless-escape': 'off', 'no-regex-spaces': 'off' } },
-  { files: ['*.js', 'tools/**', 'tests/support/*.js', 'tests/unit/**'], languageOptions: { globals: globals.node } },
+  { files: ['*.js', 'tools/**', 'tests/support/*.js', 'tests/unit/**', 'tests/course/**'], languageOptions: { globals: globals.node } },
 ];
