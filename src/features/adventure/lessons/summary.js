@@ -7,7 +7,7 @@ import { escapeHtml } from '../../../shared/dom.js';
 import { tr } from '../../../shared/language/interface.js';
 import { chs } from '../../../shared/language/text.js';
 import { chMakeCharacter } from '../arcade/character.js';
-import { chIcon } from '../icons.js';
+import { chIcon } from '../../../shared/icons.js';
 import { chLesson } from '../rules/lessons.js';
 import { chCutState } from '../rules/shortcuts.js';
 import { chCoins } from '../rules/wallet.js';

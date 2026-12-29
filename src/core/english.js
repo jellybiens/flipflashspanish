@@ -3,8 +3,9 @@
 import { CH_EN_DOUBLE, CH_EN_IRREG, CH_THIRD_ONLY, CH_VERB_MEANING } from '../data/english-verbs.js';
 import { CH_AUX } from './persons.js';
 import { isLatin } from './region.js';
-import { chOnce } from './text.js';
-import { chTogether } from './word-items.js';
+import { chCap } from './text.js';
+import { chTurns } from './word-items.js';
+import { verbs } from './words.js';
 
 const chMeaning = (row) => {
   const m = CH_VERB_MEANING[row[0]];
@@ -88,9 +89,11 @@ function chEnSaid(track, subj, agree) {
 }
 // One entry per way of saying the form in English. Several when the same Spanish form serves several
 // pronouns ("He has" / "She has" / "You have").
-//   main   the sentence, with both meanings of the verb if it has two ("I do/make")
-//   tiles  the same as word tiles, then each meaning alone: ['I', 'do/make'], ['I', 'do'], ['I', 'make'].
+//   main   the sentence, with the first meaning of the verb ("I do")
+//   ask    the sentences that may be asked, one meaning each ("I do", "I make"): see chAskable
+//   tiles  every meaning as word tiles: ['I', 'do'], ['I', 'make']. All are right.
 //          The verb and what belongs to it is one tile ("looks for", "to speak").
+//   gloss  the same meanings as infinitives: 'to do', 'to make'
 //   who    the tile that says who ("I", "me"), if there is one
 export function chEnglish(track, row, index) {
   const parts = chEnParts(row), qual = parts.qual;
@@ -102,10 +105,14 @@ export function chEnglish(track, row, index) {
     const tags = isLatin() && tag.includes('plural') ? ['plural'] : tag; // there "ustedes" is for friends as well
 
     if (able && track === 'imperfecto') (pre = pre.slice(0, -1)), (to = false), (verb = () => 'could'); // "I could", not "I used to can"
-    const each = chOnce(alts.map((a) => [verb(a.head), a.rest].filter(Boolean).join(' ')));
-    const said = [chTogether(each), ...(each.length > 1 ? each : [])]; // as it is asked and answered; then every meaning alone, which is right too
-    const main = [...pre, (to ? 'to ' : '') + said[0]].join(' ');
-    return { main: main.charAt(0).toUpperCase() + main.slice(1) + end, tags: [...tags, q].filter(Boolean), pron, tiles: said.map((v) => [...pre, (to ? 'to ' : '') + v]) };
+    const each = new Map(); // what is said -> its infinitive
+    alts.forEach((a) => {
+      const text = [verb(a.head), a.rest].filter(Boolean).join(' ');
+      if (!each.has(text)) each.set(text, ['to', a.head, a.rest].filter(Boolean).join(' '));
+    });
+    const tiles = [...each.keys()].map((v) => [...pre, (to ? 'to ' : '') + v]), gloss = [...each.values()], may = chAskable(row, gloss);
+    const whole = tiles.map((words) => chCap(words.join(' ')) + end);
+    return { main: whole[0], ask: whole.filter((_, i) => may.includes(gloss[i])), tags: [...tags, q].filter(Boolean), pron, tiles, gloss };
   };
   if (track === 'participio') return [entry(chEnSaid(track), [], [])];
   if (track === 'imperativo_aff' || track === 'imperativo_neg') {
@@ -129,6 +136,17 @@ export function chGloss(row) {
 const chGlossCache = {};
 const chMeanings = (row) => chGlossCache[row[0]] || (chGlossCache[row[0]] = new Set(chGloss(row).alts));
 export const chSameMeaning = (a, b) => [...chMeanings(a)].some((m) => chMeanings(b).has(m));
+// The meanings that may be asked for in English. What another verb means as well ("to leave": salir, dejar) is left
+// to that one, or neither would be clear; if nothing else is left, the first will do.
+export function chAskable(row, alts = chGloss(row).alts) {
+  const own = chTurns(alts).filter((m) => !verbs.some((o) => o[0] !== row[0] && chMeanings(o).has(m)));
+  return own.length ? own : alts.slice(0, 1);
+}
+// "hacer" was "to do" this time; it can also be "to make".
+export function chMeansNote(row, given) {
+  const more = chGloss(row).alts.filter((m) => m !== given);
+  return more.length ? { key: 'noteMeans', args: [row[0], more.slice(0, 3)], about: row[0] } : null;
+}
 // Verbs that English doesn't tell apart. They never stand side by side (CH_RIVALS); what sets them apart is
 // explained once, after an answer.
 export const chVerbNote = (inf) => (/^(ser|estar)$/.test(inf) ? { key: 'say_serEstar', args: [], once: true } : /^(saber|conocer)$/.test(inf) ? { key: 'say_saberConocer', args: [], once: true } : null);

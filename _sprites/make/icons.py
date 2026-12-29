@@ -1,4 +1,4 @@
-"""The icons of the things one owns: python3 _sprites/make/icons.py. Writes _sprites/icons/*.png and src/features/adventure/icon-data.js.
+"""The icons of the things one owns: python3 _sprites/make/icons.py. Writes _sprites/icons/*.png and src/shared/icon-data.js.
 Items are 24 x 24, the small ones for the bar 16 x 16. Every picture is drawn here, pixel by pixel; light comes from the top left."""
 import base64, io, json, os
 from PIL import Image
@@ -216,4 +216,4 @@ if __name__ == '__main__':
         im = pic.image(); im.save(os.path.join(ROOT, '_sprites', 'icons', name + '.png'), optimize=True)
         few = io.BytesIO(); im.quantize(255).save(few, 'PNG', optimize=True)
         out.append(f"  {json.dumps(name) if '-' in name else name}: 'data:image/png;base64,{base64.b64encode(few.getvalue()).decode()}',".replace('"', "'"))
-    open(os.path.join(ROOT, 'src', 'features', 'adventure', 'icon-data.js'), 'w').write('\n'.join(out + ['};']) + '\n')
+    open(os.path.join(ROOT, 'src', 'shared', 'icon-data.js'), 'w').write('\n'.join(out + ['};']) + '\n')

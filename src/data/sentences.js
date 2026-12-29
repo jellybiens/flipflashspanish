@@ -61,6 +61,9 @@ export const CH_SENTENCES = {
     [3, 'We want to (speak|talk) with the {N}', '[(nosotros|nosotras)] queremos hablar con {el N}', 'N=la madre|los padres|la familia|el hermano'],
     [3, 'She believes <that> the {N} has {Q} {Ms}', '<ella> cree que {el N} tiene {Q} {Ms}', 'N,Q,M=la familia,tres,la pizza|el niño,cinco,el caramelo|la madre,dos,el pastel'],
     [3, 'We want {Q} {Ns} and {P} {Ms}, please', '[(nosotros|nosotras)] queremos {Q} {Ns} y {P} {Ms}, por favor', 'Q,N,P,M=dos,la manzana,tres,la pera|cuatro,el huevo,dos,el tomate|tres,la naranja,dos,el helado'],
+    [1, 'I (make|am making) a {N}', '[yo] hago {un N}', 'N=el pastel|la pizza'],
+    [2, 'She (makes|is making) the {N}', '<ella> hace {el N}', 'N=el pan|el pastel|el queso'],
+    [2, 'We (do not|don’t) make {N}', '[(nosotros|nosotras)] no hacemos {N}', 'N=el queso|el pan'],
   ],
   'mix:2a': [
     [1, 'Our {N} is {A}', '{nuestro N} es {A~N}', 'N=la casa|el baño|el dormitorio|la sala; A=grande|pequeño|enorme'],
@@ -81,6 +84,8 @@ export const CH_SENTENCES = {
     [3, 'I (think|believe) <that> (his|her|their) family lives in a {A} {N}', '[yo] (creo|pienso) que su familia vive en {un N} {A~N}', 'N=la casa; A=grande|pequeño|enorme'],
     [3, 'I (went out|left) but my {N} (came back|returned) to the house', '[yo] salí pero {mi N} volvió a (la casa|casa)', 'N=la hermana|el hermano|la madre|el marido', { t: 'preterito' }],
     [3, 'They went to our house and saw my {N}', '<(ellos|ellas)> fueron a nuestra casa y vieron {mi N}', 'N=el escritorio|la cama|la alfombra', { t: 'preterito' }],
+    [1, 'I (make|am making) the bed', '[yo] hago la cama'],
+    [2, 'My {N} made the bed', '{mi N} hizo la cama', 'N=el hermano|la hermana|el hijo|la hija', { t: 'preterito' }],
   ],
   'mix:2b': [
     [1, 'This {N} is {A}', '{este N} es {A~N}', 'N=el perro|el gato|el caballo|la vaca|la oveja; A=grande|pequeño|rápido'],
@@ -145,6 +150,11 @@ export const CH_SENTENCES = {
     [3, 'What will you do if the {N} (does not|doesn’t) come?', '¿qué harás [tú] si {el N} no viene?', 'N=la familia|el hermano|la madre', { you: 'i', t: 'futuro' }],
     [3, 'I know <that> you won but I (do not|don’t) know how', '[yo] sé que [tú] ganaste pero no sé cómo', '', { you: 'i', t: 'preterito' }],
     [3, 'How many children do you have and where do they live?', '¿cuántos hijos tienes [tú] y dónde viven [(ellos|ellas)]?', '', { you: 'i' }],
+    [1, 'What (are you doing|do you do)?', '¿qué haces [tú]?', '', { you: 'i' }],
+    [2, 'What did you do?', '¿qué hiciste [tú]?', '', { you: 'i', t: 'preterito' }],
+    [2, 'Who (did|made) this?', '¿quién hizo esto?', '', { t: 'preterito' }],
+    [2, 'I do this with my {N}', '[yo] hago esto con {mi N}', 'N=la hermana|el hermano|el padre|la madre'],
+    [3, 'She did this but she did not make the bed', '<ella> hizo esto pero [ella] no hizo la cama', '', { t: 'preterito' }],
   ],
   'mix:4a': [
     [1, 'I have been (in|at|to) the {N}', '[yo] he estado en {el N}', 'N=el parque|la ciudad|el hospital|la biblioteca|el cine', { t: 'perfecto' }],

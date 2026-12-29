@@ -25,7 +25,6 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
 .ch-map-bar button, .ch-map-zoom button { min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 14px; border: 2px solid var(--card-border); background: var(--card-bg); color: var(--ink, inherit); font: inherit; font-weight: 700; font-size: 0.95rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); white-space: nowrap; }
 .ch-map-bar button:not(#ch-map-title) { flex: none; white-space: nowrap; }
 .ch-map-bar #ch-map-back { margin-right: auto; padding: 0; border-color: transparent; background: none; box-shadow: none; }
-:is(#ch-map-back, #ch-back) .ch-ico { display: block; width: 32px; height: 32px; margin: 0 auto; }
 #ch-map-title[hidden] { display: none; } /* the list of lands, put away for now */
 @media (max-width: 400px) { .ch-map-bar { gap: 6px; } .ch-map-bar button { padding: 0 9px; } }
 .ch-map-bar button:focus-visible, .ch-map-zoom button:focus-visible, .ch-panel-x:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }

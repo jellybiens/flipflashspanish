@@ -6,8 +6,10 @@ below. `npm test words` checks every word, verb form and sentence in both direct
 
 ## Rules
 
-- **Two meanings** are asked and answered as one: "You do/make", "to say/tell". The two are a single tile. Each meaning
-  alone is right as well. Of **three or more** the first is used and the others are told after the answer.
+- **Several meanings** are asked one at a time, never with a slash: "We do", another time "We make". The first two take turns;
+  every meaning is right. After Spanish was put into English a window tells the others once in a session ("“hacer” can also be “to make”"),
+  but not against the clock, and not when the question was in English. A verb that shares a meaning with another one is asked for by the
+  meaning that is its own: *salir* "to go out", *dejar* "to let", *conocer* "to meet" (`chAskable`). Flashcards still show all of them.
 - In a **sentence** there is never a slash: the meaning that fits is written out.
 - **Articles**: `father | el padre` in the list becomes "the father" and "el padre". Days, colours, India and a few others
   have no article in English; they are asked without one in both languages, and "el lunes" counts for "Monday".

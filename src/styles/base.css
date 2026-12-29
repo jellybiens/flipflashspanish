@@ -66,6 +66,10 @@ body {
   background: rgba(var(--accent-rgb), 0.08);
   color: var(--ink);
 }
+/* the pixel art icons (shared/icons.js), and the arrow back */
+.ch-ico { width: 1.35em; height: 1.35em; vertical-align: -0.3em; image-rendering: pixelated; pointer-events: none; }
+[data-back], #ch-map-back { min-width: 44px; min-height: 44px; }
+:is([data-back], #ch-map-back) .ch-ico { display: block; width: 32px; height: 32px; margin: 0 auto; }
 .back-button:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);

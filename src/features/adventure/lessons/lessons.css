@@ -7,8 +7,6 @@
 .ch-lives { display: flex; gap: 4px; margin-left: auto; }
 .ch-heart { width: 26px; height: 26px; color: var(--accent-red, #e0525a); transition: transform 0.25s, opacity 0.25s; }
 .ch-heart .ch-ico { width: 100%; height: 100%; display: block; }
-/* the pixel art icons (icons.js) */
-.ch-ico { width: 1.35em; height: 1.35em; vertical-align: -0.3em; image-rendering: pixelated; pointer-events: none; }
 .ch-heart.is-lost { opacity: 0.55; transform: scale(0.85); }
 .ch-streak { min-width: 52px; text-align: right; font-weight: 700; color: var(--muted); }
 .ch-streak.is-hot { color: var(--accent-red, #e0525a); }

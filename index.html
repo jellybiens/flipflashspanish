@@ -38,16 +38,14 @@
         root.setAttribute('data-theme', theme);
       })();
     </script>
-    <script type="module" crossorigin src="./app/index-q4UOB2TN.js"></script>
-    <link rel="stylesheet" crossorigin href="./app/index-DqS6xFwp.css">
+    <script type="module" crossorigin src="./app/index-BDUL8fhu.js"></script>
+    <link rel="stylesheet" crossorigin href="./app/index-CHZvIlLB.css">
   </head>
   <body>
     <div class="dev-badge" id="dev-badge" role="status" hidden data-no-i18n>DEVELOPER MODE</div>
     <div class="app" id="app">
       <section class="screen setup-screen" id="setup-screen">
-        <button type="button" class="back-button" id="setup-back-button" hidden>
-          &larr; Back
-        </button>
+        <button type="button" class="back-button" id="setup-back-button" aria-label="Back" data-back hidden></button>
 
         <div class="setup-step home-menu" id="step-home">
           <div class="home-modes" role="group" aria-label="Choose a mode">
@@ -166,7 +164,7 @@
         <div class="setup-step ln-menu" id="step-learn" hidden></div>
         <div class="setup-step ln-page" id="step-learn-page" hidden>
           <header class="ln-head">
-            <button type="button" class="ln-close" id="ln-back">&larr; Back</button>
+            <button type="button" class="ln-close" id="ln-back" aria-label="Back" data-back></button>
             <div class="ln-bar" id="ln-bar" role="progressbar" aria-label="Lesson progress" aria-valuemin="0"><i></i></div>
             <span class="ln-count" id="ln-count"></span>
           </header>
@@ -702,9 +700,8 @@
           class="back-button"
           id="session-back-button"
           aria-label="Back to main menu"
-        >
-          &larr; Back
-        </button>
+          data-back
+        ></button>
 
         <div class="progress" id="progress" aria-live="polite"></div>
         <div class="deck-area" id="deck-area">
@@ -805,7 +802,7 @@
       <section class="screen challenge-screen" id="challenge-screen" hidden>
         <div class="ch-play" id="ch-play">
           <div class="ch-top">
-            <button type="button" class="back-button" id="ch-back" aria-label="Back to pathway"></button>
+            <button type="button" class="back-button" id="ch-back" aria-label="Back to pathway" data-back></button>
             <div class="ch-lives" id="ch-lives" role="img"></div>
             <div class="ch-timer" id="ch-timer" hidden data-no-i18n></div>
             <div class="ch-streak" id="ch-streak" aria-live="off"></div>

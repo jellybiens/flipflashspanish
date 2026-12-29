@@ -5,11 +5,10 @@ import { settings } from '../../../services/settings.js';
 import { chReduced, escapeHtml } from '../../../shared/dom.js';
 import { chs } from '../../../shared/language/text.js';
 import { CH_ECON, CH_ITEM_ORDER } from '../curriculum/economy.js';
-import { chIcon } from '../icons.js';
+import { chIcon } from '../../../shared/icons.js';
 import { chCoins, chInv } from '../rules/wallet.js';
 import { chClock, chEl, chIsArcade, chState, chTimed } from './state.js';
 
-document.getElementById('ch-back').innerHTML = chIcon('back');
 export const CH_PRAISE = ['Correct!', 'Great!', 'Nice one!', 'Spot on!'];
 export function chRenderHud() {
   const s = chState.session;

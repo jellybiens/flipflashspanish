@@ -5,7 +5,7 @@ import { Sounds } from '../../../services/sounds.js';
 import { chReduced, el, escapeHtml } from '../../../shared/dom.js';
 import { chName, chs } from '../../../shared/language/text.js';
 import { showSetupStep } from '../../../shared/navigation.js';
-import { chIcon } from '../icons.js';
+import { chIcon } from '../../../shared/icons.js';
 import { chStart, chWhenLeft } from '../lessons/play.js';
 import { chBossById, chBosses, chBossesAvailable, chWorldInfo } from '../rules/bosses.js';
 import {

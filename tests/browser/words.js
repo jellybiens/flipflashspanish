@@ -1,4 +1,4 @@
-// Translations: two meanings in one, articles on both sides or on neither, verbs that must not meet, "can" and
+// Translations: one meaning at a time, articles on both sides or on neither, verbs that must not meet, "can" and
 // "could", words said differently elsewhere, questions said like statements.   npm test words
 const { chromium } = require('playwright');
 const URL = require('../support/app.cjs').url;
@@ -34,11 +34,9 @@ const URL = require('../support/app.cjs').url;
       }
       const left = T.slice();
       q.accepted[0].forEach((w) => (left.includes(w) ? left.splice(left.indexOf(w), 1) : flag('the answer cannot be built', [q.prompt, w])));
-      if (T.some((t) => t === '/' || /\/.*\//.test(t) || t.length > 26)) flag('a loose slash, or too long', T);
-      if (q.dir === 'en2es' && T.concat(q.accepted.flat()).some((t) => /\//.test(t))) flag('a slash in Spanish', T);
+      if ([q.prompt, q.correctText, ...T, ...q.accepted.flat()].some((t) => /\//.test(t)) || T.some((t) => t.length > 26)) flag('a slash, or too long', [q.prompt, T]);
       if (T.some((t) => /[¿?¡!…,()]/.test(t))) flag('punctuation on a tile', T);
       if (item.kind !== 'sentence' && (T.some((t) => /\bable$/.test(t) && t !== 'to be able') || (/\bable$/.test(q.prompt) && q.prompt !== 'to be able'))) flag('"is able"', [q.prompt, T]);
-      if (item.kind === 'sentence' && [q.prompt, ...T].some((t) => /\//.test(t))) flag('two meanings in a sentence', [q.prompt, T]);
       if (item.kind === 'noun' && q.prompt !== 'India' && q.correctText !== 'India') {
         const [en, es] = q.dir === 'en2es' ? [q.prompt, q.correctText] : [q.correctText, q.prompt];
         if (EN.test(en) !== ES.test(es) && !(q.way === 'some' && !ES.test(es))) flag('an article on one side only', [en, es]);
@@ -52,13 +50,21 @@ const URL = require('../support/app.cjs').url;
     }
     return { n, meet, bad: Object.fromEntries(Object.entries(bad).map(([k, v]) => [k, [v.length, ...v.slice(0, 4)]])) };
   });
-  ok(`${sweep.n} questions, both ways: articles match, one slash at most and only in English, no "is able", no ser beside estar, no saber beside conocer`, !Object.keys(sweep.bad).length && sweep.meet > 500, sweep);
+  ok(`${sweep.n} questions, both ways: articles match, never a slash, no "is able", no ser beside estar, no saber beside conocer`, !Object.keys(sweep.bad).length && sweep.meet > 500, sweep);
 
   const t = async (name, code) => { const r = await p.evaluate(code); ok(name, r === true, r); };
-  await t('two meanings: asked together, answered with one tile', () => { const a = verb('decir', 'en2es'), z = verb('decir', 'es2en'), f = form('presente', 'hacer', 1, 'en2es'), g = form('presente', 'hacer', 1, 'es2en'); return (a.prompt === 'to say/tell' && takes(a, 'decir') && bank(z).filter((x) => /say|tell/.test(x) && z.accepted[0].includes(x)).join() === 'to say/tell' && f.prompt === 'You do/make' && bank(g).includes('do/make') && !bank(g).includes('/')) || [a.prompt, bank(z), f.prompt, bank(g)]; });
-  await t('they bend together: did/made, does/makes', () => [form('preterito', 'hacer', 0, 'en2es').prompt, form('presente', 'hacer', 2, 'en2es').prompt].every((x) => ['I did/made', 'He does/makes', 'She does/makes', 'You do/make'].includes(x)) || [form('preterito', 'hacer', 0, 'en2es').prompt, form('presente', 'hacer', 2, 'en2es').prompt]);
-  await t('three meanings: one is chosen', () => (verb('subir', 'es2en').correctText === 'to go up' && verb('quedar', 'en2es').prompt === 'to stay' && word('grammar', 'su', 'es2en').correctText === 'his') || [verb('subir', 'es2en').correctText, word('grammar', 'su', 'es2en').correctText]);
-  await t('words too: the test/quiz, of/from', () => (word('nouns', 'la prueba', 'es2en').accepted[0].join('+') === 'the+test/quiz' && word('grammar', 'de', 'en2es').prompt === 'of/from') || word('nouns', 'la prueba', 'es2en').accepted);
+  const many = (code) => p.evaluate(`(() => { const out = {}; for (let k = 0; k < 60; k++) { const q = ${code}; const key = q.dir === 'en2es' ? q.prompt : q.correctText; out[key] = [q.accepted.map((a) => a.join(' ')).sort().join(), q.note && q.note.key + ':' + q.note.args.flat().join('+')]; } return out; })()`);
+  const one = async (name, code, want) => { const r = await many(code); ok(name, JSON.stringify(Object.entries(r).sort()) === JSON.stringify(Object.entries(want).sort()), r); };
+  await one('decir: say or tell, one tile at a time; both are right, and the other is told', "verb('decir', 'es2en')", { 'to say': ['say,tell,to say,to tell', 'noteMeans:decir+to tell'], 'to tell': ['say,tell,to say,to tell', 'noteMeans:decir+to say'] });
+  await one('from English one meaning, and nothing about the other', "verb('decir', 'en2es')", { 'to say': ['decir', null], 'to tell': ['decir', null] });
+  await one('hacer in a form: does or makes', "form('presente', 'hacer', 3, 'es2en')", { 'we do': ['we do,we make', 'noteMeans:hacer+to make'], 'we make': ['we do,we make', 'noteMeans:hacer+to do'] });
+  await one('and asked for: I did, I made', "form('preterito', 'hacer', 0, 'en2es')", { 'I did': ['hice,yo hice', null], 'I made': ['hice,yo hice', null] });
+  await one('salir and dejar both leave, so English asks for what only one of them is', "verb('salir', 'en2es')", { 'to go out': ['salir', null] });
+  await one('dejar: to let', "verb('dejar', 'en2es')", { 'to let': ['dejar', null] });
+  await one('three meanings: two take turns, the third is only told', "verb('subir', 'es2en')", { 'to go up': ['climb,go up,to climb,to go up,to upload,upload', 'noteMeans:subir+to climb+to upload'], 'to climb': ['climb,go up,to climb,to go up,to upload,upload', 'noteMeans:subir+to go up+to upload'] });
+  await one('words too: the test, the quiz', "word('nouns', 'la prueba', 'es2en')", { 'the test': ['the quiz,the test', 'noteMeans:la prueba+the quiz'], 'the quiz': ['the quiz,the test', 'noteMeans:la prueba+the test'] });
+  await t('"from" is de and desde', () => { for (let k = 0; k < 60; k++) { const q = word('grammar', 'de', 'en2es'); if (q.prompt === 'from') return (takes(q, 'de') && takes(q, 'desde')) || q.accepted; } return 'never asked'; });
+  await t('told once in a session, whichever meaning came first', () => { const V = chVerbRows(), its = chSelItems('presente', [V.find((r) => r[0] === 'hacer')], V, []).map((i) => Object.assign({}, i, { dir: 'es2en' })), s = CH.createSession(its, [], {}); let n = 0; while (s.status === 'playing') { const q = CH.nextQuestion(s); if (!q) break; if (q.note) n++; CH._resolve(s, q, true); } return n === 1 || n; });
   await t('poder: can, could, will be able to; the infinitive is one tile', () => {
     const want = { presente: 'You can', preterito: 'You could', imperfecto: 'You could', futuro: 'You will be able to', condicional: 'You would be able to' };
     const got = Object.keys(want).map((k) => [k, form(k, 'poder', 1, 'en2es').prompt]), q = verb('poder', 'es2en'), c = form('condicional', 'poder', 0, 'es2en');

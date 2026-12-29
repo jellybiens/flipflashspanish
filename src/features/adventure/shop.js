@@ -7,7 +7,7 @@ import { el, escapeHtml } from '../../shared/dom.js';
 import { chName, chs } from '../../shared/language/text.js';
 import { showSetupStep } from '../../shared/navigation.js';
 import { CH_ECON, CH_ITEM_ORDER } from './curriculum/economy.js';
-import { chIcon } from './icons.js';
+import { chIcon } from '../../shared/icons.js';
 import { chKeyEarned } from './rules/lessons.js';
 import { chRank, chTitle } from './rules/titles.js';
 import { chBuy, chCoins, chInv } from './rules/wallet.js';

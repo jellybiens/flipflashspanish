@@ -32,7 +32,7 @@ function topicSteps(topic) {
   const words = topic.words.map(([id, emoji]) => ({ emoji, ...learnWord(id) })).filter((w) => w.id);
   return chShuffle(words).slice(0, 5).map((w) => {
     const others = chShuffle(words.filter((o) => o.id !== w.id)).slice(0, 2);
-    return { type: 'choice', phase: 'check', emoji: w.emoji, ask: `How do you say “${w.en}”?`, options: [w.es, ...others.map((o) => o.es)], right: 0, why: `*${w.es}* is “${w.en}”.`, not: Object.fromEntries(others.map((o) => [o.es, `*${o.es}* is “${o.en}”.`])) };
+    return { type: 'choice', phase: 'check', emoji: w.emoji, ask: `How do you say “${w.en.split(' / ')[0]}”?`, options: [w.es, ...others.map((o) => o.es)], right: 0, why: `*${w.es}* is “${w.en}”.`, not: Object.fromEntries(others.map((o) => [o.es, `*${o.es}* is “${o.en}”.`])) };
   });
 }
 

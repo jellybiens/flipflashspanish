@@ -332,3 +332,5 @@
   answer is no longer cut short by the next question.
 - The Spanish has been checked and put right: see `docs/spanish-check.md`. Flashcards show the corrected words too.
 - Pixel art icons for the potion, the spell, the scroll, the hourglass, the hearts, the streak and the coins (`_sprites/make/icons.py`), and for the way back, in the lessons and on the map. The list of lands at the top of the map is put away for now. The streak and the coins no longer overlap.
+- One meaning at a time: tiles and questions no longer say "do/make". The other meanings are told after the answer, when Spanish was translated and there is no clock.
+- The arrow back is the same everywhere: menus, shop, Flashcards, Learn, lessons and map.

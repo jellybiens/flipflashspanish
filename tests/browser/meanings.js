@@ -15,6 +15,8 @@ const URL = require('../support/app.cjs').url;
     window.wordItems = (deck) => CH.itemsFrom(CH_DECKS[deck].kind, CH_DECKS[deck].cats(), CH_DECKS[deck].field);
     // one question about a word: askWord('grammar', 'nuestra', 'en2es')
     window.askWord = (deck, es, dir, en) => { const all = wordItems(deck), it = all.find((i) => (i.es === es || (i.esAlts || []).includes(es)) && (!en || i.en === en)); return CH.nextQuestion(CH.createSession([Object.assign({}, it, { way: 'the', dir })], all, {})); };
+    // the same, asked with this one of its meanings
+    window.askAs = (deck, es, said) => { for (let k = 0; k < 200; k++) { const q = askWord(deck, es, 'en2es'); if (q.prompt === said) return q; } throw new Error('never asked: ' + said); };
     window.askInf = (inf, dir) => { const row = chVerbRows().find((r) => r[0] === inf), it = chInfItems([row], chVerbRows())[0]; it.dir = dir; return CH.nextQuestion(CH.createSession([it], [], {})); };
     window.askForm = (tense, inf, i, dir) => { const row = chVerbRows().find((r) => r[0] === inf), it = chSelItems(tense, [row], chVerbRows().slice(0, 40), [])[i]; it.dir = dir; return CH.nextQuestion(CH.createSession([it], [], {})); };
     window.takes = (q, text) => CH.isComplete(q, CH.words(text)) || CH.isComplete(q, [text]);
@@ -26,7 +28,7 @@ const URL = require('../support/app.cjs').url;
     const look = (q, item) => {
       n++;
       const words = [...q.tiles.map((t) => t.text), ...q.accepted.flat(), q.correctText, q.prompt];
-      const odd = words.find((w) => /[()]|\/.*\/| \/|\/ /.test(w)); if (odd) flag('bracket or loose slash', q, odd);
+      const odd = words.find((w) => /[()/]/.test(w)); if (odd) flag('bracket or loose slash', q, odd);
       const label = q.tiles.find((t) => /^(m|f|m\.|f\.|sing\.|pl\.?|plural|singular|informal)$/i.test(t.text) && item.en !== 'formal'); if (label) flag('label as a tile', q, label.text);
       const T = q.tiles.map((t) => t.text);
       q.accepted[0].forEach((w) => T.includes(w) || flag('missing word', q, w));
@@ -55,10 +57,11 @@ const URL = require('../support/app.cjs').url;
   await acc('"those": esos or esas', "askWord('grammar','esas','en2es')", ['esos', 'esas'], ['ese', 'estos']);
   await acc('"they": ellos or ellas', "askWord('grammar','ellas','en2es')", ['ellos', 'ellas'], ['ustedes', 'ella']);
   await acc('object "them": los or las, not lo', "askWord('grammar','los','en2es','them')", ['los', 'las'], ['lo', 'el']);
-  await acc('object "him": lo, not la', "askWord('grammar','lo','en2es')", ['lo'], ['la', 'el']);
+  await acc('object "him": lo, not la', "askAs('grammar','lo','him')", ['lo'], ['la', 'el']);
+  await acc('object "it": lo or la', "askAs('grammar','lo','it')", ['lo', 'la'], ['el']);
   await acc('de: of, or from', "askWord('grammar','de','es2en')", ['of', 'from'], ['of from', 'of / from']);
   await acc('su: any one of its meanings', "askWord('grammar','su','es2en')", ['his', 'her', 'their', 'your'], ['his her', 'my']);
-  await acc('"for": para and por are both right', "askWord('grammar','para','en2es')", ['para', 'por'], ['de']);
+  await acc('"for": para and por are both right', "askAs('grammar','para','for')", ['para', 'por'], ['de']);
   await acc('poder: to be able', "askInf('poder','es2en')", ['to be able'], ['can', 'to can']);
   await acc('oír: to hear, or hear', "askInf('oír','es2en')", ['to hear', 'hear']);
   await acc('decir: to say, say, or to tell', "askInf('decir','es2en')", ['to say', 'say', 'to tell'], ['to say to tell']);

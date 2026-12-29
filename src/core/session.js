@@ -3,12 +3,12 @@
 
 import { DEFAULT_VERB_TENSES } from '../data/verb-tenses.js';
 import { DEFAULT_VERBS } from '../data/verbs.js';
-import { chLearnNote, chOnceNote } from './notes.js';
+import { chLearnNote, chOnceNote, chOtherMeanings } from './notes.js';
 import { chForm } from './persons.js';
 import { chArticle, chCap, chLower, chNorm, chPick, chSameWords, chShuffle, chWords } from './text.js';
 import { chMayStandBeside, chWho } from './verb-items.js';
 import {
-  chAltsOf, chInWay, chKin, chOtherArticle, chPlain, chSameKin, chSameTags, chShare, chSomeOf, chTogetherTiles,
+  chAltsOf, chInWay, chKin, chOneMeaning, chOtherArticle, chPlain, chSameKin, chSameTags, chShare, chSomeOf,
   chWaysOf, chWordItem, grammarHere,
 } from './word-items.js';
 import { adjectiveCategories, nounCategories, verbs } from './words.js';
@@ -146,7 +146,7 @@ CH.nextQuestion = (s) => {
   const own = s.items.get(id);
   // a noun comes with "the" or, two times in five, with "a" or "some"; the words around it follow
   const ways = chWaysOf(own), way = own.way || (ways.length > 1 && Math.random() < 0.4 ? ways[1] : 'the');
-  const item = way === 'some' ? chSomeOf(own) : chInWay(own, way), inWay = (list) => (way === 'the' ? list : (list || []).map((p) => chInWay(p, chWaysOf(p)[1] || 'the')));
+  const item = chOneMeaning(way === 'some' ? chSomeOf(own) : chInWay(own, way)), inWay = (list) => (way === 'the' ? list : (list || []).map((p) => chInWay(p, chWaysOf(p)[1] || 'the')));
   const pool = inWay(s.pool), fallback = inWay(s.fallback);
   const dir = own.dir || CH.pickDirection(s);
   const side = dir === 'en2es' ? 'es' : 'en';
@@ -174,12 +174,11 @@ CH.nextQuestion = (s) => {
           }
         }
       });
-  } else wrongTexts = CH.distractors(item, side, pool, fallback).map((p) => (side === 'en' ? chTogetherTiles(p) : p.es));
+  } else wrongTexts = CH.distractors(item, side, pool, fallback).map((p) => (side === 'en' ? chAltsOf(p)[0] : p.es));
   const flat = (t) => (Array.isArray(t) ? t.join(' ') : t);
   // A word with several meanings asks for one of them and accepts the others.
   const right = side === 'en' ? (item.wrongTiers ? [item.en] : chAltsOf(item)) : item.esAlts || [item.es];
-  const both = !built && side === 'en' && !item.wrongTiers ? chTogetherTiles(item) : null; // two meanings share a tile
-  const correctText = built ? flat(built.correct) : both ? both.join(' ') : chPick(right);
+  const correctText = built ? flat(built.correct) : side === 'en' ? item.en : chPick(right);
   const options = chShuffle([{ text: correctText, correct: true }, ...wrongTexts.map((t) => ({ text: flat(t), correct: false }))]);
   s.dirs[dir]++;
   // Other translations that are also right for this prompt (several words can share one meaning).
@@ -193,14 +192,14 @@ CH.nextQuestion = (s) => {
     variants.push(...right, ...(side === 'es' ? chKin(item).map((k) => k[0]).concat(item.esAlso || []) : []));
   }
   if (built && built.variants) variants.push(...built.variants);
-  const tileSet = CH.makeTiles(built ? built.correct : both || correctText, wrongTexts, variants, built ? built.must : ways.length ? [chOtherArticle(own, way, side)] : null, built || {});
+  const tileSet = CH.makeTiles(built ? built.correct : correctText, wrongTexts, variants, built ? built.must : ways.length ? [chOtherArticle(own, way, side, item.en)] : null, built || {});
   s.q = {
     id,
     item: own,
     way,
     dir,
     label: item.label || '',
-    prompt: built ? built.prompt : item.enVariants && dir === 'en2es' ? item.enVariants[0].main : dir === 'es2en' && item.esAlts ? chPick(item.esAlts) : prompt === 'en' && item.both ? item.both : item[prompt],
+    prompt: built ? built.prompt : item.enVariants && dir === 'en2es' ? chPick(item.enVariants[0].ask) : dir === 'es2en' && item.esAlts ? chPick(item.esAlts) : item[prompt],
     asides: tileSet.asides,
     tags: (built ? built.tags : item.enVariants ? item.enVariants[0].tags : dir === 'en2es' && item.tags) || [],
     options,
@@ -208,7 +207,7 @@ CH.nextQuestion = (s) => {
     tiles: tileSet.tiles,
     accepted: tileSet.accepted,
     correctText: (built && built.show) || correctText,
-    note: chOnceNote(s, built ? built.note || null : chLearnNote(item, dir, correctText, variants, s)),
+    note: built ? chOnceNote(s, built.note) : (dir === 'es2en' && chOnceNote(s, chOtherMeanings(item))) || chOnceNote(s, chLearnNote(item, dir, correctText, variants, s)),
     cls: item.cls || '',
     built: [],
     missed: false,

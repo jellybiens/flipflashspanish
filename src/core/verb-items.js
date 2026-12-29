@@ -1,30 +1,29 @@
 // A verb form as something that can be asked, with the answers that may stand beside it.
 
 import { CH_MARKS } from '../data/marks.js';
-import { CH_EN_BLUR, chEnForm, chEnglish, chEnParts, chGloss, chSameMeaning, chVerbNote } from './english.js';
+import { CH_EN_BLUR, chAskable, chEnForm, chEnglish, chEnParts, chGloss, chMeansNote, chSameMeaning, chVerbNote } from './english.js';
 import { CH_IMP_PERSON, CH_IMP_PRONOUNS, CH_SUBJECTS, chForm } from './persons.js';
 import { personInUse } from './region.js';
 import { chCap, chPick, chShuffle } from './text.js';
 import { chFormClass } from './verb-class.js';
 import { chVerbForms } from './verb-forms.js';
-import { chTogether } from './word-items.js';
+import { chTurns } from './word-items.js';
 
 // `upto`: every verb met so far (wrong answers come from these).
 export function chInfItems(rows, upto) {
   return rows.map((r) => {
     const { alts, tag } = chGloss(r);
-    const both = chTogether(alts);
-    const item = { id: `inf:${r[0]}`, inf: r[0], en: alts[0], alts, both, es: r[0], groups: ['verbs'], kind: 'infinitive' };
+    const item = { id: `inf:${r[0]}`, inf: r[0], en: alts[0], alts, es: r[0], groups: ['verbs'], kind: 'infinitive' };
     if (upto)
       item.build = (dir) => {
         const others = chShuffle(upto.filter((o) => o[0] !== r[0] && !chSameMeaning(o, r))).slice(0, 3);
-        if (dir === 'en2es') return { prompt: both, note: chVerbNote(r[0]), tags: [tag].filter(Boolean), correct: r[0], wrong: others.map((o) => o[0]) };
-        // Each infinitive is one tile, with both its meanings ("to do/make"). Beside the other infinitives stand
+        if (dir === 'en2es') return { prompt: chPick(chAskable(r)), note: chVerbNote(r[0]), tags: [tag].filter(Boolean), correct: r[0], wrong: others.map((o) => o[0]) };
+        // Each infinitive is one tile, with one of its meanings ("to do"). Beside the other infinitives stand
         // another form of this verb ("sees", "seeing") and a pronoun.
-        const [head, ...rest] = alts[0].replace(/^to /, '').split(' ');
+        const one = chPick(chTurns(alts)), [head, ...rest] = one.replace(/^to /, '').split(' ');
         const form = r[0] === 'poder' ? 'can' : [chEnForm(head, chPick(['3', 'ger', 'past'])), ...rest].join(' ');
-        const alone = alts.concat(alts.map((x) => x.replace(/^to /, ''))).filter((x) => x !== both);
-        return { whole: true, prompt: r[0], tags: [tag].filter(Boolean), correct: both, variants: alone, note: chVerbNote(r[0]) || (alts.length > 2 ? { key: 'noteAlso', args: [alts.slice(1)] } : null), wrong: others.map((o) => chTogether(chGloss(o).alts)), more: [form, chPick(['I', 'you', 'he', 'she', 'we', 'they'])] };
+        const alone = alts.concat(alts.map((x) => x.replace(/^to /, ''))).filter((x) => x !== one);
+        return { whole: true, prompt: r[0], tags: [tag].filter(Boolean), correct: one, variants: alone, note: [chVerbNote(r[0]), chMeansNote(r, one)], wrong: others.map((o) => chGloss(o).alts[0]), more: [form, chPick(['I', 'you', 'he', 'she', 'we', 'they'])] };
       };
     return item;
   });
@@ -89,7 +88,9 @@ export function chConjItems(track, rows, peerForms, allowed, rivals, tense) {
       const toEnglish = (v) => {
         const pron = chPick(v.pron) || '';
         const prompt = commands ? `\u00a1${chCap(text)}!` : chClause({ lead, subject: pron, verb: text }).correct;
-        const rest = (e) => (e.who ? e.tiles[0].filter((w) => w !== e.who) : e.tiles[0]);
+        // one meaning a question, and the same one in the other forms of this verb
+        const at = chPick(chTurns(v.tiles).map((_, k) => k));
+        const rest = (e, k = 0) => (e.tiles[k] || e.tiles[0]).filter((w) => w !== e.who);
         const same = (tr, src) => chEnglish(tr, src, i).find((e) => e.who === v.who) || chEnglish(tr, src, i)[0];
         // People of the same number, each with the form that goes with them ("she" with "speaks").
         const company = [];
@@ -97,21 +98,21 @@ export function chConjItems(track, rows, peerForms, allowed, rivals, tense) {
         if (pron) chShuffle(CH_WHO.filter((w) => w.many === chWho(pron).many && forms[w.person] && personInUse(w.person))).forEach((w) => {
           const e = chEnglish(track, row, w.person).find((x) => x.pron.includes(w.word));
           if (!e) return;
-          if (company.length < want && e.who !== v.who && !company.some((c) => c.word === e.who)) company.push({ word: e.who, form: rest(e) });
+          if (company.length < want && e.who !== v.who && !company.some((c) => c.word === e.who)) company.push({ word: e.who, form: rest(e, at) });
         });
         // Another tense only where English keeps them apart: "hablaba" can also be "I spoke".
         // And "hablamos" is "we speak" as well as "we spoke", so "speak" may not be among its tiles.
         const alsoPresent = track === 'preterito' && text === chForm(row[2 + i]);
-        const must = (rivals || []).filter((tr) => !alsoPresent && !(CH_EN_BLUR[track] || []).includes(tr) && (chVerbForms(tr, row)[i] || [text])[0] !== text).map((tr) => rest(same(tr, row)));
+        const must = (rivals || []).filter((tr) => !alsoPresent && !(CH_EN_BLUR[track] || []).includes(tr) && (chVerbForms(tr, row)[i] || [text])[0] !== text).map((tr) => rest(same(tr, row), at));
         // "fui" is "I was" and "I went": what another verb with this very form would mean is no wrong answer.
         const fair = new Set(peerForms.filter((e) => e.row !== row[0] && e.forms[i] && e.forms[i][0] === text).flatMap((e) => same(track, e.src).tiles.map((ts) => ts[ts.length - 1])));
         const fill = others().filter((e) => e.forms[i]).map((e) => rest(same(track, e.src))).filter((ts) => !fair.has(ts[ts.length - 1]));
         if (commands) {
-          const { head, rest: tail } = chEnParts(row).alts.filter((a) => !a.modal)[0];
+          const mine = chEnParts(row).alts.filter((a) => !a.modal), { head, rest: tail } = mine[at] || mine[0];
           fill.splice(1, 0, ...chShuffle(['3', 'ger']).map((k) => [[chEnForm(head, k), tail].filter(Boolean).join(' ')]));
         }
         const wrong = [...company.map((c) => [c.word, ...c.form]), ...must, ...fill];
-        return { verbs: true, prompt, tags: v.tags.filter((t) => CH_MARKS[t]), correct: v.tiles[0], variants: v.tiles.slice(1).concat(row[0] === 'poder' && track === 'condicional' ? [[v.who, 'could']] : []), note: chVerbNote(row[0]), must, wrong: wrong.slice(0, 3), bank: { prons: company, fill } };
+        return { verbs: true, prompt, tags: v.tags.filter((t) => CH_MARKS[t]), correct: v.tiles[at], variants: v.tiles.filter((_, k) => k !== at).concat(row[0] === 'poder' && track === 'condicional' ? [[v.who, 'could']] : []), note: [chVerbNote(row[0]), chMeansNote(row, v.gloss[at])], must, wrong: wrong.slice(0, 3), bank: { prons: company, fill } };
       };
       if (personTrack || commands) {
         item.build = (dir) => {
@@ -141,7 +142,7 @@ export function chConjItems(track, rows, peerForms, allowed, rivals, tense) {
           }
           const say = (p, f) => [p, f].filter(Boolean).join(' ');
           const wrong = [...prons.map((c) => say(c.word, c.form)), ...must.map((f) => say(pron, f)), ...fill.map((f) => say(pron, f))].filter((x) => x !== correct);
-          return { verbs: true, prompt: v.main, note: chVerbNote(row[0]), tags: v.tags, correct, variants: also, must, wrong: wrong.slice(0, 3), bank: { prons, fill } };
+          return { verbs: true, prompt: chPick(v.ask), note: chVerbNote(row[0]), tags: v.tags, correct, variants: also, must, wrong: wrong.slice(0, 3), bank: { prons, fill } };
         };
       } else {
         // Bare past participle ("Spoken" -> hablado): wrong answers are participles of the

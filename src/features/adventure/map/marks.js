@@ -3,7 +3,7 @@
 import { CH_PROG } from '../../../data/tense-progression.js';
 import { escapeHtml } from '../../../shared/dom.js';
 import { chName, chs } from '../../../shared/language/text.js';
-import { CH_ICONS } from '../icon-data.js';
+import { CH_ICONS } from '../../../shared/icon-data.js';
 import { chBossIcon, chBossTitle } from '../rules/bosses.js';
 import { chLesson, chLessonEmoji, chTeaches } from '../rules/lessons.js';
 import { chCutState } from '../rules/shortcuts.js';

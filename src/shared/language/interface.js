@@ -33,7 +33,7 @@ const UI_ES = {
   'Restart session': 'Reiniciar sesión',
   'Session progress': 'Progreso de la sesión',
   'Level pathways are on their way. Meanwhile, try a quick round.': 'Los caminos de niveles están en camino. Mientras tanto, prueba una ronda rápida.',
-  '\u2190 Back': '\u2190 Atr\u00e1s',
+  'Back': 'Atr\u00e1s',
   'Back to main menu': 'Volver al men\u00fa principal',
   'Add new verbs': 'A\u00f1adir verbos nuevos',
   'Add verb': 'A\u00f1adir verbo',

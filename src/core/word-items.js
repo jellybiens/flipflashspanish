@@ -4,7 +4,7 @@ import {
   CH_A_FOR, CH_BARE, CH_CARD_EN, CH_GRAMMAR_NOTE, CH_KIN, CH_NOUN_FIX, CH_ONLY_THE, CH_PLAIN, CH_UNCOUNTED, CH_WORD_FIX,
 } from '../data/word-notes.js';
 import { regionEnglish, regionWord, saidHere, whenRegionChanges } from './region.js';
-import { chArticle as chArticleOf, chNorm, chOnce, chWords } from './text.js';
+import { chArticle as chArticleOf, chNorm, chOnce, chPick } from './text.js';
 import { adjectiveCategories, grammarCategories, nounCategories } from './words.js';
 
 const chMeaningsOf = (text) => chOnce(text.split(' / ').map((x) => x.trim()).filter(Boolean));
@@ -34,7 +34,7 @@ export function chWordItem(id, kind, [en, es], groups) {
     else p.alts = p.alts.map((x) => `the ${x}`);
     p.en = p.alts[0];
   }
-  return Object.assign({ id, es: forms[0], esAlts: forms, esAlso: (here && !!chArticleOf(es) === !!chArticleOf(here) ? [es, ...(fix.es || [])] : []).concat(fix.also || [], silent).filter((x) => !forms.includes(x)), silent, groups, kind }, p, { both: chTogether(p.alts) });
+  return Object.assign({ id, es: forms[0], esAlts: forms, esAlso: (here && !!chArticleOf(es) === !!chArticleOf(here) ? [es, ...(fix.es || [])] : []).concat(fix.also || [], silent).filter((x) => !forms.includes(x)), silent, groups, kind }, p);
 }
 // "el/la bebé" is two answers: "el bebé" and "la bebé".
 const chBothArticles = (es) => (/^el\/la /.test(es) ? ['el', 'la'].map((a) => es.replace('el/la', a)) : [es]);
@@ -54,43 +54,24 @@ export function chInWay(p, way) {
   const put = (es) => es.replace(/^(el|la|los|las) /, (_, a) => (way === 'some' ? '' : CH_A_FOR[a] + ' '));
   const out = Object.assign({}, p, { way, es: put(p.es), esAlts: p.esAlts.map(put), esAlso: (p.esAlso || []).map(put), alts: way === 'some' ? bare.flatMap((x) => [x, `some ${x}`]) : bare.map((x) => `${many ? 'some' : chAn(x)} ${x}`) });
   out.en = out.alts[0];
-  out.both = way === 'some' || new Set(out.alts.map((x) => x.split(' ')[0])).size > 1 ? out.en : chTogether(out.alts);
   chWayCache.set(p, out);
   return out;
 }
 // "water" or "some water", in turn; each is right for the other.
 export function chSomeOf(p) {
   const it = chInWay(p, 'some'), alts = Math.random() < 0.5 ? it.alts : it.alts.slice().reverse();
-  return Object.assign({}, it, { alts, en: alts[0], both: alts[0] });
+  return Object.assign({}, it, { alts, en: alts[0] });
 }
-// The article that would be wrong here, so that the choice between "the" and "a" is a real one.
-export function chOtherArticle(p, way, side) {
+// `en`: the meaning that is asked. The article that would be wrong here, so that the choice between "the" and "a" is a real one.
+export function chOtherArticle(p, way, side, en) {
   const def = /^(el|la|los|las) /.exec(p.es);
   if (side === 'es') return way === 'the' ? CH_A_FOR[def[1]] : def[1];
-  return way !== 'the' ? 'the' : chUncounted(p) || (def[1].length === 3 && p.es !== 'los grandes almacenes') ? 'some' : chAn(p.alts[0].slice(4));
+  return way !== 'the' ? 'the' : chUncounted(p) || (def[1].length === 3 && p.es !== 'los grandes almacenes') ? 'some' : chAn(en.slice(4));
 }
 export const chAltsOf = (p) => p.alts || chMeaningsOf(p.en);
-// Two meanings as one: "to say/tell", "the test/quiz", "of/from the". What they share is said once. Of three
-// or more, or when it would get long, only the first.
-export function chTogether(alts) {
-  if (alts.length !== 2) return alts[0];
-  const [a, b] = alts.map((x) => x.split(' '));
-  let i = 0, j = 0;
-  while (i < Math.min(a.length, b.length) - 1 && a[i] === b[i]) i++;
-  while (j < Math.min(a.length, b.length) - 1 - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
-  const mid = (w) => w.slice(i, w.length - j).join(' '), out = [...a.slice(0, i), `${mid(a)}/${mid(b)}`, ...a.slice(a.length - j)].join(' ');
-  return out.length > 26 ? alts[0] : out;
-}
-// The same as tiles: the two meanings are one of them, whatever is around them stands alone.
-export function chTogetherTiles(p) {
-  const alts = chAltsOf(p), text = p.both || alts[0];
-  if (alts.length !== 2 || text === alts[0]) return chWords(text);
-  const at = text.indexOf('/'), [a, b] = alts.map((x) => x.split(' '));
-  let i = 0, j = 0;
-  while (i < Math.min(a.length, b.length) - 1 && a[i] === b[i]) i++;
-  while (j < Math.min(a.length, b.length) - 1 - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
-  return at < 0 ? chWords(text) : [...a.slice(0, i), `${a.slice(i, a.length - j).join(' ')}/${b.slice(i, b.length - j).join(' ')}`, ...a.slice(a.length - j)];
-}
+// Of several meanings one is asked at a time: the first two take turns, the rest are only told afterwards. Each is right.
+export const chTurns = (alts) => alts.slice(0, 2);
+export const chOneMeaning = (p) => (p.way !== 'some' && p.alts && p.alts.length > 1 ? Object.assign({}, p, { en: chPick(chTurns(p.alts)) }) : p);
 // An adjective in its four forms: alto, alta, altos, altas; grande, grande, grandes, grandes.
 export function chAdjForms(es) {
   if (es === 'gratis' || /^de /.test(es)) return [es, es, es, es]; // "de pie", "de plástico"

@@ -20,7 +20,7 @@ export const CH_EN_IRREG = {
 export const CH_EN_DOUBLE = ['spin', 'run', 'swim', 'put', 'cut', 'set', 'get', 'win', 'begin', 'forget', 'hug', 'stop', 'prefer', 'travel', 'let'];
 // Meanings for the adventure where the list gives too few, or one that doesn't fit every form.
 // Used only while the verb still has the meaning it came with, so the learner's own wording wins.
-// Two meanings are asked and answered together ("to do/make"); of three or more only the first is.
+// One meaning is asked at a time. The first two take turns, further ones are only told after the answer.
 export const CH_VERB_MEANING = {
   hacer: ['to make / to do', 'to do / to make'],
   poder: ['to be able', 'can / to be able to'],

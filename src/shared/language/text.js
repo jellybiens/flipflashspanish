@@ -106,6 +106,7 @@ const CH_S = {
   noteOne: [(w, x) => `Remember: it is “${w}” with one person or thing, as in “${x}”.`, (w, x) => `Recuerda: es «${w}» con una sola persona o cosa, como «${x}».`],
   noteNoName: [(w) => `“${w}” stands for something you can’t or don’t name. Before a noun it changes with the noun.`, (w) => `«${w}» se usa para algo que no se nombra. Delante de un sustantivo cambia con él.`],
   next: ['Continue', 'Continuar'],
+  noteMeans: [(w, l) => `“${w}” can also be ${l.map((x) => `“${x}”`).join(', ')}.`, (w, l) => `«${w}» también puede ser ${l.map((x) => `«${x}»`).join(', ')}.`],
   noteAlso: [(l) => `Also right: ${l.join(', ')}.`, (l) => `También vale: ${l.join(', ')}.`],
   statRight: ['Right', 'Aciertos'],
   statWrong: ['Mistakes', 'Fallos'],

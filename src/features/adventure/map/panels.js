@@ -5,7 +5,7 @@ import { settings } from '../../../services/settings.js';
 import { escapeHtml } from '../../../shared/dom.js';
 import { chName, chs } from '../../../shared/language/text.js';
 import { CH_ECON } from '../curriculum/economy.js';
-import { chIcon } from '../icons.js';
+import { chIcon } from '../../../shared/icons.js';
 import { chClock } from '../lessons/state.js';
 import { chQuestionCount } from '../questions/session.js';
 import { chBossById, chBossesAvailable, chBossIcon, chBossTitle, chWorldInfo } from '../rules/bosses.js';
