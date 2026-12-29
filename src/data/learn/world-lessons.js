@@ -1,4 +1,5 @@
 // One guided lesson for what is new in each world of Adventure, written short; core/learn/guided.js makes the steps.
+//   latin   only shown when the Spanish of Latin America is chosen
 //   focus   what it is about, for the end of the lesson;  goal  three lines at the start
 //   words   [id in the word lists, picture, Spanish example, English example, note]
 //   explain { title, text (60 words at most), rows [Spanish, English] }
@@ -49,6 +50,26 @@ export const LEARN_WORLD_LESSONS = [
       { en: 'Do you want water?', es: 'quieres agua', also: ['tú quieres agua'], not: { quiero: '*Quiero* is “I want”. You are asking someone else.', querer: '*Querer* is “to want”. It doesn’t say who.' }, why: 'A question has the same words. Your voice goes up, and you write *¿ ?*', order: 'The verb first, then what it is about.', said: '¿Quieres agua?' },
       { en: 'He can speak.', es: 'Puede hablar.', not: { 'Puedo hablar.': '*Puedo* means “I can”.', 'Puede habla.': 'After *puede* the verb stays whole: *hablar*.' }, why: '*Puede* is “he or she can”.' },
       { en: 'I have two shirts.', es: 'tengo dos camisas', also: ['yo tengo dos camisas'], not: { tiene: '*Tiene* is “he or she has”.', camisa: 'There are two, so it is *camisas*.' }, why: '*Tener* has a form of its own for “I”: *tengo*.', order: 'First *tengo*, then how many, then what.' },
+    ],
+  },
+  {
+    id: 'lesson:vos', latin: true, emoji: '🧉', title: 'Another word for “you”', sub: '*Vos*, beside *tú*.', focus: '*vos*, beside *tú*',
+    goal: ['Know *vos* when you hear it', 'See how the ending of its verb differs', 'Tell it from *ustedes*'],
+    words: [
+      ['inf:hablar', '💬', 'Vos hablás español.', 'You speak Spanish.', 'With *tú* it is *hablas*. With *vos* the end is the loud part, so it gets an accent.'],
+      ['inf:querer', '🙋', 'Vos querés pan.', 'You want bread.', 'With *tú* it is *quieres*. With *vos* the vowel stays.'],
+      ['inf:tener', '🤲', 'Vos tenés un perro.', 'You have a dog.', 'With *tú* it is *tienes*.'],
+      ['inf:ser', '🙂', 'Vos sos mi amigo.', 'You are my friend.', 'With *tú* it is *eres*. *Sos* is a form of its own.'],
+    ],
+    explain: { title: 'Vos', text: 'In some parts of Latin America, people use *vos* instead of *tú* when speaking informally to one person. Its verb endings can be different. *Ustedes* is still used when speaking to several people. Both *tú* and *vos* are right, so say the one you hear around you.', rows: [['tú hablas · vos hablás', 'you speak'], ['tú comes · vos comés', 'you eat'], ['tú vives · vos vivís', 'you live'], ['ustedes hablan', 'you all speak']] },
+    spot: { a: ['Tú quieres agua.', 'You want water.', 'quieres'], b: ['Vos querés agua.', 'You want water.', 'querés'], ask: 'What is different in the second one?', options: ['Only the word for “you” and its verb', 'It is about several people', 'It is about yesterday'], why: 'They mean the same. Which one you hear depends on where you are.', not: { 'It is about several people': 'For several people it is *ustedes quieren*.', 'It is about yesterday': 'Both are about now.' } },
+    ask: [
+      { en: 'You speak Spanish. (with vos)', es: 'Vos hablás español.', not: { 'Vos hablo español.': '*Hablo* is “I speak”.', 'Vos hablar español.': '*Hablar* is “to speak”. It doesn’t say who.' }, why: 'With *vos*, *-ar* becomes *-ás*.', hint: 'Look for the ending with an accent.' },
+      { en: 'You live here. (with vos)', es: 'Vos vivís aquí.', not: { 'Vos vivo aquí.': '*Vivo* is “I live”.', 'Vos viven aquí.': '*Viven* goes with *ustedes* or “they”.' }, why: 'With *vos*, *-ir* becomes *-ís*.', hint: 'The infinitive is *vivir*. Keep the *i*.' },
+      { en: 'You all want water.', es: 'Ustedes quieren agua.', not: { 'Vos querés agua.': '*Vos* is always one person.', 'Tú quieres agua.': '*Tú* is always one person.' }, why: 'For several people it is *ustedes*, wherever you are in Latin America.' },
+      { en: 'You have a dog. (with vos)', es: 'vos tenés un perro', also: ['tenés un perro'], not: { tiene: '*Tiene* goes with “he”, “she” and *usted*.', tengo: '*Tengo* is “I have”.' }, why: '*Tener* becomes *tenés*: no *ie* in the middle.', order: 'Who first, then the verb, then what.' },
+      { en: 'You are my friend. (with vos)', es: 'Vos sos mi amigo.', not: { 'Vos soy mi amigo.': '*Soy* is “I am”.', 'Ustedes son mi amigo.': '*Ustedes son* is about several people.' }, why: '*Sos* goes with *vos*, as *eres* goes with *tú*.' },
+      { en: 'Do you want bread?', es: 'querés pan', also: ['quieres pan', 'vos querés pan', 'tú quieres pan'], not: { quiero: '*Quiero* is “I want”. You are asking someone else.', quieren: '*Quieren* is about several people.' }, why: '*¿Querés pan?* and *¿Quieres pan?* ask the same.', order: 'The verb first, then what it is about. With *vos* it is *querés*, with *tú* it is *quieres*.', said: '¿Querés pan?' },
     ],
   },
   {

@@ -14,6 +14,7 @@
 //           lesson that stands after the two roads meet, so it is not for the shortcut
 //           said: the same question with the words of a statement. That is English too, so it counts, but the
 //           usual form is pointed out
+//           latin: only where the Spanish of Latin America is chosen (*vos*)
 // A list instead of a text gives whole other ways to say it.
 export const CH_SENTENCES = {
   'mix:1a': [
@@ -275,6 +276,7 @@ export const CH_SENTENCES = {
     [2, 'I return home {W} lunch', '[yo] vuelvo a casa {W} almuerzo', 'W=después del:after|antes del:before'],
     [2, 'Do you want to order [the] {N}?', '¿[tú] quieres pedir [el] {N}?', 'N=el pescado|el pollo', { said: 'You want to order [the] {N}?', you: 'i' }],
     [2, 'My brother (does not|doesn’t) order [the] {N}', 'mi hermano no pide {el N}', 'N=el postre|el helado'],
+    [2, 'Do you want {N}?', '¿[vos] querés {N}?', 'N=la sopa|el café', { latin: true, dir: 'es2en', note: 'vos', said: 'You want {N}?' }],
   ],
   'mix:4b': [
     [1, 'I (open|am opening) the {N}', '[yo] abro {el N}', 'N=la tienda|el libro'],
@@ -357,6 +359,7 @@ export const CH_SENTENCES = {
     [3, 'Get off at the station and wait for the train!', 'baja en la estación y espera el tren', '', { you: 'i', t: 'imperativo_aff' }],
     [3, 'The taxi is near the station but the bus is far [away]', 'el taxi está cerca de la estación pero el autobús está lejos'],
     [3, 'Are you going to travel by train with your brother?', '¿[tú] vas a viajar en tren con tu hermano?', '', { said: 'You are going to travel by train with your brother?', you: 'i', t: 'proximo' }],
+    [2, 'You have a {N}', '[vos] tenés {un N}', 'N=el perro|el gato', { latin: true, dir: 'es2en', note: 'vos' }],
   ],
   'mix:6a': [
     [1, 'I crossed the {N}', '[yo] crucé {el N}', 'N=la calle|la carretera|el puente', { t: 'preterito' }],
@@ -467,6 +470,7 @@ export const CH_SENTENCES = {
     [3, 'I played the song and my girlfriend {W}', '[yo] toqué la canción y mi novia {W}', 'W=cantó:sang|bailó:danced', { t: 'preterito' }],
     [3, 'What did you do at the party, and who did you {W}?', '¿qué hiciste [tú] en la fiesta y a quién {W}?', 'W=viste:see|ayudaste:help', { you: 'i', t: 'preterito' }],
     [3, 'We gave the team a (gift|present) and celebrated at the party', '[(nosotros|nosotras)] le dimos un regalo al equipo y celebramos en la fiesta', '', { t: 'preterito' }],
+    [2, 'Where do you live?', '¿dónde vivís [vos]?', '', { latin: true, dir: 'es2en', note: 'vos' }],
   ],
   'mix:8a': [
     [1, 'My {N} hurts', 'me duele {el N}', 'N=la cabeza|el estómago|la mano|la espalda'],
@@ -523,6 +527,7 @@ export const CH_SENTENCES = {
     [3, 'I am going to cut the bread and put the cheese in the {N}', '[yo] voy a cortar el pan y [a] meter el queso en {el N}', 'N=la nevera|el horno', { t: 'proximo' }],
     [3, 'I have picked up the books, and I am going to clean the {N}', '[yo] he recogido los libros y voy a limpiar {el N}', 'N=el suelo:floor|la mesa', { t: 'perfecto' }],
     [3, 'I have fixed the window, but I (have not|haven’t) fixed the {N}', '[yo] he arreglado la ventana pero no he arreglado {el N}', 'N=la puerta|el horno', { t: 'perfecto' }],
+    [2, 'Can you eat with us?', '¿[vos] podés comer con nosotros?', '', { latin: true, dir: 'es2en', note: 'vos', said: 'You can eat with us?' }],
   ],
   'say:compare': [
     [1, 'My brother is taller than me', 'mi hermano es más alto que yo'],
@@ -590,6 +595,7 @@ export const CH_SENTENCES = {
     [3, 'My dream is to travel with my family and get to know other cities', 'mi sueño es viajar con mi familia y conocer otras ciudades'],
     [3, 'I (did not|didn’t) share my food because my brother was ill', '[yo] no compartí mi comida porque mi hermano estaba enfermo', '', { t: 'preterito' }],
     [3, 'My friend said goodbye to my family and left the house', '(mi amigo|mi amiga) se despidió de mi familia y salió de la casa', '', { t: 'preterito' }],
+    [2, 'What do you do on Saturdays?', '¿qué hacés [vos] los sábados?', '', { latin: true, dir: 'es2en', note: 'vos' }],
   ],
   'mix:10a': [
     [1, 'I want you to learn', '[yo] quiero que [tú] aprendas', '', { you: 'i', t: 'subjuntivo' }],
@@ -657,5 +663,6 @@ export const CH_SENTENCES = {
     [3, 'My brother visited me and explained the {N}', 'mi hermano me visitó y [me] explicó {el N}', 'N=el problema|el plan', { t: 'preterito' }],
     [3, 'We saw the smoke and called the police', '[(nosotros|nosotras)] vimos el humo y llamamos a la policía', '', { t: 'preterito' }],
     [3, 'What did you do when you saw the {N}?', '¿qué hiciste [tú] cuando [tú] viste {el N}?', 'N=el fuego|el accidente', { you: 'i', t: 'preterito' }],
+    [2, 'If you want, come with your brother', 'si querés, vení con tu hermano', '', { latin: true, dir: 'es2en', note: 'vos' }],
   ],
 };

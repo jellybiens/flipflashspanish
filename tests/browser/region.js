@@ -85,6 +85,21 @@ const URL = require('../support/app.cjs').url;
   });
   r = await cards();
   ok('flash cards in Latin America: no vosotros and no words of Spain', r.n > 700 && !r.much && !r.words.length && !r.buttons, r);
+  // vos: beside tú in the tables, with its own forms in the present and in commands, and those of tú elsewhere
+  r = await p.evaluate(() => {
+    const out = {}, text = (mode, v) => { Object.assign(state, { category: 'verbs', tense: mode }); const c = buildSourceCards('verbs', mode).find((x) => x.spanish === v); return renderSpanishSide(c).replace(/<span class="sr-only">.*?<\/span>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); };
+    for (const v of ['hablar', 'comer', 'vivir', 'tener', 'poder', 'querer', 'decir', 'venir', 'hacer', 'ir', 'ser', 'sentarse']) out[v] = (/vos (te )?\S+/.exec(text('presente', v)) || [''])[0].slice(4);
+    for (const v of ['hablar', 'decir', 'venir', 'hacer', 'poner', 'salir', 'tener', 'ir', 'sentarse']) out['!' + v] = (/vos (\S+) no/.exec(text('imperativo', v)) || [])[1];
+    out.past = (/vos \S+/.exec(text('preterito', 'hablar')) || [''])[0];
+    const b = document.querySelector('[data-pronouns=vos]'); b.click(); out.all = text('all', 'hablar').replace(/-/g, ''); out.on = b.getAttribute('aria-pressed') + b.textContent.trim();
+    const tu = CH.nextQuestion(CH.createSession([{ ...chSelItems('presente', chVerbRows().filter((x) => x[0] === 'querer'), chVerbRows(), []).find((x) => /:1$/.test(x.id)), dir: 'en2es' }], [], {}));
+    out.both = ['quieres', 'querés', 'vos querés'].every((w) => CH.isComplete(tu, w.split(' ')));
+    return out;
+  });
+  ok('vos: hablás, comés, sos … and hablá, decí, andá', ['hablás', 'comés', 'vivís', 'tenés', 'podés', 'querés', 'decís', 'venís', 'hacés', 'vas', 'sos', 'te sentás'].join() === Object.values(r).slice(0, 12).join() && ['hablá', 'decí', 'vení', 'hacé', 'poné', 'salí', 'tené', 'andá', 'sentate'].join() === Object.entries(r).filter(([k]) => k[0] === '!').map((x) => x[1]).join(), r);
+  ok('vos: the other tenses as with tú, in the big table too, and both are right in a lesson', r.past === 'vos hablaste' && /vos hablás .*vos hablaste.*vos hablarás.*Hablá !.*No hables/.test(r.all) && r.on === 'trueVos' && r.both, r);
+  r = await p.evaluate(() => { const at = () => [learnOrder().includes('lesson:vos'), Object.keys(CH_SENTENCES).flatMap((id) => chSentences(id)).filter((i) => /(^|[ ¿])(querés|tenés|podés|vivís|hacés) /.test(i.es + ' ')).length], latin = at(); changeSetting('region', 'spain'); const spain = at(); return { latin, spain, pron: state.pronoun, button: document.querySelectorAll('[data-pronouns=vos]').length }; });
+  ok('vos: a lesson and a few sentences in Latin America, none of it in Spain', r.latin[0] && r.latin[1] > 5 && !r.spain[0] && r.spain[1] === 0 && r.pron === 'tú' && r.button === 0, r);
   await p.evaluate(() => { changeSetting('region', 'spain'); });
   r = await cards();
   ok('flash cards in Spain: with vosotros', r.much > 3 && r.words.length > 2 && r.buttons > 0, r);

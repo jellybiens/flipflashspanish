@@ -1,6 +1,6 @@
 // The screens of Learn around the lessons: its menu with the ten worlds, and words by topic.
 
-import { LEARN_ORDER, learnActivity, learnTopic } from '../../core/learn/steps.js';
+import { learnActivity, learnOrder, learnTopic, worldItems } from '../../core/learn/steps.js';
 import { learnWord } from '../../core/learn/words.js';
 import { LEARN_COURSE } from '../../data/learn/course.js';
 import { el, escapeHtml } from '../../shared/dom.js';
@@ -25,18 +25,18 @@ export const whereInAdventure = (fn) => (reached = fn);
 
 const opened = new Map(); // what was opened or closed by hand, until the app is closed
 function worldHtml(world, i, here) {
-  const done = world.items.filter(isDone).length, all = world.items.length, mine = world.id === here;
-  return `<details class="ln-world${mine ? ' is-here' : ''}" data-world="${world.id}"${opened.has(world.id) ? (opened.get(world.id) ? ' open' : '') : mine ? ' open' : ''}><summary><span class="ln-emoji" aria-hidden="true">${world.emoji}</span><span class="ln-text"><span class="ln-kicker"><span>World ${i + 1}</span>${mine ? '<b class="ln-here">You are here</b>' : ''}</span><span class="ln-title">${escapeHtml(world.title)}</span><span class="ln-sub">${escapeHtml(world.sub)}</span></span><span class="ln-mark${done === all ? ' is-done' : ''}">${done} / ${all}</span></summary><div class="ln-cards">${world.items.map(activityCard).join('')}</div></details>`;
+  const items = worldItems(world), done = items.filter(isDone).length, all = items.length, mine = world.id === here;
+  return `<details class="ln-world${mine ? ' is-here' : ''}" data-world="${world.id}"${opened.has(world.id) ? (opened.get(world.id) ? ' open' : '') : mine ? ' open' : ''}><summary><span class="ln-emoji" aria-hidden="true">${world.emoji}</span><span class="ln-text"><span class="ln-kicker"><span>World ${i + 1}</span>${mine ? '<b class="ln-here">You are here</b>' : ''}</span><span class="ln-title">${escapeHtml(world.title)}</span><span class="ln-sub">${escapeHtml(world.sub)}</span></span><span class="ln-mark${done === all ? ' is-done' : ''}">${done} / ${all}</span></summary><div class="ln-cards">${items.map(activityCard).join('')}</div></details>`;
 }
 const isIn = (world, id) => world.items.includes(id);
 
 export function drawMenu() {
-  const here = reached(), worlds = LEARN_COURSE.filter((w) => w.items.length), next = nextActivity(here), done = doneCount(), a = next && learnActivity(next), go = a && (a.kind === 'topic' ? `topic:${a.key}` : `play:${next}`);
+  const here = reached(), worlds = LEARN_COURSE.filter((w) => w.items.length), next = nextActivity(here), done = doneCount(), all = learnOrder().length, a = next && learnActivity(next), go = a && (a.kind === 'topic' ? `topic:${a.key}` : `play:${next}`);
   el.stepLearn.innerHTML = `<h2>Learn</h2>
     <section class="ln-today">${a
     ? `<p class="ln-today-label"><span>${isStarted(next) ? 'Carry on with' : done ? 'Up next' : 'Start here'}</span> · <span>World ${LEARN_COURSE.findIndex((w) => isIn(w, next)) + 1}</span></p><div class="ln-today-row"><span class="ln-emoji" aria-hidden="true">${a.emoji}</span><span class="ln-text"><span class="ln-title">${escapeHtml(a.title)}</span><span class="ln-sub">${rich(a.sub)}</span></span></div><button type="button" class="primary-button" data-go="${escapeHtml(go)}">${isStarted(next) ? 'Continue' : 'Start'}</button>`
     : '<p class="ln-today-label">You have done everything that is here so far!</p>'}
-      <div class="ln-bar" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="${LEARN_ORDER.length}" aria-valuenow="${done}"><i style="width:${(done / LEARN_ORDER.length) * 100}%"></i></div><p class="ln-sub">${done} of ${LEARN_ORDER.length} done</p></section>
+      <div class="ln-bar" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="${done}"><i style="width:${(done / all) * 100}%"></i></div><p class="ln-sub">${done} of ${all} done</p></section>
     <p class="ln-why">The same ten worlds as in Adventure. Every world is open: pick what you need.</p>
     <div class="ln-worlds">${worlds.map((w) => worldHtml(w, LEARN_COURSE.indexOf(w), here)).join('')}</div>`;
   el.stepLearn.querySelectorAll('.ln-world').forEach((d) => d.querySelector('summary').addEventListener('click', () => opened.set(d.dataset.world, !d.open)));

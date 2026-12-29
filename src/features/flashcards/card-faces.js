@@ -1,6 +1,7 @@
 // What stands on a card: a word, or the table of a verb.
 
 import { isLatin } from '../../core/region.js';
+import { vosCommand, vosPresent } from '../../core/voseo.js';
 import { escapeHtml } from '../../shared/dom.js';
 import { PERSON_OF } from './deck.js';
 import { state } from './state.js';
@@ -95,6 +96,7 @@ export const THIRD_ROW_PRONOUNS = {
 // Imperativo persons, in the order the data lists them.
 const IMPERATIVE_PERSON_OF = {
   'tú': 0,
+  vos: 0,
   'él': 1,
   ella: 1,
   usted: 1,
@@ -120,9 +122,9 @@ function imperativeRow(card) {
   const data = card.tenses.imperativo;
   if (!data)
     return `<tr><td>${tag('Imperativo')}<span class="tense-none">&mdash;</span></td><td>${tag('Imperativo negativo')}<span class="tense-none">&mdash;</span></td></tr>`;
-  const i = IMPERATIVE_PERSON_OF[state.imperativePronoun];
+  const i = IMPERATIVE_PERSON_OF[state.imperativePronoun], yes = state.imperativePronoun === 'vos' ? vosCommand(card.spanish) : data.afirmativo[i];
   return (
-    `<tr><td>${tag('Imperativo')}&iexcl;${irregularSpan(capitaliseForm(data.afirmativo[i]), 'tense-imperativo')}!</td>` +
+    `<tr><td>${tag('Imperativo')}&iexcl;${irregularSpan(capitaliseForm(yes), 'tense-imperativo')}!</td>` +
     `<td>${tag('Imperativo negativo')}&iexcl;No ${irregularSpan(data.negativo[i], 'tense-imperativo')}!</td></tr>`
   );
 }
@@ -133,7 +135,7 @@ function renderVerbTable(card) {
   const row = (left, right) => `<tr><td>${left}</td><td>${right}</td></tr>`;
   const rows = [
     row(verbCell('yo', c.yo), verbCell('nosotros', c.nosotros)),
-    row(verbCell('tú', c.tu), isLatin() ? '' : verbCell('vosotros', c.vosotros)),
+    row(verbCell('tú', c.tu), isLatin() ? verbCell('vos', vosPresent(card.spanish)) : verbCell('vosotros', c.vosotros)),
     row(verbCell(singular, c.singular3), verbCell(plural, c.plural3)),
     // Past participle on the left with the other past tenses, the
     // "estar + gerund" on the right. The heavier rule sits above this row.
@@ -167,6 +169,7 @@ function renderImperativeTable(card) {
     SHOW_STEM_HYPHEN_IN_TENSE_TABLES ? raw : String(raw).replace('-', '');
   const people = [
     ['tú', 0],
+    ...(isLatin() ? [['vos', 0]] : []),
     [card.pronounSingular, 1],
     ['nosotros', 2],
     ['vosotros', 3],
@@ -176,7 +179,7 @@ function renderImperativeTable(card) {
     .map(
       ([pronoun, i]) =>
         `<tr><td>${escapeHtml(pronoun)}</td>` +
-        `<td>${irregularSpan(plainForm(data.afirmativo[i]), cls)}</td>` +
+        `<td>${irregularSpan(plainForm(pronoun === 'vos' ? vosCommand(card.spanish) : data.afirmativo[i]), cls)}</td>` +
         `<td>no ${irregularSpan(plainForm(data.negativo[i]), cls)}</td></tr>`,
     )
     .join('');
@@ -204,7 +207,7 @@ function renderPresenteTable(card) {
     `<tr><td>${verbCell(l, lv)}</td><td>${r ? verbCell(r, rv) : ''}</td></tr>`;
   const rows = [
     row('yo', c.yo, 'nosotros', c.nosotros),
-    row('tú', c.tu, isLatin() ? '' : 'vosotros', c.vosotros),
+    row('tú', c.tu, ...(isLatin() ? ['vos', vosPresent(card.spanish)] : ['vosotros', c.vosotros])),
     row('él', c.singular3, 'ellos', c.plural3),
     row('ella', c.singular3, 'ellas', c.plural3),
     row('usted', c.singular3, 'ustedes', c.plural3),
@@ -225,7 +228,7 @@ function renderTenseTable(card) {
     `<tr><td>${cell(l, lp)}</td><td>${r ? cell(r, rp) : ''}</td></tr>`;
   const rows = [
     row('yo', 0, 'nosotros', 3),
-    row('tú', 1, isLatin() ? '' : 'vosotros', 4),
+    row('tú', 1, ...(isLatin() ? ['vos', 1] : ['vosotros', 4])),
     row(card.pronounSingular, 2, card.pronounPlural, 5),
   ].join('');
   return `<table class="verb-table is-single"><thead><tr><th colspan="2">${escapeHtml(card.spanish)}</th></tr></thead><tbody>${rows}</tbody></table>`;

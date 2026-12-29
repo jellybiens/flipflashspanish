@@ -345,3 +345,7 @@
 - The menu of Learn shows the same ten worlds as Adventure. All of them are open, and the one the journey has reached is marked. What was there has found its place in them, and what was finished stays finished. Nothing says "Coming soon" any more.
 - Ten new guided lessons, one for what is new in each world, and five new conversations: restaurant, directions, doctor, plans, emergency. A new kind of step, "Spot the change", puts two sentences side by side that differ in one thing.
 - Adventure offers the lesson that fits: before something new, the first time in a new world, and after losing twice. It never has to be done, and the way back leads to exactly where one was.
+
+## Vos (December 2026)
+- With the Spanish of Latin America the verb tables show *vos* beside *tú* (hablás, comés, sos; hablá, decí, andá), where Spain has *vosotros*. In the other tenses it goes with the forms of *tú*.
+- Learn has a short lesson about it, and a few sentences of the later worlds use it. Where *tú* is right, *vos* is right too. In Spain nothing changes.

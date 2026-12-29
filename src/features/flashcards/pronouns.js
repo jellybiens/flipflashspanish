@@ -67,10 +67,14 @@ function setPronoun(pronoun) {
   refreshVerbTables();
 }
 
-// No "vosotros" in Latin America.
+// The button beside "Tú": "Vosotros" in Spain, "Vos" in Latin America.
+const besideTu = [...el.pronounButtons].find((btn) => btn.dataset.pronouns === 'vosotros');
 function fitRegion() {
-  el.pronounButtons.forEach((btn) => btn.dataset.pronouns === 'vosotros' && (btn.hidden = isLatin()));
+  besideTu.dataset.pronouns = isLatin() ? 'vos' : 'vosotros';
+  besideTu.querySelector('.pl').textContent = isLatin() ? 'Vos' : 'Vosotros';
   if (isLatin() && state.pronoun === 'vosotros') setPronoun('ustedes');
+  if (!isLatin() && state.pronoun === 'vos') setPronoun('tú');
+  syncPronounButtons();
 }
 whenRegionChanges(fitRegion);
 fitRegion();

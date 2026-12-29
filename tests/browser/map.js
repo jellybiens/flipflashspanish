@@ -16,7 +16,8 @@ const shots = process.argv[2];
     const T = (n) => `${w}x${h}${touch ? ' touch' : ' mouse'} (${progress === 9 ? 'all open' : progress + ' beaten'}): ${n}`;
     const st = () => p.evaluate(() => { const r = chRect(), v = chMapView; return { k: v.k, min: chMinK(), home: chHomeK(), y: (r.height / 2 - v.y) / v.k, x: (r.width / 2 - v.x) / v.k, left: -v.x / v.k, right: (r.width - v.x) / v.k, top: -v.y / v.k, bottom: (r.height - v.y) / v.k, sheet: !chMapEls.sheet.hidden, open: !chEl.screen.hidden, b: chWorld.bounds }; });
     const click = async (x, y) => (touch ? p.touchscreen.tap(x, y) : p.mouse.click(x, y));
-    const settle = () => p.waitForTimeout(1300);
+    // until the view stands still: a slow machine needs longer to fly somewhere
+    const settle = async () => { await p.waitForTimeout(1300); for (let i = 0, was = ''; i < 20; i++) { const now = await p.evaluate(() => [chMapView.k, chMapView.x, chMapView.y].join()); if (now === was) return; was = now; await p.waitForTimeout(150); } };
     // an empty spot on the land
     const empty = () => p.evaluate(() => { for (let y = innerHeight * 0.35; y < innerHeight * 0.85; y += 17) for (let x = 40; x < innerWidth - 90; x += 23) { const near = [[0, 0], [-30, 0], [30, 0], [0, -30], [0, 30]].every(([a, c]) => { const t = document.elementFromPoint(x + a, y + c); return t && chMapEls.vp.contains(t) && !t.closest('.ch-map-ui') && !t.closest(CH_HITS); }); if (near) return [x, y]; } return null; });
     const drag = async (dx, dy) => { const x = w * 0.45, y = h / 2 - dy / 2; await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(x + (dx * i) / 8, y + (dy * i) / 8); await p.mouse.up(); };

@@ -217,7 +217,7 @@ CH.nextQuestion = (s) => {
   };
   return s.q;
 };
-const CH_PRONOUN_TILES = new Set(['yo', 't\u00fa', '\u00e9l', 'ella', 'usted', 'nosotros', 'nosotras', 'vosotros', 'vosotras', 'ellos', 'ellas', 'ustedes', 'me', 'te', 'se', 'nos', 'os', 'i', 'you', 'he', 'she', 'we', 'they', 'him', 'her', 'us', 'them']);
+const CH_PRONOUN_TILES = new Set(['yo', 't\u00fa', 'vos', '\u00e9l', 'ella', 'usted', 'nosotros', 'nosotras', 'vosotros', 'vosotras', 'ellos', 'ellas', 'ustedes', 'me', 'te', 'se', 'nos', 'os', 'i', 'you', 'he', 'she', 'we', 'they', 'him', 'her', 'us', 'them']);
 CH.isPronoun = (w) => CH_PRONOUN_TILES.has(w.toLowerCase());
 CH.MAX_PRONOUNS = 3;
 // opt.whole  an answer is one tile, however many words it has ("to look for")

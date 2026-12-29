@@ -100,6 +100,7 @@ const CH_S = {
   say_quieroQue: ['After “quiero que” the verb goes into the subjunctive: “quiero que abras”.', 'Después de «quiero que» va el subjuntivo: «quiero que abras».'],
   say_miedo: ['Spanish “has” fear: “tengo miedo”.', 'Se dice «tener miedo»: «tengo miedo».'],
   say_smallLetter: ['Nationalities take a small letter in Spanish: “español”.', 'Las nacionalidades se escriben con minúscula: «español».'],
+  say_vos: ['“Vos” is said instead of “tú” in some parts of Latin America: “vos querés” is “tú quieres”.', 'En partes de América Latina se dice «vos» en lugar de «tú»: «vos querés» es «tú quieres».'],
   say_most: ['“The biggest” is “la más grande”, and “in the world” is “del mundo”.', '«La más grande del mundo»: con «de», no con «en».'],
   // what to remember, after an answer
   noteFem: [(w) => `Remember: it can also be “${w}”, for something feminine.`, (w) => `Recuerda: también puede ser «${w}», para algo femenino.`],

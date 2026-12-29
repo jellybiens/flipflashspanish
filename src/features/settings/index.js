@@ -65,7 +65,7 @@ voiceSwitch.addEventListener('click', () => {
 const region = document.getElementById('opt-region');
 function showRegion() {
   setRadio(region, settings.region);
-  document.getElementById('region-status').textContent = settings.region === 'latin' ? 'Words like “carro” and “jugo”. “Ustedes” for a group, no “vosotros”.' : 'Words like “coche” and “zumo”, and “vosotros” for a group of friends.';
+  document.getElementById('region-status').textContent = settings.region === 'latin' ? 'Words like “carro” and “jugo”. “Ustedes” for a group, and “vos” beside “tú”.' : 'Words like “coche” and “zumo”, and “vosotros” for a group of friends.';
 }
 showRegion();
 wireRadioGroup(region, (value) => {

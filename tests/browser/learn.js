@@ -50,7 +50,7 @@ const { serve } = require('../support/app.cjs');
   // ---- the menu ----
   await p.click('[data-mode=learn]');
   let r = await p.evaluate(() => ({ worlds: [...document.querySelectorAll('.ln-world')].map((d) => [d.dataset.world, d.open]), here: document.querySelector('.ln-here').closest('.ln-world').dataset.world, start: document.querySelector('.ln-today .ln-title').textContent, done: document.querySelector('.ln-today p.ln-sub').textContent, soon: /coming soon/i.test(document.querySelector('#step-learn').textContent) }));
-  const all = await p.evaluate(() => LEARN_ORDER.length);
+  const all = await p.evaluate(() => learnOrder().length);
   ok('ten worlds, the one you are in is open, and where to start', r.worlds.length === 10 && r.worlds.every(([id, open]) => open === (id === 'w1')) && r.here === 'w1' && r.start === 'Hello and goodbye' && r.done === `0 of ${all} done` && !r.soon, r);
   await p.click('[data-world=w4] summary'); r = await p.evaluate(() => [document.querySelector('[data-world=w4]').open, [...document.querySelectorAll('[data-world=w4] .ln-kicker')].map((e) => e.textContent)]);
   ok('any world can be opened, and says what is in it', r[0] && ['Lesson', 'Words', 'Conversation'].every((k) => r[1].includes(k)), r);
@@ -140,7 +140,7 @@ const { serve } = require('../support/app.cjs');
   await p.click('[data-act=exit]'); await p.evaluate(() => { localStorage.removeItem('spanish-flashcards:challenge'); }); await p.reload();
   await p.evaluate(() => { const steps = {}; window.learnSteps = (id) => steps[id] || (steps[id] = learnActivity(id).steps()); }); await p.click('[data-mode=learn]');
 
-  { const seen = []; for (const id of await p.evaluate(() => LEARN_ORDER.filter((x) => x.startsWith('talk:') && x !== 'talk:cafe'))) { await go(`play:${id}`); await p.evaluate(() => { const steps = {}; window.learnSteps = (id) => steps[id] || (steps[id] = learnActivity(id).steps()); }); await playing(id); r = await play(true); seen.push([id, r.done, r.locked, r.english, r.peeks]); await p.click('.ln-home'); }
+  { const seen = []; for (const id of await p.evaluate(() => learnOrder().filter((x) => x.startsWith('talk:') && x !== 'talk:cafe'))) { await go(`play:${id}`); await p.evaluate(() => { const steps = {}; window.learnSteps = (id) => steps[id] || (steps[id] = learnActivity(id).steps()); }); await playing(id); r = await play(true); seen.push([id, r.done, r.locked, r.english, r.peeks]); await p.click('.ln-home'); }
     ok('the conversations of the worlds: with English, then without', seen.length === 5 && seen.every((x) => x[1] && x[2] && x[3] === 4 && x[4] === 4), seen); }
   // ---- G the lessons of the worlds ----
   await go('play:lesson:present'); await p.evaluate(() => { reachStep('lesson:present', 7); startActivity('lesson:present'); }); r = await p.evaluate(() => [...document.querySelectorAll('.is-spot em')].map((e) => e.textContent)); ok('spot the change: two sentences, and what differs is marked', r.join() === 'Hablo,Habla', r); await p.click('#ln-back');

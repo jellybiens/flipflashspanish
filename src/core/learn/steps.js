@@ -7,6 +7,7 @@ import { LEARN_SENTENCES } from '../../data/learn/sentences.js';
 import { LEARN_TOPICS } from '../../data/learn/topics.js';
 import { LEARN_VERBS } from '../../data/learn/verb-lessons.js';
 import { LEARN_WORLD_LESSONS } from '../../data/learn/world-lessons.js';
+import { isLatin } from '../region.js';
 import { chShuffle } from '../text.js';
 import { guidedSteps } from './guided.js';
 import { verbLesson } from './verb-lesson.js';
@@ -52,7 +53,8 @@ export const LEARN_ACTIVITIES = [
 export const learnActivity = (id) => LEARN_ACTIVITIES.find((a) => a.id === id);
 export const learnTopic = (key) => LEARN_TOPICS.find((t) => t.key === key);
 // what there is to do, in the order of the course
-export const LEARN_ORDER = LEARN_COURSE.flatMap((s) => s.items);
+export const worldItems = (world) => world.items.filter((id) => isLatin() || !('latin' in learnActivity(id))); // *vos* is only for Latin America
+export const learnOrder = () => LEARN_COURSE.flatMap(worldItems);
 
 export const isQuestion = (step) => ['choice', 'build', 'turn', 'spot'].includes(step.type);
 // The questions that count for the result: those of the check, or all of them when that is only two.

@@ -126,6 +126,7 @@ export function chSentences(mix) {
   const out = [];
   (CH_SENTENCES[mix] || []).forEach(([level, en, es, slots, opt], n) => {
     const o = opt || {}, list = (t) => (Array.isArray(t) ? t : [t]);
+    if (o.latin && !isLatin()) return;
     chSlotRows(slots).forEach((row) => {
       const read = (t, lang) => chOnce(list(t).flatMap((x) => chReadings(chFill(x, row, lang))).map((x) => (lang ? chTidyEs(x) : chTidyEn(x))));
       const E = read(en, false), S = read(es, true), tags = o.you ? CH_YOU_TAGS[o.you] : [], named = chTidyEs(chReadings(chFill(list(es)[0], row, true, true))[0]); // its name never changes with the place

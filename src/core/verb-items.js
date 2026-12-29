@@ -7,6 +7,7 @@ import { personInUse } from './region.js';
 import { chCap, chPick, chShuffle } from './text.js';
 import { chFormClass } from './verb-class.js';
 import { chVerbForms } from './verb-forms.js';
+import { vosFor } from './voseo.js';
 import { chTurns } from './word-items.js';
 
 // `upto`: every verb met so far (wrong answers come from these).
@@ -125,6 +126,9 @@ export function chConjItems(track, rows, peerForms, allowed, rivals, tense) {
           const { correct, variants: also } = chClause({ lead, subject: pron, verb: text, after: commands });
           // "we" is nosotros or nosotras: the other one is right too, though it is never offered beside it
           if (pron) (commands ? CH_IMP_PRONOUNS[i] : v.pron).filter((x) => x !== pron).forEach((x) => also.push(chClause({ lead, subject: x, verb: text }).correct));
+          // where "vos" is said, it is as good as "tú"
+          const vos = who === 1 && vosFor(track, row[0], text);
+          if (vos) also.push(chClause({ lead, subject: 'vos', verb: vos }).correct, chClause({ lead, subject: '', verb: vos }).correct);
           const company = pron ? chCompany(pron, (w) => forms[place(w.person)] && personInUse(w.person) && (!commands || CH_IMP_PRONOUNS[place(w.person)].includes(w.word))) : [];
           const prons = company.map((w) => ({ word: w.word, form: forms[place(w.person)][0] }));
           // the same verb, the same person, in another tense

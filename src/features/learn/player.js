@@ -1,6 +1,6 @@
 // Plays an activity: one step at a time, with Back and Next, and the result at the end.
 
-import { countingSteps, isQuestion, LEARN_ORDER, learnActivity } from '../../core/learn/steps.js';
+import { countingSteps, isQuestion, learnActivity, learnOrder } from '../../core/learn/steps.js';
 import { learnWord } from '../../core/learn/words.js';
 import { Haptics } from '../../services/haptics.js';
 import { Sounds } from '../../services/sounds.js';
@@ -89,7 +89,7 @@ let onRevise = () => {}, onLeave = () => {};
 export const whenRevise = (fn) => (onRevise = fn);
 export const whenPlayed = (fn) => (onLeave = fn);
 // the one after it in the course that is still to do
-const after = (id) => { const at = LEARN_ORDER.indexOf(id); return [...LEARN_ORDER.slice(at + 1), ...LEARN_ORDER.slice(0, at)].find((x) => !isDone(x)) || null; };
+const after = (id) => { const all = learnOrder(), at = all.indexOf(id); return [...all.slice(at + 1), ...all.slice(0, at)].find((x) => !isDone(x)) || null; };
 
 function finish() {
   const { id, steps } = play, a = learnActivity(id), counted = countingSteps(steps);

@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkSentence, sentenceAnswers, sentenceTiles } from '../../src/core/learn/sentences.js';
-import { countingSteps, isQuestion, LEARN_ACTIVITIES, LEARN_ORDER } from '../../src/core/learn/steps.js';
+import { useRegion } from '../../src/core/region.js';
+import { countingSteps, isQuestion, LEARN_ACTIVITIES, learnOrder } from '../../src/core/learn/steps.js';
 import { verbEndings, verbLesson } from '../../src/core/learn/verb-lesson.js';
 import { adjectiveFor, learnWord, verbRow } from '../../src/core/learn/words.js';
 import { chVerbForms } from '../../src/core/verb-forms.js';
@@ -31,7 +32,10 @@ test('its own words are in no other list, so no card comes twice', () => {
 test('the course has the ten worlds of Adventure, and everything in it exists, once', () => {
   assert.deepEqual(LEARN_COURSE.map((w) => w.title), CH_WORLD_DEFS.map((w) => CH_THEMES[w.theme].en));
   assert.deepEqual(LEARN_COURSE.map((w) => w.emoji), CH_WORLD_DEFS.map((w) => CH_THEMES[w.theme].emoji));
-  assert.deepEqual([...LEARN_ORDER].sort(), LEARN_ACTIVITIES.map((a) => a.id).sort());
+  assert.deepEqual(learnOrder().sort(), LEARN_ACTIVITIES.filter((a) => !a.latin).map((a) => a.id).sort());
+  useRegion('latin');
+  assert.deepEqual(learnOrder().sort(), LEARN_ACTIVITIES.map((a) => a.id).sort()); // with the lesson about *vos*
+  useRegion('spain');
   LEARN_COURSE.forEach((w) => { if (w.guide) assert.ok(w.items.includes(w.guide) && w.before.length, w.id); });
 });
 

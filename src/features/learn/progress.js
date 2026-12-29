@@ -3,7 +3,7 @@
 //               tries { step: right the first time? }, of this time through
 //   topics      { key: { seen: [word ids] } }             being there means it was visited
 
-import { LEARN_ACTIVITIES, LEARN_ORDER, learnActivity, learnTopic } from '../../core/learn/steps.js';
+import { LEARN_ACTIVITIES, learnActivity, learnOrder, learnTopic, worldItems } from '../../core/learn/steps.js';
 import { LEARN_COURSE } from '../../data/learn/course.js';
 import { KEYS, readSaved, writeSaved } from '../../services/storage.js';
 
@@ -62,9 +62,9 @@ export const isStarted = (id) => { const a = learnActivity(id); return !isDone(i
 // What to do next: in the world that was reached in Adventure, or else the first thing that was left out.
 export function nextActivity(world) {
   const here = LEARN_COURSE.find((w) => w.id === world);
-  return [...(here ? here.items : []), ...LEARN_ORDER].find((id) => !isDone(id)) || null;
+  return [...(here ? worldItems(here) : []), ...learnOrder()].find((id) => !isDone(id)) || null;
 }
-export const doneCount = () => LEARN_ORDER.filter(isDone).length;
+export const doneCount = () => learnOrder().filter(isDone).length;
 
 // The words of everything that is finished, for revision with Flashcards.
 export const learnedWords = () => LEARN_ACTIVITIES.filter((a) => a.words && isDone(a.id)).map((a) => ({ id: a.id, title: a.title, words: a.words }));

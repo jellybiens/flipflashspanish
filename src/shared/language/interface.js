@@ -45,7 +45,7 @@ const UI_ES = {
   'Sounds for answers and fanfares': 'Sonidos de respuestas y fanfarrias',
   'Which Spanish': 'Qué español',
   'Spain': 'España',
-  'Words like “carro” and “jugo”. “Ustedes” for a group, no “vosotros”.': 'Palabras como «carro» y «jugo». «Ustedes» para un grupo, sin «vosotros».',
+  'Words like “carro” and “jugo”. “Ustedes” for a group, and “vos” beside “tú”.': 'Palabras como «carro» y «jugo». «Ustedes» para un grupo, y «vos» junto a «tú».',
   'Words like “coche” and “zumo”, and “vosotros” for a group of friends.': 'Palabras como «coche» y «zumo», y «vosotros» para un grupo de amigos.',
   'Voice': 'Voz',
   'Say the Spanish in lessons': 'Decir el español en las lecciones',

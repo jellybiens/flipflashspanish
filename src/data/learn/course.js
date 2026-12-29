@@ -4,7 +4,7 @@
 //   items   everything there is to do in this world, in order
 export const LEARN_COURSE = [
   { id: 'w1', emoji: '🏰', title: 'Medieval Kingdom', sub: 'First words, people, food and greetings', guide: 'lesson:present', before: ['verbs:1', 'words:basic'], items: ['lesson:hello', 'lesson:present', 'lesson:cafe', 'build:first', 'verb:hablar', 'topic:people'] },
-  { id: 'w2', emoji: '🏴‍☠️', title: 'Pirate Archipelago', sub: 'Home, family, clothes and describing things', guide: 'lesson:stem', before: ['pres-stem'], items: ['lesson:stem', 'build:describe', 'topic:home'] },
+  { id: 'w2', emoji: '🏴‍☠️', title: 'Pirate Archipelago', sub: 'Home, family, clothes and describing things', guide: 'lesson:stem', before: ['pres-stem'], items: ['lesson:stem', 'lesson:vos', 'build:describe', 'topic:home'] },
   { id: 'w3', emoji: '🦖', title: 'Prehistoric Wilderness', sub: 'Your day, and what you are going to do', guide: 'lesson:routines', before: ['go-inf', 'say:me'], items: ['lesson:routines'] },
   { id: 'w4', emoji: '⚙️', title: 'Steampunk Empire', sub: 'What you like, eating out and shops', guide: 'lesson:likes', before: ['say:gustar'], items: ['lesson:likes', 'topic:food', 'talk:cafe', 'talk:restaurant'] },
   { id: 'w5', emoji: '🚀', title: 'Sci-Fi Frontier', sub: 'The city, the way and getting around', guide: 'lesson:directions', before: ['cmd-tu'], items: ['lesson:directions', 'topic:travel', 'talk:directions'] },

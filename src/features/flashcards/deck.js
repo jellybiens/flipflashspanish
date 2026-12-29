@@ -12,6 +12,7 @@ import { vocabCards } from './word-decks.js';
 export const PERSON_OF = {
   yo: 0,
   'tú': 1,
+  vos: 1, // its own forms come from core/voseo.js
   'él': 2,
   ella: 2,
   usted: 2,
