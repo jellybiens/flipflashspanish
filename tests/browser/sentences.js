@@ -94,7 +94,7 @@ const LITTLE = 'no a al de del en con muy me te por favor afuera ella él quisie
   await says('gustar goes with the thing', 'I like dogs', 'en2es', ['me gustan los perros'], ['me gusta los perros', 'yo gusto los perros']);
   await says('gustar: who likes it may stand first or last', 'My father likes coffee', 'en2es', ['a mi padre le gusta el café', 'le gusta el café a mi padre'], ['mi padre le gusta el café', 'a mi padre me gusta el café']);
   await says('me before the first verb or behind the second', 'Tomorrow I am going to get up early', 'en2es', ['mañana me voy a levantar temprano', 'mañana voy a levantarme temprano', 'voy a levantarme temprano mañana'], ['mañana voy a me levantar temprano']);
-  await says('two people: the pronoun may go', 'I was at home when my family lived here', 'en2es', ['yo estaba en casa cuando mi familia vivía aquí', 'estaba en casa cuando mi familia vivía aquí'], ['estaba en casa cuando mi familia vivían aquí']);
+  await says('two people: the pronoun may go', 'My brother prepares breakfast and I wash the shirt', 'en2es', ['mi hermano prepara el desayuno y yo lavo la camisa', 'mi hermano prepara el desayuno y lavo la camisa'], ['mi hermano prepara el desayuno y yo lava la camisa']);
   await says('English: do not or don\u2019t', 'me gusta el café pero no me gusta la leche', 'es2en', ['I like coffee but I do not like milk', 'I like coffee but I don\u2019t like milk'], ['I like coffee but I like milk']);
 
   // what the lessons ask

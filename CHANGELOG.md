@@ -349,3 +349,7 @@
 ## Vos (December 2026)
 - With the Spanish of Latin America the verb tables show *vos* beside *tú* (hablás, comés, sos; hablá, decí, andá), where Spain has *vosotros*. In the other tenses it goes with the forms of *tú*.
 - Learn has a short lesson about it, and a few sentences of the later worlds use it. Where *tú* is right, *vos* is right too. In Spain nothing changes.
+
+## The course check (December 2026)
+- Four invented learners played the whole course 48 times with the real lessons: `docs/course-check/`, with every word and verb and where it comes back.
+- 124 new sentence patterns in Worlds 2 to 10, so that nearly every word and every verb that is taught is also used in a sentence. A few sentences that were odd or unclear say something better now.
