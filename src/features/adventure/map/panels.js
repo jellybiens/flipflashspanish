@@ -86,7 +86,6 @@ function chKeyPanel(k) {
 function chPortalPanel(id) {
   const R = chRegion(id), T = R.theme;
   const head = `<h3 data-no-i18n>${T.emoji} ${escapeHtml(chName(T))}</h3>`;
-  if (!R.w) return head + `<p class="ch-panel-tags">${chBadge('locked', 'plannedLand')}</p><p class="ch-panel-obj">${escapeHtml(chs('plannedWhy'))}</p>`;
   const x = chWorldInfo(R.w), open = chGatewayOpen(R, chWorld.state);
   let h = head + `<p class="ch-panel-tags">${x.complete ? chBadge('mastered', 'worldCompleteShort') : open ? chBadge('available', 'gateOpen') : chBadge('locked', 'stLocked')}</p>`;
   h += `<p class="ch-panel-obj" data-no-i18n>${escapeHtml(chWorldTopics(R.w))}</p>`;
@@ -97,8 +96,8 @@ function chPortalPanel(id) {
 export function chJourneyPanel() {
   const S = chWorld.state;
   const rows = chAtlas().regions.slice(0, S.shown + 1).map((R) => {
-    const x = R.w && S.info[R.id];
-    const note = !R.w ? chs('plannedLand') : x.complete ? '\u2605' : chGatewayOpen(R, S) || !R.i ? `${x.requiredDone} / ${x.required}` : '\uD83D\uDD12';
+    const x = S.info[R.id];
+    const note = x.complete ? '\u2605' : chGatewayOpen(R, S) || !R.i ? `${x.requiredDone} / ${x.required}` : '\uD83D\uDD12';
     return `<li><button type="button" class="secondary-button" data-travel="${R.id}"><span data-no-i18n>${R.theme.emoji} ${escapeHtml(chName(R.theme))}</span> <em data-no-i18n>${escapeHtml(note)}</em></button></li>`;
   });
   return `<h3>${escapeHtml(chs('journey'))}</h3><ul class="ch-enc">${rows.join('')}</ul>`;
@@ -118,11 +117,9 @@ function chWorldTopics(w) {
 export function chBossPanel(b) {
   const cfg = CH_ECON.boss[b.kind], opt = b.kind !== 'final';
   const f = b.defeated ? CH_ECON.coins.replayFactor : 1;
-  let h = `<h3 data-no-i18n>${chBossIcon(b)} ${escapeHtml(chBossTitle(b))}</h3><p class="ch-panel-obj">${escapeHtml(chs({ mini: 'miniBossWhy', final: 'worldBossWhy', regional: 'regionalWhy', roaming: 'roamingWhy' }[b.kind]))}</p>`;
+  let h = `<h3 data-no-i18n>${chBossIcon(b)} ${escapeHtml(chBossTitle(b))}</h3><p class="ch-panel-obj">${escapeHtml(chs({ mini: 'miniBossWhy', final: 'worldBossWhy' }[b.kind]))}</p>`;
   h += `<p class="ch-panel-tags">${b.defeated ? chBadge('complete', 'bossDefeated') : b.appears ? chBadge('available', 'bossWaiting') : chBadge('locked', 'stLocked')}<span class="ch-badge">${escapeHtml(chs(opt ? 'optionalBoss' : 'neededForWorld'))}</span></p>`;
   h += chChips([chs('questionsTime', cfg.questions, chClock(cfg.seconds * 1000)), chs('upTo', Math.round(cfg.xp * f), Math.round(cfg.coins * f))]);
-  if (b.kind === 'regional') h += `<p class="ch-note" data-no-i18n>${escapeHtml(chs('worldGroups', b.groups[0], b.groups[b.groups.length - 1]))}</p>`;
-  if (b.kind === 'roaming') h += `<p class="ch-note" data-no-i18n>${escapeHtml(b.tenses.map((t) => chName(CH_PROG.tenses[t])).join(', '))}</p>`;
   if (!b.appears) return h + chNeedList([b.kind === 'mini' ? chs('needGroup', chName(chLesson(b.after))) : chs('worldBossNeeds')]);
   return h + `<button type="button" class="primary-button ch-go" data-start-boss="${b.id}">${escapeHtml(chs(b.defeated ? 'replay' : 'start'))}</button>`;
 }

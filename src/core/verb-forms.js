@@ -4,12 +4,9 @@ import { CH_VERB_RANK } from '../data/verb-order.js';
 import { CH_AUX, CH_ESTAR, CH_IMP_PERSONS, CH_IR, CH_PERSONS, CH_REFLEX, chForm } from './persons.js';
 import { verbs, verbTenses } from './words.js';
 
-let chVerbOrder = CH_VERB_RANK;
-
-export const chUseVerbOrder = (rank) => (chVerbOrder = rank);
 export function chVerbRows() {
   const rank = new Map();
-  chVerbOrder.forEach((v, i) => rank.has(v) || rank.set(v, i));
+  CH_VERB_RANK.forEach((v, i) => rank.has(v) || rank.set(v, i));
   return verbs
     .map((r, i) => [r, rank.has(r[0]) ? rank.get(r[0]) : 1000 + i])
     .sort((a, b) => a[1] - b[1])

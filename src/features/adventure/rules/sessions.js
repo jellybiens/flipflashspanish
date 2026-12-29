@@ -107,7 +107,9 @@ export function chOpenLesson(id) {
       if (won && !l.optional) chData.last = id; // the road being walked, so the map can suggest where it goes on
       if (won) {
         const rec = chData.lessons[l.id] || (chData.lessons[l.id] = { done: false, count: 0 });
-        rec.count = (rec.count | 0) + 1;
+        // where roads meet, the last session is never one of words alone, however many are new
+        const count = (rec.count | 0) + 1, wordsOnly = l.kind === 'mix' && was.need > 1 && ![...s.items.values()].some((i) => i.kind === 'sentence');
+        rec.count = wordsOnly ? Math.min(count, was.need - 1) : count;
         rec.done = rec.done || rec.count >= was.need;
       }
       // the star: everything in it answered correctly, and a session without a mistake

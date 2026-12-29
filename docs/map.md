@@ -68,12 +68,14 @@ doesn't know yet is put on the road by itself, and `npm test lands` reports it.
 | Enchanted Forest | A curling path, a heart-shaped lake, two dense woods, the roots of the elder tree |
 | Desert Kingdom | Oases, a town in the bend of a river, table mountains |
 | Underwater World | A reef that drops away on all sides, a kelp forest with a current, deep trenches |
+| Ancient Civilisations | A coast with temples, a jungle of pyramids, the mountain of the gods |
+| Cosmic Realm | Crystal gardens, a road past craters, a ring of light at the end |
 
 How it is worked out:
 
 - `chAtlas`: places and roads only (points and curves), for all worlds at once.
 - `chContinent`, `chGeo`: the shapes of one land, when it is first drawn. Lands that follow each other share one coast.
-  `chIsWet` answers whether a point is dry; places, props, wandering bosses and bridges all ask it.
+  `chIsWet` answers whether a point is dry; places, props and bridges all ask it.
 - `chScatter`: landmarks, then mountain ranges, woods, small things in uneven patches, and what floats round the land.
 - `chArtLayers`, `chRegionArt`, `chFormArt`: sea, shoals, cliffs, ground, beaches, then water and heights, roads,
   bridges (wherever a road runs over something wet) and scenery. All of it is painted onto the image tiles above, so it

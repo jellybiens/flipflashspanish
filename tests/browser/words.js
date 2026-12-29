@@ -56,7 +56,7 @@ const URL = require('../support/app.cjs').url;
   const many = (code) => p.evaluate(`(() => { const out = {}; for (let k = 0; k < 60; k++) { const q = ${code}; const key = q.dir === 'en2es' ? q.prompt : q.correctText; out[key] = [q.accepted.map((a) => a.join(' ')).sort().join(), q.note && q.note.key + ':' + q.note.args.flat().join('+')]; } return out; })()`);
   const one = async (name, code, want) => { const r = await many(code); ok(name, JSON.stringify(Object.entries(r).sort()) === JSON.stringify(Object.entries(want).sort()), r); };
   await one('decir: say or tell, one tile at a time; both are right, and the other is told', "verb('decir', 'es2en')", { 'to say': ['say,tell,to say,to tell', 'noteMeans:decir+to tell'], 'to tell': ['say,tell,to say,to tell', 'noteMeans:decir+to say'] });
-  await one('from English one meaning, and nothing about the other', "verb('decir', 'en2es')", { 'to say': ['decir', null], 'to tell': ['decir', null] });
+  await one('from English one meaning, and nothing about the other; "to tell" could be contar too', "verb('decir', 'en2es')", { 'to say': ['decir', null] });
   await one('hacer in a form: does or makes', "form('presente', 'hacer', 3, 'es2en')", { 'we do': ['we do,we make', 'noteMeans:hacer+to make'], 'we make': ['we do,we make', 'noteMeans:hacer+to do'] });
   await one('and asked for: I did, I made', "form('preterito', 'hacer', 0, 'en2es')", { 'I did': ['hice,yo hice', null], 'I made': ['hice,yo hice', null] });
   await one('salir and dejar both leave, so English asks for what only one of them is', "verb('salir', 'en2es')", { 'to go out': ['salir', null] });
@@ -75,9 +75,9 @@ const URL = require('../support/app.cjs').url;
   for (const [es, more] of [['los platos principales', ['los principales']], ['las patatas fritas', ['las papas fritas', 'las papas a la francesa']], ['el jugo', ['el zumo']], ['la computadora', ['el ordenador']], ['el doctor', ['el médico', 'la doctora']]])
     ok(`"${es}": ${more.join(', ')} count too`, await p.evaluate(([es, more]) => { const q = word('nouns', es, 'en2es'); return more.every((m) => takes(q, m)) && takes(q, es) && !!q.note; }, [es, more]));
   const statement = await p.evaluate(async () => {
-    const it = Object.assign({}, chSentences('mix:1a').find((i) => /madre o/.test(i.es)), { dir: 'es2en' }), other = Object.assign({}, chSentences('mix:1a')[0], { dir: 'es2en' }), out = [];
-    for (const mode of [undefined, 'time']) for (const text of ['are you the mother or the sister', 'you are the mother or the sister', 'you the are mother or the sister']) {
-      if (mode && /^you the/.test(text)) continue;
+    const it = Object.assign({}, chSentences('mix:1a').find((i) => /quieres pan o agua/.test(i.es)), { dir: 'es2en' }), other = Object.assign({}, chSentences('mix:1a')[0], { dir: 'es2en' }), out = [];
+    for (const mode of [undefined, 'time']) for (const text of ['do you want bread or water', 'you want bread or water', 'you bread want or water']) {
+      if (mode && /^you bread/.test(text)) continue;
       chStart({ makeSession: () => ({ items: [it, other], pool: [], fallback: [] }), title: '', returnTo: 'map', mode, seconds: 90 });
       const s = chState.session; if (s.q.id !== it.id) { s.queue = [it.id, other.id]; s.lastId = null; chAsk(); }
       const q = s.q;
@@ -88,7 +88,7 @@ const URL = require('../support/app.cjs').url;
     }
     return out;
   });
-  ok('"You are the mother or the sister?" counts, and the usual form is shown', statement[0][2] && !statement[0][5] && statement[1][2] && statement[1][3] === 3 && statement[1][4] === 1 && /usually formed as: Are you the mother/.test(statement[1][5]), statement);
+  ok('"You want bread or water?" counts, and the usual form is shown', statement[0][2] && !statement[0][5] && statement[1][2] && statement[1][3] === 3 && statement[1][4] === 1 && /usually formed as: Do you want/.test(statement[1][5]), statement);
   ok('a jumbled one does not', !statement[2][2] && statement[2][3] === 2, statement[2]);
   ok('in Time Attack it counts without a word', statement[4][2] && statement[4][3] === 3 && !statement[4][5], statement[4]);
   await t('every yes-or-no question knows its other form', () => { const out = Object.keys(CH_SENTENCES).flatMap(chSentences).filter((i) => /^(Are|Is|Do|Does|Did|Have|Has|Would|Will|Can) .*\?$/.test(i.en) && !ask(i, 'es2en').asides.length).map((i) => i.en); return !out.length || out; });

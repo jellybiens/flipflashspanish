@@ -30,11 +30,11 @@ export const LEARN_LESSONS = [
   },
   {
     id: 'lesson:cafe', emoji: '☕', title: 'At the café', sub: 'Name food and drinks, and order politely.', mins: 5,
-    words: ['learn:coffee|el café', 'learn:tea|el té', 'learn:toast|la tostada', 'noun:juice|el jugo', 'learn:I would like|quisiera', 'noun:please|por favor', 'learn:bill / check|la cuenta'],
+    words: ['noun:coffee|el café', 'learn:tea|el té', 'learn:toast|la tostada', 'noun:juice|el jugo', 'learn:I would like|quisiera', 'noun:please|por favor', 'noun:bill / check|la cuenta'],
     next: 'talk:cafe',
     steps: [
       { type: 'intro', emoji: '☕', title: 'At the café', text: 'By the end you can order something to eat and drink, and ask for the bill.', list: ['Learn four things to order', 'Find out when to say *un* or *una*', 'Order politely, first with help and then without'] },
-      { type: 'word', id: 'learn:coffee|el café', emoji: '☕', sounds: 'ka-FEH', ex: ['Un café con leche, por favor.', 'A coffee with milk, please.'], note: 'The accent on *é* shows which part to stress.' },
+      { type: 'word', id: 'noun:coffee|el café', emoji: '☕', sounds: 'ka-FEH', ex: ['Un café con leche, por favor.', 'A coffee with milk, please.'], note: 'The accent on *é* shows which part to stress.' },
       { type: 'word', id: 'learn:tea|el té', emoji: '🍵', sounds: 'teh', ex: ['¿Quieres un té?', 'Do you want a tea?'], note: 'The accent matters: without it, *te* means “you”.' },
       { type: 'word', id: 'noun:juice|el jugo', emoji: '🧃', sounds: 'HOO-go', ex: ['Un jugo de naranja.', 'An orange juice.'], note: '*J* sounds like a strong “h”. In Spain people say *el zumo*.' },
       { type: 'word', id: 'learn:toast|la tostada', emoji: '🍞', sounds: 'tos-TA-da', ex: ['Una tostada con queso.', 'Toast with cheese.'], note: 'In Mexico a *tostada* is a crisp tortilla with a topping.' },
@@ -44,7 +44,7 @@ export const LEARN_LESSONS = [
       { type: 'word', id: 'learn:I would like|quisiera', emoji: '🙋', sounds: 'kee-SYEH-ra', ex: ['Quisiera un café.', 'I would like a coffee.'], note: 'It comes from *querer*, “to want”. *Quiero* means “I want”; *quisiera* is softer, so it is a polite way to order.' },
       { type: 'word', id: 'noun:please|por favor', emoji: '🙏', sounds: 'por fa-BOR', ex: ['Un té, por favor.', 'A tea, please.'] },
       { type: 'build', phase: 'guided', en: 'I would like a coffee, please.', es: 'quisiera un café por favor', wrong: ['una', 'el'], noun: 'el café', hint: 'Start with *quisiera*. It is *el* café, so “a” is *un*.', order: 'What you want comes first, *por favor* at the end.', teach: '*El café*, so *un café*.' },
-      { type: 'word', id: 'learn:bill / check|la cuenta', emoji: '🧾', sounds: 'KWEN-ta', ex: ['La cuenta, por favor.', 'The bill, please.'], note: 'In a café you ask for it; it rarely comes by itself.' },
+      { type: 'word', id: 'noun:bill / check|la cuenta', emoji: '🧾', sounds: 'KWEN-ta', ex: ['La cuenta, por favor.', 'The bill, please.'], note: 'In a café you ask for it; it rarely comes by itself.' },
       { type: 'choice', phase: 'alone', ask: 'You are ready to pay. What do you say?', options: ['La cuenta, por favor.', 'Un jugo, por favor.', 'Quisiera una tostada.'], right: 0, why: '*La cuenta* is the bill.', not: { 'Un jugo, por favor.': 'That orders a juice.', 'Quisiera una tostada.': 'That orders toast.' } },
       { type: 'choice', phase: 'alone', ask: 'What did this person order?', show: 'Quisiera un té, por favor.', options: ['A tea', 'A coffee', 'A juice'], right: 0, why: '*Un té* is a tea.' },
       { type: 'build', phase: 'alone', en: 'I would like a piece of toast.', es: 'quisiera una tostada', wrong: ['un', 'cuenta'], noun: 'la tostada', order: 'First *quisiera*, then what you want.', teach: '*La tostada*, so *una tostada*.' },

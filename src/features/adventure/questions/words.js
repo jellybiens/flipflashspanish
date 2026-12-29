@@ -28,7 +28,7 @@ export function chSelItems(tense, rows, allowedRows, rivals) {
 const CH_WORD_EXTRA = { 'el hermano': 'brother', 'el niño': 'boy / child', 'los niños': 'children', 'los hermanos': 'siblings / brothers', 'los hijos': 'children / sons' };
 export const CH_FEM_EL = ['agua', 'ave', 'aula', 'hambre', 'habla']; // feminine, but "el agua"
 const CH_PLURAL_ES = { país: 'países', autobús: 'autobuses', paraguas: 'paraguas', examen: 'exámenes', lunes: 'lunes', miércoles: 'miércoles', viernes: 'viernes' };
-const CH_PLURAL_EN = { child: 'children', person: 'people', foot: 'feet', wife: 'wives', knife: 'knives', sheep: 'sheep', tomato: 'tomatoes', potato: 'potatoes' };
+const CH_PLURAL_EN = { child: 'children', man: 'men', woman: 'women', person: 'people', foot: 'feet', wife: 'wives', knife: 'knives', sheep: 'sheep', tomato: 'tomatoes', potato: 'potatoes' };
 export const chPluralEn = (w) => CH_PLURAL_EN[w] || (/(s|x|ch|sh)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /f$/.test(w) ? w.slice(0, -1) + 'ves' : w + 's');
 export const CH_DETS = [['cuánto', 'cuánta', 'cuántos', 'cuántas']].concat(CH_KIN, [['mi', 'mi', 'mis', 'mis'], ['tu', 'tu', 'tus', 'tus'], ['su', 'su', 'sus', 'sus'], ['lo', 'la', 'los', 'las']]);
 export const CH_YOU_TAGS = { i: ['informal', 'singular'], f: ['formal', 'singular'] };

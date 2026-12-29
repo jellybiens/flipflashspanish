@@ -250,7 +250,7 @@ const UI_ES = {
   'Traits': 'Car\u00e1cter', 'Qualities': 'Cualidades', 'Compare': 'Comparar', 'Order': 'Orden', 'Amount': 'Cantidad',
   'Hot & Cold': 'Fr\u00edo y calor', 'Taste': 'Sabor', 'Shape': 'Forma', 'Position': 'Posici\u00f3n', 'State': 'Estado',
   'Latin America': 'Am\u00e9rica Latina', 'World': 'Mundo',
-  'Subject Pronouns': 'Pronombres sujeto', 'Reflexive Pronouns': 'Pronombres reflexivos',
+  'First Words': 'Primeras palabras', 'Subject Pronouns': 'Pronombres sujeto', 'Reflexive Pronouns': 'Pronombres reflexivos',
   'Object Pronouns': 'Pronombres objeto', 'Prepositions': 'Preposiciones', 'Possessives': 'Posesivos',
   'This & That': 'Este y ese', 'Question Words': 'Preguntas', 'Connectors': 'Conectores',
   'Time Adverbs': 'Adverbios de tiempo', 'Place & Manner': 'Lugar y modo', 'Quantities': 'Cantidades',

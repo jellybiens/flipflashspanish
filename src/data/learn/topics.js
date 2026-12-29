@@ -8,7 +8,7 @@ export const LEARN_TOPICS = [
       ['noun:milk|la leche', '🥛', 'Bebo leche por la mañana.', 'I drink milk in the morning.', 'It ends in *-e* but is feminine: *la leche*.'],
       ['noun:egg|el huevo', '🥚', 'Como un huevo.', 'I eat an egg.', 'The *h* is silent: WEH-bo.'],
       ['noun:water|el agua', '💧', 'Quiero un vaso de agua.', 'I want a glass of water.', '*Agua* is feminine, but takes *el* because it starts with a stressed *a*: *el agua fría*.'],
-      ['learn:coffee|el café', '☕', 'Un café con leche, por favor.', 'A coffee with milk, please.'],
+      ['noun:coffee|el café', '☕', 'Un café con leche, por favor.', 'A coffee with milk, please.'],
       ['noun:meat|la carne', '🥩', 'No como carne.', 'I don’t eat meat.'],
     ],
   },

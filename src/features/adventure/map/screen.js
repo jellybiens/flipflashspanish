@@ -3,13 +3,13 @@
 import { Haptics } from '../../../services/haptics.js';
 import { Sounds } from '../../../services/sounds.js';
 import { chReduced, el, escapeHtml } from '../../../shared/dom.js';
-import { chName, chs } from '../../../shared/language/text.js';
+import { chs } from '../../../shared/language/text.js';
 import { showSetupStep } from '../../../shared/navigation.js';
 import { chIcon } from '../../../shared/icons.js';
 import { chStart, chWhenLeft } from '../lessons/play.js';
 import { chBossById, chBosses, chBossesAvailable, chWorldInfo } from '../rules/bosses.js';
 import {
-  chCurriculum, chLeft, chLesson, chLessonDone, chLessonProgress, chLessonStatus, chWorldById, chWorlds,
+  chCurriculum, chLeft, chLesson, chLessonProgress, chLessonStatus, chWorlds,
 } from '../rules/lessons.js';
 import { chOpenBoss, chOpenEndless, chOpenLesson } from '../rules/sessions.js';
 import { chOpenChest } from '../rules/treasure.js';
@@ -22,7 +22,7 @@ import { chDrawLand, chLoadArt, chMistOver } from './land.js';
 import { chHereFlag } from './marks.js';
 import { chClosePanel, chLeaveMap, chOpenPanel, chPanelSpot } from './panel.js';
 import { chBoardPanel, chBossPanel, chChestPanel, chJourneyPanel, chTravel } from './panels.js';
-import { chPaintRegion, chPlaceBosses } from './places.js';
+import { chPaintRegion, chPlaceEndless } from './places.js';
 import { chDiscovered, chMapEls, chMapView, chRect, chWorld } from './state.js';
 import { chArtOf } from './world-pictures.js';
 
@@ -48,7 +48,7 @@ function renderChMap() {
   chWorld.spots = Object.assign({}, A.at);
   chWorld.current = A.at[chWorld.currentId];
   A.regions.forEach((R) => R.exit && (chWorld.spots['to:' + A.regions[R.i + 1].id] = R.exit));
-  chPlaceBosses(S);
+  chPlaceEndless(S);
   S.mist = S.open < A.regions.length - 1 ? A.regions[S.open].y0 : null; // the gateway the mist hangs behind
   const top = S.mist === null ? A.top + 200 : S.mist - chMistOver(A.regions[S.shown]).full - 150;
   const painted = chArtOf(A.regions[0]); // a painted first world reaches further down than its first lesson
@@ -95,8 +95,7 @@ function chPaintRest() {
 function chGreet() {
   if (!chData.greet || el.stepChMap.hidden || !chMapEls.sheet.hidden) return;
   chGreeted();
-  const n = chCurriculum().order.filter(chLessonDone).length, here = chWorldById((chLesson(chWorld.currentId) || chBossById(chWorld.currentId)).world);
-  chOpenPanel(`<h3>${escapeHtml(chs('greetTitle'))}</h3><p class="ch-panel-obj">${escapeHtml(chs('greetKept', n, chCoins(), chName(here.name)))}</p><p class="ch-note">${escapeHtml(chs('greetNew'))}</p><button type="button" class="primary-button ch-go" data-sheet-close>${escapeHtml(chs('gotIt'))}</button>`, null);
+  chOpenPanel(`<h3>${escapeHtml(chs('greetTitle'))}</h3><p class="ch-panel-obj">${escapeHtml(chs('greetKept', chCoins()))}</p><p class="ch-note">${escapeHtml(chs('greetNew'))}</p><button type="button" class="primary-button ch-go" data-sheet-close>${escapeHtml(chs('gotIt'))}</button>`, null);
 }
 // from: the lesson or boss the learner comes back from; the camera glides on to what is next.
 // keep: stay exactly where the camera was (coming back from the shop).

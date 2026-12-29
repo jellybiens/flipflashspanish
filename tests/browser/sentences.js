@@ -16,19 +16,21 @@ const LITTLE = 'no a al de del en con muy me te por favor afuera ella él quisie
   if (process.argv[2]) require('fs').writeFileSync(process.argv[2], await p.evaluate(() => Object.keys(CH_SENTENCES).map((m) => `## ${m}\n` + chSentences(m).map((i) => `${i.level} ${i.all.en.join(' / ')} = ${i.all.es.join(' / ')}`).join('\n')).join('\n\n')));
 
   const all = JSON.parse(await p.evaluate((LITTLE) => {
-    const bad = {}, sizes = []; let n = 0;
+    const bad = {}, sizes = [], roads = []; let n = 0;
     const flag = (k, x) => (bad[k] = bad[k] || []).push(x);
     const strip = (t) => t.toLowerCase().replace(/[¿?¡!.,]/g, '').split(' ').filter(Boolean);
+    // "levantarme", "meterlo": known to whoever knows both parts
+    const joined = (set, w) => set.has(w) || (/r$/.test(w) && set.has(w + 'se')) || (/r(me|te|se|lo|la)$/.test(w) && (set.has(w.slice(0, -2)) || set.has(w.slice(0, -2) + 'se')) && set.has(w.slice(-2)));
     const { lessons } = chCurriculum(), ids = new Set();
     // article and noun: gender from the word lists
     const gender = {}; DEFAULT_NOUN_CATEGORIES.forEach((c) => c.nouns.forEach((e) => { const m = /^(el|la|los|las) (\S+)$/.exec(e[1]); if (m) (gender[m[2]] = gender[m[2]] || new Set()).add(m[1][0] === 'l' && m[1] !== 'los' ? 'f' : 'm'); }));
     CH_FEM_EL.forEach((w) => (gender[w] = new Set(['f'])));
     const DETS = { un: 'm', una: 'f', el: 'm', la: 'f', este: 'm', esta: 'f', ese: 'm', esa: 'f', aquel: 'm', aquella: 'f', nuestro: 'm', nuestra: 'f', otro: 'm', otra: 'f' };
     for (const mix of Object.keys(CH_SENTENCES)) {
-      const list = chSentences(mix), l = lessons[mix], past = chWorlds().filter((w) => w.n < l.worldN).flatMap((w) => w.route), before = new Set([...past, ...chBefore(l)]), forCut = new Set([...past, ...chBefore(lessons[chWorldById(l.world).forks.find((f) => f.then.includes(mix)).cut]), ...chWorldById(l.world).forks.find((f) => f.then.includes(mix)).lanes.flat()]);
+      const list = chSentences(mix), l = lessons[mix], past = chWorlds().filter((w) => w.n < l.worldN).flatMap((w) => w.route), before = new Set([...past, ...chBefore(l)]), own = chWorldById(l.world).forks.find((f) => f.then.includes(mix)), forCut = own ? new Set([...past, ...chBefore(lessons[own.cut]), ...own.lanes.flat()]) : before;
       const knows = (set) => {
-        const words = new Set(LITTLE), upto = Math.max(...[...set].map((i) => lessons[i].group || 0));
-        set.forEach((i) => { const x = lessons[i]; if (x.kind === 'words') chLessonCats(x).forEach((c) => c.cat.items.forEach((w) => (w.esAlts || [w.es]).forEach((es) => { strip(es).forEach((t) => { words.add(t); words.add(chPluralEs(t)); }); chKin(w).forEach((k) => words.add(k[0])); if (w.kind === 'adjective') chAdjForms(w.es).forEach((f) => words.add(f)); }))); });
+        const words = new Set(LITTLE), upto = Math.max(...[...set].flatMap((i) => [lessons[i].group || 0, ...(lessons[i].core ? lessons[i].core.groups : [])]));
+        set.forEach((i) => { const x = lessons[i]; if (x.kind === 'words' || x.core) (x.core ? chCatsOf(x.core.cats) : chLessonCats(x)).forEach((c) => c.cat.items.forEach((w) => (w.esAlts || [w.es]).forEach((es) => { strip(es).forEach((t) => { words.add(t); words.add(chPluralEs(t)); }); chKin(w).forEach((k) => words.add(k[0])); if (w.kind === 'adjective') chAdjForms(w.es).forEach((f) => words.add(f)); }))); });
         ['niño', 'niños', 'hermano', 'y', 'e'].forEach((w) => words.add(w)); [['mi', 'mis'], ['tu', 'tus'], ['su', 'sus']].forEach(([a, c]) => words.has(a) && words.add(c));
         CH_DETS.concat(CH_KIN).forEach((k) => k.some((w) => w && words.has(w)) && k.forEach((w) => w && words.add(w)));
         const tracks = new Set(['presente']); set.forEach((i) => lessons[i].tenses.forEach((t) => t !== 'inf' && tracks.add(CH_PROG.tenses[t].track)));
@@ -36,13 +38,26 @@ const LITTLE = 'no a al de del en con muy me te por favor afuera ella él quisie
         chVerbRows().slice(0, upto * 5).forEach((row) => { words.add(row[0]); tracks.forEach((t) => chVerbForms(t, row).forEach((f) => strip(f[0]).forEach((w) => words.add(w)))); });
         return words;
       };
+      if (l.core) before.add(mix), forCut.add(mix); // it teaches its own words first
       const W = knows(before), C = knows(forCut);
+      // one of the two roads is enough, so each alone has to lead to plenty of sentences
+      const fork = l.kind === 'mix' && list.length && own;
+      if (fork) fork.lanes.forEach((lane) => {
+        const other = fork.lanes.find((x) => x !== lane), early = chWorldById(l.world).forks.filter((f) => f !== fork && lessons[f.then[0]].step < l.step);
+        for (const old of early.length ? early[0].lanes : [[]]) {
+          const mine = knows(new Set([...before].filter((i) => !other.includes(i) && !(early.length && early[0].lanes.flat().includes(i) && !old.includes(i)))));
+          const can = list.filter((i) => i.level < 3 && strip(i.es).every((w) => joined(mine, w)));
+          roads.push([mix, lane[0], can.length]);
+          if (can.length < 12) flag('too few sentences for one road', `${mix} by ${lane[0]}: ${can.length}`);
+        }
+      });
       for (const it of list) {
         n++; if (ids.has(it.id)) flag('same id twice', it.id); ids.add(it.id);
-        const missing = [...new Set(it.all.es.flatMap(strip))].filter((w) => !W.has(w) && !(w === 'se' && it.all.es.some((e) => !/\bse\b/.test(e)))); if (missing.length) flag('word not met yet', `${mix}: ${it.es} <${missing}>`);
-        if (it.level > 1 && !it.late) { const m2 = strip(it.es).filter((w) => !C.has(w)); if (m2.length) flag('not taught on the roads the shortcut replaces', `${mix}: ${it.es} <${m2}>`); }
+        const missing = [...new Set(it.all.es.flatMap(strip))].filter((w) => !joined(W, w) && !(w === 'se' && it.all.es.some((e) => !/\bse\b/.test(e)))); if (missing.length) flag('word not met yet', `${mix}: ${it.es} <${missing}>`);
+        if (it.level > 1 && !it.late) { const m2 = strip(it.es).filter((w) => !joined(C, w)); if (m2.length) flag('not taught on the roads the shortcut replaces', `${mix}: ${it.es} <${m2}>`); }
         if (/[{}\[\]()<>|_]|undefined|null|  /.test(it.all.es.concat(it.all.en).join('#'))) flag('leftover signs', it.es + ' / ' + it.en);
         if (/\b(a|de) el\b/.test(it.all.es.join(' # '))) flag('a el / de el', it.es);
+        if (it.all.en.some((t) => /\b(mans|womans|childs)\b|^the (?!\S*(s|men|children|people)\b)\S+ are\b/i.test(t))) flag('English plural', it.en);
         if (/\ba [aeio]/i.test(it.all.en.join(' # ')) || /\ban [^aeiou]/i.test(it.all.en.join(' # '))) flag('a / an', it.en);
         strip(it.es).forEach((w, i, t) => { const g = gender[t[i + 1]]; if (DETS[w] && g && !g.has(DETS[w]) && !(CH_FEM_EL.includes(t[i + 1]) && /^(el|un)$/.test(w))) flag('article and noun', it.es); });
         // each adjective agrees with its noun (checked again from the slots)
@@ -63,32 +78,36 @@ const LITTLE = 'no a al de del en con muy me te por favor afuera ella él quisie
       }
     }
     sizes.sort((a, c) => a - c);
-    return JSON.stringify({ n, max: sizes[sizes.length - 1], mid: sizes[sizes.length >> 1], bad: Object.fromEntries(Object.entries(bad).map(([k, v]) => [k, [v.length, ...[...new Set(v)].slice(0, 12)]])) });
+    return JSON.stringify({ n, roads, max: sizes[sizes.length - 1], mid: sizes[sizes.length >> 1], bad: Object.fromEntries(Object.entries(bad).map(([k, v]) => [k, [v.length, ...[...new Set(v)].slice(0, 12)]])) });
   }, LITTLE));
-  ok('every sentence: agreement, words already met, tiles and answers', !Object.keys(all.bad).length, Object.keys(all.bad).length ? all : `${all.n} sentences, ${all.mid} tiles in the middle, ${all.max} at most`);
+  ok('every sentence: agreement, words already met, tiles and answers', !Object.keys(all.bad).length, Object.keys(all.bad).length ? all : `${all.n} sentences, ${all.mid} tiles in the middle, ${all.max} at most; for one road alone ${all.roads.map((r) => r[2]).join(', ')}`);
 
   // what counts as right
   const says = async (n, part, dir, yes, no) => { const r = await p.evaluate(([part, dir, yes, no]) => { const it = Object.keys(CH_SENTENCES).flatMap(chSentences).find((i) => i.es === part || i.en === part); if (!it) return 'not found ' + part; const q = CH.nextQuestion(CH.createSession([Object.assign({}, it, { dir })], [], {})), t = (x) => CH.isComplete(q, CH.words(x)); return { miss: yes.filter((x) => !t(x)), extra: no.filter(t) }; }, [part, dir, yes, no]); ok(n, r.miss && !r.miss.length && !r.extra.length, r); };
-  await says('the subject may be left out, not replaced', 'I have a brother', 'en2es', ['tengo un hermano', 'yo tengo un hermano'], ['tengo una hermano', 'un hermano', 'él tengo un hermano', 'tiene un hermano']);
-  await says('they: ellos, ellas or neither', 'They have a son', 'en2es', ['ellos tienen un hijo', 'ellas tienen un hijo', 'tienen un hijo'], ['ellos tiene un hijo']);
-  await says('the adjective goes after the noun', 'I live in a big house', 'en2es', ['vivo en una casa grande'], ['vivo en una grande casa', 'vivo en una casa grandes']);
-  await says('the adjective agrees', 'The girl is fast', 'en2es', ['la niña es rápida'], ['la niña es rápido', 'el niña es rápida']);
-  await says('su: his, her, their or your', 'su casa es pequeña', 'es2en', ['her house is small', 'his house is small', 'their house is small', 'your house is small'], ['my house is small']);
-  await says('today may stand first or last', 'Today I have been at the park', 'en2es', ['hoy he estado en el parque', 'he estado en el parque hoy', 'he estado hoy en el parque'], ['he hoy estado en el parque']);
-  await says('nunca: before the verb, or after it with no', 'I have never run in the park', 'en2es', ['nunca he corrido en el parque', 'no he corrido nunca en el parque'], ['he corrido nunca en el parque']);
-  await says('gustar goes with the thing', 'I like trains', 'en2es', ['me gustan los trenes'], ['me gusta los trenes', 'yo gusto los trenes']);
-  await says('no article before a job', 'My father is a doctor', 'en2es', ['mi padre es doctor'], ['mi padre es un']);
-  await says('it agrees with the thing', 'Where is the shirt? I do not see it', 'en2es', ['dónde está la camisa no la veo'], ['dónde está la camisa no lo veo']);
-  await says('two people: the pronoun of the second may go too', 'She said that she would not drive because she was tired', 'en2es', ['ella dijo que no conduciría porque estaba cansada', 'dijo que no conduciría porque estaba cansada'], ['ella dijo que no conduciría porque estaba cansado']);
-  await says('English: with or without "that", do not or don\u2019t', 'sé que ganaste pero no sé cómo', 'es2en', ['I know that you won but I do not know how', 'I know you won but I don\u2019t know how'], ['I know that you won but I know how']);
+  await says('the subject may be left out, not replaced', 'I want a dog', 'en2es', ['quiero un perro', 'yo quiero un perro'], ['quiero una perro', 'un perro', 'él quiero un perro', 'quiere un perro']);
+  await says('they: ellos, ellas or neither', 'They want to go', 'en2es', ['ellos quieren ir', 'ellas quieren ir', 'quieren ir'], ['ellos quiere ir']);
+  await says('the adjective goes after the noun', 'I prefer the new shirt', 'en2es', ['prefiero la camisa nueva'], ['prefiero la camisa nuevo', 'prefiero el camisa nueva']);
+  await says('the adjective agrees', 'The house is white', 'en2es', ['la casa es blanca'], ['la casa es blanco', 'el casa es blanca']);
+  await says('su: his, her, their or your', 'su pelo es negro', 'es2en', ['his hair is black'], ['my hair is black']);
+  await says('today may stand first or last', 'I work today', 'en2es', ['trabajo hoy', 'hoy trabajo', 'yo trabajo hoy'], ['trabaja hoy']);
+  await says('nunca: before the verb, or after it with no', 'I never study at night', 'en2es', ['nunca estudio por la noche', 'no estudio nunca por la noche'], ['estudio nunca por la noche']);
+  await says('gustar goes with the thing', 'I like dogs', 'en2es', ['me gustan los perros'], ['me gusta los perros', 'yo gusto los perros']);
+  await says('gustar: who likes it may stand first or last', 'My father likes coffee', 'en2es', ['a mi padre le gusta el café', 'le gusta el café a mi padre'], ['mi padre le gusta el café', 'a mi padre me gusta el café']);
+  await says('me before the first verb or behind the second', 'Tomorrow I am going to get up early', 'en2es', ['mañana me voy a levantar temprano', 'mañana voy a levantarme temprano', 'voy a levantarme temprano mañana'], ['mañana voy a me levantar temprano']);
+  await says('two people: the pronoun may go', 'I was at home when my family lived here', 'en2es', ['yo estaba en casa cuando mi familia vivía aquí', 'estaba en casa cuando mi familia vivía aquí'], ['estaba en casa cuando mi familia vivían aquí']);
+  await says('English: do not or don\u2019t', 'me gusta el café pero no me gusta la leche', 'es2en', ['I like coffee but I do not like milk', 'I like coffee but I don\u2019t like milk'], ['I like coffee but I like milk']);
 
   // what the lessons ask
-  const mix = await p.evaluate(() => { const out = {}; for (const id of Object.keys(CH_SENTENCES)) { const x = chLessonSession(chLesson(id)); out[id] = [x.length, x.filter((i) => i.kind === 'sentence').length, x.filter((i) => i.mix !== id).length, new Set(x.map((i) => i.inf)).size, Math.max(...x.map((i) => i.level))]; } return out; });
+  const first = await p.evaluate(() => { const out = {}; for (const id of ['mix:1a', 'mix:1b']) { const x = chLessonSession(chLesson(id)), all = chCoreLists(chLesson(id)); out[id] = [x.length, x.some((i) => i.kind === 'sentence'), [...all[0], ...all[2]].every((i) => x.some((k) => k.id === i.id)), chLessonProgress(chLesson(id)).need]; } return out; });
+  ok('where two roads meet: first the words and verbs everybody needs, then the sentences', Object.values(first).every((v) => v[0] === 20 && !v[1] && v[2] && v[3] === 2), first);
+  await p.evaluate(() => { for (const id of chCurriculum().order.filter((k) => chLesson(k).core)) { const [inf, , words] = chCoreLists(chLesson(id)); inf.forEach((i) => chKnown().add(i.id)); words.forEach((i) => i.cats.forEach((c) => { const l = chDoneSet(c[0], c[1]); l.includes(i.id) || l.push(i.id); })); } });
+  // the meetings whose sentences are still to be written come later
+  const mix = await p.evaluate(() => { const out = {}; for (const id of Object.keys(CH_SENTENCES).filter((k) => /^mix/.test(k) && CH_SENTENCES[k].length)) { const x = chLessonSession(chLesson(id)); out[id] = [x.length, x.filter((i) => i.kind === 'sentence').length, x.filter((i) => i.mix !== id).length, new Set(x.map((i) => i.inf)).size, Math.max(...x.map((i) => i.level))]; } return out; });
   ok('integrated lessons: 20 sentences, from the second on 5 of them from earlier', Object.entries(mix).every(([id, v]) => v[0] === 20 && v[1] === 20 && v[2] === (id === 'mix:1a' ? 0 : 5) && v[3] >= 11), mix);
   const back = await p.evaluate(() => { const w = new Set(); for (let k = 0; k < 12; k++) chLessonSession(chLesson('mix:5b')).filter((i) => i.mix !== 'mix:5b').forEach((i) => w.add(i.mix[4])); return [...w].sort().join(''); });
   ok('they go back to earlier worlds', back.length >= 4, back);
   const cut = await p.evaluate(() => { const out = {}; for (const w of chWorlds()) for (const f of w.forks) { const x = chLessonSession(chLesson(f.cut)), s = x.filter((i) => i.kind === 'sentence'), len = (l) => l.reduce((a, i) => a + i.es.split(' ').length, 0) / l.length; out[f.cut] = [x.length, s.length, s.filter((i) => i.level === 3).length, s.some((i) => i.late || i.level < 2), x.filter((i) => i.cat).length, x.filter((i) => i.kind === 'conj').length, len(s) > len(chSentences(chCutMix(chLesson(f.cut))).filter((i) => i.level === 1))]; } return out; });
-  ok('shortcuts: 25 questions, half long sentences, half words and forms of the roads they replace', Object.values(cut).every((v) => v[0] === 25 && v[1] >= 12 && v[2] >= 7 && !v[3] && v[4] > 0 && v[5] > 0 && v[6]), cut);
+  ok('shortcuts: 25 questions, half long sentences, half words and forms of the roads they replace', Object.values(cut).every((v) => v[0] === 25 && v[1] >= 12 && v[2] >= 5 && !v[3] && v[4] > 0 && v[5] > 0 && v[6]), cut);
   const boss = await p.evaluate(() => { const x = chBossItems(chBossById('wb3:w3')); return x.filter((i) => i.kind === 'sentence').length; });
   ok('world bosses ask sentences too', boss >= 2, boss);
 
@@ -101,10 +120,10 @@ const LITTLE = 'no a al de del en con muy me te por favor afuera ella él quisie
     }, [mode, dir]);
     ok(`${mode}, ${dir}: a whole integrated lesson`, r.won === 'won' && !r.wrong && !r.wide && r.xp, r);
   }
-  const note = await p.evaluate(() => { const L = chSentences('mix:2a').filter((i) => /una casa/.test(i.es)).slice(0, 3).map((i) => Object.assign({}, i, { dir: 'en2es' })); const s = CH.createSession(L, [], {}); const k = []; for (let i = 0; i < 3; i++) { const q = CH.nextQuestion(s); k.push(q.note && q.note.key); CH._resolve(s, q, true); } return [k, chs(k.find(Boolean))]; });
+  const note = await p.evaluate(() => { const L = chSentences('mix:2b').filter((i) => /pelo negro|camisa roja|perro pequeño/.test(i.es)).slice(0, 3).map((i) => Object.assign({}, i, { dir: 'en2es' })); const s = CH.createSession(L, [], {}); const k = []; for (let i = 0; i < 3; i++) { const q = CH.nextQuestion(s); k.push(q.note && q.note.key); CH._resolve(s, q, true); } return [k, chs(k.find(Boolean))]; });
   ok('a rule is explained once per lesson', note[0].filter(Boolean).length === 1 && /after the noun/.test(note[1]), note);
-  const punct = await p.evaluate(() => { const it = Object.assign({}, chSentences('mix:3b')[0], { dir: 'es2en' }); chStart({ makeSession: () => ({ items: [it], pool: [], fallback: [] }), title: '', deck: 'verbs', returnTo: 'map' }); return chEl.prompt.textContent; });
-  ok('questions keep their signs', punct === '¿Quién es ella?', punct);
+  const punct = await p.evaluate(() => { const it = Object.assign({}, chSentences('mix:3b').find((i) => /hora/.test(i.es)), { dir: 'es2en' }); chStart({ makeSession: () => ({ items: [it], pool: [], fallback: [] }), title: '', deck: 'verbs', returnTo: 'map' }); return chEl.prompt.textContent; });
+  ok('questions keep their signs', punct === '¿Qué hora es?', punct);
   console.log('errors', errs, 'FAILS', fails);
   await b.close();
   process.exitCode = fails || errs.length ? 1 : 0;

@@ -74,7 +74,7 @@ const URL = require('../support/app.cjs').url;
 
   // colours
   p = await open(9);
-  r = await p.evaluate(() => { const light = (y) => { const c = chCloudColours(y)[0]; return Math.round((c[0] + c[1] + c[2]) / 3); }, tint = (y) => { const c = chCloudColours(y)[1]; return c[0] - c[1]; }, A = chAtlas().at; return { medieval: light(-1200), harbour: light(A['verbs:5'].y), kraken: light(A['wb3:w2'].y), purple: tint(A['pret-mix'].y), blue: tint(A['verbs:5'].y), later: light(chRegion('w4').y1 - 1500) }; });
+  r = await p.evaluate(() => { const light = (y) => { const c = chCloudColours(y)[0]; return Math.round((c[0] + c[1] + c[2]) / 3); }, tint = (y) => { const c = chCloudColours(y)[1]; return c[0] - c[1]; }, A = chAtlas().at; return { medieval: light(-1200), harbour: light(A['verbs:5'].y), kraken: light(A['wb3:w2'].y), purple: tint(A['words:demonstratives'].y), blue: tint(A['verbs:5'].y), later: light(chRegion('w4').y1 - 1500) }; });
   ok('white as a rule, a little purple further up the Pirate Archipelago, dark round the Kraken', r.medieval === 255 && r.harbour === 255 && r.later === 255 && r.kraken < 210 && r.purple > 0 && r.blue < 0, r);
   // far travels leave no heap of squares behind
   let most = 0; for (let y = 0; y > -30000; y -= 1500) { const s = await see(p, 500, y, 0.26); most = Math.max(most, ...s.flatMap((q) => q.squares)); }

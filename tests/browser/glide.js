@@ -23,7 +23,7 @@ const URL = require('../support/app.cjs').url;
     await p.evaluate(() => { chSetDev(true); chOpenMap(); });
     await p.waitForTimeout(900);
     // a drag made of real pointer events with times of our own; the page's clock decides the glide
-    const start = () => p.evaluate(() => { const s = chAtlas().at['pret-reg']; chCentreOn(s, 0.6, { instant: true }); });
+    const start = () => p.evaluate(() => { const s = chAtlas().at['pres-stem']; chCentreOn(s, 0.6, { instant: true }); });
     const drag = (o) => p.evaluate(async (o) => {
       const vp = document.getElementById('ch-map-vp'), r = vp.getBoundingClientRect(), id = 7, cx = r.width / 2, cy = r.height / 2;
       vp.setPointerCapture = () => {};
@@ -87,15 +87,15 @@ const URL = require('../support/app.cjs').url;
     });
     ok(`${at} never two glides at a time`, cost.most === 1 && cost.loops > 5, cost);
     // the same distance on a slow screen and on a fast one
-    const rates = await p.evaluate(() => { const real = window.requestAnimationFrame, now = performance.now.bind(performance), out = []; for (const hz of [30, 60, 120, 20]) { const s = chAtlas().at['pret-reg']; chCentreOn(s, 0.6, { instant: true }); const y0 = chMapView.y; let t = now(), q = null; window.requestAnimationFrame = (fn) => ((q = fn), 1); performance.now = () => t; chGlide(0, 1.2); let n = 0, ms = 0; while (q && n++ < 900) { const fn = q; q = null; t += 1000 / hz; ms += 1000 / hz; fn(t); } out.push([hz, Math.round((chMapView.y - y0) * 10) / 10, Math.round(ms)]); } window.requestAnimationFrame = real; delete performance.now; return out; });
+    const rates = await p.evaluate(() => { const real = window.requestAnimationFrame, now = performance.now.bind(performance), out = []; for (const hz of [30, 60, 120, 20]) { const s = chAtlas().at['pres-stem']; chCentreOn(s, 0.6, { instant: true }); const y0 = chMapView.y; let t = now(), q = null; window.requestAnimationFrame = (fn) => ((q = fn), 1); performance.now = () => t; chGlide(0, 1.2); let n = 0, ms = 0; while (q && n++ < 900) { const fn = q; q = null; t += 1000 / hz; ms += 1000 / hz; fn(t); } out.push([hz, Math.round((chMapView.y - y0) * 10) / 10, Math.round(ms)]); } window.requestAnimationFrame = real; delete performance.now; return out; });
     ok(`${at} the same at 20, 30, 60 and 120 pictures a second`, Math.max(...rates.map((x) => x[1])) - Math.min(...rates.map((x) => x[1])) < 1.5 && rates[0][1] > 80, rates);
     // places can still be picked
     await start();
     await p.waitForTimeout(700);
-    const box = await p.evaluate(() => { const r = document.querySelector('[data-node="pret-reg"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 3]; });
+    const box = await p.evaluate(() => { const r = document.querySelector('[data-node="pres-stem"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 3]; });
     if (touch) await p.touchscreen.tap(...box); else await p.mouse.click(...box);
     await p.waitForTimeout(700);
-    ok(`${at} a tap still opens a place`, await p.evaluate(() => !chMapEls.sheet.hidden && /Pret/.test(chMapEls.sheet.textContent)));
+    ok(`${at} a tap still opens a place`, await p.evaluate(() => !chMapEls.sheet.hidden && /stem/i.test(chMapEls.sheet.textContent)));
     await ctx.close();
   }
   { const c = await b.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: 'reduce' }), p = await c.newPage(); await p.goto(URL); ok('with reduced motion the map does not glide', await p.evaluate(async () => { chSetDev(true); chOpenMap(); const y = chMapView.y; chGlide(0, 1.4); await new Promise((f) => setTimeout(f, 300)); return chMapView.y === y; })); await c.close(); }

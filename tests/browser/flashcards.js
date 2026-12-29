@@ -10,7 +10,7 @@ const URL = require('../support/app.cjs').url;
   const open = async (u) => { const p = await (await b.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true })).newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(u); return p; };
   const decks = (p) => p.evaluate(() => { const out = {}; for (const c of ['nouns', 'adjectives', 'grammar']) { state.category = c; state.selectedCategories = VOCAB_KINDS[c].categories().map((x) => x.key); out[c] = buildSourceCards(c).map((x) => { const { id, spanish, english, es, en } = x; return JSON.stringify(x); }); } for (const t of ['all', 'presente', 'preterito', 'futuro', 'imperativo']) out['verbs ' + t] = buildSourceCards('verbs', t).map((x) => JSON.stringify(x)); return out; });
   const p = await open(URL), mine = await decks(p);
-  ok('every deck has its cards', mine.nouns.length > 500 && mine.adjectives.length > 150 && mine.grammar.length > 100 && mine['verbs all'].length === 150, Object.entries(mine).map(([k, v]) => `${k} ${v.length}`).join(', '));
+  ok('every deck has its cards', mine.nouns.length > 500 && mine.adjectives.length > 150 && mine.grammar.length > 100 && mine['verbs all'].length === 191, Object.entries(mine).map(([k, v]) => `${k} ${v.length}`).join(', '));
   if (process.argv[2]) { const q = await open('file://' + path.resolve(process.argv[2])), old = await decks(q); const diff = Object.keys(old).filter((k) => JSON.stringify(old[k]) !== JSON.stringify(mine[k])); ok('the same cards as in the other version', !diff.length, diff); }
   // a whole session on the screen: grammar, a few cards each way
   await p.evaluate(() => localStorage.clear()); await p.reload();

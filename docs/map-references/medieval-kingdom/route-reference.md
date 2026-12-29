@@ -199,8 +199,6 @@ In `routes.json`, `addedForRedesign` lists the new parts, and each carries `adde
 - **Lengths** (`length`) were measured for this export. They are not in the code.
 - **Exit**: x is halfway between the middles of worlds 1 and 2; y is the top of the world (`250 - tall`).
 - **Arrows**: one about every 84 units, left out near places, names and other roads.
-- **Roaming bosses**: they have no place of their own. They take one of the six `rest` spots, depending on progress. No
-  regional boss belongs to this world.
 - **A level missing from `at`** is put about 190 units further north, 150 to the side. So a new level never breaks the map,
   but it does need a real spot.
 
@@ -215,7 +213,6 @@ required, and what each shortcut stands in for.
 |---|---|
 | Move a level, chest or boss | `at`, the ends of its painted routes, and the expected position in `tests/browser/medieval.js` |
 | Change the course of a path | `routes` in `CH_ART.w1`, and the picture, because the paths are painted into it |
-| Spots for roaming bosses | `rest` in `CH_ART.w1` |
 | A sprite: place, size, speed, frames | One entry in `sprites` |
 
 **Moves other worlds.** The height of the world (`tall`) sets the exit, and every later world starts from there.
@@ -230,7 +227,7 @@ at the world boss) plus their own size clear, and a name needs about 66 to each 
 
 1. **Two courses for the same roads.** In the game, the planned road and the painted path differ by up to 232 units (7 to 8)
    between levels. The arrows and the picture use the painted one. The planned one is used for the drawn land that appears
-   when the picture can't load, and to keep roaming bosses off the road. The blueprint shows the painted one, or the new
+   when the picture can't load. The blueprint shows the painted one, or the new
    course at levels 8, 13 and 15.
 2. **Two starting points.** The code's own start is (570, 595); the painted path starts at the harbour, (466, 931). Nothing
    depends on either. `routes.json` has both.

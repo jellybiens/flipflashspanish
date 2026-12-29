@@ -82,7 +82,7 @@ const shots = process.argv[2];
   await p.evaluate(() => { chData.tips.tipTime = true; chStart(chOpenLesson('ta-pret')); chState.deadline = Date.now() - 1; }); await p.waitForFunction(() => chEl.play.hidden, null, { timeout: 6000 }); await is('out of time', 'fail', 1500);
   await p.locator('[data-act="exit"]').tap(); await is('back to the map', '', 600);
   // each kind of boss, by hearts and by the clock
-  for (const [id, want] of [['cp3:w1', 'failBoss'], ['wb3:w1', 'failWorld'], ['regional', 'failBoss'], ['roaming', 'failBoss']]) for (const how of ['hearts', 'time']) {
+  for (const [id, want] of [['cp3:w1', 'failBoss'], ['wb3:w1', 'failWorld']]) for (const how of ['hearts', 'time']) {
     const kind = await p.evaluate(([id, how]) => { const x = chBossById(id) || chBossesAvailable().find((o) => o.kind === id); chStart(chOpenBoss(x)); if (how === 'time') chState.deadline = Date.now() - 1; else chState.session.lives = 1; return x.kind; }, [id, how]);
     if (how === 'hearts') { await put(false); await p.evaluate(() => chState.session.q.answered || chCheck()); }
     await p.waitForFunction(() => chEl.play.hidden, null, { timeout: 6000 });

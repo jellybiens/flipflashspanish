@@ -48,7 +48,13 @@ const LAST_SINGLE_PAGE = '41b9baa'; // the last release that was one big index.h
     const right = [['llamar', 'to be called', 'to call'], ['conocer', 'to meet up', 'to know / to meet'], ['tirar', 'to pull', 'to throw / to pull'],
       ['ser', 'to be (always)', 'to be (what or who)'], ['estar', 'to be (temporal)', 'to be (how or where)'], ['informar', 'to report', 'to inform / to report'], ['establecer', 'to set', 'to establish / to set up']];
     const kept = JSON.stringify(JSON.parse(saved).map(([k, v]) => [k, k === 'spanish-flashcards:words' ? right.reduce((t, [es, was, now]) => t.replace(`["${es}","${was}"`, `["${es}","${now}"`), v) : v]));
-    ok(`${name}: progress and settings are as they were`, (await p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()))) === kept && (await p.evaluate(() => document.documentElement.dataset.theme)) === 'pirate');
+    // The word list also gains the words and verbs added since; everything else is the same to the letter.
+    const WORDS = 'spanish-flashcards:words', after = await p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+    const rest = (s) => JSON.stringify(JSON.parse(s).filter(([k]) => k !== WORDS)), list = (s) => JSON.parse(JSON.parse(s).find(([k]) => k === WORDS)[1]);
+    const had = list(kept), has = list(after), pairs = (d) => Object.keys(d).filter((k) => /Categories$/.test(k)).flatMap((k) => d[k].flatMap((c) => Object.values(c).filter(Array.isArray).flat().map((w) => `${k}|${w[1]}`)));
+    const gone = [...had.verbs.filter((v) => !has.verbs.some((x) => JSON.stringify(x) === JSON.stringify(v))).map((v) => v.join()), ...pairs(had).filter((w) => !pairs(has).includes(w))];
+    ok(`${name}: progress and settings are as they were`, rest(after) === rest(kept) && (await p.evaluate(() => document.documentElement.dataset.theme)) === 'pirate', [rest(after).slice(0, 400), rest(kept).slice(0, 400)]);
+    ok(`${name}: no word is lost, new ones are added`, !gone.length && pairs(had).length > 500 && pairs(has).length > pairs(had).length && has.verbs.length === 191, [gone, pairs(had).length, pairs(has).length, has.verbs.length]);
     for (let i = 0; i < 60; i++) { const k = await caches_(); if (k.length === 1 && k[0] !== was[0]) break; await p.waitForTimeout(150); }
     const now = await caches_();
     ok(`${name}: the old copy is cleared, other sites' data is not`, now.length === 1 && now[0] !== was[0] && (await p.evaluate(async () => (await caches.has('someone-else')) && localStorage.getItem('someone-else') === 'x')), now);

@@ -71,9 +71,9 @@ const { serve } = require('../support/app.cjs');
   // ---- revision with Flashcards ----
   await p.click('.ln-revise'); await p.waitForTimeout(200);
   r = await p.evaluate(() => ({ shown: !el.sessionScreen.hidden, ids: state.deck.map((c) => c.id).sort(), decks: state.deck.find((c) => c.id === 'noun:juice|el jugo').deckIds }));
-  ok('its words are cards, the ones Flashcards has already and the new ones', r.shown && r.ids.length === 7 && new Set(r.ids).size === 7 && r.ids.includes('learn:coffee|el café') && r.decks.includes('spanish-nouns:food'), r);
+  ok('its words are cards, the ones Flashcards has already and the new ones', r.shown && r.ids.length === 7 && new Set(r.ids).size === 7 && r.ids.includes('noun:coffee|el café') && r.decks.includes('spanish-nouns:food'), r);
   await p.evaluate(async () => { const n = state.deck.length; for (let i = 0; i < n; i++) { flipCard(); await new Promise((f) => setTimeout(f, 30)); throwCard(1); await new Promise((f) => setTimeout(f, 750)); } });
-  r = await saved('progress'); ok('what you know is kept in the same places as always', r.decks['spanish-nouns:food'].confident.includes('noun:juice|el jugo') && r.decks['spanish-learn:words'].confident.length === 5, r);
+  r = await saved('progress'); ok('what you know is kept in the same places as always', r.decks['spanish-nouns:food'].confident.includes('noun:juice|el jugo') && r.decks['spanish-nouns:food'].confident.includes('noun:coffee|el café') && r.decks['spanish-learn:words'].confident.length === 3, r);
   await p.click('#restart-button'); ok('and afterwards you are back in Learn', (await title()) === 'Lesson complete!', await title());
   await p.click('.ln-revise'); await p.waitForTimeout(150); await p.goBack(); await p.waitForTimeout(150); ok('also with the phone’s back button', (await title()) === 'Lesson complete!', await title());
   r = await p.innerText('.ln-after'); await p.click('.ln-after'); ok('the lesson leads on to its conversation', /Ordering at a café/.test(r) && (await title()) === 'Ordering at a café', r);

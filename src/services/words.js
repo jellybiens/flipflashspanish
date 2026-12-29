@@ -5,12 +5,14 @@ import { adjectiveCategories, nounCategories, useWords, verbs, verbTenses, wordD
 import { DEFAULT_ADJECTIVE_CATEGORIES } from '../data/adjectives.js';
 import { WRONG_VERB_MEANINGS } from '../data/english-verbs.js';
 import { DEFAULT_NOUN_CATEGORIES } from '../data/nouns.js';
+import { NEW_VERBS } from '../data/verb-order.js';
 import { DEFAULT_VERB_TENSES } from '../data/verb-tenses.js';
 import { DEFAULT_VERBS } from '../data/verbs.js';
 import { KEYS, readSaved, writeSaved } from './storage.js';
 
-const NOUN_DATA_VERSION = 3; // bump when DEFAULT_NOUN_CATEGORIES is reorganised
-const ADJECTIVE_DATA_VERSION = 2; // same for DEFAULT_ADJECTIVE_CATEGORIES
+const NOUN_DATA_VERSION = 4; // bump when DEFAULT_NOUN_CATEGORIES is reorganised
+const ADJECTIVE_DATA_VERSION = 3; // same for DEFAULT_ADJECTIVE_CATEGORIES
+const VERB_DATA_VERSION = 2; // bump when verbs are added, and name them in NEW_VERBS (data/verb-order.js)
 
 // Verbs that people added keep the forms that were worked out on that day. Those that came out wrong ("desscrito") are
 // written again; their English, their place in the list and everything that is known about them stay as they are.
@@ -45,6 +47,19 @@ function correctMeanings(data) {
   return wrong.length > 0;
 }
 
+// Lists saved before some built-in verbs existed get those as well. A verb somebody took out stays out, and one they
+// had added themselves stays as it is.
+function addNewVerbs(data) {
+  if ((data.verbVersion || 1) >= VERB_DATA_VERSION) return false;
+  const known = new Set(data.verbs.concat((Array.isArray(data.removedVerbs) ? data.removedVerbs : []).map((r) => (r && r.row) || [])).map((row) => row[0]));
+  DEFAULT_VERBS.filter((row) => NEW_VERBS.includes(row[0]) && !known.has(row[0])).forEach((row) => {
+    data.verbs.push(row);
+    data.verbTenses[row[0]] = DEFAULT_VERB_TENSES[row[0]];
+  });
+  data.verbVersion = VERB_DATA_VERSION;
+  return true;
+}
+
 // previousNouns, previousAdjectives: the older lists, when newer ones have just taken their place
 /** @returns {{ data: any, source: string, previousNouns?: any, previousAdjectives?: any }} */
 function loadWordData() {
@@ -62,7 +77,7 @@ function loadWordData() {
       saved.adjectiveCategories = DEFAULT_ADJECTIVE_CATEGORIES;
       saved.adjectiveVersion = ADJECTIVE_DATA_VERSION;
     }
-    const corrected = [correctVerbs(saved), correctMeanings(saved)].some(Boolean);
+    const corrected = [correctVerbs(saved), correctMeanings(saved), addNewVerbs(saved)].some(Boolean);
     if (corrected || Object.keys(stale).length) writeSaved(KEYS.words, saved);
     return { data: saved, source: 'storage', ...stale };
   }
@@ -70,6 +85,7 @@ function loadWordData() {
   const data = {
     version: 1,
     nounVersion: NOUN_DATA_VERSION,
+    verbVersion: VERB_DATA_VERSION,
     adjectiveVersion: ADJECTIVE_DATA_VERSION,
     verbs: DEFAULT_VERBS,
     verbTenses: DEFAULT_VERB_TENSES,

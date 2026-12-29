@@ -30,7 +30,8 @@ export function chVerbClass(tense, row) {
   if (['perfecto', 'pluscuamperfecto', 'futuro_perfecto', 'condicional_compuesto'].includes(tense)) {
     const exp = st + (end === 'ar' ? 'ado' : 'ido');
     c = forms[0] === exp ? 'regular' : chBare(forms[0]) === exp ? 'spelling' : 'irregular';
-  } else if (tense === 'progresivo') {
+  } else if (tense === 'proximo') c = 'regular'; // voy a + infinitive
+  else if (tense === 'progresivo') {
     const exp = st + (end === 'ar' ? 'ando' : 'iendo');
     c = forms[0] === exp ? 'regular' : /yendo$/.test(forms[0]) ? 'spelling' : 'stem';
   } else if (tense === 'futuro' || tense === 'condicional') {
@@ -70,7 +71,7 @@ function chRespell(st, end, ending) {
   return front ? st : st.replace(/gu$/, 'g').replace(/qu$/, 'c').replace(/g$/, (x, at) => (/gu$/.test(st) ? x : 'j')).replace(/([lnr])c$/, '$1z');
 }
 export function chFormClass(tense, row, i) {
-  if (['perfecto', 'pluscuamperfecto', 'futuro_perfecto', 'condicional_compuesto', 'progresivo', 'futuro', 'condicional'].includes(tense)) return chVerbClass(tense, row); // one stem or participle for every person
+  if (['perfecto', 'pluscuamperfecto', 'futuro_perfecto', 'condicional_compuesto', 'progresivo', 'proximo', 'futuro', 'condicional'].includes(tense)) return chVerbClass(tense, row); // one stem or participle for every person
   const forms = chVerbForms(CH_PROG.tenses[tense].track, row);
   if (!forms[i]) return 'regular';
   if (tense === 'imperativo_aff' && i === 0 && chShortImperative(row)) return 'irregular'; // s\u00e9, haz, di, ve...
@@ -119,8 +120,7 @@ export function chVerbFits(tense, sel, row) {
   if (sel === 'event') return !CH_STATE_VERBS.includes(inf); // states translate the same way in both pasts
   const c = chVerbClass(tense, row);
   if (sel === 'strong') return c === 'irregular' && !['ser', 'ir', 'dar', 'ver'].includes(inf);
-  if (sel === 'soft') return c === 'stem' || c === 'spelling';
-  if (sel === 'short') return chShortImperative(row);
+  if (sel === 'plain') return !chShortImperative(row) && inf !== 'estar'; // cierra, sigue: as in the Present
   if (sel === 'irregular') return c !== 'regular';
   return c === sel;
 }
@@ -129,8 +129,8 @@ export function chVerbFits(tense, sel, row) {
 export const CH_HELPER_VERB = 'haber';
 export const chTaught = (rows) => rows.filter((r) => r[0] !== CH_HELPER_VERB);
 const CH_SKIP = {
-  progresivo: ['ser', 'estar', 'tener', 'poder', 'saber', 'querer', 'parecer', 'creer', 'conocer', 'necesitar', 'preferir', 'entender', 'desear', 'requerir'],
-  imperativo_aff: ['poder', 'querer', 'necesitar', 'nacer', 'caer', 'perder', 'preferir', 'desear', 'parecer', 'morir', 'requerir'],
-  imperativo_neg: ['poder', 'querer', 'necesitar', 'nacer', 'preferir', 'desear', 'parecer', 'requerir'],
-  subjuntivo: ['nacer'],
+  progresivo: ['deber', 'ser', 'estar', 'tener', 'poder', 'saber', 'querer', 'parecer', 'creer', 'conocer', 'necesitar', 'preferir', 'entender', 'desear', 'requerir'],
+  imperativo_aff: ['deber', 'poder', 'querer', 'necesitar', 'nacer', 'caer', 'perder', 'preferir', 'desear', 'parecer', 'morir', 'requerir'],
+  imperativo_neg: ['deber', 'poder', 'querer', 'necesitar', 'nacer', 'preferir', 'desear', 'parecer', 'requerir'],
+  subjuntivo: ['deber', 'nacer'],
 };

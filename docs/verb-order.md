@@ -1,6 +1,6 @@
-# The order of the 150 verbs
+# The order of the verbs
 
-The 150 verbs are fixed: none was added, removed or replaced. This is about the order in which the adventure teaches
+The app has 191 verbs. The adventure teaches 150 of them; the other 41 are in Flashcards. This is about the order in which the adventure teaches
 them: 30 groups of five. One list decides it, `CH_VERB_RANK` in `src/data/verb-order.js`. Group 7 is the same five verbs in every
 tense, and mixed lessons, shortcuts, reviews and bosses draw on the groups already taught.
 
@@ -34,9 +34,51 @@ keeps its place so that the other groups stay as they are.
 
 - The counts are of forms, not of meanings, and subtitles are partly translations from English.
 - The adventure theme played no part, except through the sentences in step 5.
-- The last groups hold verbs that are rare in speech (liderar, proveer, excluir). They stay, as the list is fixed.
 
-## Proposed order (in use)
+## Order in use (since saved data version 9)
+
+The ten-world course needs verbs in the order in which people talk about their day: the house, meals, shops, the way, then what happened.
+So 41 verbs were added (`NEW_VERBS`), and those that beginners need least moved behind the thirtieth group.
+The first four groups are those of the first world, which stays as it is.
+
+| Group | Verbs |
+|---|---|
+| 1 | ser, estar, tener, ir, haber |
+| 2 | hacer, poder, querer, comer, beber |
+| 3 | correr, leer, escribir, hablar, vivir |
+| 4 | caminar, mirar, escuchar, dormir, comprar |
+| 5 | ver, saber, decir, dar, llamar |
+| 6 | venir, salir, poner, traer, llevar |
+| 7 | jugar, pensar, entender, preferir, encontrar |
+| 8 | trabajar, estudiar, descansar, cocinar, limpiar |
+| 9 | terminar, acabar, quedar, desayunar, preparar |
+| 10 | abrir, cerrar, lavar, levantar, despertar |
+| 11 | gustar, pagar, vender, gastar, costar |
+| 12 | empezar, volver, pedir, deber, sentir |
+| 13 | usar, devolver, secar, servir, conseguir |
+| 14 | llegar, entrar, cruzar, seguir, conducir |
+| 15 | buscar, preguntar, contestar, esperar, ayudar |
+| 16 | viajar, tomar, pasar, subir, bajar |
+| 17 | llover, nevar, cambiar, parar, mostrar |
+| 18 | nadar, volar, pescar, saltar, nacer |
+| 19 | recordar, olvidar, conocer, perder, romper |
+| 20 | ganar, celebrar, regalar, elegir, contar |
+| 21 | tocar, pintar, dibujar, bailar, cantar |
+| 22 | doler, necesitar, mejorar, caer, morir |
+| 23 | arreglar, funcionar, encender, apagar, oír |
+| 24 | guardar, cortar, meter, sacar, recoger |
+| 25 | decidir, intentar, ofrecer, sugerir, explicar |
+| 26 | vestirse, peinarse, ducharse, bañarse, sentarse |
+| 27 | casarse, preocuparse, despedirse, parecer, compartir |
+| 28 | descubrir, construir, destruir, aprender, enseñar |
+| 29 | suceder, permitir, evitar, recibir, creer |
+| 30 | salvar, robar, escapar, crecer, visitar |
+
+Only in Flashcards: dejar, significar, andar, cenar, enviar, mantener, probar, mover, responder, repetir, quitar, desear, tirar, amar, matar, continuar, practicar, considerar, disfrutar, aparecer, oler, obtener, permanecer, convertirse, girar, incluir, alcanzar, besar, informar, requerir, sostener, establecer, almorzar, añadir, conversar, abrazar, liderar, escalar, proveer, excluir, cepillar.
+
+## Order of saved data versions 6 and 7
+
+The rest of this page (moves and reasons) is about this order, made as told above.
 
 | Group | Verbs |
 |---|---|
@@ -154,10 +196,7 @@ thousands, after step 2.
 
 ## Saved progress
 
-Answers are saved per verb, not per group, so none of them is lost. When an older save is opened (version 5 or before),
-`chReorder` works out with the old order what was finished, and writes it down: finished lessons, stars, keys and open
-roads stay. A finished lesson may now hold a verb that is new to the player. Its panel then says how many questions are
-left, and playing it again asks those first.
+An older journey starts anew with the ten worlds; see [adventure.md](adventure.md).
 
 ## Sources
 

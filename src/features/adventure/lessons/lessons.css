@@ -121,7 +121,7 @@ body:has(.challenge-screen:not([hidden]) > .ch-end:not([hidden])) { overflow: hi
 @keyframes ch-burst { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
 .ch-toast { position: relative; box-sizing: border-box; max-width: 94%; padding: 9px 18px; border-radius: 999px; font-weight: 800; font-size: 1.1rem; line-height: 1.25; text-align: center; background: var(--card-bg); border: 2px solid var(--accent-purple); box-shadow: var(--shadow-card); animation: ch-pop 0.35s ease; }
 @keyframes ch-pop { 0% { opacity: 0; transform: scale(0.7); } 70% { opacity: 1; transform: scale(1.05); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .ch-toast { animation: none; } .ch-node-pulse, .ch-roamer-bob { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ch-toast { animation: none; } .ch-node-pulse { animation: none !important; } }
 
 /* ---- Challenge hub, map, sheet, shop ---- */
 .ch-shop-step { width: min(100%, 560px); text-align: left; }
@@ -183,7 +183,7 @@ body:has(.challenge-screen:not([hidden]) > .ch-play:not([hidden])) { overflow: h
    same place. It holds a one-line question with two rows of notes, or a two-line question with
    one row; only something longer than that makes it grow, and the bank gives way. The text has one
    size, however long the question is. */
-.ch-play { --ask-text: clamp(1.7rem, 7vw, 2.4rem); --note-row: 1.7rem; --badge-gap: 6px; }
+.ch-play { --ask-text: clamp(1.7rem, 7vw, 2.1rem); --note-row: 1.7rem; --badge-gap: 6px; }
 .ch-play .ch-ask { display: flex; flex-direction: column; min-height: max(calc(var(--ask-text) * 1.2 + var(--note-row) * 2 + 4px), calc(var(--ask-text) * 2.4 + var(--note-row) + 4px)); }
 .ch-play .ch-prompt { flex: none; font-size: var(--ask-text); }
 .ch-play .ch-notes { flex: 1 0 auto; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: var(--badge-gap); padding-top: 4px; }

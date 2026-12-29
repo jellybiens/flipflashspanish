@@ -1,7 +1,6 @@
 // Ranks and titles.
 
 import { CH_ECON } from '../curriculum/economy.js';
-import { chData } from '../save.js';
 import { chCompletedCount } from './lessons.js';
 import { chXp } from './wallet.js';
 
@@ -21,5 +20,5 @@ export function chTitle() {
   CH_ECON.titles.forEach((x, i) => {
     if (score >= x.min) at = i;
   });
-  return CH_ECON.titles[Math.min(CH_ECON.titles.length - 1, Math.max(at, chData.titleFloor | 0))];
+  return CH_ECON.titles[Math.min(CH_ECON.titles.length - 1, at)];
 }

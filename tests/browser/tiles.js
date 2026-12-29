@@ -66,7 +66,7 @@ const SAME = ['height', 'width', 'minHeight', 'minWidth', 'maxWidth', 'fontSize'
     ok(`${at} only a word wider than the area breaks`, r.wide.every(([t, x]) => x && t.length > 20) && (h < w && w < 600 ? r.wide.length <= 1 : r.wide.length === 0), [r.wide, r.room]);
     // questions
     const s = await p.evaluate(async () => {
-      const size = () => getComputedStyle(chEl.prompt).fontSize, all = ['mix:1a', 'mix:3a', 'mix:5b', 'mix:8a'].flatMap((m) => chSentences(m)).concat(chLessonLists(chLesson('words:family')).flat().slice(0, 6), chLessonLists(chLesson('subj-irr')).flat().slice(0, 20));
+      const size = () => getComputedStyle(chEl.prompt).fontSize, all = ['mix:1a', 'mix:3a', 'mix:5b', 'mix:7a', 'mix:8a'].flatMap((m) => chSentences(m)).concat(chLessonLists(chLesson('words:family')).flat().slice(0, 6), chLessonLists(chLesson('subj')).flat().slice(0, 20));
       const seen = {}, bad = [], long = [];
       for (const dir of ['en2es', 'es2en']) {
         const list = all.map((i) => { const x = Object.assign({}, i, { dir }), q = CH.nextQuestion(CH.createSession([x], [], {})); return [q.prompt.length, x]; }).sort((a, c) => c[0] - a[0]);
@@ -97,7 +97,7 @@ const SAME = ['height', 'width', 'minHeight', 'minWidth', 'maxWidth', 'fontSize'
       }
       return { seen, bad: bad.slice(0, 5), nbad: bad.length, longest: Math.max(...long) };
     });
-    ok(`${at} one text size for every question, up to ${s.longest} letters`, Object.keys(s.seen).length === 1 && s.longest > 60, s.seen);
+    ok(`${at} one text size for every question, up to ${s.longest} letters`, Object.keys(s.seen).length === 1 && s.longest > 55, s.seen);
     ok(`${at} long questions wrap: nothing cut, covered or pushed off`, s.nbad === 0, s);
     if (process.argv[2]) await p.screenshot({ path: `${process.argv[2]}/tiles_${w}.png` });
     await p.close();

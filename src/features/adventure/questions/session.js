@@ -11,7 +11,7 @@ import { CH_PROG } from '../../../data/tense-progression.js';
 import { CH_ECON, CH_SESSION_LONG } from '../curriculum/economy.js';
 import { CH_IMMEDIATE } from '../curriculum/worlds.js';
 import {
-  chBypassed, chCurriculum, chGroupRows, chLesson, chLessonCats, chLessonDone, chLessonIds, chLessonProgress,
+  chBypassed, chCatsOf, chCurriculum, chGroupRows, chLesson, chLessonCats, chLessonDone, chLessonIds, chLessonProgress,
   chLessonSel, chPersonsOf, chTeaches, chWorldById,
 } from '../rules/lessons.js';
 import { chDev, chItemKnown } from '../save.js';
@@ -20,6 +20,19 @@ import { chSentences } from './sentences.js';
 import { chAnswerMode } from './word-boards.js';
 import { chItemCache, chSelItems } from './words.js';
 
+// A word that stands in two categories of a lesson is asked once and counts for both.
+function chWordLists(cats) {
+  const by = new Map();
+  return cats.map((c) => c.cat.items.map((i) => (by.has(i.id) ? void by.get(i.id).cats.push(i.cat) : (by.set(i.id, Object.assign({}, i, { cats: [i.cat] })), by.get(i.id)))).filter(Boolean));
+}
+// What everybody has to know from a lesson on (chCore): [infinitives, their Present, words].
+export function chCoreLists(l) {
+  const key = `core ${l.id}`;
+  if (chItemCache[key]) return chItemCache[key];
+  const upto = chTaught(chVerbRows().slice(0, l.upto * CH_PROG.groupSize)), rows = l.core.groups.flatMap(chGroupRows);
+  return (chItemCache[key] = [chInfItems(rows, upto), chSelItems('presente', rows, upto), chShuffle(chWordLists(chCatsOf(l.core.cats)).flat())]);
+}
+const chCoreFresh = (l) => (l.core ? [chCoreLists(l)[0], chCoreLists(l)[2]].flat().filter((i) => !chItemKnown(i)) : []);
 // One list of questions per part of the lesson, so mixed lessons can balance their parts.
 export function chLessonLists(l) {
   if (chItemCache[l.id]) return chItemCache[l.id];
@@ -27,18 +40,17 @@ export function chLessonLists(l) {
   let lists;
   if (l.kind === 'verbs') lists = [chInfItems(chGroupRows(l.group), upto), chSelItems('presente', chGroupRows(l.group), upto).filter((i) => chPersonsOf(i.inf).includes(+i.id.split(':')[2]))];
   else if (l.kind === 'cut') lists = chReviewLists(l.covers, () => true);
-  else if (l.kind === 'mix') lists = [chSentences(l.id)];
+  else if (l.kind === 'mix' || l.kind === 'say') lists = [chSentences(l.id)];
   else if (l.kind === 'words') {
-    // a word that stands in both categories of a lesson is asked once and counts for both
-    const by = new Map();
-    lists = chLessonCats(l).map((c) => c.cat.items.map((i) => (by.has(i.id) ? void by.get(i.id).cats.push(i.cat) : (by.set(i.id, Object.assign({}, i, { cats: [i.cat] })), by.get(i.id)))).filter(Boolean));
+    lists = chWordLists(chLessonCats(l));
   }
   else {
     const sel = chLessonSel(l);
-    lists = sel.map(({ tense, rows }) => {
+    lists = sel.map(({ tense, rows, who }) => {
       const mates = sel.filter((x) => x.tense === tense).flatMap((x) => x.rows);
       const rivals = l.kind === 'compare' ? l.tenses.filter((t) => t !== tense) : tense === 'subjuntivo' ? ['presente'] : [];
-      return chSelItems(tense, rows, mates.length >= 4 ? mates : upto, rivals.map((t) => CH_PROG.tenses[t].track));
+      const items = chSelItems(tense, rows, mates.length >= 4 ? mates : upto, rivals.map((t) => CH_PROG.tenses[t].track));
+      return who ? items.filter((i) => who.includes(+i.id.split(':')[2])) : items;
     });
   }
   return (chItemCache[l.id] = lists);
@@ -98,6 +110,7 @@ function chReviewLists(ids, also) {
   ids.map(chLesson).filter((l) => l && !['throwback', 'time', 'cut'].includes(l.kind) && (chDev() || chLessonDone(l.id) || (also && also(l)))).forEach((l) => {
     const put = (k, list) => (by[k] = by[k] || []).push(...list);
     if (l.kind === 'verbs') chLessonLists(l).forEach((list, i) => put(l.tenses[i], met(l, list)));
+    else if (l.core) chCoreLists(l).forEach((list, i) => put(['inf', 'presente', 'words'][i], met(l, list))), put(l.kind === 'mix' || l.kind === 'say' ? 'sentences' : l.tenses.join('+'), chLessonLists(l).flat());
     else put(l.kind === 'words' ? 'words' : l.kind === 'mix' ? 'sentences' : l.tenses.join('+'), met(l, chLessonLists(l).flat()));
   });
   return Object.values(by);
@@ -129,9 +142,13 @@ export function chLessonSession(l) {
     return chTopUp([...fresh.filter(used), ...fresh.filter((i) => !used(i))].slice(0, size), [items], size);
   }
   if (l.kind === 'mix') {
+    // what the learner's road did not teach comes first, and with it forms of its verbs
+    const n = CH_ECON.questions.lesson, fresh = chCoreFresh(l);
+    if (fresh.length > 4) return chTopUp(fresh.slice(0, n), [chCoreLists(l)[1]], n);
     // mostly its own sentences, and a few from earlier on the way so that nothing is forgotten
-    const n = CH_ECON.questions.lesson, old = chOldSentences(l), few = old.length ? 5 : 0;
-    return chSample([chSentences(l.id).filter((i) => i.level < 3)], n - few).concat(chSample([old], few));
+    const old = chOldSentences(l), few = old.length ? 5 : 0;
+    const own = chSample([chSentences(l.id).filter((i) => i.level < 3)], n - few - fresh.length);
+    return fresh.concat(own, chSample([old], n - fresh.length - own.length));
   }
   if (l.kind === 'cut') {
     // half long sentences, half the words and forms of the roads it replaces
@@ -143,7 +160,8 @@ export function chLessonSession(l) {
     const { order, lessons } = chCurriculum();
     return chSample(chReviewLists(order.filter((id) => lessons[id].worldN <= l.upToWorld)), CH_ECON.questions.throwback);
   }
-  return chSample(chLessonLists(l), l.kind === 'time' ? CH_ECON.questions.time : CH_ECON.questions.lesson);
+  const fresh = chCoreFresh(l);
+  return fresh.concat(chSample(chLessonLists(l), (l.kind === 'time' ? CH_ECON.questions.time : CH_ECON.questions.lesson) - fresh.length));
 }
 // Fills a session up with questions already answered, so that it always has its full length.
 const chTopUp = (news, lists, size) => (news.length >= size ? news : news.concat(chSample(lists.map((list) => list.filter((i) => !news.includes(i))), size - news.length)));
@@ -164,9 +182,5 @@ export function chEndlessItems(world, n = 30) {
 export function chBossItems(b) {
   const n = CH_ECON.boss[b.kind].questions;
   // whoever came by a shortcut is asked about what the shortcut asked
-  if (b.kind !== 'regional') return chSample(chReviewLists(b.lessons, (l) => chBypassed(l.id)), n);
-  // Regional: these five groups, in every tense whose lessons are finished.
-  const verbs = new Set(b.groups.flatMap((g) => chGroupRows(g).map((r) => r[0])));
-  const all = chReviewLists(chCurriculum().order.filter((i) => !chLesson(i).optional));
-  return chSample(all.map((list) => list.filter((i) => verbs.has(i.inf))).filter((x) => x.length), n);
+  return chSample(chReviewLists(b.lessons, (l) => chBypassed(l.id)), n);
 }

@@ -14,8 +14,6 @@ const at = (f) => import(new URL(`../../../src/${f}`, import.meta.url));
 const { WORDS } = await at('services/words.js');
 const { settings } = await at('services/settings.js');
 const { loadProgress } = await at('features/flashcards/progress.js');
-const { chReorder } = await at('features/adventure/rules/upgrades.js');
-chReorder();
 const loaded = JSON.stringify((await at('features/adventure/save.js')).chData); // before anything asks about it
 const stored = Object.fromEntries([...kept].sort());
 const { chCurriculum, chLessonStatus } = await at('features/adventure/rules/lessons.js');

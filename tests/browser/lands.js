@@ -86,7 +86,7 @@ const shots = process.argv[2];
     return out;
   });
   ok('and one can see it: the colours of neighbouring areas differ', Object.values(seen).every((v) => v[0] > 9 && v[1] > 9), seen);
-  if (shots) for (const id of ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8']) { await p.evaluate((id) => { const R = chRegion(id); chCentreOn({ x: R.ox + 500, y: (R.y0 + Math.min(R.y1, 600)) / 2 }, Math.min(0.42, 1450 / (Math.min(R.y1, 600) - R.y0)), { instant: true }); }, id); await p.waitForTimeout(1500); await p.screenshot({ path: `${shots}/${id}.png` }); }
+  if (shots) for (const id of ['w1', 'w2', 'w3', 'w4', 'w5', 'w6', 'w7', 'w8', 'w9', 'w10']) { await p.evaluate((id) => { const R = chRegion(id); chCentreOn({ x: R.ox + 500, y: (R.y0 + Math.min(R.y1, 600)) / 2 }, Math.min(0.42, 1450 / (Math.min(R.y1, 600) - R.y0)), { instant: true }); }, id); await p.waitForTimeout(1500); await p.screenshot({ path: `${shots}/${id}.png` }); }
   console.log('errors', errs, 'FAILS', fails);
   await b.close();
   process.exitCode = fails || errs.length ? 1 : 0;

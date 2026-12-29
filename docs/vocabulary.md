@@ -38,6 +38,8 @@ below. `npm test words` checks every word, verb form and sentence in both direct
 | route, la vía | the road/track | A route is la ruta |
 | glass, el vidrio | glass (no article) | The material; "the glass" is el vaso |
 | juice, computer, cellphone, car, glasses, earring... | the word from the list; the words used elsewhere count too | el zumo, el ordenador, el celular, el auto, las gafas, el pendiente or arete |
+| bedroom, doctor | la habitación, el médico; el dormitorio, el doctor count too | The words the course uses |
+| station, la estación; late, tarde | words of their own beside season and afternoon | One spelling, two meanings |
 | fall, truck, pants, freeway, parking... | fall/autumn, truck/lorry, pants/trousers... | American and British English |
 
 Checked where in doubt: [RAE, zarcillo](https://dle.rae.es/zarcillo),

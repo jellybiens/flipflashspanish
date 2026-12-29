@@ -57,7 +57,7 @@ const chTidyEs = (t) => t.replace(/\s+/g, ' ').replace(/\s+([?!.,])/g, '$1').rep
   .replace(/(^|\s)y(?= h?i(?!e))/gi, '$1e').replace(/(^|\s)o(?= h?o)/gi, '$1u');
 const chTidyEn = (t) => t.replace(/\s+/g, ' ').replace(/\s+([?!.,])/g, '$1').trim().replace(/\ba(?= (?:[aeio]|u(?!ni))(?!ne\b))/gi, (x) => (x === 'A' ? 'An' : 'an'));
 // The tiles of a sentence: its words, without punctuation, small letters except names.
-const CH_NAMES = /^(I|Luna|Moon|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Spanish|English|Italian|German|French|Chinese|Japanese)$/;
+const CH_NAMES = /^(I|Luna|Moon|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|May|June|July|August|September|October|November|December|Spanish|English|Italian|German|French|Chinese|Japanese)$/;
 const chTilesOf = (t) => t.split(/(?<=[?!.]) /).flatMap((part) => part.replace(/[¿?¡!.,]/g, '').split(' ').filter(Boolean).map((w, i) => (i || CH_NAMES.test(w) ? w : w.charAt(0).toLowerCase() + w.slice(1))));
 // Which verb a word belongs to, to offer its other forms: "tengo" -> [{ inf, track, i }]
 let chFormIndex = null;

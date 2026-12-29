@@ -3,18 +3,18 @@
 import { personInUse, whenRegionChanges } from '../../../core/region.js';
 import { chTaught, chVerbFits } from '../../../core/verb-class.js';
 import { chVerbRows } from '../../../core/verb-forms.js';
-import { CH_THIRD_ONLY } from '../../../data/english-verbs.js';
+import { CH_IT_ONLY, CH_THIRD_ONLY } from '../../../data/english-verbs.js';
 import { CH_PROG } from '../../../data/tense-progression.js';
 import { chName, chs } from '../../../shared/language/text.js';
 import { CH_SESSION_MAX } from '../curriculum/economy.js';
-import { CH_CUT_LESSONS, CH_LESSON_DEFS, CH_MIX_LESSONS, CH_WORD_LESSONS } from '../curriculum/lessons.js';
+import { CH_CUT_LESSONS, CH_LESSON_DEFS, CH_MIX_LESSONS, CH_SAY_LESSONS, CH_WORD_LESSONS } from '../curriculum/lessons.js';
 import { CH_WORLD_DEFS } from '../curriculum/worlds.js';
 import { CH_THEMES } from '../map/world-themes.js';
 import { chCategories, chCatProgress } from '../questions/word-boards.js';
 import { chBossDone, chData, chDev, chKnown } from '../save.js';
 
 // ---- Lessons, built once from the tables above ----
-export const chGroupCount = () => Math.ceil(chVerbRows().length / CH_PROG.groupSize);
+export const chGroupCount = () => Math.min(CH_PROG.groups, Math.ceil(chVerbRows().length / CH_PROG.groupSize));
 export const chGroupRows = (g) => chTaught(chVerbRows().slice((g - 1) * CH_PROG.groupSize, g * CH_PROG.groupSize));
 let chCurCache = null;
 export function chCurriculum() {
@@ -24,12 +24,13 @@ export function chCurriculum() {
   // Verb groups met by the time a lesson opens: its own, or the most of what comes before it.
   const reach = (ids) => Math.max(0, ...ids.map((id) => lessons[id].upto));
   const worlds = CH_WORLD_DEFS.map((d, wi) => {
+    const before = reach(order); // a world may begin without verbs of its own
     const w = { id: d.id, n: wi + 1, difficulty: d.difficulty, theme: CH_THEMES[d.theme], name: CH_THEMES[d.theme], route: [], side: [], cuts: [], ends: [], forks: [], from: 0, to: 0 };
     const add = (id, after, optional) => {
       const m = /^verbs:(\d+)$/.exec(id);
-      const l = Object.assign({ id }, m ? chVerbLesson(Number(m[1])) : CH_WORD_LESSONS[id] || CH_MIX_LESSONS[id] || CH_CUT_LESSONS[id] || CH_LESSON_DEFS[id]);
+      const l = Object.assign({ id }, m ? chVerbLesson(Number(m[1])) : CH_WORD_LESSONS[id] || CH_MIX_LESSONS[id] || CH_CUT_LESSONS[id] || CH_SAY_LESSONS[id] || CH_LESSON_DEFS[id]);
       l.tenses = l.tenses || [...new Set(l.sel.map((x) => x[0]))];
-      Object.assign(l, { world: w.id, worldN: w.n, difficulty: d.difficulty, after, optional: !!optional, upto: Math.max(1, l.group || 0, reach(after)) });
+      Object.assign(l, { world: w.id, worldN: w.n, difficulty: d.difficulty, after, optional: !!optional, upto: Math.max(1, before, l.group || 0, ...(l.core ? l.core.groups : []), reach(after)) });
       if (l.group) {
         w.from = w.from || l.group;
         w.to = Math.max(w.to, l.group);
@@ -89,15 +90,19 @@ export const chIsMastery = (l) => l.sel.length > 0 && l.kind !== 'time'; // mast
 export const chTeaches = (l) => l.kind === 'verbs' || l.kind === 'words'; // done once everything in it has been answered correctly
 export const chLessonEmoji = (l) => l.emoji || (l.kind === 'time' ? '\u23F1\uFE0F' : l.kind === 'throwback' ? '\uD83D\uDD01' : l.kind === 'compare' ? '\u2696\uFE0F' : l.kind === 'verbs' ? '\uD83D\uDCAC' : CH_PROG.tenses[l.tenses[l.tenses.length - 1]].emoji);
 // Only "it" and "they" make natural questions with these verbs, and "gustar" is best learned in sentences.
-export const chPersonsOf = (inf) => (inf === 'gustar' ? [] : CH_THIRD_ONLY.includes(inf) ? [2, 5] : [0, 1, 2, 3, 4, 5].filter((i) => personInUse(i)));
-export const chLessonCats = (l) => l.cats.map(([deck, key]) => ({ deck, cat: chCategories(deck).find((c) => c.key === key) })).filter((c) => c.cat && c.cat.items.length);
+export const chPersonsOf = (inf) => (inf === 'gustar' ? [] : CH_IT_ONLY.includes(inf) ? [2] : CH_THIRD_ONLY.includes(inf) ? [2, 5] : [0, 1, 2, 3, 4, 5].filter((i) => personInUse(i)));
+export const chCatsOf = (cats) => cats.map(([deck, key, only, but]) => {
+  const cat = chCategories(deck).find((c) => c.key === key);
+  return { deck, cat: cat && only ? { ...cat, items: cat.items.filter((i) => only.includes(i.id.split('|')[1]) !== !!but) } : cat };
+}).filter((c) => c.cat && c.cat.items.length);
+export const chLessonCats = (l) => chCatsOf(l.cats);
 
-// The verbs of a lesson, per tense: [{ tense, rows }]
+// The verbs of a lesson, per tense, and who is asked for, if not everybody: [{ tense, rows, who }]
 const chSelCache = {};
 export function chLessonSel(l) {
   if (chSelCache[l.id]) return chSelCache[l.id];
   const rows = chTaught(chVerbRows().slice(0, l.upto * CH_PROG.groupSize));
-  return (chSelCache[l.id] = l.sel.map(([tense, sel]) => ({ tense, rows: rows.filter((r) => chVerbFits(tense, sel, r)) })));
+  return (chSelCache[l.id] = l.sel.map(([tense, sel, who]) => ({ tense, who, rows: rows.filter((r) => chVerbFits(tense, sel, r)) })));
 }
 const chFormCount = (tense) => (/^imperativo/.test(tense) ? 5 : 6);
 // Ids of every question a lesson can ask (cheap: builds no questions).
@@ -107,7 +112,7 @@ export function chLessonIds(l) {
   const ids = new Set();
   const track = (t) => CH_PROG.tenses[t].track;
   if (l.kind === 'verbs') chGroupRows(l.group).forEach((r) => (ids.add(`inf:${r[0]}`), chPersonsOf(r[0]).forEach((i) => ids.add(`presente:${r[0]}:${i}`))));
-  else if (!['throwback', 'cut', 'mix', 'words'].includes(l.kind)) chLessonSel(l).forEach(({ tense, rows }) => rows.forEach((r) => { for (let i = 0; i < chFormCount(tense); i++) if (personInUse(i, chFormCount(tense) === 5)) ids.add(`${track(tense)}:${r[0]}:${i}`); }));
+  else if (!['throwback', 'cut', 'mix', 'say', 'words'].includes(l.kind)) chLessonSel(l).forEach(({ tense, rows, who }) => rows.forEach((r) => { for (let i = 0; i < chFormCount(tense); i++) if ((!who || who.includes(i)) && personInUse(i, chFormCount(tense) === 5)) ids.add(`${track(tense)}:${r[0]}:${i}`); }));
   return (chIdsCache[l.id] = [...ids]);
 }
 export const chTenseOfItem = (id) => {
@@ -117,7 +122,8 @@ export const chTenseOfItem = (id) => {
 // A lesson is complete after its number of finished sessions, or as soon as everything in it is known.
 // Most lessons take one session. Verb and word lessons with more than twenty questions take two (one of
 // them three), of ten questions each; what is left over comes first when the lesson is played again.
-const chSessionsNeeded = (l, total) => (chTeaches(l) ? Math.max(1, Math.ceil(total / CH_SESSION_MAX)) : 1);
+// An integrated lesson with words and verbs of its own takes two: those first, then the sentences.
+const chSessionsNeeded = (l, total) => (chTeaches(l) ? Math.max(1, Math.ceil(total / CH_SESSION_MAX)) : l.core && l.kind === 'mix' ? 2 : 1);
 export function chLessonProgress(l) {
   if (l.kind === 'words') {
     const parts = chLessonCats(l).map((c) => chCatProgress(c.deck, c.cat));
@@ -148,7 +154,7 @@ export const chBehind = (id) => chPassed(id) || chLeft(id);
 export const chKeyEarned = (key) => CH_PROG.keys[key].earnedBy.every(chLessonDone);
 export const chKeyOpens = (key) => CH_PROG.keys[key].earnedBy.every(chBehind); // the gate also opens for whoever came by a shortcut or by another road
 export function chWorldOpen(w) {
-  if (chDev() || w.n === 1 || (chData.openToGroup | 0) >= w.from) return true;
+  if (chDev() || w.n === 1) return true;
   return chBossDone(`wb3:${chWorlds()[w.n - 2].id}`);
 }
 // What a lesson needs, as data.

@@ -16,7 +16,4 @@ the places are in `CH_LANDS.w2` (`map/world-lands.js`).
 - **The bonus on the skull tower** (`bonus:skull`) opens when the boss of the fortress is beaten.
 - **Without the picture** the same islands are drawn by the map engine, from outlines traced from it.
 
-The order of the lessons changed with this world. Saved data version 7 keeps open what was open (`chReroute` in `rules/upgrades.js`);
-the old save is kept in `spanish-flashcards:challenge-backup-v6`.
-
 Checked by `tests/browser/pirate.js`.

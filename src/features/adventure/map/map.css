@@ -107,8 +107,6 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
 .ch-boss.is-defeated .ch-boss-dot { stroke: #d79a00; }
 .ch-boss.is-locked .ch-boss-icon { opacity: 0.45; }
 .ch-flag { font-size: 28px; }
-.ch-roamer-bob { animation: ch-bob 3.2s ease-in-out infinite; }
-@keyframes ch-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
 .ch-gateway { cursor: pointer; outline: none; }
 .ch-gateway-icon { font-size: 34px; }
 .ch-gateway.is-selected circle, .ch-gateway:focus-visible circle { stroke: #1f3f9c; stroke-width: 11; }
@@ -125,9 +123,9 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
 .ch-here-top .ch-here-in { transform: scale(0.62); }
 .is-far .ch-grow ~ .ch-here { display: none; }
 /* endless little movements are for close by; from the overview they can't be seen */
-.is-far .ch-roamer-bob, .is-far .ch-node-pulse, .is-far .ch-treasure .ch-node-pulse { animation: none; }
+.is-far .ch-node-pulse, .is-far .ch-treasure .ch-node-pulse { animation: none; }
 #ch-zoom-out.is-limit { opacity: 0.45; }
 @media (prefers-reduced-motion: reduce) {
-  .ch-sheet, .ch-roamer-bob, .ch-drift { animation: none; }
+  .ch-sheet, .ch-drift { animation: none; }
   .is-next .ch-node-pulse, .ch-treasure.is-ready .ch-node-pulse { animation: none; opacity: 0.8; }
 }

@@ -40,6 +40,10 @@ function migrateVocabProgress(previous, categories, field, prefix, deckPrefix) {
     const d = progress.decks[deckOf(c.key)];
     if (d && Array.isArray(d.confident)) d.confident.forEach((id) => known.add(id));
   });
+  // A word that only Learn had, until the lists got it too.
+  const own = progress.decks['spanish-learn:words'];
+  const learnt = new Set((own && Array.isArray(own.confident) ? own.confident : []).map((id) => id.split('|')[1]));
+  categories.forEach((c) => c[field].forEach((e) => learnt.has(e[1]) && known.add(idOf(e))));
   if (!known.size) return;
   // A word whose Spanish was corrected keeps its confidence.
   const idsNow = new Set(categories.flatMap((c) => c[field].map(idOf)));

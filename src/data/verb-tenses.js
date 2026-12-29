@@ -12,7 +12,7 @@
 // `imperativo` is different: two lists of five forms, [tú, él/ella/usted,
 // nosotros, vosotros, ellos/ellas/ustedes], affirmative and negative. The
 // negative forms are stored without the leading "no ". Verbs with no
-// sensible imperative (haber, suceder, gustar, costar, parecer) have no
+// sensible imperative (haber, suceder, gustar, costar, parecer, llover, nevar, doler, funcionar) have no
 // `imperativo` entry and are left out of the Imperativo deck.
 export const DEFAULT_VERB_TENSES = {
   haber: {
@@ -1493,6 +1493,400 @@ export const DEFAULT_VERB_TENSES = {
     imperativo: {
       afirmativo: ['*repit-e', '*repit-a', '*repit-amos', 'repeti-d', '*repit-an'],
       negativo: ['*repit-as', '*repit-a', '*repit-amos', '*repit-áis', '*repit-an'],
+    },
+  },
+  deber: {
+    preterito: ['deb-í', 'deb-iste', 'deb-ió', 'deb-imos', 'deb-isteis', 'deb-ieron'],
+    futuro: ['deber-é', 'deber-ás', 'deber-á', 'deber-emos', 'deber-éis', 'deber-án'],
+    imperfecto: ['deb-ía', 'deb-ías', 'deb-ía', 'deb-íamos', 'deb-íais', 'deb-ían'],
+    condicional: ['deber-ía', 'deber-ías', 'deber-ía', 'deber-íamos', 'deber-íais', 'deber-ían'],
+    imperativo: {
+      afirmativo: ['deb-e', 'deb-a', 'deb-amos', 'debe-d', 'deb-an'],
+      negativo: ['deb-as', 'deb-a', 'deb-amos', 'deb-áis', 'deb-an'],
+    },
+  },
+  lavar: {
+    preterito: ['lav-é', 'lav-aste', 'lav-ó', 'lav-amos', 'lav-asteis', 'lav-aron'],
+    futuro: ['lavar-é', 'lavar-ás', 'lavar-á', 'lavar-emos', 'lavar-éis', 'lavar-án'],
+    imperfecto: ['lav-aba', 'lav-abas', 'lav-aba', 'lav-ábamos', 'lav-abais', 'lav-aban'],
+    condicional: ['lavar-ía', 'lavar-ías', 'lavar-ía', 'lavar-íamos', 'lavar-íais', 'lavar-ían'],
+    imperativo: {
+      afirmativo: ['lav-a', 'lav-e', 'lav-emos', 'lava-d', 'lav-en'],
+      negativo: ['lav-es', 'lav-e', 'lav-emos', 'lav-éis', 'lav-en'],
+    },
+  },
+  acabar: {
+    preterito: ['acab-é', 'acab-aste', 'acab-ó', 'acab-amos', 'acab-asteis', 'acab-aron'],
+    futuro: ['acabar-é', 'acabar-ás', 'acabar-á', 'acabar-emos', 'acabar-éis', 'acabar-án'],
+    imperfecto: ['acab-aba', 'acab-abas', 'acab-aba', 'acab-ábamos', 'acab-abais', 'acab-aban'],
+    condicional: ['acabar-ía', 'acabar-ías', 'acabar-ía', 'acabar-íamos', 'acabar-íais', 'acabar-ían'],
+    imperativo: {
+      afirmativo: ['acab-a', 'acab-e', 'acab-emos', 'acaba-d', 'acab-en'],
+      negativo: ['acab-es', 'acab-e', 'acab-emos', 'acab-éis', 'acab-en'],
+    },
+  },
+  cruzar: {
+    preterito: ['*cruc-é', 'cruz-aste', 'cruz-ó', 'cruz-amos', 'cruz-asteis', 'cruz-aron'],
+    futuro: ['cruzar-é', 'cruzar-ás', 'cruzar-á', 'cruzar-emos', 'cruzar-éis', 'cruzar-án'],
+    imperfecto: ['cruz-aba', 'cruz-abas', 'cruz-aba', 'cruz-ábamos', 'cruz-abais', 'cruz-aban'],
+    condicional: ['cruzar-ía', 'cruzar-ías', 'cruzar-ía', 'cruzar-íamos', 'cruzar-íais', 'cruzar-ían'],
+    imperativo: {
+      afirmativo: ['cruz-a', '*cruc-e', '*cruc-emos', 'cruza-d', '*cruc-en'],
+      negativo: ['*cruc-es', '*cruc-e', '*cruc-emos', '*cruc-éis', '*cruc-en'],
+    },
+  },
+  contestar: {
+    preterito: ['contest-é', 'contest-aste', 'contest-ó', 'contest-amos', 'contest-asteis', 'contest-aron'],
+    futuro: ['contestar-é', 'contestar-ás', 'contestar-á', 'contestar-emos', 'contestar-éis', 'contestar-án'],
+    imperfecto: ['contest-aba', 'contest-abas', 'contest-aba', 'contest-ábamos', 'contest-abais', 'contest-aban'],
+    condicional: ['contestar-ía', 'contestar-ías', 'contestar-ía', 'contestar-íamos', 'contestar-íais', 'contestar-ían'],
+    imperativo: {
+      afirmativo: ['contest-a', 'contest-e', 'contest-emos', 'contesta-d', 'contest-en'],
+      negativo: ['contest-es', 'contest-e', 'contest-emos', 'contest-éis', 'contest-en'],
+    },
+  },
+  llover: {
+    preterito: ['llov-í', 'llov-iste', 'llov-ió', 'llov-imos', 'llov-isteis', 'llov-ieron'],
+    futuro: ['llover-é', 'llover-ás', 'llover-á', 'llover-emos', 'llover-éis', 'llover-án'],
+    imperfecto: ['llov-ía', 'llov-ías', 'llov-ía', 'llov-íamos', 'llov-íais', 'llov-ían'],
+    condicional: ['llover-ía', 'llover-ías', 'llover-ía', 'llover-íamos', 'llover-íais', 'llover-ían'],
+  },
+  nevar: {
+    preterito: ['nev-é', 'nev-aste', 'nev-ó', 'nev-amos', 'nev-asteis', 'nev-aron'],
+    futuro: ['nevar-é', 'nevar-ás', 'nevar-á', 'nevar-emos', 'nevar-éis', 'nevar-án'],
+    imperfecto: ['nev-aba', 'nev-abas', 'nev-aba', 'nev-ábamos', 'nev-abais', 'nev-aban'],
+    condicional: ['nevar-ía', 'nevar-ías', 'nevar-ía', 'nevar-íamos', 'nevar-íais', 'nevar-ían'],
+  },
+  celebrar: {
+    preterito: ['celebr-é', 'celebr-aste', 'celebr-ó', 'celebr-amos', 'celebr-asteis', 'celebr-aron'],
+    futuro: ['celebrar-é', 'celebrar-ás', 'celebrar-á', 'celebrar-emos', 'celebrar-éis', 'celebrar-án'],
+    imperfecto: ['celebr-aba', 'celebr-abas', 'celebr-aba', 'celebr-ábamos', 'celebr-abais', 'celebr-aban'],
+    condicional: ['celebrar-ía', 'celebrar-ías', 'celebrar-ía', 'celebrar-íamos', 'celebrar-íais', 'celebrar-ían'],
+    imperativo: {
+      afirmativo: ['celebr-a', 'celebr-e', 'celebr-emos', 'celebra-d', 'celebr-en'],
+      negativo: ['celebr-es', 'celebr-e', 'celebr-emos', 'celebr-éis', 'celebr-en'],
+    },
+  },
+  regalar: {
+    preterito: ['regal-é', 'regal-aste', 'regal-ó', 'regal-amos', 'regal-asteis', 'regal-aron'],
+    futuro: ['regalar-é', 'regalar-ás', 'regalar-á', 'regalar-emos', 'regalar-éis', 'regalar-án'],
+    imperfecto: ['regal-aba', 'regal-abas', 'regal-aba', 'regal-ábamos', 'regal-abais', 'regal-aban'],
+    condicional: ['regalar-ía', 'regalar-ías', 'regalar-ía', 'regalar-íamos', 'regalar-íais', 'regalar-ían'],
+    imperativo: {
+      afirmativo: ['regal-a', 'regal-e', 'regal-emos', 'regala-d', 'regal-en'],
+      negativo: ['regal-es', 'regal-e', 'regal-emos', 'regal-éis', 'regal-en'],
+    },
+  },
+  elegir: {
+    preterito: ['eleg-í', 'eleg-iste', '*elig-ió', 'eleg-imos', 'eleg-isteis', '*elig-ieron'],
+    futuro: ['elegir-é', 'elegir-ás', 'elegir-á', 'elegir-emos', 'elegir-éis', 'elegir-án'],
+    imperfecto: ['eleg-ía', 'eleg-ías', 'eleg-ía', 'eleg-íamos', 'eleg-íais', 'eleg-ían'],
+    condicional: ['elegir-ía', 'elegir-ías', 'elegir-ía', 'elegir-íamos', 'elegir-íais', 'elegir-ían'],
+    imperativo: {
+      afirmativo: ['*elig-e', '*elij-a', '*elij-amos', 'elegi-d', '*elij-an'],
+      negativo: ['*elij-as', '*elij-a', '*elij-amos', '*elij-áis', '*elij-an'],
+    },
+  },
+  contar: {
+    preterito: ['cont-é', 'cont-aste', 'cont-ó', 'cont-amos', 'cont-asteis', 'cont-aron'],
+    futuro: ['contar-é', 'contar-ás', 'contar-á', 'contar-emos', 'contar-éis', 'contar-án'],
+    imperfecto: ['cont-aba', 'cont-abas', 'cont-aba', 'cont-ábamos', 'cont-abais', 'cont-aban'],
+    condicional: ['contar-ía', 'contar-ías', 'contar-ía', 'contar-íamos', 'contar-íais', 'contar-ían'],
+    imperativo: {
+      afirmativo: ['*cuent-a', '*cuent-e', 'cont-emos', 'conta-d', '*cuent-en'],
+      negativo: ['*cuent-es', '*cuent-e', 'cont-emos', 'cont-éis', '*cuent-en'],
+    },
+  },
+  pintar: {
+    preterito: ['pint-é', 'pint-aste', 'pint-ó', 'pint-amos', 'pint-asteis', 'pint-aron'],
+    futuro: ['pintar-é', 'pintar-ás', 'pintar-á', 'pintar-emos', 'pintar-éis', 'pintar-án'],
+    imperfecto: ['pint-aba', 'pint-abas', 'pint-aba', 'pint-ábamos', 'pint-abais', 'pint-aban'],
+    condicional: ['pintar-ía', 'pintar-ías', 'pintar-ía', 'pintar-íamos', 'pintar-íais', 'pintar-ían'],
+    imperativo: {
+      afirmativo: ['pint-a', 'pint-e', 'pint-emos', 'pinta-d', 'pint-en'],
+      negativo: ['pint-es', 'pint-e', 'pint-emos', 'pint-éis', 'pint-en'],
+    },
+  },
+  dibujar: {
+    preterito: ['dibuj-é', 'dibuj-aste', 'dibuj-ó', 'dibuj-amos', 'dibuj-asteis', 'dibuj-aron'],
+    futuro: ['dibujar-é', 'dibujar-ás', 'dibujar-á', 'dibujar-emos', 'dibujar-éis', 'dibujar-án'],
+    imperfecto: ['dibuj-aba', 'dibuj-abas', 'dibuj-aba', 'dibuj-ábamos', 'dibuj-abais', 'dibuj-aban'],
+    condicional: ['dibujar-ía', 'dibujar-ías', 'dibujar-ía', 'dibujar-íamos', 'dibujar-íais', 'dibujar-ían'],
+    imperativo: {
+      afirmativo: ['dibuj-a', 'dibuj-e', 'dibuj-emos', 'dibuja-d', 'dibuj-en'],
+      negativo: ['dibuj-es', 'dibuj-e', 'dibuj-emos', 'dibuj-éis', 'dibuj-en'],
+    },
+  },
+  volar: {
+    preterito: ['vol-é', 'vol-aste', 'vol-ó', 'vol-amos', 'vol-asteis', 'vol-aron'],
+    futuro: ['volar-é', 'volar-ás', 'volar-á', 'volar-emos', 'volar-éis', 'volar-án'],
+    imperfecto: ['vol-aba', 'vol-abas', 'vol-aba', 'vol-ábamos', 'vol-abais', 'vol-aban'],
+    condicional: ['volar-ía', 'volar-ías', 'volar-ía', 'volar-íamos', 'volar-íais', 'volar-ían'],
+    imperativo: {
+      afirmativo: ['*vuel-a', '*vuel-e', 'vol-emos', 'vola-d', '*vuel-en'],
+      negativo: ['*vuel-es', '*vuel-e', 'vol-emos', 'vol-éis', '*vuel-en'],
+    },
+  },
+  pescar: {
+    preterito: ['*pesqu-é', 'pesc-aste', 'pesc-ó', 'pesc-amos', 'pesc-asteis', 'pesc-aron'],
+    futuro: ['pescar-é', 'pescar-ás', 'pescar-á', 'pescar-emos', 'pescar-éis', 'pescar-án'],
+    imperfecto: ['pesc-aba', 'pesc-abas', 'pesc-aba', 'pesc-ábamos', 'pesc-abais', 'pesc-aban'],
+    condicional: ['pescar-ía', 'pescar-ías', 'pescar-ía', 'pescar-íamos', 'pescar-íais', 'pescar-ían'],
+    imperativo: {
+      afirmativo: ['pesc-a', '*pesqu-e', '*pesqu-emos', 'pesca-d', '*pesqu-en'],
+      negativo: ['*pesqu-es', '*pesqu-e', '*pesqu-emos', '*pesqu-éis', '*pesqu-en'],
+    },
+  },
+  saltar: {
+    preterito: ['salt-é', 'salt-aste', 'salt-ó', 'salt-amos', 'salt-asteis', 'salt-aron'],
+    futuro: ['saltar-é', 'saltar-ás', 'saltar-á', 'saltar-emos', 'saltar-éis', 'saltar-án'],
+    imperfecto: ['salt-aba', 'salt-abas', 'salt-aba', 'salt-ábamos', 'salt-abais', 'salt-aban'],
+    condicional: ['saltar-ía', 'saltar-ías', 'saltar-ía', 'saltar-íamos', 'saltar-íais', 'saltar-ían'],
+    imperativo: {
+      afirmativo: ['salt-a', 'salt-e', 'salt-emos', 'salta-d', 'salt-en'],
+      negativo: ['salt-es', 'salt-e', 'salt-emos', 'salt-éis', 'salt-en'],
+    },
+  },
+  doler: {
+    preterito: ['dol-í', 'dol-iste', 'dol-ió', 'dol-imos', 'dol-isteis', 'dol-ieron'],
+    futuro: ['doler-é', 'doler-ás', 'doler-á', 'doler-emos', 'doler-éis', 'doler-án'],
+    imperfecto: ['dol-ía', 'dol-ías', 'dol-ía', 'dol-íamos', 'dol-íais', 'dol-ían'],
+    condicional: ['doler-ía', 'doler-ías', 'doler-ía', 'doler-íamos', 'doler-íais', 'doler-ían'],
+  },
+  mejorar: {
+    preterito: ['mejor-é', 'mejor-aste', 'mejor-ó', 'mejor-amos', 'mejor-asteis', 'mejor-aron'],
+    futuro: ['mejorar-é', 'mejorar-ás', 'mejorar-á', 'mejorar-emos', 'mejorar-éis', 'mejorar-án'],
+    imperfecto: ['mejor-aba', 'mejor-abas', 'mejor-aba', 'mejor-ábamos', 'mejor-abais', 'mejor-aban'],
+    condicional: ['mejorar-ía', 'mejorar-ías', 'mejorar-ía', 'mejorar-íamos', 'mejorar-íais', 'mejorar-ían'],
+    imperativo: {
+      afirmativo: ['mejor-a', 'mejor-e', 'mejor-emos', 'mejora-d', 'mejor-en'],
+      negativo: ['mejor-es', 'mejor-e', 'mejor-emos', 'mejor-éis', 'mejor-en'],
+    },
+  },
+  arreglar: {
+    preterito: ['arregl-é', 'arregl-aste', 'arregl-ó', 'arregl-amos', 'arregl-asteis', 'arregl-aron'],
+    futuro: ['arreglar-é', 'arreglar-ás', 'arreglar-á', 'arreglar-emos', 'arreglar-éis', 'arreglar-án'],
+    imperfecto: ['arregl-aba', 'arregl-abas', 'arregl-aba', 'arregl-ábamos', 'arregl-abais', 'arregl-aban'],
+    condicional: ['arreglar-ía', 'arreglar-ías', 'arreglar-ía', 'arreglar-íamos', 'arreglar-íais', 'arreglar-ían'],
+    imperativo: {
+      afirmativo: ['arregl-a', 'arregl-e', 'arregl-emos', 'arregla-d', 'arregl-en'],
+      negativo: ['arregl-es', 'arregl-e', 'arregl-emos', 'arregl-éis', 'arregl-en'],
+    },
+  },
+  funcionar: {
+    preterito: ['funcion-é', 'funcion-aste', 'funcion-ó', 'funcion-amos', 'funcion-asteis', 'funcion-aron'],
+    futuro: ['funcionar-é', 'funcionar-ás', 'funcionar-á', 'funcionar-emos', 'funcionar-éis', 'funcionar-án'],
+    imperfecto: ['funcion-aba', 'funcion-abas', 'funcion-aba', 'funcion-ábamos', 'funcion-abais', 'funcion-aban'],
+    condicional: ['funcionar-ía', 'funcionar-ías', 'funcionar-ía', 'funcionar-íamos', 'funcionar-íais', 'funcionar-ían'],
+  },
+  encender: {
+    preterito: ['encend-í', 'encend-iste', 'encend-ió', 'encend-imos', 'encend-isteis', 'encend-ieron'],
+    futuro: ['encender-é', 'encender-ás', 'encender-á', 'encender-emos', 'encender-éis', 'encender-án'],
+    imperfecto: ['encend-ía', 'encend-ías', 'encend-ía', 'encend-íamos', 'encend-íais', 'encend-ían'],
+    condicional: ['encender-ía', 'encender-ías', 'encender-ía', 'encender-íamos', 'encender-íais', 'encender-ían'],
+    imperativo: {
+      afirmativo: ['*enciend-e', '*enciend-a', 'encend-amos', 'encende-d', '*enciend-an'],
+      negativo: ['*enciend-as', '*enciend-a', 'encend-amos', 'encend-áis', '*enciend-an'],
+    },
+  },
+  apagar: {
+    preterito: ['*apagu-é', 'apag-aste', 'apag-ó', 'apag-amos', 'apag-asteis', 'apag-aron'],
+    futuro: ['apagar-é', 'apagar-ás', 'apagar-á', 'apagar-emos', 'apagar-éis', 'apagar-án'],
+    imperfecto: ['apag-aba', 'apag-abas', 'apag-aba', 'apag-ábamos', 'apag-abais', 'apag-aban'],
+    condicional: ['apagar-ía', 'apagar-ías', 'apagar-ía', 'apagar-íamos', 'apagar-íais', 'apagar-ían'],
+    imperativo: {
+      afirmativo: ['apag-a', '*apagu-e', '*apagu-emos', 'apaga-d', '*apagu-en'],
+      negativo: ['*apagu-es', '*apagu-e', '*apagu-emos', '*apagu-éis', '*apagu-en'],
+    },
+  },
+  guardar: {
+    preterito: ['guard-é', 'guard-aste', 'guard-ó', 'guard-amos', 'guard-asteis', 'guard-aron'],
+    futuro: ['guardar-é', 'guardar-ás', 'guardar-á', 'guardar-emos', 'guardar-éis', 'guardar-án'],
+    imperfecto: ['guard-aba', 'guard-abas', 'guard-aba', 'guard-ábamos', 'guard-abais', 'guard-aban'],
+    condicional: ['guardar-ía', 'guardar-ías', 'guardar-ía', 'guardar-íamos', 'guardar-íais', 'guardar-ían'],
+    imperativo: {
+      afirmativo: ['guard-a', 'guard-e', 'guard-emos', 'guarda-d', 'guard-en'],
+      negativo: ['guard-es', 'guard-e', 'guard-emos', 'guard-éis', 'guard-en'],
+    },
+  },
+  meter: {
+    preterito: ['met-í', 'met-iste', 'met-ió', 'met-imos', 'met-isteis', 'met-ieron'],
+    futuro: ['meter-é', 'meter-ás', 'meter-á', 'meter-emos', 'meter-éis', 'meter-án'],
+    imperfecto: ['met-ía', 'met-ías', 'met-ía', 'met-íamos', 'met-íais', 'met-ían'],
+    condicional: ['meter-ía', 'meter-ías', 'meter-ía', 'meter-íamos', 'meter-íais', 'meter-ían'],
+    imperativo: {
+      afirmativo: ['met-e', 'met-a', 'met-amos', 'mete-d', 'met-an'],
+      negativo: ['met-as', 'met-a', 'met-amos', 'met-áis', 'met-an'],
+    },
+  },
+  recoger: {
+    preterito: ['recog-í', 'recog-iste', 'recog-ió', 'recog-imos', 'recog-isteis', 'recog-ieron'],
+    futuro: ['recoger-é', 'recoger-ás', 'recoger-á', 'recoger-emos', 'recoger-éis', 'recoger-án'],
+    imperfecto: ['recog-ía', 'recog-ías', 'recog-ía', 'recog-íamos', 'recog-íais', 'recog-ían'],
+    condicional: ['recoger-ía', 'recoger-ías', 'recoger-ía', 'recoger-íamos', 'recoger-íais', 'recoger-ían'],
+    imperativo: {
+      afirmativo: ['recog-e', '*recoj-a', '*recoj-amos', 'recoge-d', '*recoj-an'],
+      negativo: ['*recoj-as', '*recoj-a', '*recoj-amos', '*recoj-áis', '*recoj-an'],
+    },
+  },
+  devolver: {
+    preterito: ['devolv-í', 'devolv-iste', 'devolv-ió', 'devolv-imos', 'devolv-isteis', 'devolv-ieron'],
+    futuro: ['devolver-é', 'devolver-ás', 'devolver-á', 'devolver-emos', 'devolver-éis', 'devolver-án'],
+    imperfecto: ['devolv-ía', 'devolv-ías', 'devolv-ía', 'devolv-íamos', 'devolv-íais', 'devolv-ían'],
+    condicional: ['devolver-ía', 'devolver-ías', 'devolver-ía', 'devolver-íamos', 'devolver-íais', 'devolver-ían'],
+    imperativo: {
+      afirmativo: ['*devuelv-e', '*devuelv-a', 'devolv-amos', 'devolve-d', '*devuelv-an'],
+      negativo: ['*devuelv-as', '*devuelv-a', 'devolv-amos', 'devolv-áis', '*devuelv-an'],
+    },
+  },
+  secar: {
+    preterito: ['*sequ-é', 'sec-aste', 'sec-ó', 'sec-amos', 'sec-asteis', 'sec-aron'],
+    futuro: ['secar-é', 'secar-ás', 'secar-á', 'secar-emos', 'secar-éis', 'secar-án'],
+    imperfecto: ['sec-aba', 'sec-abas', 'sec-aba', 'sec-ábamos', 'sec-abais', 'sec-aban'],
+    condicional: ['secar-ía', 'secar-ías', 'secar-ía', 'secar-íamos', 'secar-íais', 'secar-ían'],
+    imperativo: {
+      afirmativo: ['sec-a', '*sequ-e', '*sequ-emos', 'seca-d', '*sequ-en'],
+      negativo: ['*sequ-es', '*sequ-e', '*sequ-emos', '*sequ-éis', '*sequ-en'],
+    },
+  },
+  vestirse: {
+    preterito: ['me vest-í', 'te vest-iste', '*se vist-ió', 'nos vest-imos', 'os vest-isteis', '*se vist-ieron'],
+    futuro: ['me vestir-é', 'te vestir-ás', 'se vestir-á', 'nos vestir-emos', 'os vestir-éis', 'se vestir-án'],
+    imperfecto: ['me vest-ía', 'te vest-ías', 'se vest-ía', 'nos vest-íamos', 'os vest-íais', 'se vest-ían'],
+    condicional: ['me vestir-ía', 'te vestir-ías', 'se vestir-ía', 'nos vestir-íamos', 'os vestir-íais', 'se vestir-ían'],
+    imperativo: {
+      afirmativo: ['*vístete', '*vístase', '*vistámonos', 'vestíos', '*vístanse'],
+      negativo: ['*te vist-as', '*se vist-a', '*nos vist-amos', '*os vist-áis', '*se vist-an'],
+    },
+  },
+  peinarse: {
+    preterito: ['me pein-é', 'te pein-aste', 'se pein-ó', 'nos pein-amos', 'os pein-asteis', 'se pein-aron'],
+    futuro: ['me peinar-é', 'te peinar-ás', 'se peinar-á', 'nos peinar-emos', 'os peinar-éis', 'se peinar-án'],
+    imperfecto: ['me pein-aba', 'te pein-abas', 'se pein-aba', 'nos pein-ábamos', 'os pein-abais', 'se pein-aban'],
+    condicional: ['me peinar-ía', 'te peinar-ías', 'se peinar-ía', 'nos peinar-íamos', 'os peinar-íais', 'se peinar-ían'],
+    imperativo: {
+      afirmativo: ['péinate', 'péinese', 'peinémonos', 'peinaos', 'péinense'],
+      negativo: ['te pein-es', 'se pein-e', 'nos pein-emos', 'os pein-éis', 'se pein-en'],
+    },
+  },
+  ducharse: {
+    preterito: ['me duch-é', 'te duch-aste', 'se duch-ó', 'nos duch-amos', 'os duch-asteis', 'se duch-aron'],
+    futuro: ['me duchar-é', 'te duchar-ás', 'se duchar-á', 'nos duchar-emos', 'os duchar-éis', 'se duchar-án'],
+    imperfecto: ['me duch-aba', 'te duch-abas', 'se duch-aba', 'nos duch-ábamos', 'os duch-abais', 'se duch-aban'],
+    condicional: ['me duchar-ía', 'te duchar-ías', 'se duchar-ía', 'nos duchar-íamos', 'os duchar-íais', 'se duchar-ían'],
+    imperativo: {
+      afirmativo: ['dúchate', 'dúchese', 'duchémonos', 'duchaos', 'dúchense'],
+      negativo: ['te duch-es', 'se duch-e', 'nos duch-emos', 'os duch-éis', 'se duch-en'],
+    },
+  },
+  bañarse: {
+    preterito: ['me bañ-é', 'te bañ-aste', 'se bañ-ó', 'nos bañ-amos', 'os bañ-asteis', 'se bañ-aron'],
+    futuro: ['me bañar-é', 'te bañar-ás', 'se bañar-á', 'nos bañar-emos', 'os bañar-éis', 'se bañar-án'],
+    imperfecto: ['me bañ-aba', 'te bañ-abas', 'se bañ-aba', 'nos bañ-ábamos', 'os bañ-abais', 'se bañ-aban'],
+    condicional: ['me bañar-ía', 'te bañar-ías', 'se bañar-ía', 'nos bañar-íamos', 'os bañar-íais', 'se bañar-ían'],
+    imperativo: {
+      afirmativo: ['báñate', 'báñese', 'bañémonos', 'bañaos', 'báñense'],
+      negativo: ['te bañ-es', 'se bañ-e', 'nos bañ-emos', 'os bañ-éis', 'se bañ-en'],
+    },
+  },
+  sentarse: {
+    preterito: ['me sent-é', 'te sent-aste', 'se sent-ó', 'nos sent-amos', 'os sent-asteis', 'se sent-aron'],
+    futuro: ['me sentar-é', 'te sentar-ás', 'se sentar-á', 'nos sentar-emos', 'os sentar-éis', 'se sentar-án'],
+    imperfecto: ['me sent-aba', 'te sent-abas', 'se sent-aba', 'nos sent-ábamos', 'os sent-abais', 'se sent-aban'],
+    condicional: ['me sentar-ía', 'te sentar-ías', 'se sentar-ía', 'nos sentar-íamos', 'os sentar-íais', 'se sentar-ían'],
+    imperativo: {
+      afirmativo: ['*siéntate', '*siéntese', 'sentémonos', 'sentaos', '*siéntense'],
+      negativo: ['*te sient-es', '*se sient-e', 'nos sent-emos', 'os sent-éis', '*se sient-en'],
+    },
+  },
+  casarse: {
+    preterito: ['me cas-é', 'te cas-aste', 'se cas-ó', 'nos cas-amos', 'os cas-asteis', 'se cas-aron'],
+    futuro: ['me casar-é', 'te casar-ás', 'se casar-á', 'nos casar-emos', 'os casar-éis', 'se casar-án'],
+    imperfecto: ['me cas-aba', 'te cas-abas', 'se cas-aba', 'nos cas-ábamos', 'os cas-abais', 'se cas-aban'],
+    condicional: ['me casar-ía', 'te casar-ías', 'se casar-ía', 'nos casar-íamos', 'os casar-íais', 'se casar-ían'],
+    imperativo: {
+      afirmativo: ['cásate', 'cásese', 'casémonos', 'casaos', 'cásense'],
+      negativo: ['te cas-es', 'se cas-e', 'nos cas-emos', 'os cas-éis', 'se cas-en'],
+    },
+  },
+  preocuparse: {
+    preterito: ['me preocup-é', 'te preocup-aste', 'se preocup-ó', 'nos preocup-amos', 'os preocup-asteis', 'se preocup-aron'],
+    futuro: ['me preocupar-é', 'te preocupar-ás', 'se preocupar-á', 'nos preocupar-emos', 'os preocupar-éis', 'se preocupar-án'],
+    imperfecto: ['me preocup-aba', 'te preocup-abas', 'se preocup-aba', 'nos preocup-ábamos', 'os preocup-abais', 'se preocup-aban'],
+    condicional: ['me preocupar-ía', 'te preocupar-ías', 'se preocupar-ía', 'nos preocupar-íamos', 'os preocupar-íais', 'se preocupar-ían'],
+    imperativo: {
+      afirmativo: ['preocúpate', 'preocúpese', 'preocupémonos', 'preocupaos', 'preocúpense'],
+      negativo: ['te preocup-es', 'se preocup-e', 'nos preocup-emos', 'os preocup-éis', 'se preocup-en'],
+    },
+  },
+  despedirse: {
+    preterito: ['me desped-í', 'te desped-iste', '*se despid-ió', 'nos desped-imos', 'os desped-isteis', '*se despid-ieron'],
+    futuro: ['me despedir-é', 'te despedir-ás', 'se despedir-á', 'nos despedir-emos', 'os despedir-éis', 'se despedir-án'],
+    imperfecto: ['me desped-ía', 'te desped-ías', 'se desped-ía', 'nos desped-íamos', 'os desped-íais', 'se desped-ían'],
+    condicional: ['me despedir-ía', 'te despedir-ías', 'se despedir-ía', 'nos despedir-íamos', 'os despedir-íais', 'se despedir-ían'],
+    imperativo: {
+      afirmativo: ['*despídete', '*despídase', '*despidámonos', 'despedíos', '*despídanse'],
+      negativo: ['*te despid-as', '*se despid-a', '*nos despid-amos', '*os despid-áis', '*se despid-an'],
+    },
+  },
+  descubrir: {
+    preterito: ['descubr-í', 'descubr-iste', 'descubr-ió', 'descubr-imos', 'descubr-isteis', 'descubr-ieron'],
+    futuro: ['descubrir-é', 'descubrir-ás', 'descubrir-á', 'descubrir-emos', 'descubrir-éis', 'descubrir-án'],
+    imperfecto: ['descubr-ía', 'descubr-ías', 'descubr-ía', 'descubr-íamos', 'descubr-íais', 'descubr-ían'],
+    condicional: ['descubrir-ía', 'descubrir-ías', 'descubrir-ía', 'descubrir-íamos', 'descubrir-íais', 'descubrir-ían'],
+    imperativo: {
+      afirmativo: ['descubr-e', 'descubr-a', 'descubr-amos', 'descubri-d', 'descubr-an'],
+      negativo: ['descubr-as', 'descubr-a', 'descubr-amos', 'descubr-áis', 'descubr-an'],
+    },
+  },
+  destruir: {
+    preterito: ['destru-í', 'destru-iste', '*destru-yó', 'destru-imos', 'destru-isteis', '*destru-yeron'],
+    futuro: ['destruir-é', 'destruir-ás', 'destruir-á', 'destruir-emos', 'destruir-éis', 'destruir-án'],
+    imperfecto: ['destru-ía', 'destru-ías', 'destru-ía', 'destru-íamos', 'destru-íais', 'destru-ían'],
+    condicional: ['destruir-ía', 'destruir-ías', 'destruir-ía', 'destruir-íamos', 'destruir-íais', 'destruir-ían'],
+    imperativo: {
+      afirmativo: ['*destruy-e', '*destruy-a', '*destruy-amos', 'destrui-d', '*destruy-an'],
+      negativo: ['*destruy-as', '*destruy-a', '*destruy-amos', '*destruy-áis', '*destruy-an'],
+    },
+  },
+  evitar: {
+    preterito: ['evit-é', 'evit-aste', 'evit-ó', 'evit-amos', 'evit-asteis', 'evit-aron'],
+    futuro: ['evitar-é', 'evitar-ás', 'evitar-á', 'evitar-emos', 'evitar-éis', 'evitar-án'],
+    imperfecto: ['evit-aba', 'evit-abas', 'evit-aba', 'evit-ábamos', 'evit-abais', 'evit-aban'],
+    condicional: ['evitar-ía', 'evitar-ías', 'evitar-ía', 'evitar-íamos', 'evitar-íais', 'evitar-ían'],
+    imperativo: {
+      afirmativo: ['evit-a', 'evit-e', 'evit-emos', 'evita-d', 'evit-en'],
+      negativo: ['evit-es', 'evit-e', 'evit-emos', 'evit-éis', 'evit-en'],
+    },
+  },
+  salvar: {
+    preterito: ['salv-é', 'salv-aste', 'salv-ó', 'salv-amos', 'salv-asteis', 'salv-aron'],
+    futuro: ['salvar-é', 'salvar-ás', 'salvar-á', 'salvar-emos', 'salvar-éis', 'salvar-án'],
+    imperfecto: ['salv-aba', 'salv-abas', 'salv-aba', 'salv-ábamos', 'salv-abais', 'salv-aban'],
+    condicional: ['salvar-ía', 'salvar-ías', 'salvar-ía', 'salvar-íamos', 'salvar-íais', 'salvar-ían'],
+    imperativo: {
+      afirmativo: ['salv-a', 'salv-e', 'salv-emos', 'salva-d', 'salv-en'],
+      negativo: ['salv-es', 'salv-e', 'salv-emos', 'salv-éis', 'salv-en'],
+    },
+  },
+  robar: {
+    preterito: ['rob-é', 'rob-aste', 'rob-ó', 'rob-amos', 'rob-asteis', 'rob-aron'],
+    futuro: ['robar-é', 'robar-ás', 'robar-á', 'robar-emos', 'robar-éis', 'robar-án'],
+    imperfecto: ['rob-aba', 'rob-abas', 'rob-aba', 'rob-ábamos', 'rob-abais', 'rob-aban'],
+    condicional: ['robar-ía', 'robar-ías', 'robar-ía', 'robar-íamos', 'robar-íais', 'robar-ían'],
+    imperativo: {
+      afirmativo: ['rob-a', 'rob-e', 'rob-emos', 'roba-d', 'rob-en'],
+      negativo: ['rob-es', 'rob-e', 'rob-emos', 'rob-éis', 'rob-en'],
+    },
+  },
+  escapar: {
+    preterito: ['escap-é', 'escap-aste', 'escap-ó', 'escap-amos', 'escap-asteis', 'escap-aron'],
+    futuro: ['escapar-é', 'escapar-ás', 'escapar-á', 'escapar-emos', 'escapar-éis', 'escapar-án'],
+    imperfecto: ['escap-aba', 'escap-abas', 'escap-aba', 'escap-ábamos', 'escap-abais', 'escap-aban'],
+    condicional: ['escapar-ía', 'escapar-ías', 'escapar-ía', 'escapar-íamos', 'escapar-íais', 'escapar-ían'],
+    imperativo: {
+      afirmativo: ['escap-a', 'escap-e', 'escap-emos', 'escapa-d', 'escap-en'],
+      negativo: ['escap-es', 'escap-e', 'escap-emos', 'escap-éis', 'escap-en'],
     },
   },
 };

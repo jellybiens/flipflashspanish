@@ -6,7 +6,6 @@ import { chLesson, chWorlds } from '../rules/lessons.js';
 import { chAt, chCurve, chNearby, chPts, chRoad, chSeg, chShape, chStreets, chWander } from './geometry.js';
 import { CH_LANDS, CH_WIDE } from './world-lands.js';
 import { chArtOf } from './world-pictures.js';
-import { CH_THEMES } from './world-themes.js';
 
 // ---- One continuous map. Every world is a region on the same coordinate system. ----
 // Positions are worked out from the lesson list; nothing here decides what is open or finished.
@@ -16,9 +15,6 @@ import { CH_THEMES } from './world-themes.js';
 // land: the width of the land with the clouds on both sides. foot: where the
 // clouds close the land at the bottom.
 export const CH_MAP = { far: 0.34, pick: 0.2, least: 0.15, land: 4300, foot: 1750 };
-// Land that is planned but has no lessons yet. It stands beyond the last world.
-const CH_PLANNED = ['ancient', 'cosmic'];
-
 // Half the width of a land without its clouds; most are as wide as the first, the plan of a land may say more.
 const CH_WIDTH = 1560;
 
@@ -28,7 +24,7 @@ let chAtlasCache = null;
 // Which roads there are comes from the curriculum alone; the plan of a land (CH_LANDS) says where they run.
 export function chAtlas() {
   if (chAtlasCache) return chAtlasCache;
-  const regions = chWorlds().map((w) => ({ id: w.id, w, theme: w.theme })).concat(CH_PLANNED.map((k) => ({ id: k, w: null, theme: CH_THEMES[k] })));
+  const regions = chWorlds().map((w) => ({ id: w.id, w, theme: w.theme }));
   const at = {};
   const seenKeys = new Set();
   const pieces = [[]]; // the main road between forks; each piece is one smooth curve
@@ -75,37 +71,35 @@ export function chAtlas() {
       return trunk(put('lesson', id, { gate: n > 1 ? gate : null }));
     };
     if (!ri) pieces[0].push({ type: 'start', x: R.cx + 70, y: R.org + 345, R });
-    if (R.w) {
-      const forks = R.w.forks;
-      R.w.route.slice(0, R.w.route.indexOf(forks[0].lanes[0][0])).forEach((id) => lesson(id));
-      forks.forEach((f, k) => {
-        const from = at[f.from], start = last;
-        const roads = f.lanes.map((lane, j) => ((last = start), lane.map((id) => {
-          const s = put('lesson', id, { gate: gateFor(id), lane: j, fork: k });
-          R.stops.push(s);
-          return s;
-        })));
-        const cut = put('lesson', f.cut, { cut: true });
-        R.sides.push(cut);
-        pieces.push([]);
-        const join = trunk(put('lesson', f.then[0], { gate: gateFor(f.then[0]) }));
-        n++;
-        roads.forEach((road) => smooth(R, 'lane', [from, ...road, join]));
-        smooth(R, 'cut', [from, cut, join]);
-        f.then.slice(1).forEach((id) => lesson(id));
-      });
-      trunk(put('boss', `wb3:${R.id}`));
-      R.w.offs.forEach(({ from, ids }) => {
-        last = { x: (at[from].x - R.cx) * 1.6, n: R.org - at[from].y - 190 };
-        const chain = [at[from]].concat(ids.map((id) => put(/^(chest|bonus):/.test(id) ? 'chest' : /^cp3:/.test(id) ? 'boss' : 'lesson', id, { optional: true }))), end = chain[chain.length - 1];
-        R.sides.push(...chain.slice(1));
-        smooth(R, 'trip', chain);
-        // a trip without a destination of its own comes back to the road further on
-        if (end.type !== 'lesson') return;
-        const on = R.edges.find((e) => e.a === at[from] && (e.kind === 'lane' || e.kind === 'road'));
-        if (on) smooth(R, 'back', [end, on.b]);
-      });
-    } else for (let k = 0; 410 + k * 420 < 1400; k++) trunk(Object.assign(put('way', null), { x: R.cx + 110 * Math.sin(k * 1.3), y: R.org - 410 - k * 420 }));
+    const forks = R.w.forks;
+    R.w.route.slice(0, R.w.route.indexOf(forks[0].lanes[0][0])).forEach((id) => lesson(id));
+    forks.forEach((f, k) => {
+      const from = at[f.from], start = last;
+      const roads = f.lanes.map((lane, j) => ((last = start), lane.map((id) => {
+        const s = put('lesson', id, { gate: gateFor(id), lane: j, fork: k });
+        R.stops.push(s);
+        return s;
+      })));
+      const cut = put('lesson', f.cut, { cut: true });
+      R.sides.push(cut);
+      pieces.push([]);
+      const join = trunk(put('lesson', f.then[0], { gate: gateFor(f.then[0]) }));
+      n++;
+      roads.forEach((road) => smooth(R, 'lane', [from, ...road, join]));
+      smooth(R, 'cut', [from, cut, join]);
+      f.then.slice(1).forEach((id) => lesson(id));
+    });
+    trunk(put('boss', `wb3:${R.id}`));
+    R.w.offs.forEach(({ from, ids }) => {
+      last = { x: (at[from].x - R.cx) * 1.6, n: R.org - at[from].y - 190 };
+      const chain = [at[from]].concat(ids.map((id) => put(/^(chest|bonus):/.test(id) ? 'chest' : /^cp3:/.test(id) ? 'boss' : 'lesson', id, { optional: true }))), end = chain[chain.length - 1];
+      R.sides.push(...chain.slice(1));
+      smooth(R, 'trip', chain);
+      // a trip without a destination of its own comes back to the road further on
+      if (end.type !== 'lesson') return;
+      const on = R.edges.find((e) => e.a === at[from] && (e.kind === 'lane' || e.kind === 'road'));
+      if (on) smooth(R, 'back', [end, on.b]);
+    });
     R.exit = null;
     // the way into the next region, with its gateway in the middle
     if (ri < regions.length - 1) pieces[pieces.length - 1].push((R.exit = { type: 'pass', x: (R.ox + CH_LANDS[regions[ri + 1].id].ox) / 2 + 500, y: R.y0, R }));
@@ -117,7 +111,7 @@ export function chAtlas() {
       while (i < l.length - 1 && l[i].x < x) i++;
       return py < l[i - 1].y + ((l[i].y - l[i - 1].y) * Math.min(1, Math.max(0, (x - l[i - 1].x) / (l[i].x - l[i - 1].x))));
     }).length;
-    R.areas = (R.w ? land.signs : []).map(([x, n], k) => ({ x: R.cx + x, y: R.org - n, n: k + 1, name: { en: R.theme.areas[k][0], es: R.theme.areas[k][1] } }));
+    R.areas = land.signs.map(([x, n], k) => ({ x: R.cx + x, y: R.org - n, n: k + 1, name: { en: R.theme.areas[k][0], es: R.theme.areas[k][1] } }));
   });
   // the stretch from a gateway belongs to the land it leads into
   pieces.forEach((list) => way(list).forEach((seg, i) => (list[i].type === 'pass' ? list[i + 1] : list[i]).R.edges.push({ a: list[i], b: list[i + 1], kind: 'road', seg })));
@@ -309,4 +303,4 @@ function chScatter(R, regions) {
   return out.sort((a, b) => a.y - b.y);
 }
 // Lettering, clocks and light from the right: these are never turned round.
-const CH_ONE_WAY = /house|castle|tower|ship|factory|lighthouse|cottage|tavern|windmill|keep|fort|citadel|station|palace|pyramid|elder|adobe|solar|mast|crane|pad/;
+const CH_ONE_WAY = /house|castle|tower|ship|factory|lighthouse|cottage|tavern|windmill|keep|fort|citadel|station|palace|pyramid|temple|stargate|elder|adobe|solar|mast|crane|pad/;

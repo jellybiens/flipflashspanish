@@ -19,7 +19,7 @@ for(const [w,h] of [[320,568],[390,800],[740,360],[1280,800],[360,640],[568,320]
   if(document.querySelector('.ch-tile .ch-key')||[...document.querySelectorAll('.ch-tile')].some(e=>/\d/.test(e.textContent)))bad.push('number on a tile');
   return bad}});
  const measure=()=>p.evaluate(()=>window.measure());
- for(const [id,label] of [['verbs:1','short'],['plus','three words'],['subj-irr','long']]){
+ for(const [id,label] of [['verbs:1','short'],['plus','three words'],['subj','long']]){
   // the longest question of the lesson, with every spare tile it can have
   await p.evaluate(id=>{chStart(chOpenLesson(id));const s=chState.session;let best=null;for(const it of chLessonLists(chLesson(id)).flat()){const t=CH.createSession([it],[],{});const q=CH.nextQuestion(t);const n=q.tiles.reduce((a,x)=>a+x.text.length+3,0)+q.prompt.length;if(!best||n>best.n)best={n,it}}s.items.set(best.it.id,best.it);s.queue=[best.it.id,...s.queue];s.lastId=null;chAsk()},id);
   const name=`${w}x${h} ${label}`;let m=await measure();ok(name+': empty answer',!m.length,m);

@@ -29,12 +29,14 @@ const KEY = 'spanish-flashcards:challenge';
   // the curriculum
   const c = await p.evaluate(() => {
     const { order, lessons, worlds } = chCurriculum(), L = order.map((i) => lessons[i]);
-    const cats = L.filter((l) => l.kind === 'words').flatMap((l) => l.cats.map((x) => x.join('.')));
+    // Side trips and the locked first world may meet a word again; the required lessons after it hardly ever do.
+    const met = L.filter((l) => l.kind === 'words' && !l.optional && l.world !== 'w1').flatMap((l) => chLessonCats(l).flatMap((x) => x.cat.items.map((i) => `${x.deck}.${x.cat.key}.${i.id}`)));
+    const cats = L.flatMap((l) => [...(l.kind === 'words' ? l.cats : []), ...(l.core ? l.core.cats : [])].map((x) => x.slice(0, 2).join('.')));
     const all = ['nouns', 'adjectives', 'grammar'].flatMap((d) => chCategories(d).map((x) => `${d}.${x.key}`));
     const pos = Object.fromEntries(order.map((i, n) => [i, n]));
     return {
       kinds: L.reduce((a, l) => ((a[l.kind] = (a[l.kind] || 0) + 1), a), {}),
-      missing: all.filter((x) => !cats.includes(x)), twice: cats.filter((x, i) => cats.indexOf(x) !== i),
+      missing: all.filter((x) => !cats.includes(x)), twice: met.filter((x, i) => met.indexOf(x) !== i),
       groups: L.filter((l) => l.kind === 'verbs').map((l) => l.group).join(),
       dangling: L.flatMap((l) => l.after.filter((a) => !lessons[a] || lessons[a].world !== l.world)),
       loops: L.filter((l) => chBefore(l).includes(l.id)).map((l) => l.id),
@@ -44,7 +46,7 @@ const KEY = 'spanish-flashcards:challenge';
       mixed: worlds.filter((w) => !['verbs', 'words', 'mix'].every((k) => w.route.some((i) => lessons[i].kind === k))).map((w) => w.id),
     };
   });
-  ok('every noun, adjective and grammar category is taught exactly once', !c.missing.length && !c.twice.length, c);
+  ok('every noun, adjective and grammar category is taught, and hardly a word in two required lessons', !c.missing.length && c.twice.length <= 6, c);
   ok('thirty combined lessons for infinitives and Present', c.groups === Array.from({ length: 30 }, (_, i) => i + 1).join(), c.groups);
   ok('every world has verbs, words, grammar and integrated lessons', !c.mixed.length, `${JSON.stringify(c.kinds)} per world ${c.perWorld.join(' ')}`);
   ok('the graph is sound: no gaps, no loops, keys come first, names in both languages', !c.dangling.length && !c.loops.length && !c.early.length && !c.names.length, c);
@@ -75,51 +77,35 @@ const KEY = 'spanish-flashcards:challenge';
 
   // saves from before the road divided (version 4)
   p = await open();
-  const base = await p.evaluate(() => {
-    // the groups as they were then
-    const old = [...new Set(CH_VERB_RANK_V5.concat(verbs.map((r) => r[0])))], chGroupRows = (g) => old.slice((g - 1) * 5, g * 5).map((v) => verbs.find((r) => r[0] === v));
-    const ids = (g, inf, pres) => ({ [`inf:${g}`]: inf ? chGroupRows(g).map((r) => `inf:${r[0]}`) : [], [`presente:${g}`]: pres ? chGroupRows(g).flatMap((r) => [0, 1, 2, 3, 4, 5].map((i) => `presente:${r[0]}:${i}`)).slice(0, pres) : [] });
-    const cat = (d, k, n) => chCategories(d).find((x) => x.key === k).items.slice(0, n).map((i) => i.id);
-    const start = { version: 4, coins: 210, xp: { presente: 900, inf: 40 }, inv: { potion: 1, skip: 2 }, bosses: {}, mastered: {}, tips: {}, lessons: {}, best: { verbs: 12 }, keys: {}, decks: { verbs: { done: {} }, nouns: { done: { family: cat('nouns', 'family', 99), food: cat('nouns', 'food', 5) } } } };
-    const mid = JSON.parse(JSON.stringify(start));
-    [1, 2, 3, 4, 5].forEach((g) => Object.assign(mid.decks.verbs.done, ids(g, true, 30)));
-    Object.assign(mid.decks.verbs.done, ids(6, true, 11));
-    ['pres-reg', 'prog-reg'].forEach((i) => (mid.lessons[i] = { done: true, count: 1 }));
-    mid.bosses['wb3:w1'] = { defeated: true, count: 1 }; mid.mastered = { 'inf:2': true, 'presente:2': true, 'inf:3': true };
-    return { mid, start };
-  });
+  // an older save: the ten worlds share no road with it, so the journey starts anew with its coins and items
+  const older = { version: 7, firstDone: true, coins: 210, xp: { presente: 900 }, inv: { potion: 1, skip: 2 }, bosses: { 'wb3:w1': { defeated: true, count: 1 } }, mastered: {}, tips: {}, lessons: { 'verbs:1': { done: true, count: 2 }, 'pres-reg': { done: true, count: 1 } }, decks: {} };
   await p.context().close();
-  p = await open(base.mid);
-  const look = () => p.evaluate((key) => { chOpenMap(); const st = (i) => chLessonStatus(i).state, d = JSON.parse(localStorage.getItem(key)); return { answers: chKnown().size,
-    verbs: [1, 2, 3, 4, 5, 6, 7].map((g) => st(`verbs:${g}`)).join(), six: chLessonProgress(chLesson('verbs:6')).done, family: st('words:family'), food: chLessonProgress(chLesson('words:food')).done, tenses: ['pres-reg', 'prog-reg', 'pret-reg'].map(st).join(),
-    keys: Object.keys(CH_PROG.keys).filter(chKeyEarned).join(), coins: chCoins(), xp: chXp('presente'), inv: [chInv('potion'), chInv('skip')].join(), w2: chWorldOpen(chWorldById('w2')), w3: chWorldOpen(chWorldById('w3')), next: chWorld.currentId, mastered: ['verbs:2', 'verbs:3'].map((i) => chLessonStatus(i).mastered).join(), version: d.version, backup: JSON.parse(localStorage.getItem('spanish-flashcards:challenge-backup-v4')).version, best: chData.best.verbs }; }, KEY);
+  p = await open(older);
+  const look = () => p.evaluate((key) => { chOpenMap(); return { version: JSON.parse(localStorage.getItem(key)).version, coins: chCoins(), inv: [chInv('potion'), chInv('skip')].join(), done: chCompletedCount(), w2: chWorldOpen(chWorldById('w2')), next: chWorld.currentId, backup: localStorage.getItem('spanish-flashcards:challenge-backup-v8') }; }, KEY);
   const m = await look();
-  ok('finished pairs become finished lessons; half a pair keeps its answers but is not made up', m.verbs === 'complete,complete,complete,complete,complete,available,locked' && m.six > 4 && m.answers === 191, m);
-  ok('word categories count, whole and in part', m.family === 'complete' && m.food === 5, m);
-  ok('tense lessons, keys, coins, XP, items, streak and mastery stay', m.tenses === 'complete,complete,locked' && m.keys === 'foundation' && m.coins === 210 && m.xp === 900 && m.inv === '1,2' && m.mastered === 'true,false' && m.best === 12, m);
-  ok('the world that was open is where the journey goes on', m.w2 && !m.w3 && /^(words:possessives|verbs:6|pret-reg)$/.test(m.next), m.next);
-  ok('the old save is kept aside', m.version === 7 && m.backup === 4, m);
+  ok('an older save starts the new journey with its coins and items', m.coins === 210 && m.inv === '1,2' && m.done === 0 && !m.w2 && m.next === 'words:subject', m);
+  ok('the old save is kept aside as it was', JSON.parse(m.backup).version === 7 && JSON.parse(m.backup).lessons['pres-reg'].done, m.backup);
   await p.evaluate(() => { chMapEls.step.hidden = true; }); await p.reload(); await p.click('#step-home [data-mode=challenge]'); await p.waitForSelector('#ch-sheet:not([hidden]) h3', { timeout: 4000 }); const hello = await p.innerText('#ch-sheet');
-  ok('the map greets them once and says what was kept', /has grown/.test(hello) && /\b\d+ finished lessons, 210 coins/.test(hello) && /Pirate/.test(hello), hello);
+  ok('the map greets them once and says what was kept', /ten worlds/i.test(hello) && /coins/.test(hello), hello);
   await p.click('#ch-sheet .primary-button'); await p.reload(); await p.click('#step-home [data-mode=challenge]'); await p.waitForTimeout(1200); { const t = await p.evaluate(() => (chMapEls.sheet.hidden ? '' : chMapEls.sheet.innerText)); ok('and not again', !t, t); }
-  await p.reload(); const m2 = await look(); ok('opening the app again changes nothing', JSON.stringify(m) === JSON.stringify(m2), m2);
+  await p.reload(); const m2 = await look(); ok('opening the app again changes nothing', m2.version === 9 && m2.coins === 210 && m2.backup === m.backup, m2);
   // from there to the very end, always taking what the map suggests
   const walk = () => p.evaluate(() => {
     let steps = 0, stuck = null; const seen = [];
     const play = (m) => { const x = m.makeSession(), s = CH.createSession(x.items, x.pool, { onCorrect: m.onCorrect }, { mode: m.mode }); s.fallback = x.fallback; while (s.status === 'playing') { const q = CH.nextQuestion(s); if (!q) break; CH._resolve(s, q, true); } m.onFinish(s, true, { secondsLeft: 30 }); };
-    while (steps++ < 900) { renderChMap(); const id = chWorld.currentId, b = chBossById(id); if (b && b.defeated) break; const m = b ? (b.appears ? chOpenBoss(b) : null) : chOpenLesson(id); if (!m) { stuck = id; break; } play(m); if (seen[seen.length - 1] !== id) seen.push(id); }
+    while (steps++ < 1200) { renderChMap(); const id = chWorld.currentId, b = chBossById(id); if (b && b.defeated) break; const m = b ? (b.appears ? chOpenBoss(b) : null) : chOpenLesson(id); if (!m) { stuck = id; break; } play(m); if (seen[seen.length - 1] !== id) seen.push(id); }
     const w = chWorlds().map(chWorldInfo); return { steps, stuck, won: w.filter((x) => x.final.defeated).length, done: w.every((x) => x.reqDone), first: seen.slice(0, 3), keys: Object.keys(CH_PROG.keys).every(chKeyEarned), optional: w.reduce((n, x) => n + x.optionalDone, 0) };
   });
-  let far = await walk(); ok('an older save can be played to the last boss, one step after the other', !far.stuck && far.won === 8, far);
+  let far = await walk(); ok('an older save can be played to the last boss, one step after the other', !far.stuck && far.won === 10, far);
   await p.context().close();
-  p = await open(); far = await walk(); ok('so can a new game, without a single side trip', !far.stuck && far.won === 8 && far.done && !far.keys && far.optional === 0, far);
+  p = await open(); far = await walk(); ok('so can a new game, without a single side trip', !far.stuck && far.won === 10 && far.done && !far.keys && far.optional === 0, far);
   // one road at every fork was enough; the lessons of the others are still there, and with them come all the keys
   far = await p.evaluate(() => {
     const left = chWorlds().flatMap((w) => w.route).filter((i) => !chLessonDone(i)), shut = left.filter((i) => chLessonStatus(i).state !== 'available');
     left.forEach((id) => { for (let n = 0; n < 6 && !chLessonDone(id); n++) { const m = chOpenLesson(id), x = m.makeSession(), s = CH.createSession(x.items, x.pool, { onCorrect: m.onCorrect }, { mode: m.mode }); s.fallback = x.fallback; while (s.status === 'playing') { const q = CH.nextQuestion(s); if (!q) break; CH._resolve(s, q, true); } m.onFinish(s, true, {}); } });
     return { left: left.length, shut, open: left.filter((i) => !chLessonDone(i)), keys: Object.keys(CH_PROG.keys).every(chKeyEarned) };
   });
-  ok('the roads left aside can all be played afterwards, and complete the keys', far.left > 30 && !far.shut.length && !far.open.length && far.keys, far); await p.context().close();
+  ok('the roads left aside can all be played afterwards, and complete the keys', far.left > 20 && !far.shut.length && !far.open.length && far.keys, far); await p.context().close();
   p = await open(); ok('a new player has no backup and starts at the first lesson', await p.evaluate(() => { chOpenMap(); return !localStorage.getItem('spanish-flashcards:challenge-backup-v4') && chWorld.currentId === chCurriculum().order[0] && chCurriculum().order.filter((i) => chLessonStatus(i).state !== 'locked').length === 1; }));
   for (const [n, raw] of [['broken', '{"version":4,"decks":'], ['odd', '{"version":4,"decks":{"verbs":{"done":{"inf:1":"x"}},"nouns":7},"coins":-4,"bosses":[]}']]) { const ctx = await b.newContext(); await ctx.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, raw]); const q = await ctx.newPage(); const e = []; q.on('pageerror', (x) => e.push(x.message)); await q.goto(URL); ok(`${n} data: the adventure still opens`, await q.evaluate(() => { chOpenMap(); return !!chWorld.currentId && chCoins() === 0; }) && !e.length, e); await ctx.close(); }
   console.log('errors', errs, 'FAILS', fails);

@@ -12,10 +12,12 @@ export const KEYS = {
   developerMode: 'spanish-flashcards:developer-mode',
   learn: 'spanish-flashcards:learn',
   adventure: 'spanish-flashcards:challenge',
+  // copies of older saves; only the last is still written
   adventureBackup2: 'spanish-flashcards:challenge-backup-v2',
   adventureBackup4: 'spanish-flashcards:challenge-backup-v4',
   adventureBackup5: 'spanish-flashcards:challenge-backup-v5',
   adventureBackup6: 'spanish-flashcards:challenge-backup-v6',
+  adventureBackup8: 'spanish-flashcards:challenge-backup-v8',
 };
 
 // The text as it was saved, or null.

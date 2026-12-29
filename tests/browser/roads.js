@@ -109,7 +109,7 @@ const KEY = 'spanish-flashcards:challenge';
       const boss = chBossById('wb3:w1'), at = next(), m = chOpenBoss(boss), x = m.makeSession(), s = CH.createSession(x.items, x.pool, { onCorrect: m.onCorrect }, { mode: 'boss' });
       while (s.status === 'playing') { const q = CH.nextQuestion(s); if (!q) break; CH._resolve(s, q, true); } m.onFinish(s, true, {});
       ['verbs:5', 'words:possessives'].forEach((i) => play(i));
-      return { steps, appears: boss.appears, at, n: x.items.length, w2: chWorldOpen(chWorldById('w2')), gate: st('pret-reg') };
+      return { steps, appears: boss.appears, at, n: x.items.length, w2: chWorldOpen(chWorldById('w2')), gate: st('pres-stem') };
     }, k);
     ok(`${k ? 'verbs' : 'words'} only: always the next lesson on the road, then the boss`, r.steps.every(([a, c]) => a === c) && r.appears && r.at === 'wb3:w1' && r.n === 20, r);
     ok('and no key gate shuts them out of the next world', r.w2 && r.gate === 'available', r);
@@ -117,7 +117,8 @@ const KEY = 'spanish-flashcards:challenge';
   }
   // what is asked then: first what their own road taught
   p = await open();
-  r = await p.evaluate(() => { intro(); play('words:family'); play('words:connectors'); play('mix:1a'); ['words:food', 'words:greetings', 'words:numbers'].forEach((i) => play(i)); const later = new Set([2, 3, 4].flatMap((g) => chGroupRows(g).map((v) => v[0]))); const forms = new Set([...later].flatMap((v) => chVerbForms('presente', chVerbRows().find((x) => x[0] === v)).map((f) => f[0])));
+  r = await p.evaluate(() => { intro(); play('words:family'); play('words:connectors'); play('mix:1a'); ['words:food', 'words:greetings', 'words:numbers'].forEach((i) => play(i)); const later = new Set([3, 4].flatMap((g) => chGroupRows(g).map((v) => v[0]))); const forms = new Set([...later].flatMap((v) => chVerbForms('presente', chVerbRows().find((x) => x[0] === v)).map((f) => f[0])));
+    const [inf, , words] = chCoreLists(chLesson('mix:1a')); inf.forEach((i) => chKnown().add(i.id)); words.forEach((i) => i.cats.forEach((c) => chDoneSet(c[0], c[1]).push(i.id)));
     const x = chLessonSession(chLesson('mix:1a')); return [x.length, x.filter((i) => i.es.toLowerCase().replace(/[¿?¡!.,]/g, '').split(' ').some((t) => forms.has(t) || later.has(t))).length]; });
   ok('sentences keep to the verbs of the road that was taken, as long as there are enough', r[0] === 20 && r[1] === 0, r);
   await p.context().close();
@@ -162,7 +163,7 @@ const KEY = 'spanish-flashcards:challenge';
   await p.evaluate(() => { intro(); chOpenMap(); });
   const tapNode = async (sel) => { await p.evaluate((q) => chMapSelect(chMapEls.world.querySelector(q)), sel); await p.waitForTimeout(150); return p.innerText('#ch-sheet'); };
   let text = await tapNode('[data-node="cut:1a"]');
-  ok('the panel says what it leads past and how many tries are free', /Shortcut/.test(text) && /Family, Connectors/.test(text) && /2 free tries/.test(text) && /Start/.test(text), text);
+  ok('the panel says what it leads past and how many tries are free', /Shortcut/.test(text) && /People, Connectors/.test(text) && /2 free tries/.test(text) && /Start/.test(text), text);
   text = await tapNode('[data-node="mix:1a"]'); ok('the meeting point names both roads and the shortcut', /Finish "Connectors" or "First adjectives"/.test(text) && /shortcut "Woodcutter/.test(text), text);
   const wrong = () => p.evaluate(() => { const q = chState.session.q; chPickTile(q.tiles.find((t) => !t.correct).id); chCheck(); });
   await tapNode('[data-node="cut:1a"]'); await p.click('[data-start-lesson="cut:1a"]'); await p.waitForTimeout(100); await p.evaluate(() => chExit());

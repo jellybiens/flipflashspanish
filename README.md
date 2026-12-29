@@ -63,7 +63,7 @@ Optional side trips can lead to treasure or checkpoint encounters. Claimed treas
 
 ## The worlds
 
-The current Adventure spans eight themed worlds:
+The current Adventure spans ten themed worlds:
 
 | World | Examples of environments |
 |---|---|
@@ -75,6 +75,8 @@ The current Adventure spans eight themed worlds:
 | Enchanted Forest | Mushroom glade, fairy ponds and elder tree |
 | Desert Kingdom | Oasis, bazaar and sun pyramid |
 | Underwater World | Coral gardens, kelp forest and sunken palace |
+| Ancient Civilisations | Temple coast, jungle pyramids and the mountain of the gods |
+| Cosmic Realm | Crystal gardens, crater road and the ring of light |
 
 Each world has its own geography and branching roads. The route begins with introductory lessons, splits into alternative paths, and reconverges at the world boss before continuing into the next world.
 

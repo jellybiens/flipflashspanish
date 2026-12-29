@@ -962,10 +962,6 @@
       "places": ["chest:1d"]
     }
   ],
-  "wanderingBosses": {
-    "note": "A roaming boss has no place of its own. It takes the roomiest of these spots, depending on progress. None is tied to this world for good, and no regional boss belongs to it",
-    "spots": [[794, 151], [1286, -1082], [1286, -154], [131, -1823], [1090, -333], [1223, -1246]]
-  },
   "areaNames": [
     {
       "n": 1,

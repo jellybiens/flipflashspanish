@@ -65,6 +65,7 @@ const CH_EN_SUBJECTS = [
   [['they', 'pl', [], ['ellos', 'ellas']], ['you', 'pl', ['formal', 'plural'], ['ustedes']]],
 ];
 const CH_EN_OBJECT = { I: 'me', you: 'you', he: 'him', she: 'her', we: 'us', they: 'them', it: 'it' };
+const CH_EN_OWN = { I: 'my', you: 'your', he: 'his', she: 'her', we: 'our', they: 'their', it: 'its' }; // "to comb one\u2019s hair"
 const CH_EN_IMP_TAG = [['informal', 'singular'], ['formal', 'singular'], [], ['informal', 'plural'], ['formal', 'plural']];
 // How a tense is said in English: the words before the verb, the form of the verb, and whether it is
 // an infinitive ("used" + "to speak"). `agree`: 'I', '3' (he, she) or 'pl' (you, we, they).
@@ -101,13 +102,13 @@ export function chEnglish(track, row, index) {
   const alts = able ? parts.alts.filter((a) => a.modal === modal) : parts.alts;
   const q = qual === 'auxiliary' || CH_AUX[track] ? 'auxiliary' : ''; // other notes in the list are for the learner's own use, not for a question
   /** @param {{ pre: string[], verb?: (h: any) => any, to?: boolean }} said */
-  const entry = ({ pre, verb = (h) => h, to }, tag, pron, end = '') => {
+  const entry = ({ pre, verb = (h) => h, to }, tag, pron, end = '', who = 'you') => {
     const tags = isLatin() && tag.includes('plural') ? ['plural'] : tag; // there "ustedes" is for friends as well
 
     if (able && track === 'imperfecto') (pre = pre.slice(0, -1)), (to = false), (verb = () => 'could'); // "I could", not "I used to can"
     const each = new Map(); // what is said -> its infinitive
     alts.forEach((a) => {
-      const text = [verb(a.head), a.rest].filter(Boolean).join(' ');
+      const text = [verb(a.head), a.rest.replace('one\u2019s', CH_EN_OWN[who])].filter(Boolean).join(' ');
       if (!each.has(text)) each.set(text, ['to', a.head, a.rest].filter(Boolean).join(' '));
     });
     const tiles = [...each.keys()].map((v) => [...pre, (to ? 'to ' : '') + v]), gloss = [...each.values()], may = chAskable(row, gloss);
@@ -118,12 +119,12 @@ export function chEnglish(track, row, index) {
   if (track === 'imperativo_aff' || track === 'imperativo_neg') {
     const neg = track === 'imperativo_neg';
     const pre = index === 2 ? (neg ? ['let\u2019s', 'not'] : ['let\u2019s']) : neg ? ['don\u2019t'] : [];
-    return [entry({ pre }, CH_EN_IMP_TAG[index], [], '!')];
+    return [entry({ pre }, CH_EN_IMP_TAG[index], [], '!', index === 2 ? 'we' : 'you')];
   }
   const whom = CH_THIRD_ONLY.includes(row[0]) ? { 2: [['it', '3', [], []]], 5: [['they', 'pl', [], []]] }[index] : null; // "cuesta": it costs, no pronoun in Spanish
   return (whom || CH_EN_SUBJECTS[index]).map(([subj, agree, tag, pron]) => {
     const said = chEnSaid(track, subj, agree);
-    return Object.assign(entry(said, tag, pron), { who: track === 'subjuntivo' ? said.pre[2] : subj });
+    return Object.assign(entry(said, tag, pron, '', subj), { who: track === 'subjuntivo' ? said.pre[2] : subj });
   });
 }
 // Meanings of a verb: "to make / to do" -> ['to make', 'to do']; a bracketed note becomes a small tag.

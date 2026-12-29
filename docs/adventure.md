@@ -40,11 +40,15 @@ The first world also has two bonuses, `bonus:castle` and `bonus:mine`, and the s
 - A lesson opens when the lesson before it is **passed**: done, or bypassed by a shortcut. **Where two roads meet, one of
   them is enough**, whichever it is.
 - **A finished lesson also opens the lessons that lead into it** (`back` in `chLessonNeeds`). So a road that was left aside can be
-  walked from both ends: whoever finished "My family" can go back to "Connectors" and "First adjectives", and from there on down.
+  walked from both ends: whoever finished "Actions and colours" can go back to "Connectors" and "First adjectives", and from there on down.
 - The lessons of the other road are then **left aside** (`chLeft`): worth their full reward, counted as not done. Nothing waits for them: not the world boss, not a key gate further on.
 - "Start" stands at the furthest open lesson of the road (`S.next`), never at one that was left aside.
 - Questions after a meeting point ask first about what the learner's own road taught (`questions/met.js`). Only when that is
   not enough does the rest come in. "Imperative: mixed", say, has nothing else to ask of someone who took the words road.
+- **Where roads meet, the lesson first teaches what everybody needs** (`core`, made with `chCore`): a verb group and a few words. Whatever the
+  learner doesn't know yet is asked first, so its first session may be words and verbs, and its sentences the second. Nothing essential may stand on
+  one road only. `tests/browser/sentences.js` checks that each road alone leads to at least twelve sentences.
+- A word lesson can take part of a word list (`'nouns.food:el pan,la leche'`); the rest stays in Flashcards.
 - Passing a shortcut marks the unfinished lessons beside it in `chData.skipped`. They are open and optional, count as not
   done, and give nothing until they are played. A key gate opens for whoever came by shortcut, the key itself is only
   earned by its lessons.
@@ -69,36 +73,28 @@ the lessons beside it.
 sentence only uses what was taught before its lesson (and, for shortcuts, on the roads it replaces). To read them all:
 `npm test sentences -- all.txt`.
 
-## Saved data, version 7
+## The ten worlds
 
-`spanish-flashcards:challenge`. Three changes, each made once; the newest is told in [pirate.md](pirate.md) (`chReroute`).
+| World | Verbs | What it adds |
+|---|---|---|
+| 1 Medieval Kingdom | groups 1 to 4 | who and what, actions, *hay*, food, numbers |
+| 2 Pirate Archipelago | 5 to 7 | home, relatives, clothes, size; stem changes |
+| 3 Prehistoric Wilderness | 8 to 10 | days, times of day, questions, meals, daily life; *voy a*, *me gusta* |
+| 4 Steampunk Empire | 11 to 13 | restaurant, food, shops, money |
+| 5 Sci-Fi Frontier | 14 to 16 | places, the way, transport; commands to *tú* |
+| 6 Enchanted Forest | 17, 18 | the first past (*hablé*, *fui*), weather, seasons, travel, nature |
+| 7 Desert Kingdom | 19 to 21 | irregular past and imperfect, months, story words, party, mood |
+| 8 Underwater World | 22 to 24 | the perfect (*he hablado*), body, health, things that break |
+| 9 Ancient Civilisations | 25 to 27 | future, conditional, *usted* commands, work, school, plans |
+| 10 Cosmic Realm | 28 to 30 | past perfect, subjunctive, *no hagas*, society and ideas |
 
-### From version 5: new verb order, sessions of ten
+The exact lists are in `curriculum/lessons.js` and `curriculum/worlds.js`. The first world stays as it is. `say:` lessons (`CH_SAY_LESSONS`) practise
+one way of speaking with sentences: *me lo da*, *me gusta*, *más que*, *si*.
 
-`chReorder`; the old save is kept in `spanish-flashcards:challenge-backup-v5`.
+Every meeting has its own sentences, at least 25, seven of them long for the shortcut. A lesson with too few fills up with sentences from before it.
 
-| Before | Now |
-|---|---|
-| an answer to a verb or word | the same answer: they are saved per verb and word, not per lesson |
-| a finished lesson, a star | still finished, still a star, also if its group now holds other verbs |
-| one session of a longer lesson | one session of ten counted |
-| keys, open roads, worlds, coins, XP, items, bosses, chests | unchanged |
+## Saved data, version 9
 
-What was finished is worked out with the old order (`CH_VERB_RANK_V5`) before the new one takes over.
-
-### From version 4: one road that divides
-
-The change happens once, in `chCarryOver`; the old save is kept in
-`spanish-flashcards:challenge-backup-v4`.
-
-| Before | Now |
-|---|---|
-| `Infinitives 3` and `Present 3` both finished | `Infinitives and Present 3` finished |
-| only one of them finished | open, every answer kept, not finished |
-| any other lesson | the same lesson, same state |
-| a word category, whole or in part | its word lesson, as far as it was done |
-| a world, lesson or boss that was open | still open (`chData.opened`) |
-| XP, coins, keys, items, streaks, beaten bosses, title | unchanged |
-
-New lessons start as not done. The map continues in the first world whose boss is not beaten yet, and explains the change
-once. In worlds that are already won the new lessons are extra practice.
+`spanish-flashcards:challenge`. The ten worlds share no road with the eight there were, so an older save starts the journey anew.
+It keeps coins, items and the tips already read; the map says so once (`greet`). The save as it was is kept in
+`spanish-flashcards:challenge-backup-v8`. All of it is in `save.js`, and `tests/unit/saves.test.js` checks it with saves of every version.

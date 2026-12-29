@@ -75,7 +75,7 @@ const URL = require('../support/app.cjs').url;
       document.querySelectorAll('#ch-map-world text').forEach((t) => names.includes(t.textContent.trim()) && bad.push(t.textContent));
       return { names: names.length, drawn: document.querySelectorAll('#ch-map-world [data-node]').length, areas: document.querySelectorAll('.ch-area, .ch-sign').length, bad };
     });
-    ok(at + ' no names of areas on the land', lettered.names === 48 && lettered.drawn > 100 && lettered.areas === 0 && !lettered.bad.length, lettered);
+    ok(at + ' no names of areas on the land', lettered.names === 60 && lettered.drawn > 100 && lettered.areas === 0 && !lettered.bad.length, lettered);
     // the first world has no doors
     const doors = await p.evaluate(() => { chSetDev(false); const w1 = chRegion('w1'); return { shown: document.querySelectorAll('[data-region="w1"] [data-key]').length, gates: (w1.gates || []).length, needs: chWorlds()[0].route.filter((id) => chLessonNeeds(chLesson(id)).some((r) => r.type === 'key')), later: chWorlds().slice(1).flatMap((w) => w.route).filter((id) => chLessonNeeds(chLesson(id)).some((r) => r.type === 'key')).length }; });
     ok(at + ' no locked doors in the first world, and the later ones are kept', doors.shown === 0 && doors.needs.length === 0 && doors.later > 0, doors);

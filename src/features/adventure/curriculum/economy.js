@@ -13,8 +13,6 @@ export const CH_ECON = {
   boss: {
     mini: { questions: 15, seconds: 180, xp: 80, coins: 120 },
     final: { questions: 20, seconds: 240, xp: 150, coins: 250 },
-    regional: { questions: 15, seconds: 180, xp: 60, coins: 100 },
-    roaming: { questions: 20, seconds: 240, xp: 90, coins: 150 },
   },
   ranks: [
     { xp: 0, en: 'Beginner', es: 'Principiante' },

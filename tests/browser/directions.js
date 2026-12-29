@@ -54,7 +54,7 @@ const shots = process.argv[2];
   const twins = await p.evaluate(() => {
     const bad = []; let n = 0;
     chSetDev(true);
-    for (const id of ['cmp-pret-fut', 'cmp-pret-perf', 'cmp-pret-imp', 'cmp-fut-cond', 'subj-mix']) for (let k = 0; k < 6; k++) for (const it of chLessonLists(chLesson(id)).flat()) {
+    for (const id of ['cmp-pret-perf', 'cmp-pret-imp', 'cmp-fut-cond', 'subj', 'all-mix']) for (let k = 0; k < 6; k++) for (const it of chLessonLists(chLesson(id)).flat()) {
       it.dir = 'es2en'; const q = CH.nextQuestion(CH.createSession([it], [], {})), T = q.tiles.map((x) => x.text); n++; delete it.dir;
       const [track, inf, i] = it.id.split(':'), row = chVerbRows().find((r) => r[0] === inf), who = q.accepted[0].find((w) => /^(I|you|he|she|we|they)$/.test(w));
       for (const tr of track === 'subjuntivo' ? [] : ['presente', 'preterito', 'perfecto', 'gerundio', 'imperfecto', 'futuro']) {

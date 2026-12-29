@@ -10,7 +10,7 @@ in Settings. Checked by `tests/browser/sounds.js`.
 | `streak5`, `streak10`, `streak15` | every fifth right answer in a row | 0.5 to 1.3 s |
 | `lesson` | a session is won, or an activity in Learn is finished | 2.2 s |
 | `fail` | a lesson, shortcut, review or Time Attack is lost ("Half-step march") | 0.95 s |
-| `failBoss` | lost to a checkpoint, regional or roaming boss ("Goodnight") | 1.75 s |
+| `failBoss` | lost to a checkpoint boss ("Goodnight") | 1.75 s |
 | `failWorld` | lost to the boss of a world ("Curtain") | 1.9 s |
 | `treasure` | a chest opens | 1.45 s |
 

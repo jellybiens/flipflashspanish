@@ -29,6 +29,22 @@ export const DEFAULT_ADJECTIVE_CATEGORIES = [
     ],
   },
   {
+    emoji: '🎨',
+    title: 'Colours',
+    key: 'colours',
+    adjectives: [
+      ['red', 'rojo'],
+      ['blue', 'azul'],
+      ['green', 'verde'],
+      ['yellow', 'amarillo'],
+      ['black', 'negro'],
+      ['white', 'blanco'],
+      ['gray', 'gris'],
+      ['brown', 'marrón'],
+      ['purple', 'morado'],
+    ],
+  },
+  {
     emoji: '🎂',
     title: 'Age',
     key: 'age',
@@ -120,6 +136,7 @@ export const DEFAULT_ADJECTIVE_CATEGORIES = [
       ['elegant', 'elegante'],
       ['dangerous', 'peligroso'],
       ['formal', 'formal'],
+      ['safe', 'seguro'],
     ],
   },
   {
@@ -140,6 +157,11 @@ export const DEFAULT_ADJECTIVE_CATEGORIES = [
       ['final', 'final'],
       ['clear', 'claro'],
       ['dark', 'oscuro'],
+      ['necessary', 'necesario'],
+      ['public', 'público'],
+      ['private', 'privado'],
+      ['global', 'mundial'],
+      ['urgent', 'urgente'],
     ],
   },
   {
@@ -152,6 +174,7 @@ export const DEFAULT_ADJECTIVE_CATEGORIES = [
       ['equal', 'igual'],
       ['similar', 'parecido'],
       ['any', 'cualquiera'],
+      ['different', 'diferente'],
     ],
   },
   {
@@ -281,6 +304,9 @@ export const DEFAULT_ADJECTIVE_CATEGORIES = [
       ['lying down', 'acostado'],
       ['standing', 'parado'],
       ['seated', 'sentado'],
+      ['busy', 'ocupado'],
+      ['available', 'libre'],
+      ['together', 'juntos'],
     ],
   },
   {

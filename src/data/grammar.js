@@ -20,6 +20,16 @@ export const DEFAULT_GRAMMAR_CATEGORIES = [
     ],
   },
   {
+    emoji: '⭐',
+    title: 'First Words',
+    key: 'first',
+    words: [
+      ['there is / there are', 'hay', '*Hay* un gato en la casa.', 'There is a cat in the house.'],
+      ['yes', 'sí', '*Sí*, quiero agua.', 'Yes, I want water.'],
+      ['no / not', 'no', '*No* quiero leche.', 'I do not want milk.'],
+    ],
+  },
+  {
     emoji: '🔁',
     title: 'Reflexive Pronouns',
     key: 'reflexive',
@@ -159,6 +169,9 @@ export const DEFAULT_GRAMMAR_CATEGORIES = [
       ['already', 'ya', '*Ya* terminé.', 'I already finished.'],
       ['still / yet', 'todavía', '*Todavía* tengo hambre.', 'I am still hungry.'],
       ['soon', 'pronto', 'Llego *pronto*.', 'I will arrive soon.'],
+      ['last night', 'anoche', '*Anoche* dormí bien.', 'Last night I slept well.'],
+      ['early', 'temprano', 'Me levanto *temprano*.', 'I get up early.'],
+      ['late', 'tarde', 'El tren llega *tarde*.', 'The train arrives late.'],
     ],
   },
   {
@@ -181,6 +194,9 @@ export const DEFAULT_GRAMMAR_CATEGORIES = [
       ['slowly', 'despacio', 'Habla *despacio*, por favor.', 'Speak slowly, please.'],
       ['also / too', 'también', 'Yo *también* quiero.', 'I want some too.'],
       ['very', 'muy', 'Es *muy* alto.', 'He is very tall.'],
+      ['there (near you)', 'ahí', 'Tu libro está *ahí*.', 'Your book is there.'],
+      ['maybe / perhaps', 'quizás', '*Quizás* venga mañana.', 'Maybe he will come tomorrow.'],
+      ['hopefully', 'ojalá', '*Ojalá* haga sol.', 'Hopefully it will be sunny.'],
     ],
   },
   {
@@ -202,6 +218,8 @@ export const DEFAULT_GRAMMAR_CATEGORIES = [
       ['enough', 'bastante', 'Tengo *bastante* comida.', 'I have enough food.'],
       ['both', 'ambos', '*Ambos* son médicos.', 'Both are doctors.'],
       ['another / other', 'otro', 'Quiero *otro* café.', 'I want another coffee.'],
+      ['so / as', 'tan', 'Es *tan* alto como yo.', 'He is as tall as me.'],
+      ['like / as', 'como', 'Canta *como* un pájaro.', 'She sings like a bird.'],
     ],
   },
   {

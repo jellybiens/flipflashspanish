@@ -1,5 +1,4 @@
-// What is on people's phones must keep working. fixtures/old-saves.json holds saves of every version, with what the last
-// single-page version of the app made of them: the app may never make anything else of them.
+// What is on people's phones must keep working. fixtures/old-saves.json holds saves of the Adventure of every version.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -13,34 +12,32 @@ const start = (input) => {
 };
 const undated = (text) => text.replace(/"updatedAt":"[^"]*"/g, '"updatedAt":""');
 
-// since roads can be walked backwards: a lesson after this one is done in these saves
-const OPENED = Object.fromEntries(['version 2, seven groups done', 'version 4, half way', 'version 5, before the new verb order, a shortcut left after a mistake'].map((name) => [name, ['mix:1a']]));
+// The ten worlds share no road with the eight there were, so an older journey starts anew, with its coins and items.
 for (const old of JSON.parse(readFileSync(`${here}/fixtures/old-saves.json`, 'utf8')))
   test(`Adventure save: ${old.name}`, () => {
+    let was = null;
+    try { was = JSON.parse(old.saved); } catch { /* cut off */ }
     const now = start({ storage: { [`${P}challenge`]: old.saved } });
-    assert.deepEqual(now.loaded, old.loaded, 'the journey');
-    assert.deepEqual(old.open.filter((id) => !now.open.includes(id)), [], 'what was open stays open');
-    assert.deepEqual(now.open.filter((id) => !old.open.includes(id)), OPENED[old.name] || [], 'and only what leads into a finished lesson is new');
-    assert.deepEqual(now.title, old.title, 'the title');
-    const kept = Object.fromEntries(Object.entries(now.stored).filter(([k]) => k.includes('challenge')));
-    assert.deepEqual(kept, old.stored, 'what is written back, with the copy of the old save');
+    assert.deepEqual(now.open, ['words:subject'], 'the journey begins again');
+    assert.equal(now.loaded.version, 9);
+    assert.equal(now.loaded.coins, Math.max(0, (was && was.coins) || 0), 'the coins stay');
+    assert.deepEqual(now.loaded.inv, (was && was.inv) || {}, 'the items stay');
+    assert.deepEqual(now.loaded.tips, (was && was.tips) || {}, 'tips that were read stay away');
+    assert.equal(!!now.loaded.greet, !!old.saved, 'and the map says so once');
+    assert.equal(now.stored[`${P}challenge-backup-v8`], old.saved || undefined, 'the old save is kept as it was');
   });
 
-test('the new order in the second world shuts nothing that was open, and sends nobody back', () => {
-  const save = (...ids) => ({ [`${P}challenge`]: JSON.stringify({ version: 6, decks: {}, bosses: { 'wb3:w1': { defeated: true, count: 1 } }, lessons: Object.fromEntries(['verbs:1', 'verbs:2', 'verbs:3', 'verbs:4', 'pres-reg', 'verbs:5', 'words:possessives', 'pret-reg', ...ids].map((id) => [id, { done: true, count: 9 }])) }) });
-  const begun = start({ storage: save() });
-  assert.ok(begun.open.includes('tb-1') && !begun.loaded.skipped['verbs:7'], 'a side trip that was open');
-  const words = start({ storage: save('words:home', 'words:size', 'mix:2a', 'words:animals', 'words:demonstratives') });
-  assert.deepEqual(['verbs:7', 'pret-irr2', 'pret-mix', 'mix:2b'].filter((id) => !words.open.includes(id)), [], 'by the road of the words');
-  const verbs = start({ storage: save('verbs:6', 'pret-irr1', 'mix:2a') });
-  assert.ok(verbs.loaded.skipped['verbs:7'] && verbs.open.includes('verbs:7') && verbs.open.includes('pret-irr2'), 'by the road of the verbs');
-  const once = start({ storage: verbs.stored });
-  assert.deepEqual(once.open, verbs.open, 'and only once');
+test('a journey through the ten worlds goes on where it was', () => {
+  const lessons = Object.fromEntries(['words:subject', 'verbs:1', 'words:articles'].map((id) => [id, { done: true, count: 2 }]));
+  const saved = JSON.stringify({ version: 9, firstDone: true, coins: 70, inv: { potion: 1 }, lessons, bosses: {} });
+  const now = start({ storage: { [`${P}challenge`]: saved } });
+  assert.ok(['words:family', 'verbs:2', 'cut:1a'].every((id) => now.open.includes(id)));
+  assert.deepEqual([now.loaded.coins, now.loaded.greet, now.stored[`${P}challenge-backup-v8`]], [70, undefined, undefined]);
 });
 
 test('the names under which things are saved never change', () => {
   const text = readFileSync(`${here}/../../src/services/storage.js`, 'utf8');
-  assert.deepEqual([...text.matchAll(/'(spanish-flashcards:[\w-]+)'/g)].map((m) => m[1]), ['words', 'progress', 'menu', 'settings', 'verb-cache', 'developer-mode', 'learn', 'challenge', 'challenge-backup-v2', 'challenge-backup-v4', 'challenge-backup-v5', 'challenge-backup-v6'].map((n) => P + n));
+  assert.deepEqual([...text.matchAll(/'(spanish-flashcards:[\w-]+)'/g)].map((m) => m[1]), ['words', 'progress', 'menu', 'settings', 'verb-cache', 'developer-mode', 'learn', 'challenge', 'challenge-backup-v2', 'challenge-backup-v4', 'challenge-backup-v5', 'challenge-backup-v6', 'challenge-backup-v8'].map((n) => P + n));
   assert.match(readFileSync(`${here}/../../src/index.html`, 'utf8'), /localStorage\.getItem\('spanish-flashcards:settings'\)/);
 });
 
@@ -104,7 +101,7 @@ test('new word categories take the place of older ones, and known words stay kno
   was.nounCategories = [{ key: 'old', title: 'Old', emoji: 'x', nouns: [word] }];
   const progress = { version: 1, decks: { 'spanish-nouns:old': { confident: [id], needsPractice: [] } } };
   const now = start({ storage: { [`${P}words`]: JSON.stringify(was), [`${P}progress`]: JSON.stringify(progress) } });
-  assert.equal(now.words.nounVersion, 3);
+  assert.equal(now.words.nounVersion, 4);
   assert.ok(Object.entries(now.progress.decks).some(([k, d]) => k !== 'spanish-nouns:old' && d.confident.includes(id)), undated(JSON.stringify(now.progress)));
 });
 
