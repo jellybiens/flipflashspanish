@@ -112,16 +112,22 @@ const IDS = ['hole', 'small', 'fishman', 'barrels', 'parrot', 'chest', 'clumsy',
   // three fish: a tower, one mark on each, and whoever is above comes down
   parts.push(async () => {
     const p = await open(), r = await p.evaluate(async () => {
-      only('small'); begin('verbs:5'); await is('wait'); answer(true);
+      only('small'); begin('verbs:5'); await is('wait'); const stacked = await till(() => (chStage.crew.world.tower || []).filter((g) => g && g.move === 'idle').length === 3, 4000); answer(true);
       await till(() => document.querySelectorAll('.ar-tap.is-cut').length === 3); await rest(300);
       const w = chStage.crew.world, up = () => w.gobies.filter((g) => !g.hidden && !g.dust).map((g) => Math.round(g.y)).sort((a, b) => b - a), before = up();
       const low = [...document.querySelectorAll('.ar-tap.is-cut')].sort((a, b) => b.getBoundingClientRect().y - a.getBoundingClientRect().y)[0];
       low.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); low.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
       await rest(500);
       const left = document.querySelectorAll('.ar-tap.is-cut:not(.is-hit)').length, after = up();
-      return { before, after, left, ...(await press()) };
+      return { stacked, before, after, left, ...(await press()) };
     });
-    ok('three fish stand on each other; the lowest one cut out, the others come down', r.before.join() === '0,-56,-112' && r.after.slice(-2).join() === '0,-56' && r.now, r);
+    ok('three fish stand on each other before one answers; the lowest one cut out, the others come down', r.stacked && r.before.join() === '0,-56,-112' && r.after.slice(-2).join() === '0,-56' && r.now, r);
+    const bad = await p.evaluate(async () => {
+      await is('wait'); const w = chStage.crew.world, apart = []; await till(() => w.tower.filter((g) => g && g.move === 'idle').length === 3);
+      answer(false); await till(() => { if (w.tower.every((g) => !g.hidden)) apart.push(Math.max(...w.tower.map((g) => Math.abs(g.x - w.tower[0].x)))); return w.tower.every((g) => g.hidden); });
+      return { apart: Math.max(...apart), left: w.tower[0].x < w.h.x, lives: S().lives };
+    });
+    ok('after a wrong answer the whole tower runs past him together', bad.apart < 8 && bad.left && bad.lives === 2, bad);
     await p.context().close();
   });
   // the sight comes to the mark by itself and stays there for as long as one likes

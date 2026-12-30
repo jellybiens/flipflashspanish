@@ -92,7 +92,7 @@ when the theme says `crew`; the states above are the same.
   the mermaid, the chest that bites, the hammerhead, the bomb fish, the clumsy hammerhead, the captain's pistol and the fish-man.
 - `scenes.js`: how each looks when answered right and wrong, one step after the other. A wrong answer costs a heart, except with the clumsy hammerhead, who knocks himself out (`spares`).
   Blows are struck close by, as in the first world; only shots and throws keep their distance. Cuts appear all at once. The big hammerhead has no cuts: he is dodged, and then there is one
-  Attack button for three blows. Three fish stand on each other, with one mark each. `reach`, `middle` and `behind` in `meetings.js` say what has to be in the picture. Pressing too late costs nothing. The cheer comes only at the end of the lesson,
+  Attack button for three blows. Three fish stand on each other as soon as they are seen, with one mark each; after a wrong answer the whole tower runs through him. `reach`, `middle` and `behind` in `meetings.js` say what has to be in the picture. Pressing too late costs nothing. The cheer comes only at the end of the lesson,
   and the window with the correction only when everything on the stage is over.
 - `cues.js`: the moves one is asked for (jump, grab, cut, dodge, parry, attack, aim, throw, kick, cover the ears). `play.js`: when what comes.
 - `world.js`: who is where, the camera and the picture. Whoever is beaten off leaps into the sea: `CH_COASTS` (made by `pack.py`) says where the

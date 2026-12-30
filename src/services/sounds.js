@@ -143,6 +143,8 @@ export const Sounds = (() => {
   };
   const buffers = {};
   let ctx = null, playing = null, until = 0, later = 0; // until: when a lesson's fanfare is over
+  const LOW = 0.2; // how loud everything is while a question is spoken (1: as always)
+  let mix = null, low = false; // mix: what all sounds go through
   const start = (name, level) => {
     if (!buffers[name]) {
       const data = samples(name);
@@ -155,7 +157,7 @@ export const Sounds = (() => {
     playing = ctx.createBufferSource();
     playing.buffer = buffers[name];
     playing.playbackRate.value = Math.pow(2, level / 12); // the same sound, `level` semitones higher
-    playing.connect(ctx.destination);
+    playing.connect(mix);
     playing.start();
   };
   const awake = (go) => {
@@ -165,6 +167,9 @@ export const Sounds = (() => {
         const own = /** @type {any} */ (window), phone = own.navigator; // iPhones have names of their own
         if (phone.audioSession) phone.audioSession.type = 'ambient'; // mix with music, obey the silent switch
         ctx = new (own.AudioContext || own.webkitAudioContext)();
+        mix = ctx.createGain();
+        mix.gain.value = low ? LOW : 1;
+        mix.connect(ctx.destination);
       }
       if (ctx.state === 'running') return go();
       const asked = Date.now();
@@ -186,6 +191,12 @@ export const Sounds = (() => {
       else play('right', level);
     },
     right: () => play('right'),
+    // Everything steps back while a voice says something that has to be understood: quickly down, gently up again.
+    hushed(on) {
+      if (on === low) return;
+      low = on;
+      if (mix) mix.gain.setTargetAtTime(on ? LOW : 1, ctx.currentTime, on ? 0.03 : 0.15);
+    },
     wrong: () => play('wrong'),
     lesson: () => play('lesson'), // in place of the last answer's sound
     // The summary of a session that was lost: against the boss of a world, any other boss, or in a lesson.
@@ -207,7 +218,7 @@ export const Sounds = (() => {
       const src = ctx.createBufferSource();
       src.buffer = n.buffer;
       src.playbackRate.value = rate;
-      src.connect(ctx.destination);
+      src.connect(mix);
       src.start();
     }),
     prepareNoises(list) {

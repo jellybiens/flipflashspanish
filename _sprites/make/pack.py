@@ -52,16 +52,17 @@ S={}
 os.makedirs(OUT,exist_ok=True)
 for who in('man','woman'):         # 48: from the left of the picture of the walk to the middle of the figure
     W=load('walk/meta.json')
+    H=load(f'heroes/knight-{who}.json');rests={k[2:]:[(i,ms) for i,ms in zip(v['f'],v['ms'])] for k,v in H['moves'].items() if k[:2]=='k-' and k!='k-idle'}
     S[who]=sheet(who,[(f'knights/{who}.png',80,96,-11+48,dict(stand=[(0,1000)])),(f'walk/{who}.png',W['w'],W['foot'],48,dict(walk=[(i,70) for i in range(W['n'])])),
-        part('run',who,x=48),part('jump',who,x=48),part('attack',who,x=48,only=('one','two')),part('hurt',who,x=48),part('fall',who,x=48,name=dict(hit='edge')),part('last',who,x=48),part('more',who,x=48),part('idle',who,x=48)])
+        part('run',who,x=48),part('jump',who,x=48),part('attack',who,x=48,only=('one','two')),part('hurt',who,x=48),part('fall',who,x=48,name=dict(hit='edge')),part('last',who,x=48),part('more',who,x=48),part('idle',who,x=48),(f'heroes/knight-{who}.png',H['w'],H['foot'],H['x']-2,rests,H['cols'],H['h'])])
 # Every other outfit in the first world (heroes.py): the moves of the knight under his names, and what it has of its own already. 2: in his pictures the middle is so much
 # more to the left than in the rig; at the hole he hangs 4 from where the feet of the rig are
 def outfit(n):
     m=load(f'heroes/{n}.json');M=m['moves'];p=lambda k:[(i,ms) for i,ms in zip(M[k]['f'],M[k]['ms'])];mv={k[3:]:p(k) for k in M if k[:3]=='w1-'}
-    mv.update(stand=[(M['idle']['f'][0],1000)],idle=p('idle'),ready=p('ready'),walk=p('walk'),run=p('runsword'),parry=mv['parry'],sheathe=p('sheathe'));hole={k:p(k) for k in('edge','hang','climb')}
+    mv.update(stand=[(M['w1-idle']['f'][0],1000)],ready=p('ready'),run=p('runsword'));hole={k:mv.pop(k) for k in('edge','hang','climb')}
     q=(f'heroes/{n}.png',m['w'],m['foot']);S[n]=sheet(n,[(*q,m['x']-2,mv,m['cols'],m['h']),(*q,m['x']-4,hole,m['cols'],m['h'])])
     S[n]['steps']={k:round(M[v]['step']*68/94,4) for k,v in(('walk','walk'),('run','runsword'))}
-for n in('pirate-man','pirate-woman'):outfit(n)
+for n in[f'{o}-{b}' for o in('pirate','caveman','scifi','snow') for b in('man','woman')]:outfit(n)
 flat=lambda m:{k:[(i,m['ms'][i]) for i in l] for k,l in m['moves'].items()}
 m=load('enemies/archer/meta.json');S['archer']=sheet('archer',[('enemies/archer/moves.png',m['w'],m['foot'],m['x'],flat(m)),('enemies/archer/arrow.png',38,5,0,dict(arrow=[(0,100)]))])
 G=load('enemies/goblins/meta.json')

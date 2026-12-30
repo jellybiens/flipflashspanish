@@ -1,8 +1,10 @@
 // Who is there in the pirate world, one by one: figures and things, each a move of its sheet (crew-data.js), drawn on one canvas (world.js).
 // One unit is one pixel. x goes to the right, y down; y 0 is where the feet stand.
 
+import { chShuffle } from '../../../../core/text.js';
 import { chReduced } from '../../../../shared/dom.js';
 import { chDust } from '../dust.js';
+import { CH_REST_AFTER, CH_RESTS } from '../sprites.js';
 import { CH_CREW } from './crew-data.js';
 
 export const GROUND = 300; // so much of the canvas is above the feet
@@ -63,15 +65,33 @@ class Figure {
     this.crew = CH_CREW[who];
   }
   get m() { return this.crew.moves[this.move]; }
-  get index() {
+  // the move whose picture is seen, and which picture: a hero who stands there does something else now and then, as in the first world
+  get seen() {
     const { ms, loop } = this.m, all = sum(ms);
-    let t = loop ? ((this.t % all) + all) % all : this.t, i = 0;
-    while (i < ms.length - 1 && t >= ms[i]) t -= ms[i++];
-    return i;
+    let t = loop ? ((this.t % all) + all) % all : this.t, i = 0, move = this.move, times = ms;
+    if (move === 'idle' && this.crew.moves[CH_RESTS[0]] && !chReduced()) {
+      if (!this.rests) this.rests = chShuffle(CH_RESTS);
+      const wait = Math.ceil(CH_REST_AFTER / all) * all;
+      let u = this.t % (CH_RESTS.length * wait + sum(CH_RESTS.flatMap((r) => this.crew.moves[r].ms)));
+      for (const r of this.rests) {
+        const lasts = sum(this.crew.moves[r].ms);
+        if (u >= wait && u < wait + lasts) {
+          [move, times, t] = [r, this.crew.moves[r].ms, u - wait];
+          break;
+        }
+        if (u < wait) {
+          t = u % all;
+          break;
+        }
+        u -= wait + lasts;
+      }
+    }
+    while (i < times.length - 1 && t >= times[i]) t -= times[i++];
+    return [move, i];
   }
   length(move = this.move) { return sum(this.crew.moves[move].ms) / 1000; }
   until(i, move = this.move) { return sum(this.crew.moves[move].ms.slice(0, i)) / 1000; }
-  get frame() { return this.crew.frames[this.m.f[this.index]]; }
+  get frame() { const [move, i] = this.seen; return this.crew.frames[this.crew.moves[move].f[i]]; }
   draw(c, cam) {
     const img = chPic(this.look), f = this.frame;
     if (!img.complete || !img.naturalWidth || !f) return;
@@ -107,7 +127,7 @@ export class Actor extends Figure {
   }
   // where a hand is: 0 the near one, 1 the far one
   hand(n) {
-    const h = this.crew.hands[this.move][this.index];
+    const [move, i] = this.seen, h = this.crew.hands[move][i];
     return [this.x + h[n * 2] * (this.back ? -1 : 1), this.y + h[n * 2 + 1]];
   }
   // so many pixels in a second, that the feet do not slide

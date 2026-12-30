@@ -2,7 +2,7 @@
 // another character can take over: a sheet with the same moves, made by _sprites/make/pack.py.
 
 import { chHeroSheet } from './outfits.js';
-import { chFigure, chLasts, chLoadSheet, chMoves } from './sprites.js';
+import { chFigure, chIdle, chLasts, chLoadSheet, chMoves } from './sprites.js';
 import { CH_SHEETS } from './sprite-data.js';
 
 export const CH_CHARACTER = { width: 40, height: 68, feet: [20, 68] };
@@ -62,7 +62,7 @@ export function chMakeCharacter(pose = 'idle', way = () => 0) {
     const up = SHIELD.includes(e.dataset.pose) && name === 'cover'; // the shield is up already
     e.dataset.pose = name;
     const d = CH_DOES[name === 'attack' && blow++ % 2 ? 'attack2' : name] || CH_DOES.idle;
-    fig.play(d.once && !up ? list(d.once) : [], { then: d.stay ? null : list(d.then || ['idle']), still: d.still, steps: d.steps && { size: stepOf(sheet, name), at: way } });
+    fig.play(d.once && !up ? list(d.once) : [], { then: d.stay ? null : d.then && d.then[0] !== 'idle' ? list(d.then) : chIdle(sheet), still: d.still, steps: d.steps && { size: stepOf(sheet, name), at: way } });
   };
   e.chUp = up;
   e.chPose(pose);

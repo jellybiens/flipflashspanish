@@ -47,6 +47,30 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
 .ch-sheet .ch-note { font-size: 0.88rem; text-align: left; }
 .ch-sheet .ch-go { width: 100%; margin-top: 8px; min-height: 50px; }
 .ch-needs { margin: 6px 0; padding-left: 20px; }
+/* the wardrobe */
+#ch-map-clothes { padding: 0; }
+#ch-map-clothes[hidden] { display: none; }
+#ch-map-clothes .ch-ico { display: block; width: 28px; height: 28px; margin: 0 auto; }
+.ch-sheet h4 { margin: 10px 0 6px; font-size: 0.95rem; }
+.ch-wear-body { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.ch-wear-body .option-card { display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 8px 4px; }
+.ch-wear-hero { position: relative; display: block; width: 100%; height: 138px; overflow: hidden; }
+.ch-wear-hero.is-new { height: 150px; }
+.ch-wear-hero > i { position: absolute; left: 50%; bottom: 4px; transform: scale(2.0735); } /* a pixel of the figure is one and a half here */
+.ch-wear-hero.is-shadow { filter: brightness(0) opacity(0.62); }
+@media (max-height: 480px) {
+  .ch-wear-hero, .ch-wear-hero.is-new { height: 96px; }
+  .ch-wear-hero > i { transform: scale(1.3824); }
+}
+.ch-wear-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.ch-wear-logo { position: relative; display: grid; place-items: center; min-height: 54px; padding: 2px; border: 3px solid var(--card-border); border-radius: 12px; background: var(--card-bg); color: inherit; cursor: pointer; }
+.ch-wear-logo .ch-ico { width: 36px; height: 36px; }
+.ch-wear-logo.is-selected { border-color: var(--accent-blue); background: color-mix(in srgb, var(--accent-blue) 16%, var(--card-bg)); }
+.ch-wear-logo:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
+.ch-wear-logo.is-locked .ch-ico { filter: grayscale(1) opacity(0.45); }
+.ch-wear-logo i { position: absolute; right: 2px; bottom: 1px; font-size: 0.85rem; font-style: normal; }
+.ch-sheet .ch-wear-say { min-height: 2.8em; margin: 8px 0 0; text-align: center; }
+.ch-wear-dev { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
 .ch-enc { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
 .ch-enc button { width: 100%; min-height: 46px; padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; }
 .ch-enc em { font-style: normal; font-weight: 600; white-space: nowrap; opacity: 0.8; }

@@ -4,11 +4,11 @@ from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
 import glob,json,os,shutil
 OUT='../assets/arcade/crew';JS='../src/features/adventure/arcade/pirate/crew-data.js';WIDE=1024
-HERO={'man':'pirate-man','woman':'pirate-woman','knight-man':'knight-man','knight-woman':'knight-woman'}          # what they are called in the game, where the pirate was first; heroes.py
+HERO={'man':'pirate-man','woman':'pirate-woman','knight-man':'knight-man','knight-woman':'knight-woman',**{f'{o}-{b}':f'{o}-{b}' for o in('caveman','scifi','snow') for b in('man','woman')}}          # what they are called in the game, where the pirate was first; heroes.py
 path=lambda n:'heroes/'+HERO[n] if n in HERO else 'pirates/'+n
 def load(n):
     m=json.load(open(path(n)+'.json'))
-    if n in HERO:m['moves']={k:v for k,v in m['moves'].items() if k[:3]!='w1-'};m['n']=max(max(v['f']) for v in m['moves'].values())+1          # those are for the first world: pack.py
+    if n in HERO:m['moves']={k:v for k,v in m['moves'].items() if k[:3]!='w1-' and k[:2]!='k-'};m['n']=max(max(v['f']) for v in m['moves'].values())+1          # those are for the first world: pack.py
     return m
 pic=lambda n:Image.open(path(n)+'.png').convert('RGBA')
 def shelves(sizes,wide=WIDE):

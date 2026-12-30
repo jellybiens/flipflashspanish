@@ -15,7 +15,8 @@ import {
 import { chOpenBoss, chOpenEndless, chOpenLesson } from '../rules/sessions.js';
 import { chOpenChest } from '../rules/treasure.js';
 import { chCoins } from '../rules/wallet.js';
-import { chData, chGreeted, chTipSeen } from '../save.js';
+import { chNewOutfit } from '../arcade/outfits.js';
+import { chArcade, chData, chGreeted, chTipSeen } from '../save.js';
 import { chAtlas, chGeo, chProps } from './atlas.js';
 import { chApplyView, chGoTo, chRecentre } from './camera.js';
 import { chClouds, chLiftMist } from './clouds.js';
@@ -24,6 +25,7 @@ import { chHereFlag } from './marks.js';
 import { chClosePanel, chLeaveMap, chOpenPanel, chPanelSpot } from './panel.js';
 import { chBoardPanel, chBossPanel, chChestPanel, chJourneyPanel, chLessonPanel, chTravel } from './panels.js';
 import { chPaintRegion, chPlaceEndless } from './places.js';
+import { chShowClothes, chTellOutfit } from './wardrobe.js';
 import { chDiscovered, chMapEls, chMapView, chRect, chWorld } from './state.js';
 import { chArtOf } from './world-pictures.js';
 
@@ -76,6 +78,7 @@ function renderChMap() {
   };
   set('ch-map-enc', `${chIcon('skip')} ${encN}`, `${chs('encounters')} (${encN})`);
   set('ch-map-shop', `${chIcon('coin')} ${chCoins()}`, chs('shopProfile'));
+  chShowClothes();
   set('ch-zoom-in', null, chs('zoomIn'));
   set('ch-zoom-out', null, chs('zoomOut'));
   set('ch-zoom-me', null, chs('toActive'));
@@ -98,10 +101,12 @@ function chGreet() {
   chGreeted();
   chOpenPanel(`<h3>${escapeHtml(chs('greetTitle'))}</h3><p class="ch-panel-obj">${escapeHtml(chs('greetKept', chCoins()))}</p><p class="ch-note">${escapeHtml(chs('greetNew'))}</p><button type="button" class="primary-button ch-go" data-sheet-close>${escapeHtml(chs('gotIt'))}</button>`, null);
 }
-// The first time in a new world (the first one has its own beginning): what Learn has about it. The map stays usable.
+// The first time in a new world (the first one has its own beginning): what there is to wear now; the next time, what Learn has about it. The map stays usable.
 function chWelcomeIn() {
   const w = chWorldReached();
   if (w.n === 1 || el.stepChMap.hidden || !chMapEls.sheet.hidden) return;
+  const outfit = chArcade() && chNewOutfit(); // as long as those lessons are only in Developer Mode nobody hears of it
+  if (outfit) return chTellOutfit(outfit);
   const html = chWelcome(w.id, !w.route.some((id) => chLessonProgress(chLesson(id)).sessions));
   if (!html) return;
   chTipSeen(chWelcomeId(w.id));

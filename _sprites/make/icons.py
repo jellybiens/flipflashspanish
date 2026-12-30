@@ -1,6 +1,6 @@
 """The icons of the things one owns: python3 _sprites/make/icons.py. Writes _sprites/icons/*.png and src/shared/icon-data.js.
 Items are 24 x 24, the small ones for the bar 16 x 16. Every picture is drawn here, pixel by pixel; light comes from the top left."""
-import base64, io, json, os
+import base64, io, json, math, os
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
@@ -254,7 +254,142 @@ def stop():
     p.rows(3, [(3, 12)] * 10, '#ff6a5a'); p.row(3, 3, 12, '#ffa08e'); p.row(12, 3, 12, '#c23a34')
     p.outline(); return p
 
-ICONS = {'speaker': speaker(), 'turtle': turtle(), 'stop': stop(), 'back': back(), 'potion': potion(), 'elimination': wand(), 'skip': scroll(), 'time': hourglass(), 'heart': heart(), 'heart-lost': heart(True), 'flame': flame(), 'coin': coin()}
+# the logos of the outfits, and the shirt that opens the wardrobe
+def shirt():
+    p = Pic(24, 24)
+    p.art(0, 2, '''
+........................
+.....llmm......mmdd.....
+....lllmmm....mmmddd....
+...llllmmmmmmmmmmdddd...
+..lllllmmmmmmmmmmddddd..
+.llllllmmmmmmmmmmdddddd.
+.lllllmmmmmmmmmmmmddddd.
+..lllymmmmmmmmmmmmydddd.
+...yy.lmmmmmmmmmmd.yy...
+......lmmmmmmmmmmd......
+......lmmmmmmmmmmd......
+......lmmmmmmmmmmd......
+......bbbbbyybbbbb......
+......lmmmmyymmmmd......
+......lmmmmmmmmmdd......
+......lmmmmmmmmmdd......
+......lmmmmmmmmmdd......
+......yyyyyyyyyyyy......
+''', {'l': '#b48ad0', 'm': '#8a58ae', 'd': '#623a86', 'y': '#f0c860', 'b': '#6b3f22'})
+    p.outline(); return p
+
+def logo_knight():
+    p = Pic(24, 24)
+    p.art(-1, 1, '''
+....r..............r....
+....rr.....r.......rr...
+....rrr....rr......rrr..
+....p......rrr.....p....
+....p......p.......p....
+..l.l.d....p.....l.l.d..
+..lllmd..l.l.l.d.lllmd..
+..lmmmd..lllllld.lmmmd..
+..lmmmd..lmmmmmd.lmmmd..
+..lmkmdl.lmmkmmdllmkmd..
+..lmkmdlllmmkmmdlllmkmd.
+..lmmmdmmmmmkmmdmmlmmmd.
+..lmmmdmmmmmmmmdmmlmmmd.
+..lmmmdmmmmkkmmmmmlmmmd.
+..lmmmdmmmkwwkmmmmlmmmd.
+..lmmmdmmkwwwwkmmmlmmmd.
+..lmmmdmmkwwwwkmmmlmmmd.
+..lmmmdmmkwwwwkmmmlmmmd.
+..lmmddmmkwwwwkmmdlmmdd.
+..ldddddddwwwwddddlddddd
+''', {'l': '#e4e8f0', 'm': '#aab2c4', 'd': '#747c94', 'k': '#3a3450', 'w': '#8a5a30', 'r': '#a864d0', 'p': '#d8b060'})
+    p.outline(); return p
+
+def logo_pirate():
+    p = Pic(24, 24)
+    p.art(0, 1, '''
+........................
+........lllllllm........
+......lllllllllmmm......
+.....llllllllllmmmm.....
+.....llllllllllmmmm.....
+.....lkkkllllkkkmmm.....
+.....lkkkkllkkkkmmm.....
+.....lkkkkllkkkkmmd.....
+.....llkkllllkkmmmd.....
+......lllllkllmmmd......
+.ll....lllkkklmmd....mm.
+lllm....llllllmd....lmmm
+.lllm...lklklkmd...lmmd.
+..mllmm.lklklkmd.mlmmd..
+....mlllm......mlmmd....
+......mlllmmmlmmmd......
+........mlllmmmd........
+......llmmdmlllmmd......
+....llmmd.....mlllmd....
+.lllmmd.........mlllmmd.
+lllmd..............mlmmd
+.mm.................mmd.
+''', {'l': '#fbf4e2', 'm': '#dccfb4', 'd': '#a8977c', 'k': '#33202c'})
+    p.outline(); return p
+
+def logo_caveman():
+    p = Pic(24, 24)
+    # the skull of a T. rex, from the side
+    p.art(-1, 2, '''
+........llllll..........
+.....lllllllllllll......
+....lllllllllllllllll...
+...lllkkkllllllllllllll.
+..lllkkkkklllkklllllkkll
+..llmkkkkkllkkkklllllkll
+..lmmkkkkmllkkkkmlllllll
+..lmmmkkmmmllkkmmmmlllll
+..dmmmmmmmmmmmmmmmmmmmmm
+..dmmkkmmmmmmmmmmmmmmmm.
+..dmmkkkmwmwmwmwmwmwmw..
+..dmmkkk.w.w.w.w.w.w.w..
+...dmmkk................
+...dmmmk..w.w.w.w.w.w...
+....dmmmmwmwmwmwmwmwmm..
+....ddmmmmmmmmmmmmmmmm..
+.....dddmmmmmmmmmmmmd...
+........ddddddddddd.....
+''', {'l': '#fbf0d2', 'm': '#e0c894', 'd': '#ab8c58', 'k': '#402818', 'w': '#ffffff'})
+    p.outline(); return p
+
+def logo_scifi():
+    p = Pic(24, 24)
+    # a planet with a ring that goes behind it above and before it below, and a star
+    ring = {}
+    for y in range(24):
+        for x in range(24):
+            u, v = x - 11, y - 12
+            a, b = u * 0.9 + v * -0.42, u * 0.42 + v * 0.9
+            d = math.hypot(a / 11, b / 3.6)
+            if 0.68 < d < 1.04: ring[x, y] = b
+    for (x, y), b in ring.items():
+        if b < 0: p.dot(x, y, '#d8741a')
+    for y in range(24):
+        for x in range(24):
+            u, v = x - 11, y - 12
+            if u * u + v * v < 50: p.dot(x, y, '#a6f4ff' if u + v < -6.4 else '#1468a8' if u + v > 5 else '#24b4e8')
+    for (x, y), b in ring.items():
+        if b >= 0: p.dot(x, y, '#ffa53a' if b < 2.4 else '#d8741a')
+    p.outline(); p.dots('#fff2a0', (20, 2), (20, 3), (20, 4), (19, 3), (21, 3)); return p
+
+def logo_snow():
+    p = Pic(24, 24)
+    # a flake: six arms, each with one pair of twigs
+    line = lambda x0, y0, x1, y1: p.dots('#4aa8e0', *[(round(x0 + (x1 - x0) * t / 20), round(y0 + (y1 - y0) * t / 20)) for t in range(21)])
+    for k in range(6):
+        a = math.radians(60 * k - 90); at = lambda r, w=0: (11.5 + r * math.cos(a + w), 11.5 + r * math.sin(a + w))
+        line(11.5, 11.5, *at(9.6))
+        for w in (0.42, -0.42): line(*at(5.4), *at(9, w))
+    p.dots('#bfeaff', (11, 11), (12, 11), (11, 12), (12, 12)); return p
+
+ICONS = {'speaker': speaker(), 'turtle': turtle(), 'stop': stop(), 'back': back(), 'potion': potion(), 'elimination': wand(), 'skip': scroll(), 'time': hourglass(), 'heart': heart(), 'heart-lost': heart(True), 'flame': flame(), 'coin': coin(),
+    'clothes': shirt(), 'outfit-knight': logo_knight(), 'outfit-pirate': logo_pirate(), 'outfit-caveman': logo_caveman(), 'outfit-scifi': logo_scifi(), 'outfit-snow': logo_snow()}
 
 if __name__ == '__main__':
     out = ["// Made by _sprites/make/icons.py: the pictures of the items, the hearts, the flame, the coins, and the buttons to listen.", 'export const CH_ICONS = {']

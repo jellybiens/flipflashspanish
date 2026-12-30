@@ -374,17 +374,18 @@ r = await p.evaluate(async () => { chData.inv = { skip: 3 }; chRenderTiles(); aw
       ok(`${id}: also without motion`, r.a.state === 'wait' && r.b.state === 'wait' && r.b.lives === 2, r);
       await p.context().close();
     });
-  // a man or a woman: chosen in Options, kept, and the one who walks through the lesson and stands in its summary
+  // a man or a woman: chosen on the map, kept, and the one who walks through the lesson and stands in its summary
   parts.push(async () => {
     const p = await open(390, 800, false);
     const r = await p.evaluate(async () => {
-      const pick = document.getElementById('knight-pick'), before = pick.hidden; chSetDev(true); const dev = pick.hidden; chSetArcade(true);
-      const faces = [...pick.querySelectorAll('.ar-still')].length, shown = !pick.hidden, man = pick.querySelector('[aria-checked="true"]').dataset.value;
+      const shirt = document.getElementById('ch-map-clothes'), choose = (v) => { chOpenMap(); shirt.click(); const e = document.querySelector(`#ch-wear-body [data-value="${v}"]`); e.click(); };
+      chOpenMap(); const before = shirt.hidden; chSetDev(true); chOpenMap(); const dev = shirt.hidden; chSetArcade(true); chOpenMap(); shirt.click(); const pick = document.getElementById('ch-wear-body');
+      const faces = pick.querySelectorAll('canvas').length, shown = !shirt.hidden, man = pick.querySelector('[aria-checked="true"]').dataset.value;
       pick.querySelector('[data-value="woman"]').click(); const kept = JSON.parse(localStorage.getItem('spanish-flashcards:settings')).knight, on = pick.querySelector('[aria-checked="true"]').dataset.value;
       const paint = async () => { chOpenMap(); chStart(chOpenLesson('mix:1a')); if (!chEl.tip.hidden) chCloseTip(); await new Promise((f) => setTimeout(f, 500)); const c = document.querySelector('.ar-knight canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let gold = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] && d[i] > 190 && d[i + 1] > 130 && d[i + 2] < 110) gold++; chExit(); return gold; };
-      const woman = await paint(); pick.querySelector('[data-value="man"]').click(); return { before, dev, shown, faces, man, kept, on, blonde: [woman, await paint()] };
+      const woman = await paint(); choose('man'); return { before, dev, shown, faces, man, kept, on, blonde: [woman, await paint()] };
     });
-    ok('a man or a woman: chosen in Options, kept, and seen in the lesson', r.before && r.dev && r.shown && r.faces === 4 && r.man === 'man' && r.on === 'woman' && r.kept === 'woman' && r.blonde[0] > r.blonde[1] * 1.5 && r.blonde[1] >= 0 && r.blonde[0] > 40, r);
+    ok('a man or a woman: chosen on the map, kept, and seen in the lesson', r.before && r.dev && r.shown && r.faces === 2 && r.man === 'man' && r.on === 'woman' && r.kept === 'woman' && r.blonde[0] > r.blonde[1] * 1.5 && r.blonde[1] >= 0 && r.blonde[0] > 40, r);
     await p.context().close();
   });
   // where the lesson is on the map

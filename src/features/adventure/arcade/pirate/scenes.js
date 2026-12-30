@@ -97,24 +97,28 @@ export const CH_SCENES = {
   small: {
     armed: true,
     set(w) { const c = two(chLooks('goby')); w.gobies = [0, 1, 2].map((i) => w.add('goby', 62 + i * 32, { look: c[i % 2], move: 'hop', t: i * 210 })); },
-    // They run at him together and leap on each other's heads: a tower of three. Whoever is cut out of it, those above come down.
-    async right(w, h) {
-      const tower = [], feet = h.x + REACH + 16;
-      await Promise.all(w.gobies.map(async (g, i) => {
-        await w.wait(i * 0.13);
-        const near = feet + 34;
-        if (!i) await w.go(g, feet, 'run', 2.4);
+    // As soon as they are seen they leap on each other's heads: a tower of three, which stands there while one reads
+    enters(w) {
+      const feet = REACH + 16, [first] = w.gobies;
+      w.tower = [];
+      w.stacked = w.until(() => first.x < w.cam + w.wide - 24).then(() => Promise.all(w.gobies.map(async (g, i) => {
+        await w.wait(i * 0.3);
+        if (!i) await w.go(g, feet, 'run', 1.6);
         else {
-          await w.go(g, near, 'run', 2.4);
+          await w.go(g, feet + 34, 'run', 1.6);
           g.layer = 2;
           await w.jump(g, feet, 26, { y: -HEAD * i });
-          w.shake = 0.2;
           w.fx('puff', feet, -HEAD * i + 4, { layer: 2 });
         }
         g.y = -HEAD * i;
-        tower[i] = g;
+        w.tower[i] = g;
         g.set('idle');
-      }));
+      })));
+    },
+    // Whoever is cut out of it, those above come down.
+    async right(w, h) {
+      await w.stacked;
+      const { tower } = w;
       let blows = 0;
       const down = () => tower.forEach((g, i) => {
         const y = g.y, to = -HEAD * i;
@@ -136,24 +140,27 @@ export const CH_SCENES = {
       await w.wait(0.2);
       await sheathed(w, h);
     },
-    // one after the other they run past, each with a leap and a slash, and away on the left
+    // the whole tower runs past him and whacks him on the way: on the legs, the belly and the head
     async wrong(w, h) {
-      const gone = w.gobies.map(async (g, i) => {
-        await w.wait(i * 0.42);
-        await w.go(g, h.x + 46, 'run', 2.6);
-        g.layer = 2;
-        w.wait(0.2).then(() => {
-          w.fx('spark', h.x + 6, -52, { layer: 2 });
+      await w.stacked;
+      const [low, ...above] = w.tower, pace = low.speed('run') * 2.2;
+      let hit = false;
+      low.set('run', 2.2);
+      w.tower.forEach((g) => { g.layer = 2; });
+      await w.until((dt) => {
+        low.x -= pace * dt;
+        above.forEach((g, i) => { g.x = low.x + (i + 1) * 2 * Math.sin(low.x / 14); g.y = -HEAD * (i + 1) - Math.abs(Math.sin(low.x / 14)) * 2; });
+        if (!hit && low.x < h.x + 34) {
+          hit = true;
+          above.forEach((g, i) => g.set(i ? 'bite' : 'kick', 1.4));
+          w.tower.forEach((g, i) => w.wait(i * 0.05).then(() => w.fx('spark', h.x + 8, -14 - i * HEAD, { layer: 2 })));
           w.host.buzz('hit');
-          w.shake = 0.4;
-          if (i < 2) h.set('dodgesword', 1.4);
-          else w.fell = w.knocked(h, 30, 'hurt');
-        });
-        await w.jump(g, h.x - 44, 44);
-        await w.go(g, w.cam - 70, 'run', 2.4);
-        g.hidden = true;
+          w.shake = 0.6;
+          w.fell = w.knocked(h, 30, 'hurt');
+        }
+        return low.x < w.cam - 60;
       });
-      await Promise.all(gone);
+      w.tower.forEach((g) => { g.hidden = true; });
       await w.fell;
       await w.wait(0.2);
       await w.up(h);

@@ -4,7 +4,7 @@ from rig import *
 from hero_rig import bottle,cracker
 from outfit_pirate import pieces
 from rig import *
-import outfit_knight as knight
+import outfit_knight as knight,outfit_caveman as caveman,outfit_scifi as scifi,outfit_snow as snow
 import pirate_enemies_move as en
 import json,os,random
 R={}
@@ -175,6 +175,8 @@ def build():
     for who in('man','woman'):
         h=pieces(who)['hat'];frames('hat-'+who,76,76,8,70,lambda c,i,u:c.turn(h,360*u,(43,22),(38,38)),True)
         g=knight.pieces(who)['hat'];frames('hat-knight-'+who,76,76,8,70,lambda c,i,u:c.turn(g,360*u,(57,42),(38,38)),True)
+    for who in('man','woman'):
+        for n,o,mid in(('caveman',caveman,(60,41)),('scifi',scifi,(60,43)),('snow',snow,(58,44))):g=o.pieces(who)['hat'];frames(f'hat-{n}-{who}',76,76,8,70,lambda c,i,u:c.turn(g,360*u,mid,(38,38)),True)
     cap=en.parts('captain','captain')['hat'];frames('hat-captain',104,104,8,75,lambda c,i,u:c.turn(cap,360*u,(78,20),(52,52)),True)
     a=load(en.D+'hammerhead-clumsy.png');m=inside([(12,50),(30,50),(34,59),(49,63),(50,72),(33,69),(26,72),(16,71)],a.shape[1],a.shape[0]);g=a[...,:3].astype(int);grey=(a[...,3]>0)&(g.max(-1)-g.min(-1)<34)&(g.max(-1)<150);sw=cut(a,m&grey)
     def blade(D,k):D.polygon(P((28,60),(29,65),(66,79),(70,79),(68,75)),fill=k('55555c'));D.polygon(P((28,60),(66,75),(68,75),(66,73)),fill=k('8e8e98'))

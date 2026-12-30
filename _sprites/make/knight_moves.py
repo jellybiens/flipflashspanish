@@ -68,4 +68,11 @@ def moves():
             if i in(10,11):q['fx']=('bang',4 if i==10 else 7);q['flip']='head';q['face']='o'
         N.append((q,ms))
     for n,k in o.MOVES.items():put(n,[N[i] for i in k],**({'loop':True,'step':o.STEP} if n=='march' and hasattr(o,'STEP') else {}))
+    # He never puts the sword away in the first world, so nobody does: standing, walking, passing the time (k-… in hero_moves.py, for them without a shield), and at the hole
+    import hero_moves as hm
+    H=hm.moves();own=dict(block=0,shield=None)
+    M['idle']=dict(H['k-idle'],f=[({**q,**own},ms) for q,ms in H['k-idle']['f']]);M['walk']=dict(f=hm.walk('sword'),loop=True,step=H['walk']['step'])
+    for n in('gaze','stretch','tap','twirl'):M[n]=dict(H['k-'+n],f=[({**q,**own},ms) for q,ms in H['k-'+n]['f']])
+    for n in('edge','hang','climb'):
+        last=len(H[n]['f']);M[n]=dict(H[n],f=[({**q,'hold':'sword','vk':1,'v':33*max(0,(i-last+3)/2) if n=='climb' else 0},ms) for i,(q,ms) in enumerate(H[n]['f'])])
     return {'w1-'+k:v for k,v in M.items()}

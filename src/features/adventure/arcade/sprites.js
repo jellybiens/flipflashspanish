@@ -1,6 +1,7 @@
 // Pixel figures: pictures from a sheet (sprite-data.js), one after the other, on a small canvas that the style makes bigger. One clock moves them all; a figure that
 // is no longer in the page is forgotten. Without motion a figure only shows one picture of what it does.
 
+import { chShuffle } from '../../../core/text.js';
 import { chReduced } from '../../../shared/dom.js';
 import { chDust } from './dust.js';
 import { CH_SHEETS } from './sprite-data.js';
@@ -23,6 +24,14 @@ export function chLoadSheet(name) {
 export const chMoves = (sheet, ...names) => names.flatMap((n) => (Array.isArray(n) ? n : CH_SHEETS[sheet].moves[n]));
 chMoves.of = (sheet) => CH_SHEETS[sheet].moves;
 export const chLasts = (list) => list.reduce((ms, q) => ms + q[1], 0);
+// Standing there: they breathe, and after every five seconds they do something to pass the time, each time something else (only the heroes can: hero_moves.py)
+export const CH_RESTS = ['gaze', 'stretch', 'tap', 'twirl'], CH_REST_AFTER = 5000;
+export function chIdle(sheet) {
+  const idle = chMoves(sheet, 'idle');
+  if (!CH_SHEETS[sheet].moves[CH_RESTS[0]]) return idle;
+  const wait = Array(Math.ceil(CH_REST_AFTER / chLasts(idle))).fill(idle).flat();
+  return chShuffle(CH_RESTS).flatMap((r) => [...wait, ...chMoves(sheet, r)]);
+}
 
 // ---- the clock ----
 const chFigures = new Set();

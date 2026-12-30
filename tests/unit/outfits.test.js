@@ -4,6 +4,7 @@ import test from 'node:test';
 import fs from 'node:fs';
 import { CH_CREW } from '../../src/features/adventure/arcade/pirate/crew-data.js';
 import { CH_OUTFITS, chHeroCrew, chHeroSheet } from '../../src/features/adventure/arcade/outfits.js';
+import { CH_ICONS } from '../../src/shared/icon-data.js';
 import { CH_SHEETS } from '../../src/features/adventure/arcade/sprite-data.js';
 
 const all = CH_OUTFITS.flatMap((o) => ['man', 'woman'].map((body) => [o.id, body]));
@@ -11,7 +12,7 @@ const root = new URL('../../', import.meta.url);
 
 test('the first world: every outfit has every move the knight has, with as many pictures', () => {
   // what goes round and round may have its own number of pictures; the rest has to end when the scene says so
-  const own = ['idle', 'ready', 'walk', 'run', 'climb', 'sheathe', 'hop', 'wave'];
+  const own = ['idle', 'ready', 'walk', 'run', 'climb', 'sheathe', 'hop', 'wave', 'gaze', 'stretch', 'tap', 'twirl'];
   const pattern = CH_SHEETS.man.moves;
   for (const [outfit, body] of all) {
     const name = chHeroSheet(outfit, body), sheet = CH_SHEETS[name];
@@ -45,11 +46,11 @@ test('the pirate world: every outfit has every move the pirate has, at the same 
     }
   }
 });
-test('every outfit says what it is called and how one gets it, in both languages', () => {
-  const words = fs.readFileSync(new URL('src/shared/language/interface.js', root), 'utf8');
+test('every outfit has a name in both languages, a logo, and a world that opens it', () => {
   assert.equal(CH_OUTFITS[0].after, undefined, 'the first one is there from the start');
   for (const o of CH_OUTFITS) {
-    assert.ok(o.en && o.es && words.includes(`'${o.en}': '${o.es}'`));
-    if (o.after) assert.ok(words.includes(`'${o.unlock}'`));
+    assert.ok(o.en && o.es && o.world);
+    assert.ok(CH_ICONS[`outfit-${o.id}`], `${o.id} has no logo`);
+    if (o.after) assert.equal(o.after, `w${o.world - 1}`);
   }
 });

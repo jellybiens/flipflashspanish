@@ -3,6 +3,7 @@
 
 import { isLatin } from '../core/region.js';
 import { settings } from './settings.js';
+import { Sounds } from './sounds.js';
 
 const synth = typeof speechSynthesis === 'undefined' ? null : speechSynthesis;
 let now = null, soon = 0; // now: some browsers forget what is being said unless somebody holds on to it
@@ -21,6 +22,7 @@ function settle(how) {
   const w = waited;
   waited = null;
   clearInterval(w.look);
+  Sounds.hushed(false);
   if (how === 'fail') w.fail();
   else w.end();
 }
@@ -28,13 +30,13 @@ export const Speech = {
   supported: !!synth,
   // whether there is a voice that speaks Spanish. null: there is no telling (some phones name their voices late, or never)
   spanish: () => (!synth ? false : synth.getVoices().length ? !!spanishVoice() : null),
-  // start(), then end() or fail(), whatever happens. Only one at a time: another one, or stop(), ends it.
+  // start(), then end() or fail(), whatever happens. All other sounds are low while it speaks. Only one at a time: another one, or stop(), ends it.
   hear(text, { slow = false, start = () => {}, end = () => {}, fail = end } = {}) {
     this.stop();
     if (!this.say(text, slow)) return void fail();
     const said = now, since = Date.now(), mine = (waited = { end, fail, look: 0 });
     let begun = 0, quiet = 0;
-    const begin = () => { if (waited === mine && !begun) { begun = Date.now(); start(); } };
+    const begin = () => { if (waited === mine && !begun) { begun = Date.now(); Sounds.hushed(true); start(); } };
     said.onstart = begin;
     said.onend = () => waited === mine && settle('end');
     said.onerror = () => waited === mine && settle(begun ? 'end' : 'fail');

@@ -142,6 +142,29 @@ const { addVoice } = require('../support/voice.cjs');
   ok('and not again', await p.evaluate((id) => { chStart(chOpenLesson(id)); const quiet = chEl.tip.hidden; chExit(); return quiet; }, words));
   ok('the options say it too', await p.evaluate(() => { $('#listening-again').click(); const t = $('#listening-status').textContent, shown = !$('#listening-again').hidden; window.voices = [{ lang: 'es-MX', localService: true }]; $('#listening-again').click(); return /Spanish voice/.test(t) && shown && !$('#listening-status').textContent && $('#listening-again').hidden; }));
 
+  // ---- the other sounds step back while it speaks ----
+  const loud = await open('es-ES');
+  await loud.evaluate(() => {
+    const real = AudioContext.prototype.createGain;
+    AudioContext.prototype.createGain = function () { return (window.mix = real.call(this)); };
+    window.sayMs = 1500;
+  });
+  await loud.click('body', { position: { x: 2, y: 2 } });
+  const level = () => loud.evaluate(() => Math.round(window.mix.gain.value * 100) / 100);
+  await loud.evaluate(() => { settings.sounds = true; Sounds.right(); });
+  await loud.waitForTimeout(400);
+  const usual = await level();
+  await loud.evaluate((id) => { begin(id, 'en2es', true); }, words);
+  await loud.waitForTimeout(900);
+  const during = [await level(), await loud.evaluate(() => speechSynthesis.speaking)];
+  await loud.waitForTimeout(2000);
+  const after = await level();
+  await loud.evaluate(() => Speech.say('hola'));
+  await loud.waitForTimeout(500);
+  const tile = [await level(), await loud.evaluate(() => speechSynthesis.speaking)];
+  ok('every other sound is low while a question is spoken, and back when it is over; a tile that is read out changes nothing', usual === 1 && during[0] <= 0.25 && during[1] && after > 0.95 && tile[0] > 0.95 && tile[1], { usual, during, after, tile });
+  await loud.context().close();
+
   // ---- Learn ----
   await p.setViewportSize({ width: 360, height: 640 });
   r = await p.evaluate(async () => {

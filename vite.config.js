@@ -28,7 +28,7 @@ function installable() {
         .filter((f) => f.isFile())
         .map((f) => resolve(f.parentPath, f.name).slice(root.length + 1).replaceAll('\\', '/'))
         .map((f) => Object.values(bundle).map((b) => b.code && b.code.includes(`${f}?v=`) && f + b.code.split(f)[1].slice(0, 11)).find(Boolean)) // only what the app shows
-        .filter(Boolean)
+        .filter((f) => f && !/(caveman|scifi|snow)-(wo)?man/.test(f)) // big, and few wear them: kept when they are first seen
         .sort();
       const shell = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', ...built.sort()];
       const hash = createHash('sha256').update(readFileSync(resolve(dir, 'index.html')));
@@ -68,7 +68,7 @@ function testNames() {
       const add = (name, set) => names.has(name) && out.push(`Object.defineProperty(globalThis, '${name}', { configurable: true, get: () => ${name}${set ? `, set: (v) => { ${name} = v; }` : ''} });`);
       this.parse(code).body.forEach((b) => {
         const d = b.type === 'ExportNamedDeclaration' && b.declaration ? b.declaration : b;
-        if (d.type === 'FunctionDeclaration') add(d.id.name);
+        if (d.type === 'FunctionDeclaration' || d.type === 'ClassDeclaration') add(d.id.name);
         if (d.type === 'VariableDeclaration') d.declarations.forEach((v) => (v.id.type === 'ObjectPattern' ? v.id.properties.forEach((p) => add(p.value.name)) : add(v.id.name, d.kind !== 'const')));
       });
       return out.length ? { code: `${code}\n${out.join('\n')}`, map: null } : null;

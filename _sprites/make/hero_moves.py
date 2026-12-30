@@ -140,4 +140,23 @@ def moves():
     up,down=dict(arm=(0,-22)),dict(arm=(-4,-19));m('confused',[(Q,130,2,'out'),(up,90),(down,90),(up,90),({**down,'h':-4,'b':-2,'face':'shut','fe':-4,'ta':-4},130,2),({**up,'face':'o'},110),(down,110),(up,110),({**down,'h':9,'b':2,'fe':4,'ta':4},150,2)],REST,True)
     m('duckball',[(D,60,2,'out'),(dict(y=19),300),(dict(fresh=1),110,3)])
     m('dodge',[(dict(b=-22,h=14,x=-8,y=4,arm=(-14,8),farm=(-2,18),nl=(-18,0,0),fl=(10,2,-18),face='o',co=-14),240,2,'out',40),(dict(fresh=1),110,3)])
+    # what he does to pass the time while he stands there (rests in the game); each begins and ends as he stands
+    G=dict(b=5,h=-5,x=2,farm=(13,-12.5),fbend=-1,arm=(-7,20),nl=(-13,0,0),fl=(12,0,0))
+    m('gaze',[(dict(flip='head',b=-2),130),(dict(face='shut'),90),(dict(face='',y=1),460),(dict(face='shut'),80),(dict(flip=0,face='',b=0,y=0),90),(G,170,2,'io'),(dict(b=8,x=3,y=1),320,2,'io'),(dict(face='shut'),90),(dict(face=''),380),(dict(fresh=1),180,3,'io')])
+    A=dict(arm=(-6,-21),farm=(7,-20),b=-7,h=-8,y=-3,face='shut',nl=(-12,0,16),fl=(10,0,8),co=8,ta=-8)
+    m('stretch',[(dict(y=3,b=5,h=4,arm=(-3,15),farm=(4,15),face='shut'),170,2,'io'),({**A,'face':'o'},260,4,'io'),(dict(b=-9,arm=(-9,-20),farm=(4,-21)),220,2,'io'),(dict(b=-5,arm=(-4,-22),farm=(9,-19)),240,2,'io'),(dict(face='shut',b=-7),150),(dict(y=4,b=4,h=4,arm=(-9,19),farm=(8,19),nl=(-12,0,0),fl=(10,0,0),co=-5,ta=6,fe=6),190,3,'io'),(dict(y=2,face='glad'),260),(dict(fresh=1),170,3,'io')])
+    K=dict(arm=(-2,14),bend=1,farm=(3,14),fbend=-1,b=-3,h=2,y=1);up,dn=dict(fl=(11,0,-20)),dict(fl=(11,0,0))
+    m('tap',[({**K,**dn},200,3,'io'),(up,110),(dn,130),(up,110),(dn,130),(up,110),(dn,130),({**up,'h':-7,'face':'shut'},120),({**dn,'face':''},150),(up,110),(dn,130),(up,110),(dn,220),(dict(fresh=1),190,3,'io')])
+    # the weapon: out, once round in the hand, a look along it, and away again
+    T=dict(arm=(15,2),x=1,y=2,b=0,h=0,nl=(-13,0,0),fl=(12,0,0),farm=(5,19))
+    m('twirl',[(dict(REACH,face=''),110,2,'out',45),(dict(hold='sword',v=132,vk=.45,arm=(15,12)),60),(dict(T,v=100,vk=.8,face=''),60),(dict(v=20,vk=1),60)]+[(dict(v=20-45*k,arm=(15+math.sin(k*.8),1-1.5*math.sin(k*.8))),55) for k in range(1,11)]+[(dict(v=-70-360,arm=(14,4),h=-4,face='smile'),420,2)]
+      +[(dict(arm=(13,-9),v=60-360,vk=.9,face='',h=0),70),(dict(arm=(15,0),v=122-360,vk=.8,b=3,h=-4),70),(dict(arm=(15,12),v=132-360,vk=.45),70),(dict(hold=None,arm=(15,14)),90),(dict(fresh=1),170,3)])
+    # the same for the knight of the first world, who stands there with his sword and shield in his hands (k-: only made for him)
+    I=dict(hold='sword',v=33,vk=1,block=1,arm=(-3,17),farm=(7,14),shield=(2,3,0,1),nl=(-12,0,0),fl=(10,0,0));IB={**REST,**I};n=lambda name,k:m('k-'+name,k,IB)
+    M['k-idle']=dict(f=tween(IB,brea(I),REST),loop=True)
+    n('gaze',[(dict(I),90),(dict(flip='head',b=-2,v=50),130),(dict(face='shut'),90),(dict(face='',y=1),460),(dict(face='shut'),80),(dict(flip=0,face='',b=0,y=0,v=40),90),(dict(b=8,h=-5,x=3,y=1,v=64,arm=(-6,17),farm=(10,12),nl=(-13,0,0),fl=(12,0,0)),240,3,'io'),(dict(face='shut'),90),(dict(face=''),420),(dict(fresh=1,**I),180,3,'io')])
+    n('stretch',[(dict(I,y=3,b=5,h=4,face='shut'),170,2,'io'),(dict(I,b=-7,h=-8,y=-3,arm=(-7,-20),v=-112,farm=(12,-17),shield=(3,-2,20,1),face='o',nl=(-12,0,16),fl=(10,0,8),co=8,ta=-8),260,4,'io'),(dict(b=-9,arm=(-9,-19),v=-124),220,2,'io'),(dict(b=-5,arm=(-5,-21),v=-104),240,2,'io'),(dict(face='shut',b=-7),150),(dict(I,y=4,b=4,h=4,v=20,arm=(-7,17),co=-5,ta=6,fe=6),190,3,'io'),(dict(y=2,face='glad'),260),(dict(fresh=1,**I),170,3,'io')])
+    TI=dict(I,b=-3,h=2,y=1,v=68,arm=(-6,17));up,dn=dict(fl=(11,0,-20)),dict(fl=(11,0,0))
+    n('tap',[({**TI,**dn},200,3,'io'),(up,110),(dn,130),(up,110),(dn,130),(up,110),(dn,130),({**up,'h':-7,'face':'shut'},120),({**dn,'face':''},150),(up,110),(dn,130),(up,110),(dn,220),(dict(fresh=1,**I),190,3,'io')])
+    n('twirl',[(dict(I,arm=(14,3),v=20,b=2,fl=(12,0,0)),130,2,'io')]+[(dict(v=20-45*k,arm=(14+math.sin(k*.8),1-1.5*math.sin(k*.8))),55) for k in range(1,11)]+[(dict(v=-70-360,arm=(13,3),h=-4,face='smile'),420,2),(dict(I,v=33-360,face=''),170,3,'io')])
     return M

@@ -12,9 +12,15 @@ anywhere once it is unlocked. The phone only ever gets finished pictures: nothin
 | Is an outfit complete? | `_sprites/make/outfit_check.py`, and `tests/unit/outfits.test.js` for what is in the game |
 | All pictures of everybody | `_sprites/make/heroes.py` → `_sprites/heroes/`; then `pirate_pack.py` and `pack.py` put them into the game |
 | Which there are, what opens them, which sheet is worn | `src/features/adventure/arcade/outfits.js` |
+| The shirt on the map: male or female, the outfits, the shadow of what is locked, the message | `src/features/adventure/map/wardrobe.js` |
 
-What is open is not saved anywhere: it follows from the worlds that were won. Only the choice is saved (`outfit` in the settings). Winning a world never
-changes the clothes by itself; it says that there is something new to wear.
+What is open is not saved anywhere: it follows from the worlds that were won. Only the choice is saved (`outfit` in the settings). Each outfit belongs to a
+world and opens when one gets there; the map says so once, and the clothes never change by themselves. In Developer Mode all are open, and the wardrobe can be
+looked at as a player sees it.
+
+While he stands there a hero does something to pass the time, five seconds after the last: `gaze`, `stretch`, `tap`, `twirl` in `hero_moves.py`. In the first
+world nobody ever puts the weapon away, as the knight does not: standing, walking, climbing and these four are made once more with it in the hand (`k-…` and the end of
+`knight_moves.py`). Another one: add the move with and without the weapon, and its name in `knight_moves.py` and to `CH_RESTS` in `sprites.js`.
 
 **Pictures that were approved stay as they are.** The knight's moves in the first world are his own drawings; the rig only makes what he never had. The pirate's moves
 come out of the rig exactly, pixel for pixel, as they were approved.
@@ -32,8 +38,8 @@ The way caveman, sci-fi and snow were made, and the owner wants every new outfit
    script, an ugly shoulder is not. Put the outfit right, never one picture.
 5. **From behind**: `back_<name>.py`, and its line in `back_drawn.py`.
 6. **Everything**: the name in `heroes.py`, `hero_back.py` and `outfit_page.py`; then `python3 make/heroes.py <name>`, `hero_back.py <name>`, `outfit_page.py`. The owner tries all moves on `_outfit-tester/`.
-7. **Into the game, after the owner's yes**: the name in `pack.py`, `pirate_pack.py` (`HERO`) and `pirate_props.py` (the hat that flies), run them; a line in `outfits.js`, its logo, and its words in
-   `src/shared/language/interface.js`. `npm run test:unit` fails until nothing is missing.
+7. **Into the game, after the owner's yes**: the name in `pack.py`, `pirate_pack.py` (`HERO`) and `pirate_props.py` (the hat that flies), run them; a line in `outfits.js` with
+   its name in both languages, and its logo (`icons.py`). `npm run test:unit` fails until nothing is missing.
 
 What to look at, because the owner did: a round soft jaw and no hard line under the chin; shoulders not too broad, arms slim, no big muscles; the far shoulder high, beside the neck; the skirt covers the back of the leg;
 gear that is not in use does not poke out (leave it away); no line across one piece of cloth (hips and legs of a suit); light things on a light ground become a blob.

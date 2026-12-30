@@ -14,6 +14,9 @@ in Settings. Checked by `tests/browser/sounds.js`.
 | `failWorld` | lost to the boss of a world ("Curtain") | 1.9 s |
 | `treasure` | a chest opens | 1.45 s |
 
+While a listening question is spoken (`Speech.hear`), everything else drops to a fifth (`Sounds.hushed`), and comes back when the voice is done.
+Tiles that are read aloud on a tap change nothing.
+
 The arcade lessons have 56 noises of their own: `src/features/adventure/arcade/noises.js`, see `arcade.md`.
 
 ## Spanish read aloud
