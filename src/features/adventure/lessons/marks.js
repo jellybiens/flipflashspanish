@@ -42,7 +42,7 @@ export function chHideMarkTip() {
 }
 // Tap a badge to read what it means; any other tap closes it.
 document.addEventListener('click', (e) => {
-  const b = e.target.closest && e.target.closest('.ch-mark');
+  const b = e.target.closest && e.target.closest('.ch-mark, #ch-badge');
   const same = b && !chEl.markTip.hidden && chEl.markTip.dataset.mark === b.dataset.mark;
   if (!b || same) return chHideMarkTip();
   chEl.markTip.dataset.mark = b.dataset.mark;

@@ -4,7 +4,7 @@ from drawn import *
 import outfit_knight as knight,outfit_caveman as cave
 FUR=('8d6f52','bd9d75','e3cda3','f5e8c8');WH=('9c93a0','cdc6cc','ece8e8','ffffff');TR=('2a1914','432820','5d3a2d','78503e');BR=('432417','6a3e24','8a5530','ac7544');IRON=('4a4d60','7b8094','aab0c0','dfe4ec');WOOD=cave.WOOD
 BLADE=36;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];joints=cave.joints;now=None
-ABOUT=dict(name=('Snow','Nieve'),after=None,gear=dict(melee='axe, only seen when it is needed',block='round shield, only seen when it is needed',ranged='sling with snowballs, only seen when it is needed'),
+ABOUT=dict(name=('Snow','Nieve'),after=None,gear=dict(melee='axe with two blades, only seen when it is needed',block='round shield, only seen when it is needed',ranged='sling with snowballs, only seen when it is needed'),
     loose=('tail',),own='lies flat, as there is no pack on his back',swaps=('head: a face for every mood','coat: drawn round both thighs'),back=False)
 HAT=('.......##########.......','.....##llllllmmmd##.....','....#lllllllmmmmmdd#....','...#lllllllmmmmmmmdd#...','...#llllllmmmmmmmddd#...','..##w##w##ww##w##w###...','..#wwwfwwwfwwwfwwwffw#..','..#wwffwwffwwffwwffwf#..',
     '..#wfwwfwwwfwwwfwwffg#..','..#gfgffgffgffgffggfg#..','..#gg###g##g##g##g###...','..#wfg#.#..#..#..#......','..#wwf#.................','..#fwg#.................','..#gfg#.................','...#g#..................','....#...................')
@@ -35,7 +35,9 @@ def axe(c,at,v,k):
     pen=Pen(c);u=(math.cos(math.radians(v)),math.sin(math.radians(v)));n=1 if u[0]>=0 else -1;q=lambda t,x:(at[0]+u[0]*t*k-u[1]*x*n,at[1]+u[1]*t*k+u[0]*x*n)
     pen.limb(q(-8,0),q(35,0),1.9,1.9,WOOD);pen.limb(q(-4,0),q(6,0),2.2,2.2,FUR);m=np.ones((c.h,c.w),bool)&~dark(c.a)
     for t in(.2,.5,.8):pen.across(q(-4,0),q(6,0),1.7,t,FUR[0],m)
-    b=[(24,-3.6),(31.6,-3.6),(31.6,3),(35.6,9),(33,12.6),(28,14),(23,12.6),(20.4,9),(24,3)];m=pen.shape([q(*z) for z in b],IRON);e=inside([q(*z) for z in((35.8,8.4),(33.4,13),(28,14.6),(22.6,13),(20,8.4),(23,10.6),(28,11.6),(33,10.6))],c.w,c.h)&m;pen.fill(e,np.full(e.shape,3),IRON,line=False)
+    for s in(-1,1):         # a blade on both sides
+        b=[(24,0),(24,3),(20.4,9),(23,12.6),(28,14),(33,12.6),(35.6,9),(31.6,3),(31.6,0)];m=pen.shape([q(t,x*s) for t,x in b],IRON);e=inside([q(t,x*s) for t,x in((35.8,8.4),(33.4,13),(28,14.6),(22.6,13),(20,8.4),(23,10.6),(28,11.6),(33,10.6))],c.w,c.h)&m;pen.fill(e,np.full(e.shape,3),IRON,line=False)
+    pen.limb(q(23.4,0),q(33,0),2.4,2.4,IRON)          # the socket on the wood
 def sword(c,h,v,vk):
     ux,uy=math.cos(math.radians(v)),math.sin(math.radians(v));x,y=h;k=max(.24,vk)
     if abs(uy)<.4 and ux<0:          # who lies on the ground has it beside him, and in the picture

@@ -49,6 +49,7 @@ export function chHearing(kind, world) {
   const set = LISTENING, share = set.share[typeof kind === 'string' ? kind : chShareOf(kind)], n = kind.worldN || (chWorldById(world) || {}).n || 1;
   if (!share || !settings.listening || !Speech.spanish() || !chOpenToHear()) return {};
   const timed = kind === 'boss' || kind.kind === 'time', most = Math.floor(set.most[Math.min(n, set.most.length) - 1] * (timed ? set.timed : 1));
+  const fresh = new Set();
   let words = null, last = false;
   const known = (item) => {
     if (chDev() || chItemKnown(item)) return true;
@@ -63,13 +64,16 @@ export function chHearing(kind, world) {
     hear(item, dir, s) {
       const was = last;
       last = false;
+      // what is new is heard only when it comes again, after it was answered right; so few can be that they are more often
+      const sure = known(item);
+      if (!sure) fresh.add(item.id);
       if (was || s.quiet) return null;
-      if ((kind === 'boss' && item.kind !== 'sentence') || !known(item) || wordsSaid(item.es) > most) return null;
+      if ((kind === 'boss' && item.kind !== 'sentence') || !(sure || s.done.has(item.id)) || wordsSaid(item.es) > most) return null;
       const ways = ['en2es', 'es2en'].filter((w) => (!dir || w === dir) && (w === 'en2es' || (n >= set.english && alone(item, s))));
       if (!ways.length) return null;
       // so many that the share comes out although no two follow each other; in a review rather what the ear doesn't know yet
       const way = ways[Math.floor(Math.random() * ways.length)], weak = kind.kind === 'throwback' ? { unseen: 1.4, learning: 1.6, familiar: 0.8, mastered: 0.4 }[chHeardState(item.id, way === 'en2es' ? 'es' : 'en')] : 1;
-      return Math.random() < Math.min(0.9, chanceOf(share) * weak) ? way : null;
+      return Math.random() < (!fresh.has(item.id) ? Math.min(0.9, chanceOf(share) * weak) : set.again) ? way : null;
     },
     heard: (q) => (last = makeHeard(q, isLatin())),
   };

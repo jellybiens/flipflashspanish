@@ -112,6 +112,9 @@ const CH_S = {
   why_singular: ['Singular: you are talking to one person.', 'Singular: hablas con una sola persona.'],
   why_plural: ['Plural: you are talking to more than one person.', 'Plural: hablas con varias personas.'],
   why_auxiliary: ['An auxiliary verb helps another verb form a tense.\nFor example: he has done, he has gone, she has eaten.', 'Un verbo auxiliar ayuda a otro verbo a formar un tiempo.\nPor ejemplo: ha hecho, ha ido, ha comido.'],
+  why_irregular: ['Irregular: this verb has a form of its own, so the usual endings do not give the right word.\nFor example: tener, tengo.', 'Irregular: este verbo tiene una forma propia que no sigue la regla.\nPor ejemplo: tener, tengo.'],
+  why_stem: ['Stem change: a vowel inside the verb changes, and the ending stays regular.\nFor example: querer, quiero.', 'Cambio de raíz: cambia una vocal dentro del verbo y la terminación es regular.\nPor ejemplo: querer, quiero.'],
+  why_spelling: ['Spelling change: a letter changes so that the word keeps its sound.\nFor example: buscar, busqué.', 'Cambio ortográfico: cambia una letra para que la palabra suene igual.\nPor ejemplo: buscar, busqué.'],
   why_finished: ['Finished: it happened and it is over, so it is not “used to”.', 'Terminado: ocurrió y se acabó, no era una costumbre.'],
   // rules that a sentence shows, said once per lesson
   say_serEstar: ['“Ser” says what someone or something is: “soy doctor”, “es grande”. “Estar” says where it is or how it is right now: “estoy en casa”, “está cansada”.', '«Ser» dice qué o cómo es alguien: «soy doctor», «es grande». «Estar» dice dónde o cómo está ahora: «estoy en casa», «está cansada».'],

@@ -82,6 +82,9 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
 .ch-badge.is-optional { border-style: dashed; }
 .ch-irr { display: inline-flex; align-items: center; box-sizing: border-box; height: 24px; margin: 0; padding: 0 10px; border-radius: 999px; background: #ffd23f; color: #3a2c00; font-size: 0.8rem; font-weight: 700; line-height: 1; }
 .ch-irr[hidden] { display: none; }
+button.ch-irr { position: relative; border: 0; font-family: inherit; cursor: pointer; }
+button.ch-irr::after { content: ''; position: absolute; inset: -16px -3px 0; } /* a finger-sized target, reaching up so it stays inside the question */
+button.ch-irr:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
 .ch-exit { display: grid; gap: 10px; margin-top: 12px; }
 .ch-exit button { min-height: 50px; width: 100%; }
 .ch-map-scene.is-arriving { animation: ch-arrive 0.55s ease-out; }

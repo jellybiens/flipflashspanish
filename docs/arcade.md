@@ -88,7 +88,7 @@ place of a world shares.
 Who walks in the pirate world has a stage of their own: two canvases, with its own clock: one over the scenery, one behind the shore for who falls into the sea and for the splash. `scene.js` hands over to it (`chStage.crew`)
 when the theme says `crew`; the states above are the same.
 
-- `meetings.js`: the fourteen meetings: holes, a rope over the sea, small fish, barrels, a corsair with a sword, a cannon, the parrot,
+- `meetings.js`: the fourteen meetings: holes, a rope over a pool, small fish, barrels, a corsair with a sword, a cannon, the parrot,
   the mermaid, the chest that bites, the hammerhead, the bomb fish, the clumsy hammerhead, the captain's pistol and the fish-man.
 - `scenes.js`: how each looks when answered right and wrong, one step after the other. A wrong answer costs a heart, except with the clumsy hammerhead, who knocks himself out (`spares`).
   Blows are struck close by, as in the first world; only shots and throws keep their distance. Cuts appear all at once. The big hammerhead has no cuts: he is dodged, and then there is one
@@ -97,7 +97,7 @@ when the theme says `crew`; the states above are the same.
 - `cues.js`: the moves one is asked for (jump, grab, cut, dodge, parry, attack, aim, throw, kick, cover the ears). `play.js`: when what comes.
 - `world.js`: who is where, the camera and the picture. Whoever is beaten off leaps into the sea: `CH_COASTS` (made by `pack.py`) says where the
   water is open and how high it begins, and the leap goes to the nearest such place, on a ship over the rail.
-- `road.js`: holes and gaps, cut into sand, earth or boards; between two ships there is a gap in the rail too.
+- `road.js`: holes and pools, cut into sand, earth or boards. The ground goes on before them, so one only sees what is in the opening. How many barrels come depends on how far along the road one is (`world.along`).
 - `crew.js` and `crew-data.js` (made by `_sprites/make/pirate_pack.py`): the figures and their moves. `heard.js`: the noise of each move.
 
 Checked by `tests/browser/arcade-pirate.js`.

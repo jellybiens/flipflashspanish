@@ -69,6 +69,8 @@ const URL = require('../support/app.cjs').url;
   await p.locator('.ch-mark.is-plural').tap(); ok('a second tap closes it', (await tip()) === '');
   await p.locator('.ch-mark.is-plural').tap(); await p.locator('#ch-built').tap(); ok('so does a tap elsewhere', (await tip()) === '');
   ok('the irregular warning stands beside them', await p.evaluate(() => !chEl.badge.hidden && getComputedStyle(chEl.badge).backgroundColor === 'rgb(255, 210, 63)'));
+  await p.evaluate(() => { chEl.badge.hidden = false; chEl.badge.dataset.mark = 'irregular'; chEl.badge.textContent = '! Irregular verb'; });
+  await p.locator('#ch-badge').tap(); ok('the warning about an irregular verb explains itself too', /^Irregular: .*tengo/s.test(await tip()), await tip()); await p.locator('#ch-badge').tap(); ok('and closes', (await tip()) === '');
   await p.locator('.ch-mark.is-plural').tap(); await p.evaluate(() => { clearTimeout(chState.timer); chAsk(); }); ok('a new question starts without it', (await tip()) === '');
   console.log('errors', errs, 'FAILS', fails);
   await b.close();

@@ -34,6 +34,10 @@ const chRects = (list) => list.map(([fill, ...boxes]) => boxes.map((b) => { cons
 // Signs in blocks, in the colour of the button's ink.
 const chSign = (...boxes) => chRects([['currentColor', ...boxes]]);
 
+// ... or drawn letter by letter: a line for each row
+const CH_INKS = { k: '#2a1a10', w: '#fff6e6', s: '#e3c9a6', b: '#a8683a', y: '#e8bd74', o: '#a8743c' };
+const chArt = (rows) => rows.trim().split('\n').flatMap((row, y) => [...row.matchAll(/([a-z])\1*/g)].map((m) => `<rect x="${m.index}" y="${y}" width="${m[0].length}" height="1" fill="${CH_INKS[m[1]]}"/>`)).join('');
+
 export const CH_SIGNS = {
   run: chSign('7 1 5 7', '7 8 8 3', '6 11 10 3', '0 3 5 2', '1 7 4 2', '0 11 4 2'),
   // a shield, and the marks of its swipe
@@ -48,6 +52,59 @@ export const CH_SIGNS = {
   hand: chRects([['#2a1a10', '3 0 4 9', '1 7 13 7', '2 14 11 3', '7 4 3 4', '10 5 3 3', '13 6 2 6'], ['#fff6e6', '4 1 2 9', '7 5 2 4', '10 6 2 3', '2 8 11 5', '3 13 9 3'], ['#e3c9a6', '3 14 9 2', '6 8 1 3', '9 8 1 3']]),
   sight: chSign('7 0 2 5', '7 11 2 5', '0 7 5 2', '11 7 5 2', '4 3 8 1', '4 12 8 1', '3 4 1 8', '12 4 1 8', '7 7 2 2'),
   ears: chSign('4 2 8 2', '3 4 10 7', '5 11 6 3', '0 5 3 5', '13 5 3 5', '1 10 2 3', '13 10 2 3'),
+  // a fist round a rope
+  rope: chArt(`
+......kyok......
+......koyk......
+......kyok......
+..kkkkkkkkkk....
+.kwwwwwwwwwwkk..
+.kwwwwwwwwwwwwk.
+.kkkkkkkkwwwwwk.
+.kwwwwwwwkwwwsk.
+.kkkkkkkkkwwwsk.
+.kwwwwwwwkwwwsk.
+.kkkkkkkkwwwssk.
+..kwwwwwkwwssk..
+..kkkkkkkkkkk...
+......koyk......
+......kyok......
+......koyk......`),
+  // a boot that comes down, and one that kicks
+  stamp: chArt(`
+....kkkkkkk.....
+.k..kwwwwwk...k.
+.k..kkkkkkk...k.
+.k..kbbbbbk...k.
+.k..kbbbbbk...k.
+....kbbbbbk.....
+....kbbbbbkkkk..
+....kbbbbbbbbbk.
+....kbbbbbbbbbk.
+....kkkkkkkkkkk.
+....kwwwwwwwwwk.
+....kkkkkkkkkkk.
+................
+.kk...k...k..kk.
+...k..k...k.k...
+................`),
+  kick: chArt(`
+................
+...kkkkkkk......
+...kwwwwwk....k.
+...kkkkkkk...k..
+kk.kbbbbbk......
+...kbbbbbk......
+...kbbbbbkkkk...
+kk.kbbbbbbbbbk.k
+...kbbbbbbbbbk.k
+...kkkkkkkkkkk..
+kk.kwwwwwwwwwk..
+...kkkkkkkkkkk..
+.............k..
+..............k.
+................
+................`),
   cracker: chSign('3 1 10 1', '2 2 12 12', '3 14 10 1'),
   cut: chSign('12 0 4 2', '10 2 4 2', '8 4 4 2', '6 6 4 2', '4 8 4 2', '1 8 2 2', '2 10 4 2', '1 12 2 3', '5 12 2 2'),
 };

@@ -211,7 +211,7 @@ export class Cues {
       each(n - left);
       c.punch(0.25);
       if (!--left) done();
-    }, { call, sign: CH_SIGNS.hand, fast: true });
+    }, { call, sign: CH_SIGNS.stamp, fast: true });
     this.hint(hint);
     b.now(true);
     c.enter(() => b.hit());

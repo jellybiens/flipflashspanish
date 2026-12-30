@@ -6,9 +6,17 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from scenery import *
 from scenery import U
 OUT='scenery/places';flip=lambda im:im.transpose(Image.FLIP_LEFT_RIGHT)
-def key(name,box=None,at=None):
-    """cut, also where the ground is green or nearly white: only what hangs together with the edge, and what is just that colour"""
+def key(name,box=None,at=None,whole=False):
+    """cut, also where the ground is green or nearly white: only what hangs together with the edge, and what is just that colour; whole: snow and foam are as white as the ground and stay, only what hangs together with the edge goes"""
     im=Image.open(f'source/scene/{name}.png').convert('RGBA');p=im.load();bg=p[at or (im.width//2,1)]
+    if whole:
+        t=[(x,y) for x in range(im.width) for y in range(im.height) if (x in(0,im.width-1) or y==0) and p[x,y]==bg]
+        for z in t:p[z]=none
+        while t:
+            x,y=t.pop()
+            for z in((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
+                if 0<=z[0]<im.width and 0<=z[1]<im.height and p[z]==bg:p[z]=none;t.append(z)
+        im=im.crop(box);return im.crop(im.getbbox())
     for y in range(im.height):
         for x in range(im.width):
             v=p[x,y];pink=bg[0]>bg[1]+90 and v[0]>v[1]+45 and v[2]>v[1]+30 and sum(abs(v[i]-bg[i]) for i in range(3))<150;green=bg[1]>bg[0]+90 and v[1]>v[0]+50 and v[1]>v[2]+40
@@ -125,9 +133,9 @@ shroom=max_part(W0.crop((86,112,150,W0.height)));log=Q(150,232);stump=Q(230,293)
 G0=R[0];bridge=G0.crop((28,0,166,122));bridge=max_part(bridge);willow=G0.crop((166,0,287,122));willow=willow.crop(willow.getbbox());reeds=G0.crop((246,0,287,122));reeds=max_part(reeds);boat=max_part(G0.crop((284,60,342,122)));mill=max_part(G0.crop((341,0,468,122)))
 house,stall,windmill,well,baskets=V;cottage=house.crop((92,0,154,89));cottage=cottage.crop(cottage.getbbox())
 castle=key('castle');keep=key('keep');oak=key('oak')
-K=key('crags',(0,0,130,176),(200,2));CR=key('crags',(140,0,300,176),(200,2));M=key('crags',(340,0,480,176),(200,2))
+K=key('crags',(0,0,130,176),(200,2),True);CR=key('crags',(140,0,300,176),(200,2),True);M=key('crags',(340,0,480,176),(200,2),True)
 def crags():        # to its tip, and the other side of it in the shadow
-    t=min(range(CR.width),key=lambda x:next((y for y in range(CR.height) if CR.getpixel((x,y))[3]),999));l=CR.crop((0,0,t+1,CR.height));r=colours(flip(l),lambda v:mix(v,hx('1e2a44'),.5))
+    t=min(range(CR.width),key=lambda x:next((y for y in range(CR.height) if CR.getpixel((x,y))[3]),999));l=CR.crop((0,0,t+1,CR.height));r=colours(flip(l),lambda v:mix(v,hx('6f8fb8'),.42) if min(v[:3])>200 else mix(v,hx('1e2a44'),.5))
     o=Image.new('RGBA',(l.width*2-1,CR.height),none);o.paste(r,(l.width-1,0));o.alpha_composite(l,(0,0));return o
 crag=crags()
 P={};SP={}

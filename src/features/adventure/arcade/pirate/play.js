@@ -9,7 +9,7 @@ import { chPic } from './crew.js';
 import { CH_MISSED, Cues } from './cues.js';
 import { CH_MEETINGS } from './meetings.js';
 import { CH_SCENES } from './scenes.js';
-import { GROUND, World } from './world.js';
+import { GROUND, HIGH, World } from './world.js';
 
 const FEET = 127, AHEAD = 110; // units: where the road is walked on; pixels: how far out of sight things start, so that one is over long before the next one is seen
 const RUNUP = 44; // where every word is judged one stands so far away at first, and each right one brings one nearer
@@ -25,7 +25,7 @@ export function chPirates(lent) {
   // two canvases: the hindmost lies behind the shore or the rail (scene.js), for what falls into the sea
   const e = document.createElement('div'), back = document.createElement('div'), sheets = [back, e].map((q) => q.appendChild(document.createElement('canvas'))), pens = sheets.map((q) => q.getContext('2d'));
   let meeting = null, scene = null, tail = null, coming = null, aim = 0, rush = false, skipping = false, dead = false, words = false, broken = false;
-  let begun = Promise.resolve(), begin = null, gate = null, victory = null, k = 1, high = 0; // gate: { reached, open } while one reads; victory: called when nothing can go wrong any more; begun: the next one is on the stage
+  let begun = Promise.resolve(), begin = null, gate = null, victory = null, k = 1; // gate: { reached, open } while one reads; victory: called when nothing can go wrong any more; begun: the next one is on the stage
   e.className = 'ar-crew';
   back.className = 'ar-behind';
 
@@ -47,14 +47,13 @@ export function chPirates(lent) {
   // ---- the picture ----
   function fit() {
     const wide = stage.width / CH_PIXEL, size = Math.max(1, Math.min(4, Math.round(stage.k * CH_PIXEL * Math.min(devicePixelRatio || 1, 3))));
-    if (Math.abs(wide - w.wide) > 0.5 || size !== k || high !== w.high) {
+    if (Math.abs(wide - w.wide) > 0.5 || size !== k) {
       w.wide = wide;
-      high = w.high;
       k = size;
       sheets.forEach((canvas) => {
         canvas.width = Math.ceil(wide * k);
-        canvas.height = high * k;
-        canvas.style.cssText = `width:${wide * CH_PIXEL}px;height:${high * CH_PIXEL}px`;
+        canvas.height = HIGH * k;
+        canvas.style.cssText = `width:${wide * CH_PIXEL}px;height:${HIGH * CH_PIXEL}px`;
         canvas.parentElement.style.top = `${FEET - GROUND * CH_PIXEL}px`;
       });
     }
@@ -69,21 +68,10 @@ export function chPirates(lent) {
     const half = ((to - from) / 2) * z, mid = (from + to) / 2, goal = Math.max(half, Math.min(w.wide - half, mid)); // what is in the middle of it, and where that comes to be
     lent.look(z, ms, Math.max(0, Math.min(w.wide, (goal - mid * z) / (1 - z))) * CH_PIXEL * stage.k);
   }
-  // Between two ships there is no rail either, and nothing that stands on it
-  function part() {
-    const g = (ground === 'deck' || ground === 'night') && w.holes.find((x) => x.sea);
-    stage.layers.forEach(({ e: layer, l }) => {
-      if (l.speed !== 1 || !['forest', 'roadside'].includes(l.id)) return;
-      const off = ((stage.dist % l.w) + l.w) % l.w, [a, b] = g ? [g.x0, g.x1].map((x) => `${(x - w.cam) * CH_PIXEL + off}px`) : [];
-      const mask = g && g.x1 > w.cam ? `linear-gradient(90deg, #000 ${a}, transparent ${a}, transparent ${b}, #000 ${b})` : '';
-      if (mask !== layer.dataset.mask) layer.style.maskImage = layer.dataset.mask = mask;
-    });
-  }
   function draw() {
     stage.dist = w.way * CH_PIXEL;
     stage.shift = (h.x - w.cam) * CH_PIXEL - Math.max(stage.width * 0.25, stage.width / 2 - 70); // where the character is, for what hangs over it
     lent.draw();
-    part();
     w.draw(pens, k, ground);
     cue.step();
     if (e.dataset.pose !== h.move) e.dataset.pose = h.move;
@@ -199,8 +187,8 @@ export function chPirates(lent) {
       h.armed = false;
       h.set('idle');
       fit();
+      w.along = stage.where.along ?? 0.5; // later on the road there is more of some
       scene.set(w);
-      fit(); // a gap goes down all the way
       if (scene.enters) scene.enters(w, h);
       w.things.forEach((a) => chPic(a.look));
       aim = words ? -RUNUP : 0;

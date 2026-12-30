@@ -4,11 +4,11 @@
 import { CH_DUST_MS } from '../dust.js';
 import { Actor, GROUND, Prop, any, ease, lerp } from './crew.js';
 import { chHeardOf } from './heard.js';
-import { chFoam, chHole, chInto, chRim, chRope, chSight, chZone } from './road.js';
+import { IN_HOLE, chFoam, chHole, chInto, chRim, chRope, chSight, chZone } from './road.js';
 
 const SEA = 23; // so high above the feet the sea begins, unless the coast says something else
 const WET = 5; // so many eighths of pixels wide one needs it to be
-const HIGH = GROUND + 40, DEEP = GROUND + 290; // how high the picture is; with a gap that the sea runs through one sees all the way down
+const HIGH = GROUND + 40; // how high the picture is
 const DOWN = ['hurt', 'hurtsword', 'shot', 'blasted', 'lie', 'liesword'];
 const HEAP_MS = 640; // so long after it began to crumble it is a heap
 const CLOSE = 5; // how fast the camera comes along
@@ -18,7 +18,7 @@ const along = (list, v) => list[((Math.floor(v / 8) % list.length) + list.length
 export class World {
   // host: what the lesson lends it (scene.js): hear, punch, buzz and the buttons
   constructor(hero, host) {
-    Object.assign(this, { hero, host, now: 0, pace: 1, slow: 1, things: [], waits: [], holes: [], ropes: [], cam: 0, wide: 256, left: 60, shaking: 0, zone: null, sight: null, ways: 0, coast: { at: [SEA], speed: 1, near: [0] } });
+    Object.assign(this, { hero, host, now: 0, pace: 1, slow: 1, things: [], waits: [], holes: [], ropes: [], cam: 0, wide: 256, left: 60, shaking: 0, zone: null, sight: null, ways: 0, along: 0.5, coast: { at: [SEA], speed: 1, near: [0] } });
     this.h = this.add(hero, 0);
   }
   get shake() { return this.shaking; }
@@ -198,7 +198,6 @@ export class World {
   }
   // until whoever was felled lies there as a heap of dust; whole: until that has blown away too
   gone(whole) { return this.until(() => !this.things.some((a) => a.felled && (whole || !(a.crumbs > HEAP_MS)))); }
-  get high() { return this.holes.some((g) => g.sea) ? DEEP : HIGH; }
   async knocked(h, far, move = 'shot') {
     if (h.armed) move = 'hurtsword';
     const { x } = h;
@@ -231,24 +230,30 @@ export class World {
       const under = n === 0 ? -(this.sea(a.x) || SEA) : a.under;
       pen.save();
       if (under !== undefined) { pen.beginPath(); pen.rect(0, 0, wide, GROUND + under); pen.clip(); }
-      if (a === h && this.within) chInto(pen, this.within, cam, wide);
+      if ((a === h || n === IN_HOLE) && this.within) chInto(pen, this.within, cam, wide);
       a.draw(pen, cam);
       pen.restore();
     });
     for (const pen of [back, c]) {
       pen.setTransform(k, 0, 0, k, 0, 0);
       pen.imageSmoothingEnabled = false;
-      pen.clearRect(0, 0, wide, DEEP);
+      pen.clearRect(0, 0, wide, HIGH);
     }
     layer(0, back);
-    this.holes.forEach((g) => chHole(c, g, cam, ground, DEEP - GROUND));
+    this.holes.forEach((g) => chHole(c, g, cam, ground, this.now));
     if (this.zone) chZone(c, this.zone, cam, this.now);
     this.ropes.forEach((r) => chRope(c, r, cam));
     layer(1, c);
+    layer(IN_HOLE, c);
+    if (this.foam) {
+      c.save();
+      if (this.within) chInto(c, this.within, cam, wide);
+      chFoam(c, this.foam[0] - cam, this.foam[1], this.now);
+      c.restore();
+    }
     if (this.within) chRim(c, this.within, cam, ground);
-    if (this.foam) chFoam(c, this.foam[0] - cam, this.foam[1], this.now);
     layer(2, c);
     if (this.sight) chSight(c, this.sight, cam);
   }
 }
-export { GROUND, any, ease, lerp };
+export { GROUND, HIGH, any, ease, lerp };

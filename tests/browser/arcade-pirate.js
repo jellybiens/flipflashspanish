@@ -109,6 +109,22 @@ const IDS = ['hole', 'small', 'fishman', 'barrels', 'parrot', 'chest', 'clumsy',
     ok('a barrel that is not jumped over costs no heart', r.missed === 3 && r.dodged && r.pressed, r);
     await p.context().close();
   });
+  // one barrel at first, later two and three; each is kicked by itself, the one on top first; and he has no hook
+  parts.push(async () => {
+    const p = await open(), r = await p.evaluate(async () => {
+      const out = {}, start = chScene.start; only('barrels');
+      for (const along of [0.1, 0.5, 0.9]) {
+        chScene.start = (box, o) => start(box, { ...o, along }); begin('verbs:5'); await is('wait');
+        const { kegs, gob } = chStage.crew.world, high = kegs.map((k) => k.y < 0), rolled = []; answer(false);
+        await till(() => { kegs.forEach((k, i) => k.rate && !rolled.some(([n]) => n === i) && rolled.push([i, Math.round(gob.x - k.x)])); return rolled.length === kegs.length; });
+        out[along] = [kegs.length, high.lastIndexOf(true), rolled.map(([i]) => i).join(''), rolled.every(([, far]) => far > 20 && far < 60), gob.look.includes('-bare')]; chExit();
+      }
+      chScene.start = start;
+      return out;
+    });
+    ok('one barrel, two, then three; the top one goes first, and he goes to each to kick it', JSON.stringify(Object.values(r)) === '[[1,-1,"0",true,true],[2,-1,"01",true,true],[3,0,"012",true,true]]', r);
+    await p.context().close();
+  });
   // three fish: a tower, one mark on each, and whoever is above comes down
   parts.push(async () => {
     const p = await open(), r = await p.evaluate(async () => {

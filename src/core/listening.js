@@ -5,6 +5,7 @@ export const LISTENING = {
   share: { words: 0.15, verbs: 0.2, tenses: 0.2, mix: 0.25, cut: 0.2, review: 0.3, time: 0.2, endless: 0.25, boss: 0.15, learn: 0.2 },
   most: [5, 7, 7, 9, 9, 9, 11, 11, 14, 14], // words that are said at once, by the world
   english: 2, // from this world on one also builds in English what was said
+  again: 0.5, // a new word that comes a second time in its lesson
   timed: 0.7, // against the clock they are that much shorter
 };
 // The chance for each question that comes out at this share although none follows another.

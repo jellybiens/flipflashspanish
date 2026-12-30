@@ -9,6 +9,7 @@
 //   missed       in an endless battle: a bad moment leads to the wrong scene from where one is; otherwise one is only knocked down (play.js)
 
 import { any, chLooks, ease, lerp } from './crew.js';
+import { IN_HOLE } from './road.js';
 
 const HEAD = 56; // so high above its feet one of the three fish has another one on its head
 const REACH = 46; // how far before an enemy one stands to hit it with the sword
@@ -96,7 +97,7 @@ export const CH_SCENES = {
   },
   small: {
     armed: true,
-    set(w) { const c = two(chLooks('goby')); w.gobies = [0, 1, 2].map((i) => w.add('goby', 62 + i * 32, { look: c[i % 2], move: 'hop', t: i * 210 })); },
+    set(w) { const c = two(chLooks('goby').filter((l) => !l.includes('-bare'))); w.gobies = [0, 1, 2].map((i) => w.add('goby', 62 + i * 32, { look: c[i % 2], move: 'hop', t: i * 210 })); },
     // As soon as they are seen they leap on each other's heads: a tower of three, which stands there while one reads
     enters(w) {
       const feet = REACH + 16, [first] = w.gobies;
@@ -184,7 +185,7 @@ export const CH_SCENES = {
         h.x = lerp(from[0], from[0] + a - n[0], u);
         h.y = lerp(from[1], from[1] + b - n[1], u);
       };
-      const b = w.cue.beat('grabNow', 'hand', 'ropeHint');
+      const b = w.cue.beat('grabNow', 'rope', 'ropeHint');
       await w.go(h, 50);
       h.set('idle');
       // it can be reached while it is near; the more often it went by, the longer
@@ -220,21 +221,21 @@ export const CH_SCENES = {
       const { x } = h;
       await w.over(0.3, (u) => { h.x = lerp(x, 100, u); h.y = -20 * Math.sin((u * Math.PI) / 2); });
       h.set('fall');
-      h.under = 26;
+      [w.within] = w.holes.slice(-1);
       await w.over(0.5, (u) => { h.x = lerp(100, 128, u); h.y = lerp(-20, 160, u * u); });
-      w.fx('splash', 128, 22, { layer: 2 });
-      w.fx('splash', 114, 25, { layer: 2 });
-      w.fx('splash', 143, 25, { layer: 2 });
+      w.fx('splash', 128, 8, { layer: IN_HOLE });
+      w.fx('splash', 114, 11, { layer: IN_HOLE });
+      w.fx('splash', 143, 11, { layer: IN_HOLE });
       w.host.buzz('hurt');
       await w.wait(1);
-      h.under = undefined;
       h.x = 226 - RIM;
       h.y = 0;
-      w.fx('splash', h.x - 4, 26, { layer: 2 });
-      w.foam = [h.x - 9, 24];
+      w.fx('splash', h.x - 4, 12, { layer: IN_HOLE });
+      w.foam = [h.x - 9, 9];
       const up = w.play(h, 'climbsea');
       w.wait(h.until(9)).then(() => (w.foam = null));
       await up;
+      w.within = null;
       h.x += h.crew.moves.climbsea.ends;
       h.set('soaked');
       for (let i = 0; i < 9; i++) {
@@ -289,26 +290,47 @@ export const CH_SCENES = {
     },
   },
   barrels: {
+    // one at first, two further along the road, three near its end. In the order in which they are kicked: what lies on top goes first
     set(w) {
-      w.gob = w.add('goby', 206, { look: any(chLooks('goby')) });
-      w.kegs = [[122, 0], [156, 0], [139, -28]].map(([x, y]) => w.prop('barrel', x, y, { rate: 0 }));
+      const n = w.along < 0.34 ? 1 : w.along < 0.67 ? 2 : 3;
+      w.kegs = [[], [[150, 0]], [[122, 0], [156, 0]], [[139, -28], [122, 0], [156, 0]]][n].map(([x, y]) => w.prop('barrel', x, y, { rate: 0 }));
+      w.gob = w.add('goby', this.kicks(w.kegs[0]), { look: any(chLooks('goby').filter((l) => l.includes('-bare'))) });
     },
-    async kick(w) {
-      await w.play(w.gob, 'kick', 2);
-      w.fx('spark', w.gob.x - 26, -14);
-      w.rest(w.gob).then(() => w.gob.set('laugh'));
-      w.hear('roll');
+    // where he stands to kick it
+    kicks: (k) => k.x + 44,
+    // He kicks one after the other: late says when each of them rolls, in seconds. Resolves when he has kicked them all.
+    async roller(w, late, v, bump) {
+      const { gob: g, kegs } = w;
+      let from = 0;
+      for (const [i, k] of kegs.entries()) {
+        const at = this.kicks(k), up = -k.y, hit = 1 / 1.6;
+        await w.go(g, at, 'run', 1.8);
+        g.back = false;
+        if (i) await w.wait(from + late[i] - g.until(2, 'kick') * hit - w.now);
+        g.set('kick', 1.6);
+        if (up) w.over(g.length() * hit, (u) => (g.y = -up * Math.sin(u * Math.PI)));
+        await w.wait(g.until(2) * hit);
+        from = from || w.now;
+        w.fx('spark', k.x + 16, k.y - 14);
+        w.hear('roll');
+        this.roll(w, k, 420, v, bump);
+        if (i < kegs.length - 1) await w.rest(g);
+      }
+      w.rest(g).then(() => g.set('laugh'));
     },
+    // the one on top comes down over the one before it
     roll(w, k, far, v, bump) {
       k.rate = -1.9;
-      const { x, y } = k;
-      return w.over(far / v, (u) => { k.x = x - far * u; k.y = Math.min(0, y + 260 * u) + (bump ? bump(k.x) : 0); }).then(() => w.drop(k));
+      const { x, y } = k, low = x - 17;
+      return w.over(far / v, (u) => {
+        k.x = x - far * u;
+        k.y = (y && k.x > low - 28 ? -Math.sqrt(28 ** 2 - Math.max(0, low - k.x) ** 2) : 0) + (bump ? bump(k.x) : 0);
+      }).then(() => w.drop(k));
     },
     // he runs towards them all the time, and over each that comes
     async right(w, h) {
       const v = 112, run = 44, b = w.cue.beat('jumpNow', 'up', 'barrelHint');
-      await this.kick(w);
-      [0, 0.84, 2.05].forEach((late, i) => w.wait(late).then(() => this.roll(w, w.kegs[i], 420, v)));
+      const kicked = this.roller(w, [0, 1.2, 2.1], v), many = w.kegs.length;
       h.set('run', 0.7);
       let n = 0, air = null, hit = 0;
       await w.until((dt) => {
@@ -322,9 +344,9 @@ export const CH_SCENES = {
           h.y = 0;
           w.fx('puff', h.x, 2);
           h.set('run', 0.7);
-          return n > 2;
+          return n >= many;
         }
-        if (hit > 0 && (hit -= dt) <= 0) { h.set('run', 0.7); if (n > 2) return true; }
+        if (hit > 0 && (hit -= dt) <= 0) { h.set('run', 0.7); if (n >= many) return true; }
         if (!k || !k.rate) { b.lit(false); return false; }
         const near = eta < 0.52 && eta > 0.09;
         b.lit(near);
@@ -348,6 +370,7 @@ export const CH_SCENES = {
         return false;
       });
       b.away();
+      await kicked;
       w.unsheathe(h, 3).then(() => w.go(h, w.gob.x - REACH - 8, 'runsword', 1.4)).then(() => h.set('ready'));
       const cut = w.cue.button('attackNow', 'cut', 'rollerHint'); // the same button, now for the other thing
       await w.wait(0.3);
@@ -357,12 +380,12 @@ export const CH_SCENES = {
     },
     async wrong(w, h) {
       const v = 230;
-      await this.kick(w);
       const over = (x) => -24 * Math.max(0, 1 - Math.abs(x - h.x + 6) / 44);
-      w.kegs.forEach((k, i) => this.roll(w, k, 420, v - i * 8, (x) => (i || x < 20 ? over(x) : 0)));
-      await w.wait((w.kegs[0].x - h.x - 24) / v);
+      const [first] = w.kegs, kicked = this.roller(w, [0, 0.75, 1.5], v, over);
+      await w.until(() => first.x < h.x + 24);
       w.fx('spark', h.x + 16, -18);
       await w.knocked(h, 26);
+      await kicked;
       await w.wait(0.7);
       await w.overboard(w.gob, 1, 30); // he has laughed, from where he is
       await w.up(h);
@@ -574,7 +597,7 @@ export const CH_SCENES = {
       w.song = false;
       h.set('ears');
       await w.play(m, 'hush', 2, 1.4);
-      const b = w.cue.button('kickNow', 'dash', 'kickHint');
+      const b = w.cue.button('kickNow', 'kick', 'kickHint');
       await w.go(h, m.x - 64, 'run');
       h.set('look');
       await b.now({ last: true });

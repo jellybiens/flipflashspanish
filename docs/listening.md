@@ -12,7 +12,7 @@ shortcuts and Time Attack 20, mixed sentences and endless 25, reviews 30, bosses
 
 `questions/listening.js` decides, `core/session.js` asks it through the hook `hear`. Never two in a row; never before the first word lesson is done; only what
 was answered right before or passed over by a shortcut (for a sentence: every word of it); a boss only asks sentences; not longer than the world allows;
-a single word that sounds like another one is never asked in English. In a review what the ear doesn't know yet comes more often.
+a single word that sounds like another one is never asked in English. A new word can be heard when it comes a second time in its own lesson, after it was answered right (`again`: half of them). In a review what the ear doesn't know yet comes more often.
 
 `makeHeard` turns the question into a heard one: exactly what was said counts, wrong tiles that sound like it are taken away (*baca* for *vaca*;
 in Latin America *caza* for *casa*), and two words of the answer that sound alike may change places. If nothing useful is left it stays a question to read.

@@ -139,7 +139,7 @@ G=dict(
   cut=dict(wing=([(20,27),(32,27),(32,48),(26,46),(20,38)],(24,30))),z=['body'],heal=['wing'],under=[],eyes=[(14,18,18,21,20)],lid='f4c894'),
 )
 def parts(who,file,shut=False):
-    g=G[who];a=mended(who+('-light' if 'light' in file else ''),load(D+file.replace('-light','')+'.png'));h,w=a.shape[:2];P={};rest=np.ones((h,w),bool)
+    g=G[who];bare='-bare' in file;look=file;file=file.replace('-bare','');a=mended(who+('-light' if 'light' in file else ''),load(D+file.replace('-light','')+'.png'));h,w=a.shape[:2];P={};rest=np.ones((h,w),bool)
     if shut:
         for x0,y0,x1,y1,row in g['eyes']:
             b=a[y0:y1+1,x0:x1+1];ok=b[...,3]>0;lid=lidcol(load(D+file.replace('-light','')+'.png'),g,(x0,y0,x1,y1));b[ok]=lid
@@ -221,7 +221,12 @@ def parts(who,file,shut=False):
     if 'round' in g:            # the bomb is a ball
         x,y=g['round'];q=P['bomb'];fuse=q.copy();fuse[~((Y<47)|((np.mgrid[0:h,0:w][1]<10)&(Y<53)))]=0;c=Canvas(w,h,h);E=lambda D,k,x,y,r,t:D.ellipse([(x-r)*S,(y-r)*S,(x+r)*S,(y+r)*S],fill=k(t))
         c.draw(lambda D,k:(E(D,k,x,y,11,'141418'),E(D,k,x-.8,y-.8,9.8,'232428'),E(D,k,x+.6,y-2.6,7.2,'38393e'),E(D,k,x+1.6,y-4,4.6,'4a4b50'),E(D,k,x-1.500,y-4.500,2.100,'a4a4aa')));c.draw(lambda D,k:D.polygon([(x*S,y*S) for x,y in((16.500,46.500),(21.500,45.500),(22.500,49),(18,50))],fill=k('3a3a42')),under=False);c.over(fuse);P['bomb']=c.a
-    if who=='goby':g.setdefault('lipcol',{})[file]=tuple(int(v) for v in a[39,30,:3])
+    if who=='goby' and bare:          # without his hook: a fist, and he kicks
+        q=P['arm'];X=np.mgrid[0:h,0:w][1];tone=lambda v:'%02x%02x%02x'%tuple(int(i) for i in v);skin=q[(X>=23)&(X<=29)&(Y>=46)&(Y<=49)&(q[...,3]>0)];skin=skin[skin[:,:3].max(1)>90]
+        mid=np.median(skin[:,:3],0);hi=np.clip(mid*1.28+14,0,255);lo=mid*.68;keep=(X>=22)&(Y>=44)&(Y<=52);q[~keep]=0;c=Canvas(w,h,h)
+        c.draw(lambda D,k:(D.ellipse([15.2*S,43.6*S,24.4*S,52.4*S],fill=k(tone(mid))),D.chord([15.2*S,43.6*S,24.4*S,52.4*S],150,330,fill=k(tone(hi))),D.line([(16.4*S,48.4*S),(19.6*S,48.9*S)],fill=k(tone(lo)),width=S),D.line([(16.6*S,50.4*S),(19.8*S,50.7*S)],fill=k(tone(lo)),width=S)))
+        m=c.a[...,3]>0;q[m]=c.a[m];P['arm']=q
+    if who=='goby':g.setdefault('lipcol',{})[look]=tuple(int(v) for v in a[39,30,:3])
     P['body']=b;return {k:Part(v) for k,v in P.items()}
 def lidcol(a,g,box):
     """the colour of the skin just above the eye"""
@@ -550,7 +555,7 @@ def make(who,pool,out):
             fr.append(idx[k])
         meta[n]={**{k:v for k,v in m.items() if k!='f'},'f':fr,'ms':[round(t) for _,t in m['f']]}
     cols=max(1,min(16,3000//g['w']))
-    for c in ['']+g.get('colours',[]):
+    for c in ['']+g.get('colours',[])+(['bare']+['bare-'+c for c in g['colours']] if who=='goby' else []):
         r=pool.map(job,[(who,file+('-'+c if c else ''),q) for q in todo],chunksize=3);sheet([i for i,_ in r],cols).save(f"{out}/{who}{'-'+c if c else ''}.png",optimize=True)
         if not c:pts=[p for _,p in r]
     json.dump(dict(w=g['w'],h=g['h'],cols=cols,x=g['x'],foot=g['foot'],n=len(todo),colours=g.get('colours',[]),at=pts,moves=meta),open(f'{out}/{who}.json','w'));print(who,len(todo),'pictures',len(meta),'moves')

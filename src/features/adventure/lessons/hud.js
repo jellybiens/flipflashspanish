@@ -7,7 +7,7 @@ import { chs } from '../../../shared/language/text.js';
 import { CH_ECON, CH_ITEM_ORDER } from '../curriculum/economy.js';
 import { chIcon } from '../../../shared/icons.js';
 import { chCoins, chInv } from '../rules/wallet.js';
-import { chClock, chEl, chHurried, chState, chTimed } from './state.js';
+import { chIsArcade, chClock, chEl, chHurried, chState, chTimed } from './state.js';
 
 export const CH_PRAISE = ['Correct!', 'Great!', 'Nice one!', 'Spot on!'];
 export function chRenderHud() {
@@ -56,7 +56,9 @@ export function chCelebrate(streak) {
   chHushCheer(true);
   const r = chEl.built.getBoundingClientRect(), layer = document.createElement('div');
   layer.className = 'ch-celebrate';
-  layer.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+  // in the arcade lessons it is the scene that goes on there: a little higher, where the question ends
+  const top = chIsArcade() ? Math.min(r.top, chEl.question.getBoundingClientRect().bottom) - r.height / 2 : r.top;
+  layer.style.cssText = `left:${r.left}px;top:${top}px;width:${r.width}px;height:${r.height}px`;
   if (!chReduced()) {
     const hues = [0, 35, 55, 130, 200, 270, 320];
     for (let i = 0; i < 26; i++) {

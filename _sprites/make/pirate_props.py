@@ -113,14 +113,14 @@ def build():
             c.draw(lambda D,k:D.polygon(P(*[(x+math.cos(q+t)*s,y+math.sin(q+t)*s) for t in(0,2,4.3)]),fill=k(('4c9a52','2c6a3a','a8dca0')[n%3])))
         c.draw(lambda D,k:D.ellipse([(c.w/2-4-i*3)*S,(c.h-5)*S,(c.w/2+4+i*3)*S,(c.h-1.5)*S],fill=k('8a4a20')),under=True)
     frames('smash',72,48,7,[45,50,55,60,70,90,200],smash,foot=45)
-    def barrel(c,i,u):
+    def barrel(c,i,u):          # darker than the boards it rolls over, with bright iron round it
         w=c.w/2;t=math.tau*u
         def fn(D,k):
-            D.ellipse([(w-14)*S,(w-14)*S,(w+14)*S,(w+14)*S],fill=k('6a6e80'));D.ellipse([(w-12.4)*S,(w-12.4)*S,(w+12.4)*S,(w+12.4)*S],fill=k('5a3420'));D.ellipse([(w-11)*S,(w-11)*S,(w+11)*S,(w+11)*S],fill=k('9a6238'))
-            D.chord([(w-11)*S,(w-11)*S,(w+11)*S,(w+11)*S],180,300,fill=k('b87c48'))
+            D.ellipse([(w-14)*S,(w-14)*S,(w+14)*S,(w+14)*S],fill=k('8e94a8'));D.ellipse([(w-12.4)*S,(w-12.4)*S,(w+12.4)*S,(w+12.4)*S],fill=k('24110c'));D.ellipse([(w-11)*S,(w-11)*S,(w+11)*S,(w+11)*S],fill=k('5a3020'))
+            D.chord([(w-11)*S,(w-11)*S,(w+11)*S,(w+11)*S],180,300,fill=k('784630'))
             for n in(-6.4,-2.1,2.1,6.4):
-                e=math.sqrt(max(0,121-n*n));a,b=spin(n,-e,math.degrees(-t)),spin(n,e,math.degrees(-t));D.line(P((w+a[0],w+a[1]),(w+b[0],w+b[1])),fill=k('5a3420'),width=int(1.2*S))
-            a=spin(0,-5,math.degrees(-t));D.ellipse([(w+a[0]-1.8)*S,(w+a[1]-1.8)*S,(w+a[0]+1.8)*S,(w+a[1]+1.8)*S],fill=k('38201c'))
+                e=math.sqrt(max(0,121-n*n));a,b=spin(n,-e,math.degrees(-t)),spin(n,e,math.degrees(-t));D.line(P((w+a[0],w+a[1]),(w+b[0],w+b[1])),fill=k('24110c'),width=int(1.2*S))
+            a=spin(0,-5,math.degrees(-t));D.ellipse([(w+a[0]-1.8)*S,(w+a[1]-1.8)*S,(w+a[0]+1.8)*S,(w+a[1]+1.8)*S],fill=k('120806'))
         c.draw(fn)
     frames('barrel',32,32,8,60,barrel,True,foot=31)
     def keg(c,i,u):

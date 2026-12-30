@@ -112,6 +112,7 @@ function chAsk(other, again) {
   chShowMarks(q.tags || []);
   const cls = q.cls && q.cls !== 'regular' ? q.cls : '';
   chEl.badge.hidden = !cls;
+  chEl.badge.dataset.mark = cls;
   chEl.badge.textContent = cls ? '\u26A0\uFE0E ' + chs('cls_' + cls) : '';
   chEl.prompt.lang = q.dir === 'en2es' ? 'en' : 'es';
   if (q.dir === 'es2en' && !q.hear) Speech.lesson(q.prompt, true); // after the last word of the question before
