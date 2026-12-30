@@ -25,10 +25,10 @@ const URL = require('../support/app.cjs').url;
   ok('it is remembered, and without Developer Mode every lesson is as before', r.on === 'true' && r.a && !r.plain && r.scene && !r.keys, r);
   await p.context().close();
 
-  // bosses and Time Attacks keep the plain screen
+  // bosses keep the plain screen
   p = await open();
   r = await p.evaluate(() => { const out = {}; for (const [k, m] of [['time', chOpenLesson('ta-pret')], ['boss', chOpenBoss(chBossById('wb3:w1'))], ['words', chOpenLesson('all-mix')], ['build', chOpenLesson('mix:1a')]]) { chStart(m); out[k] = [chIsArcade(), !document.getElementById('ch-scene').hidden, document.getElementById('challenge-screen').classList.contains('is-arcade')].join(); chExit(); } out.left = document.getElementById('ch-scene').innerHTML; return out; });
-  ok('bosses and Time Attacks have no scene, all other lessons do', r.time === 'false,false,false' && r.boss === r.time && r.words === 'true,true,true' && r.build === r.words && r.left === '', r);
+  ok('bosses have no scene, all lessons do, Time Attacks too', r.boss === 'false,false,false' && r.time === 'true,true,true' && r.words === 'true,true,true' && r.build === r.words && r.left === '', r);
   await p.context().close();
 
   // the layout, with the longest questions there are

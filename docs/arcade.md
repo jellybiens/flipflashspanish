@@ -12,7 +12,7 @@ if it breaks the lesson goes on without it. There is no second set of questions 
 
 How a lesson ended is written down at the last answer (`chRecord` in `lessons/play.js`), before the last animation.
 
-Bosses and Time Attacks keep the plain screen (`chIsArcade` in `lessons/state.js`).
+Bosses keep the plain screen (`chIsArcade` in `lessons/state.js`).
 
 ## The screen
 
@@ -128,6 +128,17 @@ row, and what came just before that is less likely.
 Who is felled (`dust`) falls apart into grey dust that crumbles into the floor (`dust.js`); after a wrong answer the wizard goes the way he came, in smoke, and the others run.
 
 At the hole one stops so far away (`takeoff`) that the run-up starts right there; only after a miss at the edge does one walk back.
+
+## Time Attack
+
+No clock for the whole (`lessons/hurry.js`, `chHurried`). Every question has a bar on its sign: 3.5 seconds, and 1.5 more for each word, as in the boss
+fights. Only who shoots or throws comes (`aims`: archer, slingshots, wizard; bomb fish, cannon, captain), and shoots when the bar runs out. That
+costs a heart, like a wrong word, and the question comes back later. The bar stands still while something is going on or a window is open. The time
+extension fills it again. What is left of the bars of all right answers is worth coins, as the time left on the clock is on the plain screen.
+
+## More words than fit
+
+The tray of the words never has to be scrolled if it can be helped: the words lie closer, then are written a little smaller (`chPackTiles`).
 
 ## The endless runs
 

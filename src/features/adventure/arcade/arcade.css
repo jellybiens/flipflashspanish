@@ -76,6 +76,15 @@
   .is-arcade .ch-play .ch-tile-actions { padding-left: 154px; }
 }
 @media (max-height: 600px) { .is-arcade .ch-play { --ask-text: 1.2rem; } }
+/* more words than the tray holds (chPackTiles) */
+.challenge-screen.is-arcade[data-packed] { --tile-gap: 4px; --tile-pad-x: 5px; }
+.challenge-screen.is-arcade[data-packed] .ch-play .ch-tiles { row-gap: 3px; padding-block: 1px; }
+.challenge-screen.is-arcade:is([data-packed='2'], [data-packed='3']) { --tile-text: 1.08rem; --tile: 35px; }
+.challenge-screen.is-arcade[data-packed='3'] { --tile-text: 1rem; --tile: 33px; --tile-pad-x: 4px; }
+/* Time Attack: the time for this question, on the lower edge of the sign (lessons/hurry.js) */
+.ch-hurry { position: absolute; left: 4px; right: 4px; bottom: -8px; height: 7px; border: 1px solid #1c0f0c; border-radius: 3px; background: linear-gradient(#ffc928, #f0a010) 0 0 / calc(var(--left, 1) * 100%) 100% no-repeat, #1c0f0c; transition: background-size 0.1s linear; }
+.ch-hurry.is-late { background-image: linear-gradient(#ff6a50, #d22f2f); }
+.ch-hurry[hidden] { display: none; }
 /* sideways: question and answer side by side in the sky, the button beside the words */
 @media (max-height: 480px) and (min-width: 560px) {
   .is-arcade .ch-play { --ask-text: 1.2rem; --deep: 134px; grid-template: 'top bar bar sub' 44px 'ask ask built built' auto '. . . .' minmax(0, 1fr) 'ground ground ground ground' auto / auto minmax(0, 1fr) minmax(0, 1fr) auto; row-gap: 2px; }

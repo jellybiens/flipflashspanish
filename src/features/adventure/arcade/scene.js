@@ -679,17 +679,18 @@ export const chScene = {
   // along, many: how far along its road, and how many questions: what one meets (mix.js)
   // layer: an element over everything, for what can be touched in the scene
   // ground: the element that lies in the ground; the scene has its road along the top of it
+  // aims: only who shoots or throws stands in the way
   // words: every word is judged, and tells the scene (word)
   look: (world, lesson) => chThemeOf(world, lesson), // dark: is it evening there? sign, hung: what the question stands on
   spares: () => !!chStage.thing && !!chStage.thing.def.spares, // what stands there does no harm: a wrong answer costs no heart
-  start(box, { world, lesson, along, many, press, act, ground, layer, pad, words }) {
+  start(box, { world, lesson, along, many, press, act, ground, layer, pad, words, aims }) {
     chScene.stop();
     try {
       const theme = chThemeOf(world, lesson);
       box.innerHTML = `<div class="ar-cam"><div class="ar-stage">${theme.layers.map(() => '<div class="ar-layer"></div>').join('')}</div></div>`;
       box.style.background = theme.sky;
       box.dataset.place = theme.place;
-      Object.assign(chStage, { box, cam: box.firstChild, el: box.firstChild.firstChild, ground, layer, pad, words, air: null, where: { world, place: theme.place, road: theme.road, along, many }, recent: [], hurry: false, press, act, going: false, speed: 0, was: 0, drawn: 0, crew: null, pressed: null, zoom: 1, shift: 0, dist: 0, passed: [], beaten: {}, felledBy: null, quiet: chReduced(), knight: chMakeCharacter('idle', () => chStage.dist + chStage.shift) });
+      Object.assign(chStage, { box, cam: box.firstChild, el: box.firstChild.firstChild, ground, layer, pad, words, air: null, where: { world, place: theme.place, road: theme.road, along, many, aims }, recent: [], hurry: false, press, act, going: false, speed: 0, was: 0, drawn: 0, crew: null, pressed: null, zoom: 1, shift: 0, dist: 0, passed: [], beaten: {}, felledBy: null, quiet: chReduced(), knight: chMakeCharacter('idle', () => chStage.dist + chStage.shift) });
       if (!theme.crew) {
         chLoadCharacter();
         chLoadThings();

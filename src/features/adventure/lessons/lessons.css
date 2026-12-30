@@ -76,6 +76,8 @@ body:has(.challenge-screen:not([hidden]) > .ch-end:not([hidden])) { overflow: hi
 .ch-mark.is-finished { background: #e8defc; border-color: #9a7bd8; color: #43267f; }
 .ch-mark:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
 .is-tight .ch-mark { padding: 0 7px; }
+.is-tightest .ch-irr { padding: 0 8px; font-size: 0; }
+.is-tightest .ch-irr::before { content: '\26A0\FE0E'; font-size: 0.95rem; }
 .is-tight .ch-mark span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ch-ask { position: relative; }
 .ch-mark-tip { position: absolute; z-index: 5; bottom: 34px; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(100%, 320px); margin: 0; padding: 9px 13px; border-radius: 12px; white-space: pre-line; text-align: center; background: #1f2a33; color: #fff; font-size: 0.9rem; line-height: 1.35; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }

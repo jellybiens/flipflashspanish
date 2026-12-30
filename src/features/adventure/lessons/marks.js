@@ -30,8 +30,11 @@ function chFitSign(ask) {
   const { play, question } = chEl, fits = () => ask.scrollHeight <= ask.clientHeight + 1 && ask.scrollWidth <= ask.clientWidth + 1;
   play.classList.remove('has-long-ask');
   question.style.removeProperty('--ask-text');
+  ask.classList.remove('is-tightest');
   if (!ask.clientHeight || fits()) return;
   ask.classList.add('is-tight'); // first the badges drop their words
+  const top = (e) => Math.round(e.getBoundingClientRect().top / 8), { marks, badge } = chEl;
+  if (!fits() && !badge.hidden && !marks.hidden && top(badge) > top(marks) + 1) ask.classList.add('is-tightest'); // and the warning too, where it needs a row of its own
   for (let size = parseFloat(getComputedStyle(chEl.prompt).fontSize); size > 13 && !fits(); size -= 1) question.style.setProperty('--ask-text', `${size - 1}px`);
 }
 export function chHideMarkTip() {

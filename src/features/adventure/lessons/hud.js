@@ -7,7 +7,7 @@ import { chs } from '../../../shared/language/text.js';
 import { CH_ECON, CH_ITEM_ORDER } from '../curriculum/economy.js';
 import { chIcon } from '../../../shared/icons.js';
 import { chCoins, chInv } from '../rules/wallet.js';
-import { chClock, chEl, chState, chTimed } from './state.js';
+import { chClock, chEl, chHurried, chState, chTimed } from './state.js';
 
 export const CH_PRAISE = ['Correct!', 'Great!', 'Nice one!', 'Spot on!'];
 export function chRenderHud() {
@@ -36,7 +36,7 @@ export function chRenderItems() {
   const q = s && s.q;
   if (chState.meta && chState.meta.endless) return void (chEl.items.innerHTML = ''); // there everyone has the same chances
   const live = s && s.status === 'playing' && !chState.locked;
-  chEl.items.innerHTML = CH_ITEM_ORDER.filter((id) => (id !== 'time' || chTimed()) && (id !== 'potion' || s.mode !== 'time')) // also what one has none of, so that it has its place in every world
+  chEl.items.innerHTML = CH_ITEM_ORDER.filter((id) => (id !== 'time' || chTimed() || chHurried()) && (id !== 'potion' || s.mode !== 'time')) // also what one has none of, so that it has its place in every world
     .map((id) => {
       const it = CH_ECON.items[id];
       const n = chInv(id);

@@ -138,6 +138,7 @@ export const CH_CHALLENGES = {
     ], rest: 'lying',
   },
   archer: {
+    aims: true,
     most: 0.5,
     name: ['an archer', 'un arquero'],
     action: ['¡Devuélvela!', 'Parry'],
@@ -164,6 +165,7 @@ export const CH_CHALLENGES = {
     fail: [{ pose: 'lying', to: 0, ms: 400 }], rest: 'lying', // before that they have the character: chMaul in scene.js
   },
   wizard: {
+    aims: true,
     most: 0.85,
     name: ['a fire wizard', 'un mago de fuego'],
     action: ['¡Ataca!', 'Attack'],
@@ -179,6 +181,7 @@ export const CH_CHALLENGES = {
     fail: [{ pose: 'hurt', buzz: 'hurt', to: 0, ms: 460 }, { pose: 'lying', it: 'flee', to: 0, ms: 900 }], rest: 'lying',
   },
   slingers: {
+    aims: true,
     most: 0.08,
     name: ['a gang of little goblins', 'una banda de duendecillos'],
     action: ['¡Cúbrete!', 'Shield up'],

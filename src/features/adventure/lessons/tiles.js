@@ -58,6 +58,21 @@ export function chFitTiles() {
   });
   probe.remove();
   if (q.tiles.map((t) => !!t.wide).join() !== was) chRenderTiles();
+  chPackTiles();
+}
+// Arcade lessons: more words than the tray holds lie closer, and in the end are written smaller, so that nobody has to scroll.
+const PACKED = 3;
+function chPackTiles() {
+  // drawn anew each time, so that no word is measured while it is still getting smaller, and none slides
+  const pack = (n) => {
+    if (n) chEl.screen.dataset.packed = String(n);
+    else delete chEl.screen.dataset.packed;
+    chSlide.q = null;
+    chRenderTiles();
+  };
+  if (chEl.screen.dataset.packed) pack(0);
+  if (!chIsArcade()) return;
+  for (let n = 1; n <= PACKED && chEl.tiles.scrollHeight > chEl.tiles.clientHeight + 1; n++) pack(n);
 }
 // Words slide between the tiles and the answer. A word that changes area travels as a copy above
 // both (each area scrolls, so it would be cut off inside them); its neighbours close the gap.

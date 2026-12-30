@@ -1,5 +1,6 @@
 // What the panels say: a lesson, a boss, a chest, a key, a gateway, the journey.
 
+import { chArcade } from '../save.js';
 import { CH_PROG } from '../../../data/tense-progression.js';
 import { settings } from '../../../services/settings.js';
 import { escapeHtml } from '../../../shared/dom.js';
@@ -45,7 +46,7 @@ export function chLessonPanel(id) {
   let h = `<h3 data-no-i18n>${escapeHtml(chName(l))}</h3><p class="ch-panel-obj" data-no-i18n>${escapeHtml(chName(l.obj))}</p>`;
   h += `<p class="ch-panel-tags">${badge}${l.kind === 'irregular' ? chBadge('irregular', 'kind_irregular') : `<span class="ch-badge">${escapeHtml(chs('kind_' + l.kind))}</span>`}${l.optional || st.bypassed ? chBadge('optional', 'optionalBoss') : ''}</p>`;
   h += chLearnFirst(id, p.complete);
-  const time = l.kind === 'time' ? chs('questionsTime', n, chClock(CH_ECON.timeAttackSeconds * 1000)) : chs('about', n);
+  const time = l.kind === 'time' && chArcade() ? chs('questionsHurry', n) : l.kind === 'time' ? chs('questionsTime', n, chClock(CH_ECON.timeAttackSeconds * 1000)) : chs('about', n);
   if (l.kind === 'cut') h += `<p class="ch-note" data-no-i18n>${escapeHtml(chs('cutCovers', l.covers.map((x) => chName(chLesson(x))).join(', ')))}</p>`;
   if (st.state === 'locked') return h + chChips([chs('diff' + l.difficulty), time]) + chNeedList(l.orCut && chLessonStatus(l.orCut).state === 'available' ? [...st.needs, chs('orCut', chName(chLesson(l.orCut)))] : st.needs);
   const f = p.complete ? CH_ECON.coins.replayFactor : 1;

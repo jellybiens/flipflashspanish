@@ -32,8 +32,11 @@ export const chEl = {
 };
 export const chState = { session: null, meta: null, token: 0, timer: null, tick: null, deadline: 0, startedAt: 0, locked: true, ended: null, press: null, coming: null }; // ended: how the session ended, once it is written down. press: what the button does instead of checking
 export const chBoss = () => !!(chState.meta && chState.meta.mode === 'boss');
-export const chTimed = () => !!(chState.meta && (chState.meta.mode === 'boss' || chState.meta.mode === 'time'));
-// Bosses and Time Attacks keep the plain screen.
+// One clock for all of it: the bosses, and a Time Attack on the plain screen.
+export const chTimed = () => !!(chState.meta && (chState.meta.mode === 'boss' || (chState.meta.mode === 'time' && !chArcade())));
+// A Time Attack as an arcade lesson: time for each question (hurry.js), and hearts.
+export const chHurried = () => !!(chState.meta && chState.meta.mode === 'time' && chArcade());
+// Bosses keep the plain screen.
 export const chIsArcade = () => chArcade() && !!chState.meta && !chTimed();
 export const chClock = (ms) => {
   const t = Math.max(0, Math.ceil(ms / 1000));

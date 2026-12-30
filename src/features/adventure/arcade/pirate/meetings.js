@@ -5,6 +5,7 @@
 //   behind  so much room there has to be behind the character, who dodges
 //   only    the roads (themes.js) where it comes: the mermaid needs the sea right beside her
 //   zoom    0: the camera does not come nearer, because one runs or jumps a long way
+//   aims    shoots or throws: these alone come in a Time Attack
 //   spares  does no harm: a wrong answer costs no heart (later it should come only now and then)
 
 import { CH_SIGNS } from '../challenges.js';
@@ -21,11 +22,11 @@ export const CH_MEETINGS = {
   clumsy: { most: 0.45, name: ['a clumsy hammerhead', 'un tiburón martillo torpe'], action: ['¡Ataca!', 'Attack'], first: 80, reach: 176, spares: true, ...still('clumsy', 'idle') },
   rope: { most: 0.5, name: ['a gap with a rope', 'un hueco con una cuerda'], action: ['¡Agárrate!', 'Hold on'], first: 70, reach: 190, zoom: 0, picture: () => chRopeStill },
   middle: { most: 0.55, name: ['a fish corsair', 'un corsario pez'], action: ['¡Ataca!', 'Attack'], first: 45, reach: 126, middle: 38, ...still('corsair', 'idle') },
-  bomber: { most: 0.65, name: ['a bomb fish', 'un pez bombardero'], action: ['¡Dispara!', 'Fire'], first: 125, reach: 212, ...still('bomber', 'fuse') },
-  cannon: { most: 0.75, never: ['jetty'], name: ['a cannon', 'un cañón'], action: ['¡Lánzala!', 'Throw it'], first: 66, reach: 214, ...still('cannon', 'idle') },
+  bomber: { aims: true, most: 0.65, name: ['a bomb fish', 'un pez bombardero'], action: ['¡Dispara!', 'Fire'], first: 125, reach: 212, ...still('bomber', 'fuse') },
+  cannon: { aims: true, most: 0.75, never: ['jetty'], name: ['a cannon', 'un cañón'], action: ['¡Lánzala!', 'Throw it'], first: 66, reach: 214, ...still('cannon', 'idle') },
   mermaid: { most: 0.8, only: ['ship', 'kraken', 'jetty'], name: ['a wicked mermaid', 'una sirena malvada'], action: ['¡Toma patada!', 'Take that kick'], first: 80, reach: 232, ...still('mermaid', 'sing') },
   big: { most: 0.95, name: ['a hammerhead', 'un tiburón martillo'], action: ['¡Ataca!', 'Attack'], first: 40, reach: 184, behind: 70, ...still('hammerhead', 'idle') },
-  duel: { most: 1, name: ['the pirate captain', 'el capitán pirata'], action: ['¡Dispara!', 'Fire'], first: 110, reach: 236, ...still('captain', 'idle') },
+  duel: { aims: true, most: 1, name: ['the pirate captain', 'el capitán pirata'], action: ['¡Dispara!', 'Fire'], first: 110, reach: 236, ...still('captain', 'idle') },
 };
 Object.entries(CH_MEETINGS).forEach(([id, m]) => Object.assign(m, { scene: id, size: [44, 60], room: 40, sign: CH_SIGNS.cut, call: 'tapNow' }));
 

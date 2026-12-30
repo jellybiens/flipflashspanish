@@ -47,3 +47,9 @@ test('the mermaid only comes where the sea is right beside the road', () => {
   const met = (road) => Array.from({ length: 400 }, () => chNextChallenge({ from, road, along: 0.8 }).id).includes('mermaid');
   assert.ok(met('ship') && !met('beach'));
 });
+
+test('in a Time Attack only those come who shoot or throw, in both worlds', () => {
+  const met = (from, world) => new Set(Array.from({ length: 300 }, (_, i) => chNextChallenge({ from, world, aims: true, along: (i % 10) / 9 }).id));
+  assert.deepEqual([...met(undefined, 'w1')].sort(), ['archer', 'slingers', 'wizard']);
+  assert.ok([...met({ a: { most: 0.1 }, b: { most: 0.9, aims: true } }, 'w2')].join() === 'b');
+});

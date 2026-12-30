@@ -21,7 +21,8 @@ import { chFight } from './endless.js';
 import { chFeedbackFor, chHoldMs, chNoteText, chShowNote } from './feedback.js';
 import { chCelebrate, chHushCheer, chRenderHud, chRenderItems } from './hud.js';
 import { chFitNotes, chShowMarks } from './marks.js';
-import { chBoss, chClock, chEl, chIsArcade, chState, chTimed } from './state.js';
+import { chHurryKeep, chHurryNext, chHurryRefill, chHurrySaved, chHurryStart, chHurryStop } from './hurry.js';
+import { chBoss, chClock, chEl, chHurried, chIsArcade, chState, chTimed } from './state.js';
 import { chShowSummary } from './summary.js';
 import { chFitTiles, chRefuse, chRenderTiles, chSlideTiles } from './tiles.js';
 import { chShutTips, chTip } from './tips.js';
@@ -52,13 +53,15 @@ export function chStart(meta) {
   chState.ended = null;
   Sounds.prepare();
   const made = meta.makeSession();
-  chState.session = CH.createSession(made.items, made.pool, { fallback: made.fallback, onCorrect: meta.onCorrect, onWrong: meta.onWrong }, { mode: meta.mode || 'normal', answerMode: chTimed() ? 'immediate' : meta.answerMode || 'build', twice: made.twice });
+  chState.session = CH.createSession(made.items, made.pool, { fallback: made.fallback, onCorrect: meta.onCorrect, onWrong: meta.onWrong }, { mode: chHurried() ? 'normal' : meta.mode || 'normal', answerMode: chTimed() || chHurried() ? 'immediate' : meta.answerMode || 'build', twice: made.twice });
   chState.startedAt = Date.now();
   chEl.instruction.hidden = chData.firstDone;
   if (chTimed()) {
     chState.deadline = Date.now() + meta.seconds * 1000;
     chState.tick = setInterval(chTick, 250);
   }
+  chHurryStop();
+  if (chHurried()) chHurryStart(chTooSlow);
   chEl.end.hidden = true;
   chEl.play.hidden = false;
   const { world } = chLesson(meta.lesson) || meta, place = meta.endless ? `wb3:${world}` : meta.lesson, fights = !!meta.endless && !meta.more;
@@ -69,14 +72,14 @@ export function chStart(meta) {
   chEl.question.style.setProperty('--hung', look ? `url("${new URL(look.hung, document.baseURI)}")` : 'none');
   chEl.play.classList.remove('is-out');
   chEl.screen.classList.toggle('is-fight', fights);
-  if (chIsArcade()) chScene.start(chEl.scene, { world, lesson: place, along: chHowFar(meta.lesson), many: meta.endless ? 40 : chState.session.total, press: chPress, act: chAct, ground: chEl.ground, layer: chEl.act, pad: chEl.tiles, words: chState.session.answerMode === 'immediate' });
+  if (chIsArcade()) chScene.start(chEl.scene, { world, lesson: place, along: chHowFar(meta.lesson), many: meta.endless ? 40 : chState.session.total, press: chPress, act: chAct, ground: chEl.ground, layer: chEl.act, pad: chEl.tiles, words: chState.session.answerMode === 'immediate', aims: chHurried() });
   else chScene.stop();
   showScreen('challenge');
   chRenderHud();
   if (fights) return void chFightOn();
   chAsk();
   if (meta.tutorial) chTip('tipAnswer');
-  if (chState.session.answerMode === 'immediate') chTip(chState.session.mode === 'time' ? 'tipTime' : 'tipImmediate', true);
+  if (chState.session.answerMode === 'immediate') chTip(chHurried() ? 'tipHurry' : chState.session.mode === 'time' ? 'tipTime' : 'tipImmediate', true);
 }
 // The endless run without questions.
 async function chFightOn() {
@@ -114,6 +117,7 @@ function chAsk(other) {
   chEl.tiles.scrollTop = 0;
   chRenderTiles();
   chFitTiles();
+  if (chHurried()) chHurryNext(q);
   chRenderItems();
   if (!other) chScene.next(chHardness());
   // Drop focus on a new question so a stray key press can't re-trigger the last button.
@@ -140,10 +144,18 @@ function chMoveOn() {
   if (s.status === 'playing') chAsk();
   else chFinish();
 }
+// The time of this question is up: whoever is aiming shoots.
+function chTooSlow() {
+  const s = chState.session;
+  if (chState.locked || !s.q || s.q.answered) return;
+  chSpare();
+  chAfterResult({ ...CH._resolve(s, s.q, false), slow: true });
+}
 // A question has just been judged (whole answer in Build and Check, last tile in Immediate Feedback).
 function chAfterResult(res) {
   const s = chState.session;
   chState.locked = true;
+  if (res.correct && chHurried()) chHurryKeep();
   chRenderTiles();
   chFeedbackFor(res);
   chRenderHud();
@@ -309,6 +321,7 @@ export function chUseItem(id) {
   if (id === 'potion') ok = CH.heal(s);
   else if (id === 'elimination') ok = CH.eliminate(s);
   else if (id === 'skip') ok = CH.skip(s);
+  else if (id === 'time' && chHurried()) ok = chHurryRefill();
   else if (id === 'time' && chTimed()) {
     chState.deadline += CH_ECON.items.time.seconds * 1000;
     ok = true;
@@ -336,7 +349,7 @@ function chRecord() {
   const s = chState.session, timed = chTimed(), now = Date.now();
   chState.ended = {
     won: s.status === 'won', timeout: s.status === 'timeout', boss: chBoss(), timed,
-    left: timed ? Math.max(0, Math.round((chState.deadline - now) / 1000)) : 0,
+    left: timed ? Math.max(0, Math.round((chState.deadline - now) / 1000)) : chHurried() ? chHurrySaved() : 0,
     elapsed: Math.round((now - chState.startedAt) / 1000),
   };
   chFirstSessionDone();
@@ -356,6 +369,7 @@ function chFinish(skipped) {
   chState.locked = true;
   clearTimeout(chState.timer);
   clearInterval(chState.tick);
+  chHurryStop();
   chScene.stop();
   chEl.play.hidden = true;
   chEl.end.hidden = false;
