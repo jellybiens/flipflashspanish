@@ -64,7 +64,7 @@ Three ways to show a part, the cheapest first: **turned** (body, head, coat), **
 (faces; the head the other way round when he looks behind him; the blade over the hand when it points at us; the shield as it lies down). Turning is done on an enlargement and counted
 down again without new colours.
 
-## Caveman, sci-fi and snow: drawn anew in every picture, on the rig, not in the game yet
+## Caveman, sci-fi and snow: drawn anew in every picture, on the rig
 
 Cutting the clothes out of a big drawing and shrinking or turning them looked messy, and an image generator changes the pose. So `make/drawn.py` draws them at the size of the game,
 in every picture: shapes between the joints with clean edges, a line of one pixel, and light, fur or leather of their own. The next outfit copies the nearest of the three files.
@@ -74,9 +74,9 @@ From behind: `back_caveman.py`, `back_scifi.py`, `back_snow.py`, all by way of `
 - What the owner asked for: close to the body, slim arms, no big muscles; her shoulders bare as a cavewoman, with one strap of fur; the skirt covers the back of the leg; a round soft jaw and no hard line under the chin.
 - Caveman: club, shell of a turtle, sling. Sci-fi: sword of light, blaster, shield; orange for him, purple for her. Snow, after `source/outfits/snow-1.png`: axe, round shield, sling with snowballs .
 - **What the moves cannot do**: when they shoot, the right hand keeps the club, so nobody pulls the band of the sling: it is drawn back by itself. A hand for it would be a new move.
-- The owner approved all three on 30 December 2026. Each belongs to a world and opens when that world is reached: caveman World 3, sci-fi World 5, snow World 8 (the underwater world, which may become a frozen waste).
+- The owner approved all three on 30 December 2026. Each belongs to a world and opens when that world is reached: caveman World 3, sci-fi World 5, snow World 9.
 
-## Desert, candy, mystic, diver and ki: not in the game yet
+## Desert, candy, mystic, diver and ki
 
 After `source/outfits/new-1.png` (desert, ki), `new-2.png` (diver, mystic) and `new-3.png` (candy), 30 December 2026. What they share is in `wear.py` (heads with something on them, skirts, capes,
 round shields) and, from behind, in `back_wear.py`; there the arms are those of the figure from the side.
@@ -89,7 +89,9 @@ round shields) and, from behind, in `back_wear.py`; there the arms are those of 
 | Deep Sea Diver | helmet, tanks, teal straps | the same, coral straps | harpoon (it is swung), octopus shield, harpoon gun |
 | Ki User | white jacket, headband, blue light | short jacket, pink light | blade of light out of the fist, ring of light, ball of light |
 
-- The owner's order of the worlds: 1 knight, 2 pirate, 3 caveman, 4 candy, 5 sci-fi, 6 mystic, 7 desert, 8 diver, 9 snow, 10 ki. Whoever had snow in World 8 keeps it.
+- The owner's order of the worlds: 1 knight, 2 pirate, 3 caveman, 4 candy, 5 sci-fi, 6 mystic, 7 desert, 8 diver, 9 snow, 10 ki. Whoever was once told of an outfit keeps it when it moves (`won` in `outfits.js`).
+- A phone fetches the sheets of Worlds 3 to 10 when the outfit is first seen, not with the rest of the app (`vite.config.js`). A new outfit goes on that list.
+- What they shoot flies: `fly-<outfit>-<who>` among the pirates' things (`pirate_props.py`). An outfit without such a picture has the smoke and bang of a gun, the knight his bolt.
 - **Light that is alive**: an outfit with `beat` gets one in every pose in which its weapon, shield or shot is seen (`hero_rig.beats`), from 0 to 1 and round again within the move; its blade swells and its
   flames run outwards with it. `light` draws the shimmer in the air when the picture is finished, `trail` gives the colours of the swing. His light is blue, hers pink, all of it.
 - The diver's hose is only there while the helmet is on. The badge on the shoulder is an anchor: an octopus of seven pixels looks like a skull.

@@ -10,10 +10,16 @@ export const CH_OUTFITS = [
   { id: 'knight', en: 'Knight', es: 'Caballero', world: 1 },
   { id: 'pirate', en: 'Pirate', es: 'Pirata', world: 2, after: 'w1' },
   { id: 'caveman', en: 'Caveman', es: 'Cavernícola', world: 3, after: 'w2' },
+  { id: 'candy', en: 'Candy Sorcerer', es: 'Hechicero de caramelo', world: 4, after: 'w3' },
   { id: 'scifi', en: 'Sci-fi', es: 'Ciencia ficción', world: 5, after: 'w4' },
-  { id: 'snow', en: 'Snow', es: 'Nieve', world: 8, after: 'w7' },
+  { id: 'mystic', en: 'Mystic Mage', es: 'Mago místico', world: 6, after: 'w5' },
+  { id: 'desert', en: 'Desert Wanderer', es: 'Explorador del desierto', world: 7, after: 'w6' },
+  { id: 'diver', en: 'Deep Sea Diver', es: 'Buzo de aguas profundas', world: 8, after: 'w7' },
+  { id: 'snow', en: 'Snow', es: 'Nieve', world: 9, after: 'w8' },
+  { id: 'ki', en: 'Ki User', es: 'Guerrero de energía', world: 10, after: 'w9' },
 ];
-const won = (o) => !o.after || chBossDone(`wb3:${o.after}`);
+// Whoever was once told of an outfit keeps it, also when it moves to a later world, as the snow did (from World 8 to 9).
+const won = (o) => !o.after || chBossDone(`wb3:${o.after}`) || !!chData.tips[`outfit:${o.id}`];
 // asPlayer: as if there were no Developer Mode, in which everything is open
 export const chOutfitOpen = (o, asPlayer) => won(o) || (chDev() && !asPlayer);
 // One that is locked, or that is not there any more, is not worn; the choice stays as it was made.

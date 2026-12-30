@@ -4,7 +4,7 @@ from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
 import glob,json,os,shutil
 OUT='../assets/arcade/crew';JS='../src/features/adventure/arcade/pirate/crew-data.js';WIDE=1024
-HERO={'man':'pirate-man','woman':'pirate-woman','knight-man':'knight-man','knight-woman':'knight-woman',**{f'{o}-{b}':f'{o}-{b}' for o in('caveman','scifi','snow') for b in('man','woman')}}          # what they are called in the game, where the pirate was first; heroes.py
+HERO={'man':'pirate-man','woman':'pirate-woman','knight-man':'knight-man','knight-woman':'knight-woman',**{f'{o}-{b}':f'{o}-{b}' for o in('caveman','scifi','snow','desert','candy','mystic','diver','ki') for b in('man','woman')}}          # what they are called in the game, where the pirate was first; heroes.py
 path=lambda n:'heroes/'+HERO[n] if n in HERO else 'pirates/'+n
 def load(n):
     m=json.load(open(path(n)+'.json'))

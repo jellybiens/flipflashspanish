@@ -42,14 +42,14 @@ const URL = require('../support/app.cjs').url;
     document.querySelector('#ch-wear-body [data-value="woman"]').click(); card('pirate').click();
     const kept = JSON.parse(localStorage.getItem('spanish-flashcards:settings')), on = card('pirate').getAttribute('aria-checked');
     document.querySelector('#ch-wear-body [data-value="man"]').click();
-    for (const outfit of ['pirate', 'knight', 'caveman', 'scifi', 'snow']) {
+    for (const outfit of CH_OUTFITS.map((o) => o.id)) {
       wardrobe(); card(outfit).click();
       await begin('mix:1a'); await rest(200); seen[`w1 ${outfit}`] = colours(document.querySelector('.ar-knight canvas')); chExit();
       await begin('verbs:5'); seen[`w2 ${outfit}`] = chStage.crew.world.hero; chExit();
     }
     return { hidden, cards, locked, first, kept: [kept.outfit, kept.knight], on, all, seen };
   });
-  ok('the shirt on the map is only there with the arcade lessons; in Developer Mode everything is open, seen and kept, and worn in both worlds', r.hidden.join() === 'true,false' && r.cards === 5 && !r.locked && r.first === 'true' && r.kept.join() === 'pirate,woman' && r.on === 'true' && Object.values(r.all).every(Boolean) && r.seen['w1 pirate'] === 'pirate' && r.seen['w1 knight'] === 'knight' && r.seen['w2 pirate'] === 'man' && ['knight', 'caveman', 'scifi', 'snow'].every((o) => r.seen[`w2 ${o}`] === `${o}-man`), r);
+  ok('the shirt on the map is only there with the arcade lessons; in Developer Mode everything is open, seen and kept, and worn in both worlds', r.hidden.join() === 'true,false' && r.cards === 10 && !r.locked && r.first === 'true' && r.kept.join() === 'pirate,woman' && r.on === 'true' && Object.values(r.all).every(Boolean) && r.seen['w1 pirate'] === 'pirate' && r.seen['w1 knight'] === 'knight' && r.seen['w2 pirate'] === 'man' && ['knight', 'caveman', 'candy', 'scifi', 'mystic', 'desert', 'diver', 'snow', 'ki'].every((o) => r.seen[`w2 ${o}`] === `${o}-man`), r);
   // as a player sees it: shadows that can be looked at but not worn, and the message
   r = await p.evaluate(async () => {
     wardrobe(); card('knight').click(); document.querySelector('[data-as-player]').click();
@@ -60,7 +60,7 @@ const URL = require('../support/app.cjs').url;
     document.querySelector('[data-wear]').click();
     return { locked, look, news, worn: settings.outfit, closed: document.getElementById('ch-sheet').hidden };
   });
-  ok('locked: a shadow that breathes and says what opens it, but is not worn; the message lets one put it on', r.locked === 4 && r.look.shadows === 2 && r.look.seen && /World 3/.test(r.look.say) && r.look.kept === 'knight' && /unlocked/.test(r.news) && r.worn === 'caveman' && r.closed, r);
+  ok('locked: a shadow that breathes and says what opens it, but is not worn; the message lets one put it on', r.locked === 9 && r.look.shadows === 2 && r.look.seen && /World 3/.test(r.look.say) && r.look.kept === 'knight' && /unlocked/.test(r.news) && r.worn === 'caveman' && r.closed, r);
   await p.context().close();
   // what is new, without Developer Mode: once for each world, the last one if there are several
   p = await open();
@@ -71,6 +71,8 @@ const URL = require('../support/app.cjs').url;
     return out.join();
   });
   ok('a new outfit is told of once', r === '-,pirate,-,scifi,-', r);
+  r = await p.evaluate(() => { const snow = CH_OUTFITS.find((o) => o.id === 'snow'), before = chOutfitOpen(snow); chTipSeen('outfit:snow'); return [before, chOutfitOpen(snow), chOutfitOpen(CH_OUTFITS.find((o) => o.id === 'ki'))].join(); });
+  ok('who was told of an outfit keeps it when it moves to a later world', r === 'false,true,false', r);
   await p.context().close();
   p = await open();
   await p.evaluate(() => { chSetDev(true); chSetArcade(true); });
@@ -89,22 +91,58 @@ const URL = require('../support/app.cjs').url;
   });
   ok('who stands there breathes for five seconds, then passes the time in four ways, in every outfit and both worlds', !r.length, r);
   // every pose of the first world, as every hero: something is seen, and the feet are where the knight's are
-  r = await p.evaluate(async () => {
-    const bad = [], low = {};
-    for (const outfit of CH_OUTFITS.map((o) => o.id)) for (const body of ['man', 'woman']) {
-      settings.outfit = outfit; settings.knight = body; await begin('mix:1a');
-      for (const pose of CH_POSES) {
-        const e = document.querySelector('.ar-knight'); e.chPose(pose); await rest(70);
-        const c = e.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
-        if (n < 400) bad.push(`${outfit} ${body} ${pose} ${n}`);
-        (low[pose] ||= []).push(Math.round(c.getBoundingClientRect().bottom));
-      }
-      chExit();
-    }
-    return { bad, apart: Object.entries(low).filter(([, l]) => Math.max(...l) - Math.min(...l) > 14) };
-  });
-  ok('every pose is there for every hero, on the same ground', !r.bad.length && !r.apart.length, r);
   await p.context().close();
+  // what each of them shoots with, at the pirate with the bomb; at the same time as the poses below
+  const shots = (async () => {
+    const q = await open();
+    const flown = await q.evaluate(async () => {
+      chSetDev(true); chSetArcade(true); for (const k in CH_MEETINGS) if (k !== 'bomber') delete CH_MEETINGS[k];
+      const out = {};
+      for (const [outfit, body] of [['ki', 'man'], ['ki', 'woman'], ['desert', 'man'], ['candy', 'woman'], ['mystic', 'man'], ['diver', 'woman'], ['knight', 'man'], ['snow', 'man']]) {
+        settings.outfit = outfit; settings.knight = body; await begin('verbs:5');
+        const { q: ask } = chState.session, used = new Set(), seen = new Set();
+        ask.note = null; ask.accepted[0].map((w) => ask.tiles.find((t) => t.text === w && !used.has(t.id) && used.add(t.id)).id).forEach((t) => document.querySelector(`#ch-tiles [data-id="${t}"]`).click());
+        if (chState.session.answerMode === 'build') document.getElementById('ch-check').click();
+        await till(() => {
+          const now = document.querySelector('.ar-tap.is-now');
+          if (now) now.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
+          chStage.crew.world.things.forEach((t) => /^(fly-|bolt|muzzle)/.test(t.name) && seen.add(t.name));
+          return seen.size;
+        });
+        out[`${outfit}-${body}`] = [...seen].join(); chExit();
+      }
+      return out;
+    });
+    await q.context().close();
+    return flown;
+  })();
+  const parts = await Promise.all([0, 1, 2, 3].map(async (part) => { // four pages share the heroes
+    const q = await open();
+    const res = await q.evaluate(async (part) => {
+      chSetDev(true); chSetArcade(true);
+      const bad = [], low = [];
+      const heroes = CH_OUTFITS.flatMap((o) => ['man', 'woman'].map((body) => [o.id, body])).filter((_, i) => i % 4 === part);
+      for (const [outfit, body] of heroes) {
+        settings.outfit = outfit; settings.knight = body; await begin('mix:1a');
+        for (const pose of CH_POSES) {
+          const e = document.querySelector('.ar-knight'); e.chPose(pose); await rest(70);
+          const c = e.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
+          if (n < 400) bad.push(`${outfit} ${body} ${pose} ${n}`);
+          low.push([pose, Math.round(c.getBoundingClientRect().bottom)]);
+        }
+        chExit();
+      }
+      return { bad, low, heroes: heroes.length };
+    }, part);
+    await q.context().close();
+    return res;
+  }));
+  r = await shots;
+  ok('each outfit shoots with its own: light, magic, a knife, a sweet, a harpoon; the others with a bolt or a bang', Object.entries(r).every(([who, seen]) => seen === ({ 'knight-man': 'bolt', 'snow-man': 'muzzle' }[who] || `fly-${who}`)), r);
+  const low = {};
+  parts.flatMap((q) => q.low).forEach(([pose, y]) => (low[pose] ||= []).push(y));
+  r = { bad: parts.flatMap((q) => q.bad), heroes: parts.reduce((n, q) => n + q.heroes, 0), apart: Object.entries(low).filter(([, l]) => Math.max(...l) - Math.min(...l) > 14) };
+  ok('every pose is there for every hero, on the same ground', !r.bad.length && !r.apart.length && r.heroes === 20, r);
 
   // the menu, on small screens and in Spanish
   for (const [w, h, lang] of [[320, 568, 'es'], [390, 800, 'en'], [844, 390, 'es']]) {

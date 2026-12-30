@@ -4,7 +4,8 @@ from rig import *
 from hero_rig import bottle,cracker
 from outfit_pirate import pieces
 from rig import *
-import outfit_knight as knight,outfit_caveman as caveman,outfit_scifi as scifi,outfit_snow as snow
+import outfit_knight as knight,outfit_caveman as caveman,outfit_scifi as scifi,outfit_snow as snow,outfit_desert as desert,outfit_candy as candy,outfit_mystic as mystic,outfit_diver as diver,outfit_ki as ki
+from back_wear import NOW,Pen
 import pirate_enemies_move as en
 import json,os,random
 R={}
@@ -74,6 +75,18 @@ def build():
     def bolt(c,i,u):
         c.draw(lambda D,k:(D.line([4*S,5*S,21*S,5*S],fill=k('e0b375'),width=int(1.5*S)),D.polygon(P((20,2.8),(25,5),(20,7.2)),fill=k('e1e7ee')),D.polygon(P((2,2.6),(6,4.4),(6,5.6),(2,7.4)),fill=k('c73f30'))))
     frames('bolt',28,10,1,100,bolt,x=14,foot=5)
+    # what flies from the hero who has neither gun nor crossbow; light has its beat (hero_rig.beats)
+    for who in('man','woman'):
+        for n,o in(('desert',desert),('mystic',mystic),('ki',ki),('diver',diver),('candy',candy)):
+            def shot(c,i,u):
+                o.now=NOW(who);pen=Pen(c)
+                if n=='ki':o.beat=u;o.ranged(c,(9,16),0);o.light(c)
+                elif n=='mystic':o.ranged(c,(9,16),0)
+                elif n=='desert':o.ranged(c,(12,16),0)
+                elif n=='diver':pen.limb((4,16),(26,16),1.3,1.3,o.STEEL);pen.shape([(25,11.6),(35,16),(25,20.4),(27.4,16)],o.STEEL);pen.limb((4,16),(8,16),1.9,1.9,o.BRASS)
+                else:
+                    d=np.hypot(pen.X+.5-20,pen.Y+.5-16);a=(np.degrees(np.arctan2(pen.Y+.5-16,pen.X+.5-20))+d*34+u*180)%180;pen.fill(d<5.6,np.where(a<90,2,1),o.PINK);c.a[(d<5.6)&(a>=90)]=hexa(o.ICE[3])+(255,)
+            frames(f'fly-{n}-{who}',42,32,4 if n in('ki','candy') else 1,50,shot,n in('ki','candy'),foot=16,clean=False)
     def twang(c,i,u):          # what is seen of the string of a crossbow that is let go
         for n in range(3):
             a=math.radians((-38,0,38)[n]);r0,r1=4+i*3,9+i*4;c.draw(lambda D,k:D.line([(6+math.cos(a)*r0)*S,(16+math.sin(a)*r0)*S,(6+math.cos(a)*r1)*S,(16+math.sin(a)*r1)*S],fill=k('fffae1'),width=int((1.8-.4*i)*S)),line=False)
@@ -176,7 +189,10 @@ def build():
         h=pieces(who)['hat'];frames('hat-'+who,76,76,8,70,lambda c,i,u:c.turn(h,360*u,(43,22),(38,38)),True)
         g=knight.pieces(who)['hat'];frames('hat-knight-'+who,76,76,8,70,lambda c,i,u:c.turn(g,360*u,(57,42),(38,38)),True)
     for who in('man','woman'):
-        for n,o,mid in(('caveman',caveman,(60,41)),('scifi',scifi,(60,43)),('snow',snow,(58,44))):g=o.pieces(who)['hat'];frames(f'hat-{n}-{who}',76,76,8,70,lambda c,i,u:c.turn(g,360*u,mid,(38,38)),True)
+        for n,o,mid in(('caveman',caveman,(60,41)),('scifi',scifi,(60,43)),('snow',snow,(58,44)),('desert',desert,None),('candy',candy,None),('mystic',mystic,None),('diver',diver,None),('ki',ki,None)):
+            g=o.pieces(who)['hat']
+            if not mid:ys,xs=np.nonzero(g.a[...,3]);mid=((xs.min()+xs.max()+1)/2,(ys.min()+ys.max()+1)/2)
+            frames(f'hat-{n}-{who}',76,76,8,70,lambda c,i,u:c.turn(g,360*u,mid,(38,38)),True)
     cap=en.parts('captain','captain')['hat'];frames('hat-captain',104,104,8,75,lambda c,i,u:c.turn(cap,360*u,(78,20),(52,52)),True)
     a=load(en.D+'hammerhead-clumsy.png');m=inside([(12,50),(30,50),(34,59),(49,63),(50,72),(33,69),(26,72),(16,71)],a.shape[1],a.shape[0]);g=a[...,:3].astype(int);grey=(a[...,3]>0)&(g.max(-1)-g.min(-1)<34)&(g.max(-1)<150);sw=cut(a,m&grey)
     def blade(D,k):D.polygon(P((28,60),(29,65),(66,79),(70,79),(68,75)),fill=k('55555c'));D.polygon(P((28,60),(66,75),(68,75),(66,73)),fill=k('8e8e98'))

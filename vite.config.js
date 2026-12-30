@@ -28,7 +28,7 @@ function installable() {
         .filter((f) => f.isFile())
         .map((f) => resolve(f.parentPath, f.name).slice(root.length + 1).replaceAll('\\', '/'))
         .map((f) => Object.values(bundle).map((b) => b.code && b.code.includes(`${f}?v=`) && f + b.code.split(f)[1].slice(0, 11)).find(Boolean)) // only what the app shows
-        .filter((f) => f && !/(caveman|scifi|snow)-(wo)?man/.test(f)) // big, and few wear them: kept when they are first seen
+        .filter((f) => f && !/(caveman|candy|scifi|mystic|desert|diver|snow|ki)-(wo)?man/.test(f)) // big, and few wear them: kept when they are first seen
         .sort();
       const shell = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', ...built.sort()];
       const hash = createHash('sha256').update(readFileSync(resolve(dir, 'index.html')));

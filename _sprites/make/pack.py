@@ -62,7 +62,7 @@ def outfit(n):
     mv.update(stand=[(M['w1-idle']['f'][0],1000)],ready=p('ready'),run=p('runsword'));hole={k:mv.pop(k) for k in('edge','hang','climb')}
     q=(f'heroes/{n}.png',m['w'],m['foot']);S[n]=sheet(n,[(*q,m['x']-2,mv,m['cols'],m['h']),(*q,m['x']-4,hole,m['cols'],m['h'])])
     S[n]['steps']={k:round(M[v]['step']*68/94,4) for k,v in(('walk','walk'),('run','runsword'))}
-for n in[f'{o}-{b}' for o in('pirate','caveman','scifi','snow') for b in('man','woman')]:outfit(n)
+for n in[f'{o}-{b}' for o in('pirate','caveman','scifi','snow','desert','candy','mystic','diver','ki') for b in('man','woman')]:outfit(n)
 flat=lambda m:{k:[(i,m['ms'][i]) for i in l] for k,l in m['moves'].items()}
 m=load('enemies/archer/meta.json');S['archer']=sheet('archer',[('enemies/archer/moves.png',m['w'],m['foot'],m['x'],flat(m)),('enemies/archer/arrow.png',38,5,0,dict(arrow=[(0,100)]))])
 G=load('enemies/goblins/meta.json')

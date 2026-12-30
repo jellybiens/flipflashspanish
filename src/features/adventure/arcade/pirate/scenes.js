@@ -9,6 +9,7 @@
 //   missed       in an endless battle: a bad moment leads to the wrong scene from where one is; otherwise one is only knocked down (play.js)
 
 import { any, chLooks, ease, lerp } from './crew.js';
+import { CH_CREW } from './crew-data.js';
 import { IN_HOLE } from './road.js';
 
 const HEAD = 56; // so high above its feet one of the three fish has another one on its head
@@ -47,12 +48,13 @@ const fire = (w, x, y, more) => { w.fx('muzzle', x, y, { layer: 2, ...more }); w
 
 const sooty = async (w, h) => { await w.play(h, 'sootyup', undefined, 1.3); await w.play(h, 'sooty', undefined, 1.3); h.set('idle'); await w.read(); };
 
-// What the hero shoots with: the knight has a crossbow
+// What the hero shoots with: the knight has a crossbow; some outfits throw or cast something of their own, the others have smoke and a bang
 const shoot = (w, h) => {
   const [x, y] = h.hand(1);
-  if (!w.hero.startsWith('knight')) return fire(w, x + 18, y - 5);
-  w.fx('twang', x + 16, y - 5, { layer: 2 });
-  const bolt = w.prop('bolt', x + 22, y - 5, { layer: 2 });
+  const own = `fly-${w.hero}`, knight = w.hero.startsWith('knight');
+  if (!knight && !CH_CREW.props.moves[own]) return fire(w, x + 18, y - 5);
+  if (knight) w.fx('twang', x + 16, y - 5, { layer: 2 });
+  const bolt = w.prop(knight ? 'bolt' : own, x + 22, y - 5, { layer: 2 });
   w.fly(bolt, [x + 190, y - 9], 0.16, 0, 1).then(() => w.drop(bolt));
 };
 const RIM = 14; // so far before the edge of a hole one hangs on it: the pictures are drawn for that

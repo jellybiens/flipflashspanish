@@ -10,6 +10,11 @@ const { serve } = require('../support/app.cjs');
   p.on('pageerror', (e) => errs.push(e.message));
   p.on('request', (q) => !q.url().startsWith(url) && !/^(blob|data):/.test(q.url()) && asked.push(q.url()));
   await p.goto(url); await p.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller, null, { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(800);
+  // the outfits after the pirate's are big and few wear them: a phone fetches one when it is first seen
+  ok('an outfit is only fetched when it is worn', await p.evaluate(async () => {
+    const sw = await (await fetch('sw.js')).text(), later = CH_OUTFITS.filter((o) => o.world > 2);
+    return later.length === 8 && later.every((o) => !sw.includes(`${o.id}-man`) && !sw.includes(`${o.id}-woman`)) && sw.includes('pirate-woman');
+  }));
   await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(500);
   ok('the app opens without a network', await p.evaluate(() => !el.stepHome.hidden));
   await p.click('#step-home [data-mode=challenge]');
