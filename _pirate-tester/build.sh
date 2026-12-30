@@ -13,3 +13,15 @@ s=re.sub(r'\s*<link rel="manifest"[^>]*>','',s).replace('</body>','<script type=
 open(f,'w').write(s)
 P
 find dist-tester -type f | wc -l; du -sh dist-tester
+# The pictures go into the script, so that the page is a handful of files.
+python3 - <<'P'
+import base64,glob,os,re,shutil
+G='dist-tester/game/';f=glob.glob(G+'app/*.js')[0];s=open(f).read();used=set()
+def data(m):
+    p=G+m[0]
+    if not os.path.exists(p):return m[0]
+    used.add(p);return 'data:image/webp;base64,'+base64.b64encode(open(p,'rb').read()).decode()
+s=re.sub(r'assets/arcade/[\w./-]+\.webp',data,s);open(f,'w').write(s)
+print(len(used),'pictures,',len(s)//1000,'kB');shutil.rmtree(G+'assets')
+P
+find dist-tester -type f
