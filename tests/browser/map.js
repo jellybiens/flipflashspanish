@@ -12,6 +12,7 @@ const shots = process.argv[2];
     p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(URL);
     await p.evaluate((n) => { if (n === 9) chSetDev(true); else chWorlds().slice(0, n).forEach((x) => { chData.bosses['wb3:' + x.id] = { defeated: true, count: 1 }; }); chOpenMap(); }, progress);
+    await p.waitForFunction(() => !document.querySelector('.ch-map-vp.is-loading')); // its message comes after that
     await p.waitForTimeout(900);
     const T = (n) => `${w}x${h}${touch ? ' touch' : ' mouse'} (${progress === 9 ? 'all open' : progress + ' beaten'}): ${n}`;
     const st = () => p.evaluate(() => { const r = chRect(), v = chMapView; return { k: v.k, min: chMinK(), home: chHomeK(), y: (r.height / 2 - v.y) / v.k, x: (r.width / 2 - v.x) / v.k, left: -v.x / v.k, right: (r.width - v.x) / v.k, top: -v.y / v.k, bottom: (r.height - v.y) / v.k, sheet: !chMapEls.sheet.hidden, open: !chEl.screen.hidden, b: chWorld.bounds }; });

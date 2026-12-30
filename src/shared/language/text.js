@@ -169,6 +169,7 @@ const CH_S = {
   mastered: ['Mastered!', '¡Dominada!'],
   // map and sheet
   mapTitle: ['World map', 'Mapa del mundo'],
+  mapLoading: ['Loading the map…', 'Cargando el mapa…'],
   encounters: ['Encounters', 'Encuentros'],
   shopProfile: ['Shop & profile', 'Tienda y perfil'],
   zoomIn: ['Zoom in', 'Acercar'],

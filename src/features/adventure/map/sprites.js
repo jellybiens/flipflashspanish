@@ -76,6 +76,8 @@ export const chLife = (() => {
   const all = () => lands.flatMap((L) => L.list);
   return {
     tick,
+    // of the pictures that were asked for: those that are there; one that can't be had is not waited for
+    loaded: () => ({ there: [...pictures.values()].filter(Boolean).length, all: pictures.size }),
     state: () => ({ all: all().length, on: all().filter((q) => q.on).length, running: !!timer, frames: Object.fromEntries(all().map((q) => [q.id, q.n])) }),
     // the ones on the lands that can be seen
     set(regions) {

@@ -126,7 +126,7 @@ const { serve } = require('../support/app.cjs');
   // ---- F there and back ----
   await p.evaluate(() => showSetupStep(el.stepHome)); await p.click('[data-mode=challenge]'); await p.waitForTimeout(300);
   const where = () => p.evaluate(() => ({ map: !el.stepChMap.hidden, learn: !el.stepLearnPage.hidden, panel: document.querySelector('#ch-sheet:not([hidden]) h3')?.textContent, lost: !el.challengeScreen.hidden && !document.querySelector('#ch-end').hidden && document.querySelector('#ch-end h2').textContent, title: document.querySelector('.setup-step:not([hidden]) h2')?.textContent }));
-  await p.evaluate(() => { chData.lessons = Object.fromEntries(chCurriculum().order.filter((id) => ['w1', 'w2'].includes(chLesson(id).world)).map((id) => [id, { sessions: 9 }])); chData.bosses = { 'wb3:w1': { defeated: true }, 'wb3:w2': { defeated: true } }; chOpenMap(); }); await p.waitForTimeout(900);
+  await p.evaluate(() => { chData.lessons = Object.fromEntries(chCurriculum().order.filter((id) => ['w1', 'w2'].includes(chLesson(id).world)).map((id) => [id, { sessions: 9 }])); chData.bosses = { 'wb3:w1': { defeated: true }, 'wb3:w2': { defeated: true } }; chOpenMap(); }); await p.waitForFunction(() => !document.querySelector('.ch-map-vp.is-loading')); await p.waitForSelector('#ch-sheet h3', { timeout: 6000 }).catch(() => {});
   r = await where(); ok('the first time in a new world: what Learn has about it', r.map && r.panel === 'New here?', r);
   await p.click('#ch-sheet [data-learn]'); r = await where(); ok('it opens the lesson of that world', r.learn && r.title === 'Your day, and your plans', r);
   await p.click('#ln-back'); await p.waitForTimeout(200); r = await where(); ok('and back is back to the map', r.map && !r.panel, r);

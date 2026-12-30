@@ -21,11 +21,13 @@ import { chAtlas, chGeo, chProps } from './atlas.js';
 import { chApplyView, chGoTo, chRecentre } from './camera.js';
 import { chClouds, chLiftMist } from './clouds.js';
 import { chDrawLand, chLoadArt, chMistOver } from './land.js';
+import { chWhenWhole } from './loading.js';
 import { chHereFlag } from './marks.js';
 import { chClosePanel, chLeaveMap, chOpenPanel, chPanelSpot } from './panel.js';
 import { chBoardPanel, chBossPanel, chChestPanel, chJourneyPanel, chLessonPanel, chTravel } from './panels.js';
 import { chPaintRegion, chPlaceEndless } from './places.js';
 import { chShowClothes, chTellOutfit } from './wardrobe.js';
+import { chLife } from './sprites.js';
 import { chDiscovered, chMapEls, chMapView, chRect, chWorld } from './state.js';
 import { chArtOf } from './world-pictures.js';
 
@@ -122,15 +124,16 @@ export function chOpenMap(from) {
   renderChMap();
   showSetupStep(el.stepChMap);
   chMapEls.scene.classList.remove('is-arriving');
-  void chMapEls.scene.getBoundingClientRect();
-  if (!stay && !chReduced()) chMapEls.scene.classList.add('is-arriving');
   const v = chMapView, r = chRect(), opened = chLiftMist([-v.x / v.k, -v.y / v.k, (r.width - v.x) / v.k, (r.height - v.y) / v.k]);
   chPaintRest();
-  if (chData.greet && !from) setTimeout(chGreet, chReduced() ? 0 : 700);
-  else setTimeout(chWelcomeIn, !stay || !opened || chReduced() ? 700 : 3600);
   chWorld.placed = true;
   if (stay) chApplyView();
   else chRecentre({ instant: true });
+  chWhenWhole(() => {
+    if (!stay && !chReduced()) chMapEls.scene.classList.add('is-arriving');
+    if (chData.greet && !from) setTimeout(chGreet, chReduced() ? 0 : 700);
+    else setTimeout(chWelcomeIn, !stay || !opened || chReduced() ? 700 : 3600);
+  });
   if (!stay || !opened) return;
   // up to the new world, between the clouds that part; but not if the learner has moved the map meanwhile
   const at = `${v.x} ${v.y} ${v.k}`;
@@ -142,7 +145,7 @@ chWhenLeft(chOpenMap);
 // Adventure opens without a wait.
 export function chWarmUp() {
   const shown = () => chAtlas().regions.slice(0, chDiscovered().shown + 1);
-  const jobs = [chLoadArt, () => chAtlas(), ...chCurriculum().order.map((id) => () => chLessonProgress(chLesson(id))), () => jobs.unshift(...shown().flatMap((R) => [() => chGeo(R), () => chArtOf(R) || chProps(R)]))];
+  const jobs = [chLoadArt, () => chAtlas(), ...chCurriculum().order.map((id) => () => chLessonProgress(chLesson(id))), () => chLife.set(chAtlas().regions.slice(0, chDiscovered().open + 1)), () => jobs.unshift(...shown().flatMap((R) => [() => chGeo(R), () => chArtOf(R) || chProps(R)]))];
   const idle = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 4 }), 60));
   const next = (d) => {
     while (jobs.length) {

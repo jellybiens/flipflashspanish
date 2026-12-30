@@ -113,6 +113,13 @@ The Medieval Kingdom and the Pirate Archipelago are painted pictures on the same
 
 Checked by `tests/browser/clouds.js`.
 
+## The screen before the map
+
+The first time the map opens after the app has started it is covered (`map/loading.js`) until it is whole: the painted
+lands, what moves in them (`chLife.loaded`) and the squares of land on the screen (`chArt.loaded`). At least half a second,
+so that it does not flash; after 15 seconds the map opens with what there is. A picture that can't be had is not waited for. One can go back
+meanwhile. The greeting and the way in begin when the cover goes. Test: `loading.js`.
+
 ## The view belongs to the player
 
 - The first time the map opens after starting the app it shows where to go on, from far enough to see what lies ahead

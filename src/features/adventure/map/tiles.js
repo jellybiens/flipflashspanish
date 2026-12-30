@@ -233,6 +233,12 @@ export const chArt = (() => {
       return parts;
     },
     items: (g, list) => (allSymbols(), here.set(world), here.items(g, list)),
+    // how many of the squares this view needs are there: the coarse ones and the sharp ones
+    loaded() {
+      if (!base) return { there: 0, all: 1 };
+      const { width: w, height: h } = chRect(), want = [...needed(0, chMapView, w, h).filter((k) => floor.includes(k)), ...needed(size, chMapView, w, h)];
+      return { there: want.filter((k) => tiles.has(k)).length, all: want.length };
+    },
     stats: () => ({ worker: !!worker, tiles: tiles.size, floor: floor.length, mb: Math.round((tiles.size * Math.pow(TILE + 2 * PAD, 2) * 4) / 1048576), size, shown: [...tiles.values()].filter((t) => !t.c.hidden).length, open: base ? needed(size, chMapView, chRect().width, chRect().height).filter((k) => !tiles.has(k)).length : world ? 1 : 0 }),
   };
 })();

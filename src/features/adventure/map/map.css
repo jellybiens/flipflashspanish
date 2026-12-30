@@ -47,6 +47,20 @@ body:has(#step-ch-map:not([hidden])) { overflow: hidden; }
 .ch-sheet .ch-note { font-size: 0.88rem; text-align: left; }
 .ch-sheet .ch-go { width: 100%; margin-top: 8px; min-height: 50px; }
 .ch-needs { margin: 6px 0; padding-left: 20px; }
+/* while the map comes together: the sea, three signs of the worlds that hop in turn, and how far it is */
+.ch-map-loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 20px; background: #1a47ab; color: #fff; text-align: center; cursor: default; }
+.ch-map-loading[hidden] { display: none; }
+.ch-map-loading.is-done { opacity: 0; pointer-events: none; transition: opacity 0.26s; }
+.ch-map-loading p { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.ch-loading-icons { display: flex; gap: 18px; }
+.ch-loading-icons .ch-ico { width: 54px; height: 54px; animation: ch-hop 1.2s infinite ease-in-out; }
+.ch-loading-icons .ch-ico:nth-child(2) { animation-delay: 0.2s; }
+.ch-loading-icons .ch-ico:nth-child(3) { animation-delay: 0.4s; }
+@keyframes ch-hop { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-14px); } }
+.ch-loading-bar { width: min(240px, 64vw); height: 18px; padding: 3px; border: 3px solid #fff; background: #12327a; }
+.ch-loading-bar i { display: block; width: 0; height: 100%; background: #ffd24a; transition: width 0.15s linear; }
+.ch-map-vp.is-loading .ch-map-zoom, .ch-map-vp.is-loading .ch-map-bar > :not(#ch-map-back) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .ch-loading-icons .ch-ico { animation: none; } .ch-loading-bar i, .ch-map-loading.is-done { transition: none; } }
 /* the wardrobe */
 #ch-map-clothes { padding: 0; }
 #ch-map-clothes[hidden] { display: none; }
