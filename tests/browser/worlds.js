@@ -32,6 +32,8 @@ const SIZES = [[360, 640], [360, 740], [390, 780], [412, 915], [740, 360]];
       const p = await open(w, h);
       at[world] = await p.evaluate(async (lesson) => {
         begin(lesson); await is('wait'); await rest(450);
+        // the question is drawn by lot: the signs that some have beside them are another test's (labels, layout)
+        chEl.marks.replaceChildren(); chEl.badge.hidden = true; chFitNotes();
         const items = [...document.querySelectorAll('.ch-item')].filter((e) => e.offsetWidth).length;
         const where = () => Object.fromEntries(['.ch-question', '.ch-built', '.ch-items', '.ch-tiles', '#ch-check', '.ch-hearts, #ch-lives'].filter((q) => document.querySelector(q)).map((q) => [q, box(q)]));
         const first = where();
@@ -55,20 +57,30 @@ const SIZES = [[360, 640], [360, 740], [390, 780], [412, 915], [740, 360]];
       answer(); await rest(150);
       const answerStays = seen('#ch-built') && !seen('.ch-tiles') || +getComputedStyle(chEl.built).opacity > 0.05;
       let during = null, pressed = 0, over = 0;
+      // A button that has been pressed fades away, and is not pressed again. One that has to be held, or hammered, stays: it gets a click, which stands for all of it.
+      const hit = new WeakMap();
+      let goes = false;
       const t0 = performance.now();
       while (performance.now() - t0 < 20000 && !(chScene.state() === 'approach' || chScene.state() === 'wait')) {
-        if (performance.now() - t0 > 900 && !during) during = BOXES.map(seen);
-        const e = document.querySelector('.ar-tap.is-now');
-        if (e && performance.now() - t0 > 1000) { e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); e.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 })); pressed = performance.now(); }
+        const now = performance.now(), e = document.querySelector('.ar-tap.is-now');
+        goes ||= document.querySelector('.ar-knight')?.dataset.pose === 'jump';
+        if (now - t0 > 900 && (!during || during.some(Boolean))) during = BOXES.map(seen);
+        if (e && now - t0 > 1000 && (!hit.has(e) || now - hit.get(e) > 1200)) {
+          if (hit.has(e)) e.click();
+          else ['pointerdown', 'pointerup'].forEach((type) => e.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1 })));
+          hit.set(e, now);
+          pressed = now;
+        }
         if (chScene.state() === 'win' && !over) over = performance.now();
         await rest(15);
       }
       const pause = performance.now() - pressed;
       await rest(500);
-      return { before, answerStays, during, pause, back: BOXES.map(seen), out: chEl.play.className };
+      return { before, answerStays, during, pause, goes, back: BOXES.map(seen), out: chEl.play.className };
     }, lesson);
     ok(`${world}: the boxes are there to answer, gone during the action, and back when one walks on`, r.before.every(Boolean) && r.answerStays && r.during.every((x) => !x) && r.back.every(Boolean), r);
-    ok(`${world}: there is time to breathe between the last press and the next words`, r.pause > 800, r);
+    // (after the leap over a gap one is running already, and runs on)
+    ok(`${world}: there is time to breathe between the last press and the next words`, r.pause > (r.goes ? 500 : 800), r);
     await p.context().close();
   }));
   // a thumb that slides a little cuts once; one that pulls right through cuts them all

@@ -48,6 +48,9 @@ The folder begins with `_` so that the website leaves it out.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
 - **Retro Diffusion costs real money. Before anything is made there, tell the owner the price and ask for the safe word, "pineapple".** Only when the owner types it in the chat, for that purchase, may it be paid; a plain yes or "go for it" is not enough. First see if it can be drawn by script or made from what is here; then
   if the allowance of the plan covers it; then take the cheapest model that will do, and one version of each picture.
+- **Before a picture is paid for, work out how big it has to be** and show the owner: how large the figure stands on the screen, on every screen size (320 x 568 up to 1280 x 800, and sideways), how much of it is seen,
+  and that one of its pixels is then no bigger than one of the hero's. Compare it with the demo. The dragon was bought too small at first (256 across, of which 128 real).
+  Boss stage: 240 pixels across on a phone. Dragon at its largest: head with horns 225 x 230 (260 when it comes nearer), body with arms 358 across, 512 with some wing for wide screens.
 - `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,
   `python3 make/walk.py woman`. `make/man.py` and `make/woman.py` hold what is drawn again by hand. `make/cuff.py` holds the woman's metal cuff. `python3 make/check.py` looks for gaps,
   loose pixels, pin holes and legs over the hem: run it after every change, and look at the whole figure too. `node make/page.mjs page.html` makes a page to watch the walk in the game's scenery.
@@ -60,6 +63,8 @@ Nothing may touch the ground but the feet, the backpack stays in every picture, 
 - `icons/`: the items, the hearts (whole and lost), the flame, the coin and the plain arrow back (`make/icons.py`, which also writes `src/shared/icon-data.js`). In the game.
 - `make/app_icon.py` makes the icon of the app (`icons/`): the parrot in its hat.
 - `make/signs.py` draws the signs on which the question stands in the arcade lessons, and what they hang from, one of each for every world (`assets/arcade/sign-*.webp`, `hung-*.webp`).
+- `drafts/bosses/`: **drafts, not in the game**: fire of the dragon, of the shield and of the burning beard, green mist and wisps of the ghosts, loops of eight pictures (`make/boss_fx.py`).
+  `source/bosses/dragon.png`: the test picture of the dragon from Retro Diffusion, for the owner to judge.
 - `drafts/pirates/`: **drafts, not approved and not used**: the hero and the heroine in pirate clothes (standing, 88 x 104), and the enemies of `_pirate-demo/`: goby, corsair, hammerhead, lantern-fish, duellist, mermaid, parrot, chest. `sheet.png` shows them beside the medieval figures, three times as large.
   Drawn with Retro Diffusion (`source/pirates/`) from our own knights and the goblin as the pattern, cut out and put right by `make/pirate_heroes.py` and `make/pirate_crew.py`.
   Every version of each figure is on the page `_sprite-picker/`, cut out by `make/pirate_picker.py`.
