@@ -110,6 +110,7 @@ def draw(im,fn):
     keys='#DPbBgctsSwrhk';L=Image.new('L',(W*S,H*S),0);D=ImageDraw.Draw(L)
     fn(D,lambda c:keys.index(c)+1);s=L.load();fill={};p=im.load()
     bx=L.getbbox()
+    if not bx:return          # it is out of the picture
     for y in range(bx[1]//S,min(H,bx[3]//S+1)):
         for x in range(bx[0]//S,min(W,bx[2]//S+1)):
             n={}

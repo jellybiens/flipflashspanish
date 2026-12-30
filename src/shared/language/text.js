@@ -209,6 +209,7 @@ const CH_S = {
   group: ['Group', 'Grupo'],
   devNote: ['Developer Mode: this was a test run. Nothing is saved.', 'Modo desarrollador: esto era una prueba. No se guarda nada.'],
   needWorld: [(n) => `Defeat the world boss of ${n}.`, (n) => `Vence al jefe del mundo de ${n}.`],
+  newOutfit: [(n) => `New outfit unlocked: ${n}! Choose it under Options.`, (n) => `¡Nuevo traje desbloqueado: ${n}! Elígelo en Opciones.`],
   worldOpened: [(n) => `New world open: ${n}!`, (n) => `¡Nuevo mundo abierto: ${n}!`],
   cls_irregular: ['Irregular verb', 'Verbo irregular'],
   cls_stem: ['Stem change', 'Cambio de raíz'],

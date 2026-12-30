@@ -384,7 +384,7 @@ r = await p.evaluate(async () => { chData.inv = { skip: 3 }; chRenderTiles(); aw
       const paint = async () => { chOpenMap(); chStart(chOpenLesson('mix:1a')); if (!chEl.tip.hidden) chCloseTip(); await new Promise((f) => setTimeout(f, 500)); const c = document.querySelector('.ar-knight canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let gold = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] && d[i] > 190 && d[i + 1] > 130 && d[i + 2] < 110) gold++; chExit(); return gold; };
       const woman = await paint(); pick.querySelector('[data-value="man"]').click(); return { before, dev, shown, faces, man, kept, on, blonde: [woman, await paint()] };
     });
-    ok('a man or a woman: chosen in Options, kept, and seen in the lesson', r.before && r.dev && r.shown && r.faces === 2 && r.man === 'man' && r.on === 'woman' && r.kept === 'woman' && r.blonde[0] > r.blonde[1] * 1.5 && r.blonde[1] >= 0 && r.blonde[0] > 40, r);
+    ok('a man or a woman: chosen in Options, kept, and seen in the lesson', r.before && r.dev && r.shown && r.faces === 4 && r.man === 'man' && r.on === 'woman' && r.kept === 'woman' && r.blonde[0] > r.blonde[1] * 1.5 && r.blonde[1] >= 0 && r.blonde[0] > 40, r);
     await p.context().close();
   });
   // where the lesson is on the map

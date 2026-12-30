@@ -3,7 +3,8 @@
 import { chName, chs } from '../../../shared/language/text.js';
 import { CH_ECON } from '../curriculum/economy.js';
 import { chBossItems, chEndlessItems, chLessonMode, chLessonSession, chWordPool } from '../questions/session.js';
-import { chBossDone, chData, chDoneSet, chItemKnown, chKnown, chSave } from '../save.js';
+import { chOutfitAfter } from '../arcade/outfits.js';
+import { chArcade, chBossDone, chData, chDoneSet, chItemKnown, chKnown, chSave } from '../save.js';
 import { chBossIcon, chBossTitle, chNews, chSnapshot } from './bosses.js';
 import { chBookEndless, chEndlessById } from './endless.js';
 import {
@@ -198,6 +199,8 @@ export function chOpenBoss(b) {
         chAddCoins(result.coins);
         chData.bosses[b.id] = { defeated: true, count: ((chData.bosses[b.id] && chData.bosses[b.id].count) || 0) + 1 };
         if (first && b.kind === 'final') result.notes.push(chs('worldComplete', chName(chWorldById(b.world).name)));
+        const outfit = first && b.kind === 'final' && chArcade() && chOutfitAfter(b.world);
+        if (outfit) result.notes.push(chs('newOutfit', chName(outfit)));
       }
       if (s.best > (chData.best.verbs || 0)) chData.best.verbs = s.best;
       chNews(run.before, result);

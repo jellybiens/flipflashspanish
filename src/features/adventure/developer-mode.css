@@ -22,4 +22,9 @@
 .knight-pick[hidden] { display: none; }
 .knight-pick h3 { margin: 0 0 8px; font-size: 0.95rem; }
 .knight-pick .option-card { display: grid; justify-items: center; gap: 6px; }
+.knight-pick h4 { margin: 12px 0 6px; font-size: 0.85rem; }
+#opt-outfit { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+#opt-outfit small { font-size: 0.75rem; font-weight: 400; }
+#opt-outfit .is-locked { opacity: 1; cursor: default; }
+#opt-outfit .is-locked .knight-face { filter: brightness(0) opacity(0.45); }
 .knight-face { display: grid; place-items: end center; height: 94px; }

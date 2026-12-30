@@ -47,8 +47,10 @@ const IDS = ['hole', 'small', 'fishman', 'barrels', 'parrot', 'chest', 'clumsy',
   // each of them: right, then wrong
   const CALLS = { hole: 'Jump!', small: 'cut', fishman: 'cut', barrels: 'Jump!,Attack!', parrot: 'Throw!', chest: 'Jump!,Stomp! Stomp! Stomp!', clumsy: 'cut', rope: 'Grab!', middle: 'cut', bomber: 'Fire!', cannon: 'Throw!', mermaid: 'Cover your ears!,Kick!', big: 'Dodge!,Attack!', duel: 'Fire!' };
   const FREE = ['clumsy']; // he knocks himself out: a wrong answer costs nothing
-  IDS.forEach((id) => parts.push(async () => {
-    const p = await open(), r = await p.evaluate(async (id) => {
+  // in turn the pirate and the knight, a man and a woman: all of them can do everything
+  IDS.forEach((id, i) => parts.push(async () => {
+    const p = await open(), r = await p.evaluate(async ([id, i]) => {
+      settings.outfit = ['pirate', 'knight'][i % 2]; settings.knight = ['man', 'woman'][(i >> 1) % 2];
       only(id); begin(id === 'mermaid' ? 'words:possessives' : 'verbs:5');
       const out = { meets: chEl.scene.dataset.meets, came: await is('wait') };
       answer(true);
@@ -67,7 +69,7 @@ const IDS = ['hole', 'small', 'fishman', 'barrels', 'parrot', 'chest', 'clumsy',
       out.on = await is('wait'); out.after = S().lives; await till(() => ['idle', 'ready'].includes(pose()), 500); out.stands = pose();
       chExit(); out.left = chEl.scene.innerHTML + chEl.act.innerHTML;
       return out;
-    }, id);
+    }, [id, i]);
     ok(`${id}: pressed in time it is won`, r.meets === id && r.came && r.now && r.seen.filter((x, i) => r.seen.indexOf(x) === i).join() === CALLS[id] && r.next && r.again && r.done === 1 && r.lives === 3, r);
     ok(`${id}: a wrong answer ${FREE.includes(id) ? 'costs nothing, he only wonders' : 'hurts and costs one heart'}, and on one goes`, r.fails && r.hurt && /Answer/.test(r.note) && r.on && r.after === (FREE.includes(id) ? 3 : 2) && ['idle', 'ready'].includes(r.stands) && r.left === '', r);
     ok(`${id}: nobody cheers in the middle of a lesson, and what was wrong comes when all is over`, !r.cheers && ['idle', 'ready', 'confused'].includes(r.read) && !r.foes, r);

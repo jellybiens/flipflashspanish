@@ -1,5 +1,5 @@
 """what all the moves of the pirates are made with: a picture is cut into parts, the parts are turned at their joints without new colours, limbs and weapons
-are drawn large and counted down to pixels, and at the end the line round the figure is put right. Used by pirate_heroes_move.py and pirate_enemies_move.py"""
+are drawn large and counted down to pixels, and at the end the line round the figure is put right. Used by hero_rig.py and pirate_enemies_move.py"""
 from PIL import Image,ImageDraw
 import numpy as np,math
 K=(6,2,3);S=5

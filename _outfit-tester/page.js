@@ -1,0 +1,46 @@
+const $ = (id) => document.getElementById(id), D = window.DATA, img = {};
+const NAMES = { 'knight-man': 'Knight, man', 'knight-woman': 'Knight, woman', 'pirate-man': 'Pirate, man', 'pirate-woman': 'Pirate, woman', 'drawn-man': 'Knight as drawn, man', 'drawn-woman': 'Knight as drawn, woman' };
+const LISTS = {
+  'Standing and moving': { idle: 'Standing', walk: 'Walking', ready: 'Ready', runsword: 'Running', run: 'Running, no sword', jump: 'Jump', 'w1-jump': 'Jump, World 1', 'w1-dash': 'Dash', 'w1-look': 'Look behind', 'w1-march': 'Behind the shield' },
+  Fighting: { drawsword: 'Draw sword', sheathe: 'Put it away', slash1: 'Swipe 1', slash2: 'Swipe 2', slash3: 'Heavy swipe', 'w1-one': 'Swipe 1, World 1', 'w1-two': 'Swipe 2, World 1', 'w1-raise': 'Shield up', 'w1-hit': 'Shield hit', 'w1-parry': 'Shield parry', parry: 'Sword parry', draw: 'Draw to shoot', shoot: 'Shoot', holster: 'Put it back', kick: 'Kick', stomp: 'Stomp' },
+  'Climbing and falling': { fall: 'Falling short', edge: 'Hits the edge', hang: 'Hanging', climb: 'Climb out', climbsea: 'Out of the sea', grab: 'Grab the rope', swing: 'Swing', letgo: 'Let go' },
+  'Getting hurt': { hurt: 'Hurt', hurtsword: 'Hurt, with sword', 'w1-hurt': 'Hurt, World 1', lie: 'Lying', getup: 'Gets up', shot: 'Shot', blasted: 'Blown up', bitten: 'Bitten', egged: 'Egg on the head', soaked: 'Wet', beaten: 'Beaten', 'w1-beaten': 'Beaten, World 1' },
+  'All the rest': { bottle: 'Throw a bottle', cracker: 'Throw a cracker', robbed: 'Hat is stolen', catch: 'Catches the hat', pickup: 'Picks it up', bare: 'No hat', duck: 'Duck', dodge: 'Dodge', ears: 'Covers ears', love: 'In love', confused: 'Confused', cheer: 'Cheer', cheersword: 'Cheer with sword' },
+};
+let who = ['drawn-man', 'pirate-man'], move = 'walk', t = 0, last = 0, playing = true, speed = 1, big = true, back = false, bones = false;
+Object.keys(D).forEach((k) => { img[k] = new Image(); img[k].src = `img/${k}.webp`; });
+['a', 'b'].forEach((id, n) => { $(id).innerHTML = Object.keys(NAMES).map((k) => `<option value="${k}">${NAMES[k]}</option>`).join(''); $(id).value = who[n]; $(id).onchange = (e) => { who[n] = e.target.value; list(); }; });
+// the drawn knight has only his own moves: anything else is shown by the rig
+const heroOf = (k) => (D[k].moves[move] ? k : k.startsWith('drawn') ? k.replace('drawn', 'knight') : k);
+const moveOf = (k) => D[k].moves[move] || D[`drawn-${k.split('-')[1]}`].moves[move];
+const source = (k) => (D[k].moves[move] ? k : `drawn-${k.split('-')[1]}`);
+function list() {
+  $('lists').innerHTML = Object.entries(LISTS).map(([h, l]) => `<h2>${h}</h2><div class="moves">${Object.entries(l).filter(([m]) => D['pirate-man'].moves[m]).map(([m, n]) => `<button data-m="${m}" aria-pressed="${m === move}">${n}</button>`).join('')}</div>`).join('');
+}
+$('lists').onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; move = b.dataset.m; t = 0; document.querySelectorAll('[data-m]').forEach((q) => q.setAttribute('aria-pressed', q === b)); };
+const toggle = (id, fn) => ($(id).onclick = (e) => { const on = fn(); if (typeof on === 'boolean') e.target.setAttribute('aria-pressed', on); });
+toggle('play', () => { playing = !playing; $('play').textContent = playing ? 'Playing' : 'Stopped'; return playing; });
+toggle('speed', () => { speed = { 1: 0.5, 0.5: 0.2, 0.2: 1 }[speed]; $('speed').textContent = `Speed ${speed}×`; });
+toggle('size', () => { big = !big; $('size').textContent = big ? 'Large' : 'Size in the game'; });
+toggle('turn', () => (back = !back));
+toggle('bones', () => (bones = !bones));
+$('at').oninput = (e) => { playing = false; $('play').textContent = 'Stopped'; $('play').setAttribute('aria-pressed', false); const m = moveOf(source(heroOf(who[0]))); t = m.ms.slice(0, +e.target.value).reduce((a, b) => a + b, 0) + 1; };
+const W = 170, H = 150, X = 85, FOOT = 128;
+function draw(now) {
+  if (playing) t += Math.min(60, now - last) * speed;
+  last = now;
+  document.querySelectorAll('.box').forEach((box, n) => {
+    const c = box.firstChild, k = source(heroOf(who[n])), S = D[k], m = S.moves[move], all = m.ms.reduce((a, b) => a + b, 0), hold = m.loop ? 0 : 500;
+    let u = t % (all + hold), i = 0; while (i < m.ms.length - 1 && u >= m.ms[i]) u -= m.ms[i++];
+    if (n === 0) { $('at').max = m.ms.length - 1; if (playing) $('at').value = i; $('say').textContent = `Picture ${i + 1} of ${m.ms.length}, ${m.ms[i]} ms`; }
+    const z = big ? 3 : 1; c.width = W * z; c.height = H * z; box.classList.toggle('small', !big); c.style.width = big ? '' : `${W * 0.7234 * (innerWidth < 500 ? innerWidth / 390 : 1)}px`;
+    const p = c.getContext('2d'), f = m.f[i]; p.imageSmoothingEnabled = false; p.scale(z, z); p.translate(X, FOOT); if (back) p.scale(-1, 1);
+    const hang = /edge|hang|climb/.test(move) ? -10 : 0; p.translate(hang, 0);
+    if (S.frames) { const q = S.frames[f]; if (q) p.drawImage(img[k], q[0], q[1], q[2], q[3], q[4], q[5], q[2], q[3]); } else {
+      p.drawImage(img[k], (f % S.cols) * S.w, Math.floor(f / S.cols) * S.h, S.w, S.h, -S.x, -S.foot, S.w, S.h);
+      if (bones) { const j = S.bones[f], at = (a) => [j[a * 2], j[a * 2 + 1]]; [['#ffe14d', 0, 1], ['#ff5d5d', 0, 2, 3, 4], ['#5dc8ff', 0, 5, 6, 7], ['#ff9b3d', 1, 8, 9], ['#7dff8a', 1, 10, 11]].forEach(([col, ...l]) => { p.strokeStyle = p.fillStyle = col; p.lineWidth = 1; p.beginPath(); l.forEach((a, v) => p[v ? 'lineTo' : 'moveTo'](...at(a))); p.stroke(); l.forEach((a) => p.fillRect(at(a)[0] - 1.5, at(a)[1] - 1.5, 3, 3)); }); }
+    }
+  });
+  requestAnimationFrame(draw);
+}
+list(); requestAnimationFrame((n) => { last = n; draw(n); });

@@ -3,7 +3,7 @@
 // scene.js hands over to it, and keeps the scenery, the buttons and the noises.
 
 import { chReduced } from '../../../../shared/dom.js';
-import { settings } from '../../../../services/settings.js';
+import { chHeroCrew } from '../outfits.js';
 import { CH_PIXEL } from '../sprites.js';
 import { chPic } from './crew.js';
 import { CH_MISSED, Cues } from './cues.js';
@@ -17,7 +17,7 @@ const TEMPO = 1.2; // the scenes are a little faster than on the page where they
 const HURRY = 2.6; // and so fast where the next answer has been given already
 const CHEER_MS = 1500, LAND_MS = 200, READ_MS = 350;
 const NEAR = 1.24, HURT = 1.12, BESIDE = 36; // how near the camera comes for the learner's move, and for a wrong answer, if all of it can still be seen; pixels: so much room there is behind the character
-export const chPirateHero = () => (settings.knight === 'woman' ? 'woman' : 'man');
+export const chPirateHero = () => chHeroCrew();
 
 // lent by scene.js: stage (chStage), draw(), tool() for the buttons, hear, punch, buzz, state(name), act, shout, wait(ms), look(zoom, ms, at), breathe()
 export function chPirates(lent) {

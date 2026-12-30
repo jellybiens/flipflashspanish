@@ -46,6 +46,14 @@ const fire = (w, x, y, more) => { w.fx('muzzle', x, y, { layer: 2, ...more }); w
 
 const sooty = async (w, h) => { await w.play(h, 'sootyup', undefined, 1.3); await w.play(h, 'sooty', undefined, 1.3); h.set('idle'); await w.read(); };
 
+// What the hero shoots with: the knight has a crossbow
+const shoot = (w, h) => {
+  const [x, y] = h.hand(1);
+  if (!w.hero.startsWith('knight')) return fire(w, x + 18, y - 5);
+  w.fx('twang', x + 16, y - 5, { layer: 2 });
+  const bolt = w.prop('bolt', x + 22, y - 5, { layer: 2 });
+  w.fly(bolt, [x + 190, y - 9], 0.16, 0, 1).then(() => w.drop(bolt));
+};
 const RIM = 14; // so far before the edge of a hole one hangs on it: the pictures are drawn for that
 async function caught(w, h, x) {
   h.x = x;
@@ -240,8 +248,7 @@ export const CH_SCENES = {
       await w.cue.aim('fireNow', 'aimHint', () => [c.x - 4, -112], { last: true });
       h.set('shoot');
       await w.wait(h.until(1));
-      const m = h.hand(1);
-      fire(w, m[0] + 18, m[1] - 5);
+      shoot(w, h);
       await w.wait(0.05);
       const hat = w.prop('hat-captain', c.x, -118, { layer: 2 });
       w.fly(hat, [c.x + 150, 90], 1.3, 70, 1.5).then(() => w.drop(hat));
@@ -736,8 +743,7 @@ export const CH_SCENES = {
       await w.cue.aim('fireNow', 'aimHint', () => [f.x - 22, -38], { last: true });
       h.set('shoot');
       await w.wait(h.until(1));
-      const m = h.hand(1);
-      fire(w, m[0] + 18, m[1] - 5);
+      shoot(w, h);
       w.fx('spark', f.x - 22, -38, { layer: 2 });
       f.set('panic');
       await w.rest(h);

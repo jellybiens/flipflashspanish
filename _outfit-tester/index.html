@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Langventure outfits</title>
+<style>
+:root{color-scheme:dark;--bg:#18202b;--card:#232e3d;--line:#3b4a5f;--ink:#eef3f8;--soft:#a9b7c8;--on:#f2b94b}
+*{box-sizing:border-box}body{margin:0;padding:14px 14px 40px;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;max-width:880px;margin-inline:auto}
+h1{font-size:1.3rem;margin:4px 0 2px}p{margin:0 0 12px;color:var(--soft)}
+.stage{position:sticky;top:0;z-index:1;padding:6px 0;background:var(--bg);display:grid;grid-template-columns:1fr 1fr;gap:10px}.box{background:linear-gradient(#7fc0de 0 74%,#7d9a55 74% 78%,#8f7048 78%);border-radius:14px;overflow:hidden;position:relative}
+.box canvas{display:block;width:100%;image-rendering:pixelated}.box.small canvas{width:auto;margin:auto}
+select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}button{cursor:pointer}button[aria-pressed=true]{background:var(--on);color:#2a1c00;border-color:var(--on)}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.row>select{flex:1 1 150px;min-width:0}.row.sel{display:grid;grid-template-columns:1fr 1fr}
+.moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.moves button{padding:8px;font-size:.9rem}h2{font-size:1rem;margin:18px 0 8px}
+input[type=range]{width:100%;accent-color:var(--on);height:32px}output{color:var(--soft);font-variant-numeric:tabular-nums}
+</style></head><body>
+<h1>The hero in every outfit</h1><p>Pick two and a move: both do it at the same time. “Knight as drawn” is your approved artwork from World 1.</p>
+<div class="row sel"><select id="a" aria-label="Left"></select><select id="b" aria-label="Right"></select></div>
+<div class="stage"><div class="box"><canvas></canvas></div><div class="box"><canvas></canvas></div></div>
+<input type="range" id="at" min="0" value="0" aria-label="Picture"><output id="say"></output>
+<div class="row"><button id="play" aria-pressed="true">Playing</button><button id="speed">Speed 1×</button><button id="size">Large</button><button id="turn" aria-pressed="false">Turn round</button><button id="bones" aria-pressed="false">Skeleton</button></div>
+<div id="lists"></div>
+<script src="data.js"></script><script src="page.js"></script></body></html>

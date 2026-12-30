@@ -14,10 +14,10 @@ const OTHERS = {
   chest: { open: ['wolf-growl', 1.5], snap: 'snap', chew: ['wolf-bite', 0.9], rattle: 'snap', laugh: ['goblin-laugh', 0.8] },
   cannon: { shiver: 'fuse' },
 };
-const THINGS = { splash: 'splash', muzzle: 'shot', boom: 'boom', bang: 'boom', smash: 'glass', splat: ['snap', 1.4], puff: 'land', coin: 'coin', ooze: 'potion' };
+const THINGS = { splash: 'splash', muzzle: 'shot', twang: 'arrow', boom: 'boom', bang: 'boom', smash: 'glass', splat: ['snap', 1.4], puff: 'land', coin: 'coin', ooze: 'potion' };
 const pair = (v, up = 1) => (Array.isArray(v) ? v : [v, up]);
 export const chHeardOf = (who, move) => {
-  if (who === 'man' || who === 'woman') return pair(HERO[move]);
+  if (/(^|-)(man|woman)$/.test(who)) return pair(HERO[move]);
   if (who === 'props') return pair(THINGS[move]);
   const own = OTHERS[who];
   return pair((own && own[move]) || (VOICES[who] && FISH[move]), VOICES[who]);

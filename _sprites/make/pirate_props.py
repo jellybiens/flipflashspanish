@@ -1,7 +1,10 @@
 """what flies, rolls, bursts and splashes on the pirate ship, and the deck to try the moves on. Run in _sprites: python3 make/pirate_props.py
 Writes pirates/props.png, props.json, sky.png and deck.png (the rail and the planks)"""
 from rig import *
-from pirate_heroes_move import bottle,cracker,pieces
+from hero_rig import bottle,cracker
+from outfit_pirate import pieces
+from rig import *
+import outfit_knight as knight
 import pirate_enemies_move as en
 import json,os,random
 R={}
@@ -68,6 +71,13 @@ def build():
         for n in range(3):
             r=(3,5,6.5,6,4.5,2.5)[i];c.draw(lambda D,k:blob(D,k,12+n*7+i*2.4,16-n%2*4-i*1.6,r-n*.6,FL(WHITE),n),under=True)
     frames('muzzle',52,32,6,[45,45,70,80,80,90],muzzle,x=2,foot=16)
+    def bolt(c,i,u):
+        c.draw(lambda D,k:(D.line([4*S,5*S,21*S,5*S],fill=k('e0b375'),width=int(1.5*S)),D.polygon(P((20,2.8),(25,5),(20,7.2)),fill=k('e1e7ee')),D.polygon(P((2,2.6),(6,4.4),(6,5.6),(2,7.4)),fill=k('c73f30'))))
+    frames('bolt',28,10,1,100,bolt,x=14,foot=5)
+    def twang(c,i,u):          # what is seen of the string of a crossbow that is let go
+        for n in range(3):
+            a=math.radians((-38,0,38)[n]);r0,r1=4+i*3,9+i*4;c.draw(lambda D,k:D.line([(6+math.cos(a)*r0)*S,(16+math.sin(a)*r0)*S,(6+math.cos(a)*r1)*S,(16+math.sin(a)*r1)*S],fill=k('fffae1'),width=int((1.8-.4*i)*S)),line=False)
+    frames('twang',30,32,3,[40,50,60],twang,x=2,foot=16,clean=False)
     def puff(cols,n0,spread):
         def fn(c,i,u):
             for n in range(n0):
@@ -164,6 +174,7 @@ def build():
     frames('drop',9,10,1,100,drip)
     for who in('man','woman'):
         h=pieces(who)['hat'];frames('hat-'+who,76,76,8,70,lambda c,i,u:c.turn(h,360*u,(43,22),(38,38)),True)
+        g=knight.pieces(who)['hat'];frames('hat-knight-'+who,76,76,8,70,lambda c,i,u:c.turn(g,360*u,(57,42),(38,38)),True)
     cap=en.parts('captain','captain')['hat'];frames('hat-captain',104,104,8,75,lambda c,i,u:c.turn(cap,360*u,(78,20),(52,52)),True)
     a=load(en.D+'hammerhead-clumsy.png');m=inside([(12,50),(30,50),(34,59),(49,63),(50,72),(33,69),(26,72),(16,71)],a.shape[1],a.shape[0]);g=a[...,:3].astype(int);grey=(a[...,3]>0)&(g.max(-1)-g.min(-1)<34)&(g.max(-1)<150);sw=cut(a,m&grey)
     def blade(D,k):D.polygon(P((28,60),(29,65),(66,79),(70,79),(68,75)),fill=k('55555c'));D.polygon(P((28,60),(66,75),(68,75),(66,73)),fill=k('8e8e98'))

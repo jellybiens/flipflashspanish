@@ -1,8 +1,9 @@
-// Who walks through the arcade lessons: a knight, a man or a woman (Options). Everything outside this file only knows the names of the poses, so another character
-// can take over: a sheet with the same moves, made by _sprites/make/pack.py.
+// Who walks through the arcade lessons: a man or a woman, in the clothes they chose (outfits.js). Everything outside this file only knows the names of the poses, so
+// another character can take over: a sheet with the same moves, made by _sprites/make/pack.py.
 
-import { settings } from '../../../services/settings.js';
+import { chHeroSheet } from './outfits.js';
 import { chFigure, chLasts, chLoadSheet, chMoves } from './sprites.js';
+import { CH_SHEETS } from './sprite-data.js';
 
 export const CH_CHARACTER = { width: 40, height: 68, feet: [20, 68] };
 
@@ -42,9 +43,11 @@ const NOISES = { jump: 'jump', fall: 'fall', sunk: 'hurt', climb: 'climb', dash:
 const FEET = { walk: 'step', run: 'run', march: 'march' };
 const SHIELD = ['guard', 'cover', 'shielded', 'march'];
 export const chPoseNoise = (pose, before) => (SHIELD.includes(pose) && !SHIELD.includes(before) ? 'shield-up' : NOISES[pose]);
-export const chFeet = (pose) => FEET[pose] && { noise: FEET[pose], every: (CH_DOES[pose].steps * chMoves(chWho(), pose).length) / 2 };
+export const chFeet = (pose) => FEET[pose] && { noise: FEET[pose], every: (stepOf(chWho(), pose) * chMoves(chWho(), pose).length) / 2 };
 export const CH_POSES = Object.keys(CH_DOES);
-export const chWho = () => (settings.knight === 'woman' ? 'woman' : 'man');
+export const chWho = () => chHeroSheet();
+// how far a picture of a move takes one; an outfit that walks in its own way has it in its sheet
+const stepOf = (sheet, move) => (CH_SHEETS[sheet].steps || {})[move] || CH_DOES[move].steps;
 
 // way(): how far the world has moved; the feet go with it
 export function chMakeCharacter(pose = 'idle', way = () => 0) {
@@ -59,7 +62,7 @@ export function chMakeCharacter(pose = 'idle', way = () => 0) {
     const up = SHIELD.includes(e.dataset.pose) && name === 'cover'; // the shield is up already
     e.dataset.pose = name;
     const d = CH_DOES[name === 'attack' && blow++ % 2 ? 'attack2' : name] || CH_DOES.idle;
-    fig.play(d.once && !up ? list(d.once) : [], { then: d.stay ? null : list(d.then || ['idle']), still: d.still, steps: d.steps && { size: d.steps, at: way } });
+    fig.play(d.once && !up ? list(d.once) : [], { then: d.stay ? null : list(d.then || ['idle']), still: d.still, steps: d.steps && { size: stepOf(sheet, name), at: way } });
   };
   e.chUp = up;
   e.chPose(pose);

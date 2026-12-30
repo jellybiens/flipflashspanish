@@ -48,6 +48,7 @@ def leg(im,hip,ankle,turn,tone,floor):
     D.polygon([F(.6,-1.4),F(.6,-3.8),F(4.6,-4.4),F(6.4,-3.6),F(6.4,-1.4)],fill=6);D.polygon([F(-4.8,0),F(-4.8,-1.1),F(7.6,-1.1),F(7.6,0)],fill=4)
     for p,q in((B(6.2,-5),B(6.2,5)),(F(-4.6,-5.7),F(4.6,-5.7))):D.line([p,q],fill=7,width=int(S*1.35))
     pal={1:tr[0],2:tr[1],3:tr[2],4:bt[0],5:bt[1],6:bt[2],7:a.C['#']};s=L.load();f={};p=im.load();bx=L.getbbox()
+    if not bx:return          # it is out of the picture
     for y in range(bx[1]//S,min(H-1,bx[3]//S+1)):
         for x in range(bx[0]//S,min(W-1,bx[2]//S+1)):
             n={}

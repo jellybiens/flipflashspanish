@@ -4,8 +4,13 @@ from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
 import glob,json,os,shutil
 OUT='../assets/arcade/crew';JS='../src/features/adventure/arcade/pirate/crew-data.js';WIDE=1024
-load=lambda n:json.load(open(f'pirates/{n}.json'))
-pic=lambda n:Image.open(f'pirates/{n}.png').convert('RGBA')
+HERO={'man':'pirate-man','woman':'pirate-woman','knight-man':'knight-man','knight-woman':'knight-woman'}          # what they are called in the game, where the pirate was first; heroes.py
+path=lambda n:'heroes/'+HERO[n] if n in HERO else 'pirates/'+n
+def load(n):
+    m=json.load(open(path(n)+'.json'))
+    if n in HERO:m['moves']={k:v for k,v in m['moves'].items() if k[:3]!='w1-'};m['n']=max(max(v['f']) for v in m['moves'].values())+1          # those are for the first world: pack.py
+    return m
+pic=lambda n:Image.open(path(n)+'.png').convert('RGBA')
 def shelves(sizes,wide=WIDE):
     """the tallest first"""
     x=y=h=0;pos={}
@@ -33,7 +38,8 @@ def pack(job):
     return name,looks,src,fr,boxes,high
 if __name__=='__main__':
     shutil.rmtree(OUT,ignore_errors=True);os.makedirs(OUT);os.makedirs(os.path.dirname(JS),exist_ok=True);jobs=[];meta={}
-    looks={n:sorted((os.path.basename(f)[:-4] for f in glob.glob(f'pirates/{n}*.png')),key=len) for n in('bomber','cannon','captain','chest','clumsy','corsair','fishman','goby','hammerhead','lantern','man','woman','mermaid','parrot')}
+    looks={n:sorted((os.path.basename(f)[:-4] for f in glob.glob(f'pirates/{n}*.png')),key=len) for n in('bomber','cannon','captain','chest','clumsy','corsair','fishman','goby','hammerhead','lantern','mermaid','parrot')}
+    looks.update({n:[n] for n in HERO});looks=dict(sorted(looks.items()))
     for n,l in looks.items():
         m=meta[n]=load(n);jobs.append((n,l,[((i%m['cols'])*m['w'],i//m['cols']*m['h'],m['w'],m['h'],m['x'],m['foot']) for i in range(m['n'])]))
     p=load('props');cells=[];at={}
@@ -48,7 +54,7 @@ if __name__=='__main__':
             m=meta[name];big=m['w'];hands=m.get('hands');moves={k:{**{a:b for a,b in v.items() if a not in('up',)},'f':[box[i] for i in v['f']]} for k,v in m['moves'].items()}
             if hands:           # by the picture as it was numbered in the drawing
                 hands=[[hands[i] for i in v['f']] for v in m['moves'].values()];hands=dict(zip(m['moves'],hands))
-        js+=f'  {name}: {{\n    looks: {j(dict(zip(l,src)))}, big: {j(big>230)},\n    frames: {j(fr)},\n'
+        js+=f'  {j(name) if "-" in name else name}: {{\n    looks: {j(dict(zip(l,src)))}, big: {j(big>230)},\n    frames: {j(fr)},\n'
         if hands:js+=f'    hands: {j(hands)},\n'
         js+='    moves: {\n'+''.join(f'      {j(k)}: {j(v)},\n' for k,v in moves.items())+'    },\n  },\n'
     open(JS,'w').write(js+'};\n');print(total//1024,'KB',os.path.getsize(JS)//1024,'KB js')

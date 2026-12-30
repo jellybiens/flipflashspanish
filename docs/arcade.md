@@ -174,4 +174,6 @@ A skipped question leaves what stands in the way, and what has been done to it.
 ## Adding something in the way
 
 An entry in `challenges.js`, with its figures and the steps of a win and a fail. A figure plays the moves of its sheet (`sprites.js`);
-what a pose of the character looks like is in `character.js`; nothing else knows that it is a knight. Man or woman is `settings.knight`.
+what a pose of the character looks like is in `character.js`; nothing else knows that it is a knight. Man or woman is `settings.knight`, and the clothes `settings.outfit` (`outfits.md`).
+
+**What the hero wears** is a setting (`outfit`): every outfit has the same moves, so the scenes do not know which it is. How it works and how to add one: `outfits.md`.

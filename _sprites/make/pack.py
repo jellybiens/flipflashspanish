@@ -14,7 +14,8 @@ def save(im,name):
 def sheet(name,parts):
     """parts: (picture, w, foot, x of the figure, {move: [(picture, ms), …]}). A frame is where it lies on the sheet, its size, and where its corner is from the point between the feet"""
     seen={};frames=[];moves={}
-    for file,w,foot,x0,mv in parts:
+    for file,w,foot,x0,mv,*of in parts:
+        cols,high=of or(10**6,0)          # so many pictures beside each other, and how high they are
         im=Image.open(file).convert('RGBA');px=im.load()
         for y in range(im.height):
             for x in range(im.width):
@@ -24,7 +25,7 @@ def sheet(name,parts):
             out=[]
             for i,ms in l:
                 if i not in at:
-                    c=im.crop((i*w,0,i*w+w,im.height));b=c.getbbox()
+                    c=im.crop((i%cols*w,i//cols*high,i%cols*w+w,i//cols*high+(high or im.height)));b=c.getbbox()
                     if not b:at[i]=-1
                     else:
                         c=c.crop(b)
@@ -53,6 +54,14 @@ for who in('man','woman'):         # 48: from the left of the picture of the wal
     W=load('walk/meta.json')
     S[who]=sheet(who,[(f'knights/{who}.png',80,96,-11+48,dict(stand=[(0,1000)])),(f'walk/{who}.png',W['w'],W['foot'],48,dict(walk=[(i,70) for i in range(W['n'])])),
         part('run',who,x=48),part('jump',who,x=48),part('attack',who,x=48,only=('one','two')),part('hurt',who,x=48),part('fall',who,x=48,name=dict(hit='edge')),part('last',who,x=48),part('more',who,x=48),part('idle',who,x=48)])
+# Every other outfit in the first world (heroes.py): the moves of the knight under his names, and what it has of its own already. 2: in his pictures the middle is so much
+# more to the left than in the rig; at the hole he hangs 4 from where the feet of the rig are
+def outfit(n):
+    m=load(f'heroes/{n}.json');M=m['moves'];p=lambda k:[(i,ms) for i,ms in zip(M[k]['f'],M[k]['ms'])];mv={k[3:]:p(k) for k in M if k[:3]=='w1-'}
+    mv.update(stand=[(M['idle']['f'][0],1000)],idle=p('idle'),ready=p('ready'),walk=p('walk'),run=p('runsword'),parry=mv['parry'],sheathe=p('sheathe'));hole={k:p(k) for k in('edge','hang','climb')}
+    q=(f'heroes/{n}.png',m['w'],m['foot']);S[n]=sheet(n,[(*q,m['x']-2,mv,m['cols'],m['h']),(*q,m['x']-4,hole,m['cols'],m['h'])])
+    S[n]['steps']={k:round(M[v]['step']*68/94,4) for k,v in(('walk','walk'),('run','runsword'))}
+for n in('pirate-man','pirate-woman'):outfit(n)
 flat=lambda m:{k:[(i,m['ms'][i]) for i in l] for k,l in m['moves'].items()}
 m=load('enemies/archer/meta.json');S['archer']=sheet('archer',[('enemies/archer/moves.png',m['w'],m['foot'],m['x'],flat(m)),('enemies/archer/arrow.png',38,5,0,dict(arrow=[(0,100)]))])
 G=load('enemies/goblins/meta.json')
@@ -95,7 +104,7 @@ def coast(p):
 PL={p:{n:dict(src=F[l['file']],w=l['w'],h=l['h'],y=l['y'],speed=l['speed'],**({'drift':l['drift']} if l['drift'] else {}),**({'deep':True} if L[n].get('deep') else {}),**({'live':[[v['id'],v['x'],v['y'],v['ms']] for v in l['live']]} if l['live'] else {})) for n,l in q.items()} for p,q in Z['places'].items()}
 js='// Made by _sprites/make/pack.py; do not change it by hand.\n// A sheet: its picture, frames as [x, y, width, height on it, and where the corner is from the point between the feet], moves as [frame, milliseconds, lift].\n'
 d=lambda v:json.dumps(v,separators=(',',':'))
-js+='export const CH_SHEETS = {\n'+''.join(f"  '{k}': {{ src: '{v['src']}', w: {v['w']}, h: {v['h']}, frames: {d(v['frames'])}, moves: {{ {', '.join(f'{a}: {d(b)}' for a,b in v['moves'].items())} }} }},\n" for k,v in S.items())+'};\n'
+js+='export const CH_SHEETS = {\n'+''.join(f"  '{k}': {{ src: '{v['src']}', w: {v['w']}, h: {v['h']}, frames: {d(v['frames'])}, moves: {{ {', '.join(f'{a}: {d(b)}' for a,b in v['moves'].items())} }}{', steps: '+d(v['steps']) if 'steps' in v else ''} }},\n" for k,v in S.items())+'};\n'
 js+='// The layers of the scenery: size in pixels, y in units, speed against the road; drift: once round in so many seconds; deep: repeats downwards too.\nexport const CH_LAYERS = {\n'+''.join(f"  {d(k) if '-' in k else k}: {{ id: '{k}', "+', '.join(f"{a}: "+(f"'{b}'" if a=='src' else d(b)) for a,b in v.items())+' },\n' for k,v in L.items())+'};\n'
 obj=lambda v:'{ '+', '.join(f"{a}: "+(f"'{b}'" if a=='src' else d(b)) for a,b in v.items())+' }'
 key=lambda k:d(k) if '-' in k else k

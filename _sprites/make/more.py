@@ -49,6 +49,7 @@ for n in range(N):
     for q in(t,t+.5):x,y,turn=foot(q);leg.append((x,y,turn))
     s=math.sin(2*math.pi*t);A.append((5,-10,0,up,*leg,(-13,13+s),(-.82,.46+.05*s),(15,72-round(up-22.6)),(21,74-round(up-22.6)),-8,1,0,75))
 FIRST=13;MOVES=dict(dash=[1,2,3,4,5,6,7],look=[8,9,10,11,12],march=list(range(FIRST,FIRST+N)))
+STEP=(FRONT-BACK)/ON/N*68/94
 WIND={2:18,3:46,4:52,5:26}
 def picture(who,i,extra=True):
     a.use(who)
