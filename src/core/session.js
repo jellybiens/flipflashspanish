@@ -151,7 +151,9 @@ CH.nextQuestion = (s) => {
   const way = own.way || (ways.length > 1 && (before ? before.way === 'the' : Math.random() < 0.4) ? ways[1] : 'the');
   const inThisWay = way === 'some' ? chSomeOf(own) : chInWay(own, way), item = (before && chOtherMeaning(inThisWay, before.en)) || chOneMeaning(inThisWay), inWay = (list) => (way === 'the' ? list : (list || []).map((p) => chInWay(p, chWaysOf(p)[1] || 'the')));
   const pool = inWay(s.pool), fallback = inWay(s.fallback);
-  const dir = own.dir || (before ? (before.dir === 'en2es' ? 'es2en' : 'en2es') : CH.pickDirection(s));
+  // whoever makes the session may have it heard instead of read, and then says which way
+  const heard = s.hooks.hear && s.hooks.hear(own, own.dir || (before && (before.dir === 'en2es' ? 'es2en' : 'en2es')) || null, s);
+  const dir = own.dir || (before ? (before.dir === 'en2es' ? 'es2en' : 'en2es') : heard || CH.pickDirection(s));
   const side = dir === 'en2es' ? 'es' : 'en';
   const prompt = dir === 'en2es' ? 'en' : 'es';
   // Conjugation questions bring their own wrong answers (tiers, best first); exact
@@ -195,7 +197,10 @@ CH.nextQuestion = (s) => {
     variants.push(...right, ...(side === 'es' ? chKin(item).map((k) => k[0]).concat(item.esAlso || []) : []));
   }
   if (built && built.variants) variants.push(...built.variants);
-  const tileSet = CH.makeTiles(built ? built.correct : correctText, wrongTexts, variants, built ? built.must : ways.length ? [chOtherArticle(own, way, side, item.en)] : null, built || {});
+  const tilesWith = (wrong) => CH.makeTiles(built ? built.correct : correctText, wrong, variants, built ? built.must : ways.length ? [chOtherArticle(own, way, side, item.en)] : null, built || {});
+  let tileSet = tilesWith(wrongTexts);
+  // "for" is also "in order to": wrong words that stand in another right answer fall out, and too few may be left
+  for (let k = 0; k < 6 && tileSet.tiles.length < 3 && !built && !item.wrongTiers; k++) tileSet = tilesWith(CH.distractors(item, side, pool, fallback).map((p) => (side === 'en' ? chAltsOf(p)[0] : p.es)));
   s.q = {
     id,
     item: own,
@@ -219,6 +224,7 @@ CH.nextQuestion = (s) => {
     answerMode: s.answerMode,
     answered: false,
   };
+  if (heard && heard === dir) s.hooks.heard(s.q, s);
   return s.q;
 };
 const CH_PRONOUN_TILES = new Set(['yo', 't\u00fa', 'vos', '\u00e9l', 'ella', 'usted', 'nosotros', 'nosotras', 'vosotros', 'vosotras', 'ellos', 'ellas', 'ustedes', 'me', 'te', 'se', 'nos', 'os', 'i', 'you', 'he', 'she', 'we', 'they', 'him', 'her', 'us', 'them']);
@@ -339,7 +345,7 @@ CH.wordsLeft = (q) => {
 CH.isComplete = (q, words) => q.accepted.some((a) => chSameWords(chLower(words), chLower(a)));
 // spared: what stands in the way does no harm (the clumsy hammerhead): a wrong answer costs no heart
 CH._hurt = (s) => {
-  if (s.spared) return false;
+  if (s.spared || s.mode === 'time') return false; // against the clock the lost seconds are the only price
   s.lives--;
   return true;
 };
@@ -400,7 +406,7 @@ CH.place = (s, tid) => {
   if (!q || q.answered || s.status !== 'playing') return null;
   const tile = q.tiles.find((t) => t.id === tid);
   if (!tile || tile.removed || tile.out || q.built.includes(tid)) return null;
-  if (s.answerMode !== 'immediate') {
+  if (q.answerMode !== 'immediate') {
     q.built.push(tid);
     return { placed: true };
   }
@@ -467,7 +473,7 @@ CH.unplace = (s, tid) => {
 // Move a placed tile to another position (Build and Check only).
 CH.move = (s, tid, to) => {
   const q = s.q;
-  if (!q || q.answered || s.status !== 'playing' || s.answerMode === 'immediate') return false;
+  if (!q || q.answered || s.status !== 'playing' || q.answerMode === 'immediate') return false;
   const at = q.built.indexOf(tid);
   const end = Math.max(0, Math.min(q.built.length - 1, to));
   if (at < 0 || at === end) return false;
@@ -482,7 +488,7 @@ CH.undo = (s) => {
 // Build and Check: judge the whole answer.
 CH.check = (s) => {
   const q = s.q;
-  if (!q || q.answered || s.status !== 'playing' || s.answerMode === 'immediate' || !q.built.length) return null;
+  if (!q || q.answered || s.status !== 'playing' || q.answerMode === 'immediate' || !q.built.length) return null;
   return CH._resolve(s, q, CH.isComplete(q, CH.builtWords(q)));
 };
 // Shop items. None of them can remove the correct answer or count as a correct answer.

@@ -168,4 +168,5 @@ They cover answer validation, challenge mechanics, responsive layout, accessibil
 - [The painted Pirate Archipelago](docs/pirate.md)
 - [Making a painted world, step by step](docs/new-world.md)
 - [Lessons as an arcade game (on trial)](docs/arcade.md)
+- [Listening questions](docs/listening.md)
 - [Changelog](CHANGELOG.md)

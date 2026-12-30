@@ -13,8 +13,37 @@ function spanishVoice() {
   return voices.find((v) => v.localService && near(v)) || voices.find((v) => v.localService) || voices.find(near) || voices[0];
 }
 
+// One recording that somebody waits for: a question that is heard. Some phones never say that they have begun or are done, so it is looked at too.
+const LOOK = 250, START = 4000, LONGEST = 30000; // ms
+let waited = null;
+function settle(how) {
+  if (!waited) return;
+  const w = waited;
+  waited = null;
+  clearInterval(w.look);
+  if (how === 'fail') w.fail();
+  else w.end();
+}
 export const Speech = {
   supported: !!synth,
+  // whether there is a voice that speaks Spanish. null: there is no telling (some phones name their voices late, or never)
+  spanish: () => (!synth ? false : synth.getVoices().length ? !!spanishVoice() : null),
+  // start(), then end() or fail(), whatever happens. Only one at a time: another one, or stop(), ends it.
+  hear(text, { slow = false, start = () => {}, end = () => {}, fail = end } = {}) {
+    this.stop();
+    if (!this.say(text, slow)) return void fail();
+    const said = now, since = Date.now(), mine = (waited = { end, fail, look: 0 });
+    let begun = 0, quiet = 0;
+    const begin = () => { if (waited === mine && !begun) { begun = Date.now(); start(); } };
+    said.onstart = begin;
+    said.onend = () => waited === mine && settle('end');
+    said.onerror = () => waited === mine && settle(begun ? 'end' : 'fail');
+    mine.look = setInterval(() => {
+      if (synth.speaking) begin();
+      quiet = synth.speaking || synth.pending ? 0 : quiet + 1;
+      if (begun ? quiet > 1 || Date.now() - begun > LONGEST : Date.now() - since > START) settle(begun ? 'end' : 'fail');
+    }, LOOK);
+  },
   // after: when what is being said now is over, instead of cutting it short. Gives false when this device can't say it
   say(text, slow = false, after = false) {
     if (!synth) return false;
@@ -40,6 +69,7 @@ export const Speech = {
   stop() {
     clearTimeout(soon);
     if (synth && (synth.speaking || synth.pending)) synth.cancel();
+    settle('end');
   },
 };
 if (synth) synth.getVoices(); // the first call only makes the browser look for them

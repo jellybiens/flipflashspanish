@@ -252,3 +252,20 @@ body:has(.challenge-screen:not([hidden]) > .ch-play:not([hidden])) { overflow: h
 /* after losing twice: the way to Learn */
 .ch-learn-now { margin-top: 12px; }
 .ch-learn-now button { width: 100%; min-height: 48px; margin-top: 8px; white-space: normal; }
+
+/* ---- A question that is heard ---- */
+.ch-hear[hidden], .ch-play .ch-prompt[hidden] { display: none; }
+.ch-hear { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.ch-hear-row { display: flex; justify-content: center; gap: 14px; }
+.hear-button { position: relative; width: 56px; height: 48px; display: grid; place-items: center; padding: 0; border: 2px solid var(--card-border); border-radius: 12px; background: var(--card-bg); box-shadow: var(--shadow-card); cursor: pointer; }
+.hear-button > .ch-ico { width: 36px; height: 36px; image-rendering: pixelated; }
+.hear-button:active { transform: translateY(2px); box-shadow: none; }
+.hear-button.is-on { border-color: var(--accent-purple); box-shadow: 0 0 0 3px var(--accent-purple); }
+.hear-button:disabled { opacity: 0.45; filter: grayscale(1); }
+.hear-button:focus-visible, .ch-hear-not:focus-visible { outline: 3px solid var(--focus-ring, var(--accent-blue)); outline-offset: 2px; }
+.hear-stop { position: absolute; right: -7px; bottom: -7px; }
+.hear-stop .ch-ico { display: block; width: 20px; height: 20px; image-rendering: pixelated; }
+.ch-hear-not { min-height: 44px; padding: 4px 14px; border: 0; background: none; color: inherit; font: inherit; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ch-play .is-heard .ch-ask { display: none; }
+.ch-play .is-heard .ch-dir { display: block; }
+.ch-tip-card .ch-hear-row { margin: 4px 0 14px; }

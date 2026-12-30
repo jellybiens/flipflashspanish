@@ -194,3 +194,18 @@
 .ar-fuse i { display: block; height: 100%; background: linear-gradient(90deg, #ffb400, #ff5a36); transform-origin: 0 50%; animation: ar-fuse linear both; }
 @keyframes ar-fuse { to { transform: scaleX(0); } }
 @media (max-height: 600px) { .ar-fuse { margin-top: -54px; } }
+
+/* A question that is heard: the buttons hang on the sign */
+.is-arcade .ch-play .ch-hear { flex: 1 1 0; min-height: 0; flex-direction: row; gap: 10px; }
+.is-arcade .ch-play .is-heard .ch-dir { display: block; margin: 0; line-height: 1.2; }
+.is-arcade .ch-play .ch-hear-row { gap: 10px; }
+.is-arcade .ch-play .hear-button { width: 52px; height: 44px; background: rgba(20, 10, 4, 0.55); border-color: rgba(255, 246, 226, 0.55); border-radius: 6px; box-shadow: none; }
+.is-arcade .ch-play .hear-button.is-on { border-color: #ffd98a; box-shadow: 0 0 0 2px #ffd98a; }
+.is-arcade .ch-play .ch-hear-not { max-width: 104px; padding: 0 4px; font-size: 0.8rem; line-height: 1.15; color: #fff6e2; text-shadow: 0 2px 0 rgba(20, 10, 4, 0.75); }
+.is-arcade .ch-play.is-out.is-told .ch-question { transition-delay: 1.6s; }
+/* no room on the sign for what to do: the answer box says it */
+@media (max-height: 760px) {
+  .is-arcade .ch-play .is-heard .ch-dir { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .is-arcade .ch-play .is-heard ~ .ch-built:empty { justify-content: center; align-content: center; }
+  .is-arcade .ch-play .is-heard ~ .ch-built:empty::before { content: attr(data-heard); font-size: 0.95rem; opacity: 0.75; }
+}

@@ -1,8 +1,10 @@
 // Plays an activity: one step at a time, with Back and Next, and the result at the end.
 
 import { countingSteps, isQuestion, learnActivity, learnOrder } from '../../core/learn/steps.js';
+import { withHeard } from '../../core/learn/heard.js';
 import { learnWord } from '../../core/learn/words.js';
 import { Haptics } from '../../services/haptics.js';
+import { settings } from '../../services/settings.js';
 import { Sounds } from '../../services/sounds.js';
 import { Speech } from '../../services/speech.js';
 import { escapeHtml } from '../../shared/dom.js';
@@ -32,7 +34,7 @@ export function show(body, foot, focus) {
 }
 
 export function startActivity(id) {
-  const steps = learnActivity(id).steps(), { at = 0, done } = activityState(id);
+  const known = isDone(id) && settings.listening && Speech.spanish(), all = learnActivity(id).steps(), steps = known ? withHeard(id, all) : all, { at = 0, done } = activityState(id);
   play = { id, steps, states: steps.map(() => ({})), at: !done && at > 0 && at < steps.length ? at : 0 };
   if (!play.at) startOver(id);
   showStep();
@@ -75,6 +77,7 @@ function showStep() {
       Haptics.error();
     },
     quiet: () => tell('', ''),
+    read() { steps[at] = step.read; states[at] = {}; showStep(); }, // it can't be listened to now
     chosen: (ago) => states[at - ago].picked, // in a conversation: what was answered that many turns ago
   };
   next.disabled = isQuestion(step) && !state.solved;

@@ -2,7 +2,7 @@
 export const GROUPS = {
   cards: ['menus', 'learn', 'flashcards', 'haptics', 'sounds'],
   words: ['answers', 'articles', 'meanings', 'words', 'sentences', 'prompts', 'labels', 'directions', 'region'],
-  lesson: ['play', 'tiles', 'bank', 'layout', 'notes', 'reminders', 'retry', 'sessions', 'timed', 'hurry', 'first', 'ending', 'arcade', 'arcade-play', 'arcade-pirate', 'outfits', 'worlds'],
+  lesson: ['play', 'tiles', 'bank', 'layout', 'notes', 'reminders', 'retry', 'sessions', 'timed', 'hurry', 'listening', 'first', 'ending', 'arcade', 'arcade-play', 'arcade-pirate', 'outfits', 'worlds'],
   world: ['map', 'camera', 'glide', 'lands', 'medieval', 'pirate', 'clouds', 'roads', 'journey'],
   pwa: ['offline', 'update', 'single'],
 };

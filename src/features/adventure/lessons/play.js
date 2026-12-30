@@ -15,6 +15,7 @@ import { CH_ECON } from '../curriculum/economy.js';
 import { chBossById } from '../rules/bosses.js';
 import { chHowFar, chLesson } from '../rules/lessons.js';
 import { chOpenBoss, chOpenEndless, chOpenLesson } from '../rules/sessions.js';
+import { chNoVoice } from '../questions/listening.js';
 import { chConsume, chInv } from '../rules/wallet.js';
 import { chData, chFirstSessionDone } from '../save.js';
 import { chFight } from './endless.js';
@@ -22,13 +23,17 @@ import { chFeedbackFor, chHoldMs, chNoteText, chShowNote } from './feedback.js';
 import { chCelebrate, chHushCheer, chRenderHud, chRenderItems } from './hud.js';
 import { chFitNotes, chShowMarks } from './marks.js';
 import { chHurryKeep, chHurryNext, chHurryRefill, chHurrySaved, chHurryStart, chHurryStop } from './hurry.js';
+import { chHush, chShowHeard, chTellHeard, chToldHeard, chWhenRead } from './listen.js';
 import { chBoss, chClock, chEl, chHurried, chIsArcade, chState, chTimed } from './state.js';
 import { chShowSummary } from './summary.js';
 import { chFitTiles, chRefuse, chRenderTiles, chSlideTiles } from './tiles.js';
 import { chShutTips, chTip } from './tips.js';
 
+let chTicked = 0;
 function chTick() {
-  const s = chState.session;
+  const s = chState.session, now = Date.now();
+  if (chState.hearing && chEl.tip.hidden) chState.deadline += now - chTicked; // listening costs no time
+  chTicked = now;
   if (!s || s.status !== 'playing' || !chEl.tip.hidden) return;
   const left = chState.deadline - Date.now();
   chEl.timer.textContent = `\u23F1 ${chClock(left)}`;
@@ -53,11 +58,12 @@ export function chStart(meta) {
   chState.ended = null;
   Sounds.prepare();
   const made = meta.makeSession();
-  chState.session = CH.createSession(made.items, made.pool, { fallback: made.fallback, onCorrect: meta.onCorrect, onWrong: meta.onWrong }, { mode: chHurried() ? 'normal' : meta.mode || 'normal', answerMode: chTimed() || chHurried() ? 'immediate' : meta.answerMode || 'build', twice: made.twice });
+  chState.session = CH.createSession(made.items, made.pool, { fallback: made.fallback, onCorrect: meta.onCorrect, onWrong: meta.onWrong, ...(made.hearing || {}) }, { mode: chHurried() ? 'normal' : meta.mode || 'normal', answerMode: chTimed() || chHurried() ? 'immediate' : meta.answerMode || 'build', twice: made.twice });
   chState.startedAt = Date.now();
   chEl.instruction.hidden = chData.firstDone;
   if (chTimed()) {
     chState.deadline = Date.now() + meta.seconds * 1000;
+    chTicked = Date.now();
     chState.tick = setInterval(chTick, 250);
   }
   chHurryStop();
@@ -79,6 +85,7 @@ export function chStart(meta) {
   if (fights) return void chFightOn();
   chAsk();
   if (meta.tutorial) chTip('tipAnswer');
+  if (chNoVoice()) chTip('tipNoVoice', true);
   if (chState.session.answerMode === 'immediate') chTip(chHurried() ? 'tipHurry' : chState.session.mode === 'time' ? 'tipTime' : 'tipImmediate', true);
 }
 // The endless run without questions.
@@ -89,11 +96,12 @@ async function chFightOn() {
   await chFight(chState.meta, here);
   if (here()) chFinish();
 }
-// other: only the question is another one (a skipped one); what stands in the way stays.
-function chAsk(other) {
+// other: only the question is another one (a skipped one); what stands in the way stays. again: this very question, to be read now.
+function chAsk(other, again) {
+  chHush();
   const s = chState.session, { more } = chState.meta;
   if (more && s.status === 'playing' && s.queue.length < 3) CH.addItems(s, more());
-  const q = CH.nextQuestion(s);
+  const q = again || CH.nextQuestion(s);
   if (!q) return chFinish();
   chState.locked = false;
   chComeBack(other);
@@ -106,9 +114,10 @@ function chAsk(other) {
   chEl.badge.hidden = !cls;
   chEl.badge.textContent = cls ? '\u26A0\uFE0E ' + chs('cls_' + cls) : '';
   chEl.prompt.lang = q.dir === 'en2es' ? 'en' : 'es';
-  if (q.dir === 'es2en') Speech.lesson(q.prompt, true); // after the last word of the question before
+  if (q.dir === 'es2en' && !q.hear) Speech.lesson(q.prompt, true); // after the last word of the question before
+  chShowHeard(q);
   chFitNotes();
-  chEl.instruction.textContent = chs(s.mode === 'time' ? 'instrTime' : q.answerMode === 'immediate' ? 'instrImmediate' : 'instrBuild');
+  chEl.instruction.textContent = chs(q.answerMode === 'immediate' ? (s.mode === 'time' ? 'instrTime' : 'instrImmediate') : 'instrBuild');
   chEl.built.classList.remove('is-correct', 'is-wrong');
   chEl.check.hidden = q.answerMode === 'immediate';
   chEl.built.setAttribute('aria-label', chs('answerHere'));
@@ -119,7 +128,7 @@ function chAsk(other) {
   chFitTiles();
   if (chHurried()) chHurryNext(q);
   chRenderItems();
-  if (!other) chScene.next(chHardness());
+  if (!other && !again) chScene.next(chHardness());
   // Drop focus on a new question so a stray key press can't re-trigger the last button.
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
@@ -156,6 +165,7 @@ function chAfterResult(res) {
   const s = chState.session;
   chState.locked = true;
   if (res.correct && chHurried()) chHurryKeep();
+  chTellHeard(res);
   chRenderTiles();
   chFeedbackFor(res);
   chRenderHud();
@@ -178,14 +188,14 @@ function chAfterResult(res) {
   if (chScene.on()) return void chPlayOut(res, tips); // they come when the scene is over
   tips.forEach((id) => chTip(id));
   const go = () => token === chState.token && chState.session === s && chMoveOn(); // not if the session was left or restarted
-  const read = chNoteText(res) && CH.FEEDBACK_MS.correct > 100; // (tests that play whole lessons turn the waiting off)
+  const read = (chNoteText(res) || (res.q.hear && !res.correct && !chTimed())) && s.status !== 'lost' && CH.FEEDBACK_MS.correct > 100; // (tests that play whole lessons turn the waiting off)
   const wait = () => {
     if (token !== chState.token || chState.session !== s) return;
     if (read) chShowNote(res);
     if (chEl.tip.hidden) go();
     else chState.waiting = go; // the next question comes when the window is closed
   };
-  chState.timer = setTimeout(wait, read ? (res.milestone ? 1500 : 550) : chHoldMs(res));
+  chState.timer = setTimeout(() => (res.correct || !res.q.hear ? chToldHeard() : Promise.resolve()).then(wait), read ? (res.milestone ? 1500 : 550) : chHoldMs(res));
 }
 // Where this question stands among those of the lesson, by its length: 0 the shortest, 1 the longest.
 function chHardness() {
@@ -236,6 +246,8 @@ async function chPlayOut(res, tips = []) {
   };
   const lost = s.status === 'lost';
   if (!quick && !res.late) chEl.play.classList.add('is-out');
+  chEl.play.classList.toggle('is-told', !!res.q.hear);
+  if (res.correct && res.q.hear && s.answerMode === 'immediate') chScene.word(0, quick); // there every word is a part of the action: here they all come at once
   await chScene.result(res, { quick, lost, note: !!note, explain: !res.correct && !res.late && !lost ? explain : null });
   if (!here()) return;
   chUnpress(); // also when the scene has broken off
@@ -246,6 +258,8 @@ async function chPlayOut(res, tips = []) {
   tips.forEach((id) => chTip(id));
   if (note && (res.correct || lost)) await explain();
   else await closed();
+  if (!here()) return;
+  if (res.correct) await chToldHeard();
   if (!here()) return;
   if (!lost && s.status === 'won') await chScene.end(true, quick);
   if (here()) chMoveOn();
@@ -259,7 +273,7 @@ export function chPickTile(id) {
   const res = CH.place(s, id);
   if (!res) return;
   chHushCheer();
-  if ((res.placed || res.miss) && s.q.dir === 'en2es') Speech.lesson(s.q.tiles.find((t) => t.id === id).text);
+  if ((res.placed || res.miss) && s.q.dir === 'en2es' && !s.q.hear) Speech.lesson(s.q.tiles.find((t) => t.id === id).text);
   // in the arcade lessons a wrong word is the end of it, and every right one is a part of the action
   const ended = res.miss && chScene.on() && CH.endMissed(s, id);
   if (ended) return chAfterResult(ended);
@@ -359,6 +373,7 @@ function chRecord() {
 }
 // Shows the summary of a session that has ended.
 function chFinish(skipped) {
+  chHush();
   const end = chRecord(), { won, timeout, boss } = end;
   chHushCheer(true);
   chSlideTiles(null); // no word is left flying over the summary
@@ -386,6 +401,11 @@ function chFinish(skipped) {
   chShowSummary(s, meta, { ...end, tale });
   chEl.end.querySelector('button:not(:disabled)').focus({ preventScroll: true });
 }
+// It can't be heard, or the learner can't listen now: the same question to read, for nothing.
+chWhenRead((why) => {
+  chAsk(true, chState.session.q);
+  chEl.feedback.textContent = why;
+});
 export function chRetry() {
   const m = chState.meta, boss = m.bossId && chBossById(m.bossId);
   const again = m.lesson ? chOpenLesson(m.lesson) : m.endless ? chOpenEndless(m.endless) : boss ? chOpenBoss(boss) : m;
@@ -409,6 +429,6 @@ export function chExit() {
   if (chState.session && chState.session.status === 'playing' && chState.meta && chState.meta.onLeave) chState.meta.onLeave();
   chState.session = null;
   showScreen('setup');
-  Speech.stop();
+  chHush();
   chAfterLesson(chState.meta && (chState.meta.lesson || chState.meta.bossId || chState.meta.endless));
 }

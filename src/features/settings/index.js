@@ -61,6 +61,24 @@ voiceSwitch.addEventListener('click', () => {
   if (settings.voice) Speech.lesson('¡Hola!');
   else Speech.stop();
 });
+// ---- Questions that are heard ----
+const listeningSwitch = document.getElementById('listening-switch'), listeningAgain = document.getElementById('listening-again');
+function showListening() {
+  const can = Speech.spanish();
+  listeningSwitch.setAttribute('aria-checked', String(settings.listening));
+  document.getElementById('listening-status').textContent = can ? '' : can === null ? 'No voice has been found on this device yet.' : 'Listening questions need a Spanish voice installed on your device. You can continue playing normally without them.';
+  listeningAgain.hidden = !!can;
+}
+whenShown(el.stepOptions, showListening);
+showListening();
+listeningSwitch.addEventListener('click', () => {
+  changeSetting('listening', !settings.listening);
+  showListening();
+});
+listeningAgain.addEventListener('click', () => {
+  showListening();
+  if (Speech.spanish()) Speech.say('¡Hola!');
+});
 // ---- Spain or Latin America ----
 const region = document.getElementById('opt-region');
 function showRegion() {

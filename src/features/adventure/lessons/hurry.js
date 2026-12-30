@@ -22,7 +22,7 @@ export function chHurryStart(late) {
   chHurry.tick = setInterval(() => {
     const now = performance.now(), gone = Math.min(now - chHurry.at, EVERY * 3) / 1000, s = chState.session; // a page that was away has not gone on
     chHurry.at = now;
-    if (!s || s.status !== 'playing' || chState.locked || !chEl.tip.hidden || document.hidden || !chHurry.left) return;
+    if (!s || s.status !== 'playing' || chState.locked || chState.hearing || !chEl.tip.hidden || document.hidden || !chHurry.left) return;
     chHurry.left = Math.max(0, chHurry.left - gone);
     chShowHurry();
     if (!chHurry.left) late();

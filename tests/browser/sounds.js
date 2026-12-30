@@ -26,7 +26,7 @@ const shots = process.argv[2];
   };
   const p = await open();
   const is = async (n, want, wait = 150) => { await p.waitForTimeout(wait); const g = (await p.evaluate(() => heard.splice(0))).join(' '); ok(`${n}: ${want || 'silent'}`, g === want, g); };
-  const lesson = (mode) => p.evaluate((m) => { showScreen('setup'); chSetDev(true); chStart(chOpenLesson('verbs:3')); chState.session.answerMode = m; chRenderTiles(); }, mode);
+  const lesson = (mode) => p.evaluate((m) => { showScreen('setup'); chSetDev(true); chStart(chOpenLesson('verbs:3')); chState.session.answerMode = chState.session.q.answerMode = m; chRenderTiles(); }, mode);
   const ids = (right) => p.evaluate((r) => { const q = chState.session.q; if (!r) return [q.tiles.find((t) => !t.correct).id]; let used; q.accepted.some((a) => { used = []; return a.every((w) => { const t = q.tiles.find((x) => x.text.toLowerCase() === w.toLowerCase() && !used.includes(x.id)); if (t) used.push(t.id); return t; }); }); return used; }, right);
   const put = async (right) => { for (const id of await ids(right)) { await p.locator(`#ch-tiles button[data-id="${id}"]`).tap(); await p.waitForTimeout(280); } };
 

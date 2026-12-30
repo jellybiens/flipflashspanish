@@ -4,8 +4,8 @@ import { Haptics } from '../../services/haptics.js';
 import { Speech } from '../../services/speech.js';
 import { make } from './parts.js';
 
-// words: the tiles; placed: the words that lie in the answer already. changed(words) is called after every change.
-export function wordTiles(root, words, placed, changed) {
+// words: the tiles; placed: the words that lie in the answer already. changed(words) is called after every change. silent: the tiles say nothing
+export function wordTiles(root, words, placed, changed, silent) {
   const answer = make('<div class="ln-answer" role="group" aria-label="Your sentence" data-no-i18n></div>'), bank = make('<div class="ln-bank" role="group" aria-label="Words" data-no-i18n></div>');
   root.append(answer, bank);
   const inAnswer = () => [...answer.children].map((t) => t.textContent), left = placed.slice();
@@ -23,7 +23,7 @@ export function wordTiles(root, words, placed, changed) {
     const tile = event.target.closest('.ln-tile');
     if (!tile || root.classList.contains('is-done')) return;
     if (moved) return void (moved = false); // the end of a drag, not a tap
-    if (tile.parentNode === bank) Speech.lesson(tile.textContent);
+    if (tile.parentNode === bank && !silent) Speech.lesson(tile.textContent);
     (tile.parentNode === answer ? bank : answer).append(tile);
     tile.focus();
     say();

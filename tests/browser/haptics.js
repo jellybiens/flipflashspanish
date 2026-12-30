@@ -77,7 +77,7 @@ const shots = process.argv[2];
     // out of hearts: the last wrong answer, and nothing more
     await p.evaluate(() => { chStart(chOpenLesson('verbs:3')); chState.session.lives = 1; }); await put('wrong'); await got(); await tap('#ch-check'); await p.waitForFunction(() => (chEl.tip.hidden || chCloseTip(), chEl.play.hidden), null, { timeout: 6000 }); await is(T('the last heart, then game over: one'), say('warning'), 300);
     // Immediate Feedback
-    await p.evaluate(() => { chStart(chOpenLesson('verbs:3')); chState.session.answerMode = 'immediate'; }); await got();
+    await p.evaluate(() => { chStart(chOpenLesson('verbs:3')); chState.session.answerMode = chState.session.q.answerMode = 'immediate'; }); await got();
     await pick((await ids('wrong'))[0]); await is(T('immediate: a wrong word'), say('warning'), 500);
     { const r = await ids('right'); for (const id of r) { await pick(id); await p.waitForTimeout(280); } await is(T('immediate: then the right words, no heart lost'), say(r.map(() => 'select').join(' '))); }
     // out of time

@@ -29,6 +29,7 @@ export const settings = (() => {
     haptics: saved.haptics !== false,
     sounds: saved.sounds !== false,
     voice: saved.voice !== false, // says the Spanish words in lessons
+    listening: saved.listening !== false, // questions that are heard instead of read
     region: saved.region === 'latin' ? 'latin' : 'spain', // which Spanish
     knight: saved.knight === 'woman' ? 'woman' : 'man', // who walks through the arcade lessons
     outfit: typeof saved.outfit === 'string' ? saved.outfit : 'knight', // and in which clothes (adventure/arcade/outfits.js)

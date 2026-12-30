@@ -17,6 +17,7 @@ export const chEl = {
   count: document.getElementById('ch-count'),
   question: document.getElementById('ch-question'),
   dir: document.getElementById('ch-dir'),
+  hear: document.getElementById('ch-hear'),
   prompt: document.getElementById('ch-prompt'),
   marks: document.getElementById('ch-marks'),
   markTip: document.getElementById('ch-mark-tip'),
@@ -30,7 +31,7 @@ export const chEl = {
   play: document.getElementById('ch-play'),
   end: document.getElementById('ch-end'),
 };
-export const chState = { session: null, meta: null, token: 0, timer: null, tick: null, deadline: 0, startedAt: 0, locked: true, ended: null, press: null, coming: null }; // ended: how the session ended, once it is written down. press: what the button does instead of checking
+export const chState = { session: null, meta: null, token: 0, timer: null, tick: null, deadline: 0, startedAt: 0, locked: true, ended: null, press: null, coming: null, hearing: false }; // hearing: something is being said, and no clock runs. ended: how the session ended, once it is written down. press: what the button does instead of checking
 export const chBoss = () => !!(chState.meta && chState.meta.mode === 'boss');
 // One clock for all of it: the bosses, and a Time Attack on the plain screen.
 export const chTimed = () => !!(chState.meta && (chState.meta.mode === 'boss' || (chState.meta.mode === 'time' && !chArcade())));

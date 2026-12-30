@@ -11,6 +11,12 @@ import { fitMenuText } from '../menu-fit.js';
 // the English kept so switching back restores it exactly.
 const UI_ES = {
   'Complete every group in the previous stage to unlock this one.': 'Completa todos los grupos de la etapa anterior para desbloquear esta.',
+  'Accessibility': 'Accesibilidad',
+  'Listening questions': 'Preguntas de escucha',
+  'Some questions are spoken instead of written. Without them you miss nothing: the same questions are there to read.': 'Algunas preguntas se oyen en vez de leerse. Sin ellas no te pierdes nada: las mismas preguntas están para leer.',
+  'Check again': 'Comprobar otra vez',
+  'No voice has been found on this device yet.': 'Aún no se ha encontrado ninguna voz en este dispositivo.',
+  'Listening questions need a Spanish voice installed on your device. You can continue playing normally without them.': 'Las preguntas de escucha necesitan una voz en español en tu dispositivo. Puedes seguir jugando sin ellas.',
   'Past participle': 'Participio',
   'Gerund': 'Gerundio',
   'Group complete!': '\u00a1Grupo completado!',

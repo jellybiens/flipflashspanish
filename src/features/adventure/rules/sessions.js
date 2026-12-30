@@ -2,6 +2,7 @@
 
 import { chName, chs } from '../../../shared/language/text.js';
 import { CH_ECON } from '../curriculum/economy.js';
+import { chHearing } from '../questions/listening.js';
 import { chBossItems, chEndlessItems, chLessonMode, chLessonSession, chWordPool } from '../questions/session.js';
 import { chOutfitAfter } from '../arcade/outfits.js';
 import { chArcade, chBossDone, chData, chDoneSet, chItemKnown, chKnown, chSave } from '../save.js';
@@ -83,7 +84,7 @@ export function chOpenLesson(id) {
       was = chLessonProgress(l);
       const items = chLessonSession(l);
       // a new word is asked again at the end, the other way round. By then the lesson counts, however the rest of it goes.
-      return { items, pool: chWordPool(), fallback: [], twice: l.kind === 'words' ? items.filter((i) => !chItemKnown(i)).map((i) => i.id) : [] };
+      return { items, pool: chWordPool(), fallback: [], hearing: chHearing(l), twice: l.kind === 'words' ? items.filter((i) => !chItemKnown(i)).map((i) => i.id) : [] };
     },
     onCorrect: run.onCorrect,
     // From the first mistake on, walking out of a shortcut is a failed try.
@@ -157,7 +158,7 @@ export function chOpenEndless(id) {
     more,
     makeSession: () => {
       run.reset();
-      return { items: more ? more() : [{ id: '-' }], pool: chWordPool(), fallback: [] };
+      return { items: more ? more() : [{ id: '-' }], pool: chWordPool(), fallback: [], hearing: more ? chHearing('endless', e.world) : {} };
     },
     onCorrect: (item) => {
       meta.score++;
@@ -185,7 +186,7 @@ export function chOpenBoss(b) {
     title: `${chBossIcon(b)} ${chBossTitle(b)}`,
     makeSession: () => {
       run.reset();
-      return { items: chBossItems(b), pool: chWordPool(), fallback: [] };
+      return { items: chBossItems(b), pool: chWordPool(), fallback: [], hearing: chHearing('boss', b.world) };
     },
     onCorrect: run.onCorrect,
     onFinish: (s, won, info) => {

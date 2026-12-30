@@ -5,6 +5,8 @@ import { checkSentence, sentenceAnswers, sentenceTiles, writtenSentence } from '
 import { learnWord } from '../../core/learn/words.js';
 import { chShuffle } from '../../core/text.js';
 import { escapeHtml } from '../../shared/dom.js';
+import { listenButtons, wireListen } from '../../shared/listen.js';
+import { chs } from '../../shared/language/text.js';
 import { make, rich, speaker } from './parts.js';
 import { wordTiles } from './tiles.js';
 
@@ -65,12 +67,12 @@ export const STEPS = {
   },
 
   build(s, state, tools) {
-    const step = make(`<section class="ln-step">${chip(s)}<p class="ln-task">Build this sentence in Spanish</p><h2 class="ln-ask" tabindex="-1" data-no-i18n>${escapeHtml(s.en)}</h2><div class="ln-build"></div><div class="ln-actions"><button type="button" class="link-button ln-clear">Clear</button><button type="button" class="link-button ln-answerme" hidden>Show me</button><button type="button" class="primary-button ln-check">Check</button></div></section>`);
+    const step = make(`<section class="ln-step">${chip(s)}${s.heard ? `<h2 class="ln-task" tabindex="-1" data-no-i18n>${escapeHtml(chs('listenEs'))}</h2><div class="ln-hear" data-no-i18n><div class="ch-hear-row">${listenButtons()}</div><button type="button" class="ch-hear-not">${escapeHtml(chs('cantListen'))}</button></div>` : `<p class="ln-task">Build this sentence in Spanish</p><h2 class="ln-ask" tabindex="-1" data-no-i18n>${escapeHtml(s.en)}</h2>`}<div class="ln-build"></div><div class="ln-actions"><button type="button" class="link-button ln-clear">Clear</button><button type="button" class="link-button ln-answerme" hidden>Show me</button><button type="button" class="primary-button ln-check">Check</button></div></section>`);
     const box = step.querySelector('.ln-build'), check = step.querySelector('.ln-check'), clear = step.querySelector('.ln-clear'), show = step.querySelector('.ln-answerme');
     state.tiles = state.tiles || sentenceTiles(s);
     const paint = () => { check.disabled = !(state.words || []).length || state.solved; clear.disabled = check.disabled; show.hidden = state.solved || (state.tries || 0) < 2; step.querySelector('.ln-actions').hidden = Boolean(state.solved); box.classList.toggle('is-done', Boolean(state.solved)); };
-    const tiles = wordTiles(box, state.tiles, state.words || [], (words) => { state.words = words; tools.quiet(); paint(); });
-    const solved = (note) => { tools.solve(`<b class="ln-written" lang="es">${escapeHtml(writtenSentence(state.words.join(' '), s))}</b> ${speaker(writtenSentence(state.words.join(' '), s))}`, note); paint(); };
+    const tiles = wordTiles(box, state.tiles, state.words || [], (words) => { state.words = words; tools.quiet(); paint(); }, s.heard);
+    const solved = (note) => { tools.solve(`<b class="ln-written" lang="es">${escapeHtml(writtenSentence(state.words.join(' '), s))}</b> ${speaker(writtenSentence(state.words.join(' '), s))}${s.heard ? ` <span lang="en">${escapeHtml(s.en)}</span>` : ''}`, note); paint(); };
     check.addEventListener('click', () => {
       const result = checkSentence(s, tiles.words());
       if (result.right) return solved(result.note);
@@ -82,6 +84,11 @@ export const STEPS = {
     clear.addEventListener('click', () => { tiles.show([]); state.words = []; tools.quiet(); paint(); });
     show.addEventListener('click', () => { state.shown = true; state.words = sentenceAnswers(s)[0]; tiles.show(state.words); solved(s.teach); });
     if (s.hint) step.append(make(hintHtml(s)));
+    if (s.heard) {
+      const { play } = wireListen(step.querySelector('.ch-hear-row'), { text: () => writtenSentence(s.es, s), failed: tools.read });
+      step.querySelector('.ch-hear-not').addEventListener('click', tools.read);
+      if (!state.solved) play('fast');
+    }
     paint();
     return step;
   },

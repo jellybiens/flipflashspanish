@@ -18,7 +18,7 @@ function chLoad() {
   const obj = (k) => {
     if (!data[k] || typeof data[k] !== 'object' || Array.isArray(data[k])) data[k] = {};
   };
-  ['decks', 'best', 'keys', 'xp', 'inv', 'bosses', 'mastered', 'tips', 'lessons', 'opened', 'cuts', 'chests', 'skipped'].forEach(obj);
+  ['decks', 'best', 'keys', 'xp', 'inv', 'bosses', 'mastered', 'tips', 'lessons', 'opened', 'cuts', 'chests', 'skipped', 'heard'].forEach(obj); // heard: what the ear knows (rules/listening.js)
   // A shortcut left after a mistake, or cut off by closing the app, counts as a failed try.
   Object.values(data.cuts).forEach((c) => c && c.risk && ((c.fails = (c.fails | 0) + 1), delete c.risk));
   Object.keys(data.decks).forEach((k) => (!data.decks[k] || typeof data.decks[k] !== 'object') && delete data.decks[k]);

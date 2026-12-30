@@ -208,10 +208,56 @@ oaaaaaaaaaaaao
 ''', {'o': INK, 'a': '#ffffff', 'b': '#b9c4d6'})
     return p
 
-ICONS = {'back': back(), 'potion': potion(), 'elimination': wand(), 'skip': scroll(), 'time': hourglass(), 'heart': heart(), 'heart-lost': heart(True), 'flame': flame(), 'coin': coin()}
+def speaker():
+    p = Pic(24, 24)
+    p.art(2, 3, '''
+.......bb...........
+......bab.......g...
+.....baab........g..
+....baaab....g....g.
+bbbbbaaab.....g...g.
+bccccaaab..g...g...g
+bcaaaaaab...g..g...g
+bcaaaaaab...g..g...g
+bcaaaaaab...g..g...g
+bcaaaaaab...g..g...g
+bdaaaaddb..g...g...g
+bbbbbaddb.....g...g.
+....baddb....g....g.
+.....badb........g..
+......bdb.......g...
+.......bb...........
+''', {'a': '#dfe6f2', 'b': '#dfe6f2', 'c': '#ffffff', 'd': '#9aa6bd', 'g': '#fbc531'})
+    p.outline(); return p
+
+def turtle():
+    p = Pic(24, 24)
+    p.art(1, 5, '''
+......ssssss..........
+....ssSSssdsss........
+...sSSsssdsssds...ggg.
+..sSsssddddsssds.gGGgg
+..sssddsssddssds.gGkgg
+.sssdssssssdssdd.ggggg
+.ssdsssssssdsddd.gggg.
+.dddddddddddddddgggg..
+.yyyyyyyyyyyyyyyggg...
+gggggggggggggggggg....
+..ggg.......ggg.......
+..ggG.......ggG.......
+..GGG.......GGG.......
+''', {'s': '#b9783f', 'S': '#e0a562', 'd': '#7a4a22', 'y': '#f3dfa8', 'g': '#6fbf4f', 'G': '#a7e07c', 'k': INK})
+    p.outline(); return p
+
+def stop():
+    p = Pic(16, 16)
+    p.rows(3, [(3, 12)] * 10, '#ff6a5a'); p.row(3, 3, 12, '#ffa08e'); p.row(12, 3, 12, '#c23a34')
+    p.outline(); return p
+
+ICONS = {'speaker': speaker(), 'turtle': turtle(), 'stop': stop(), 'back': back(), 'potion': potion(), 'elimination': wand(), 'skip': scroll(), 'time': hourglass(), 'heart': heart(), 'heart-lost': heart(True), 'flame': flame(), 'coin': coin()}
 
 if __name__ == '__main__':
-    out = ["// Made by _sprites/make/icons.py: the pictures of the items, the hearts, the flame and the coins.", 'export const CH_ICONS = {']
+    out = ["// Made by _sprites/make/icons.py: the pictures of the items, the hearts, the flame, the coins, and the buttons to listen.", 'export const CH_ICONS = {']
     for name, pic in ICONS.items():
         im = pic.image(); im.save(os.path.join(ROOT, '_sprites', 'icons', name + '.png'), optimize=True)
         few = io.BytesIO(); im.quantize(255).save(few, 'PNG', optimize=True)

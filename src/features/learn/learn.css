@@ -164,3 +164,4 @@ p.ln-sub { margin: 0.4rem 0 0; }
   .ln-foot > :is(.ln-onward, .ln-after, .ln-home) { flex-basis: 8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .ln-bar i { transition: none; } }
+.ln-hear { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0 10px; }

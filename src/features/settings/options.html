@@ -49,6 +49,18 @@
     </button>
   </section>
   <section>
+    <h2>Accessibility</h2>
+    <button type="button" class="dev-switch haptic-switch" id="listening-switch" role="switch" aria-checked="true">
+      <span class="dev-switch-text">
+        <span class="dev-switch-title">Listening questions</span>
+        <span class="dev-switch-sub">Some questions are spoken instead of written. Without them you miss nothing: the same questions are there to read.</span>
+      </span>
+      <span class="dev-track" aria-hidden="true"></span>
+    </button>
+    <p class="opt-status" id="listening-status" role="status" aria-live="polite"></p>
+    <button type="button" class="secondary-button" id="listening-again" style="margin-top: 12px" hidden>Check again</button>
+  </section>
+  <section>
     <h2>Haptic feedback</h2>
     <button type="button" class="dev-switch haptic-switch" id="haptic-switch" role="switch" aria-checked="true">
       <span class="dev-switch-text">

@@ -21,7 +21,7 @@ const chDrag = { id: null, el: null, x: 0, y: 0, on: false, justDragged: false }
 chEl.built.addEventListener('pointerdown', (e) => {
   const b = e.target.closest('button.ch-tile');
   chDrag.justDragged = false;
-  if (!b || b.disabled || chState.session.answerMode === 'immediate') return;
+  if (!b || b.disabled || chState.session.q.answerMode === 'immediate') return;
   Object.assign(chDrag, { id: b.dataset.id, el: b, x: e.clientX, y: e.clientY, on: false });
 });
 window.addEventListener('pointermove', (e) => {
