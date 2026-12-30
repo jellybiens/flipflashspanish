@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pirate encounters on every background</title>
+<meta name="claude:search" content="A tester for a pirate pixel-art Spanish game. Pick one of 14 encounters and one of 16 backgrounds, answer right or wrong with one tap and play the interaction, then mark it good or leave a note. A grid shows what has been checked, and a report can be copied.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800&family=Pixelify+Sans:wght@600&display=swap">
+<link rel="stylesheet" href="tester.css">
+</head>
+<body>
+<h1>Pirate encounters on every background</h1>
+<iframe id="game" title="The game" src="game/index.html" allow="autoplay"></iframe>
+<section id="panel" aria-label="Tester">
+  <div class="pick">
+    <button data-step="place,-1" aria-label="Background before">◀</button>
+    <label><span>Background</span><select id="place"></select></label>
+    <button data-step="place,1" aria-label="Next background">▶</button>
+  </div>
+  <div class="pick">
+    <button data-step="want,-1" aria-label="Encounter before">◀</button>
+    <label><span>Encounter</span><select id="want"></select></label>
+    <button data-step="want,1" aria-label="Next encounter">▶</button>
+  </div>
+  <div class="row two">
+    <button id="right">Answer right</button>
+    <button id="wrong">Answer wrong</button>
+  </div>
+  <div class="row">
+    <button id="good" aria-pressed="false">Good</button>
+    <button id="note" aria-pressed="false">Note</button>
+    <button id="grid">All</button>
+    <button id="who">Woman</button>
+  </div>
+  <p id="say" role="status">Loading the game…</p>
+</section>
+<dialog id="notes" aria-label="Note">
+  <form method="dialog"><h2 id="about"></h2>
+  <label for="text">What should change?</label><textarea id="text" rows="4"></textarea>
+  <div class="row two"><button value="keep" class="main">Save note</button><button value="close">Cancel</button></div></form>
+</dialog>
+<dialog id="all" aria-label="Everything">
+  <h2>What you have checked</h2><p id="count"></p>
+  <div class="scroll"><table id="table"></table></div>
+  <div class="row two"><button id="copy" class="main">Copy my notes</button><button id="shut">Close</button></div>
+  <pre id="report" tabindex="0"></pre>
+</dialog>
+<script type="module" src="tester.js"></script>
+</body>
+</html>

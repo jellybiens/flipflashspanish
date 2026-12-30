@@ -26,6 +26,7 @@ import { chCrewLive } from './pirate/crew.js';
 import { chPirateHero, chPirates } from './pirate/play.js';
 import { CH_WORDS } from './words.js';
 
+const CREW_SIZE = 0.84; // the pirates are seen from a little further away: they have more to do
 const PACE_MS = 36, APPROACH_MS = [1800, 5400], RUNNING = 0.055, AHEAD = 20, RUSH_MS = 320, LAND_MS = 200, COAST_MS = 1300, CHEER_MS = 1500, COLLAPSE_MS = 1700, AFTER_MS = 600, STEADY = 0.68; // PACE_MS: how long the way to the next thing takes, for one unit, but not less or more than APPROACH_MS; RUNNING: units in a millisecond from which on one runs; AHEAD: how far out of sight things start; STEADY: how much of the approach is at full speed
 const FEET = 127; // where the road is walked on
 
@@ -166,7 +167,7 @@ function chFitStage() {
   if (!w || sky <= 0) return;
   // as big as the sky allows, with room to see what is coming
   const above = box.clientHeight <= 480 && w >= 560 ? 115 : 256; // the question and the answer need so much; the character stays below them
-  const k = Math.min(w / 185, sky * 0.0071, 2.6, Math.max(0.9, (sky - above) / 60));
+  const all = Math.min(w / 185, sky * 0.0071, 2.6, Math.max(0.9, (sky - above) / 60)), k = chStage.crew ? Math.min(all, Math.max(0.8, all * CREW_SIZE)) : all;
   chStage.width = w / k;
   Object.assign(chStage, { k, sky });
   ground.style.setProperty('--hole', `${CH_STAGE.hole * k}px`); // the words begin below it
@@ -709,6 +710,7 @@ export const chScene = {
         chStage.knight.hidden = true;
         chStage.crew = chCrew(theme);
         chStage.el.append(chStage.crew.e);
+        chStage.layers.find(({ l }) => l.id === theme.sea).e.before(chStage.crew.back);
       }
       box.hidden = layer.hidden = false;
       chSetState('walk');
@@ -792,8 +794,9 @@ export const chScene = {
   // A question has been judged. Resolves when the next one may come. quick: for tests that play whole lessons.
   // lost: that was the last heart, so nobody gets up again (end comes next).
   // fought: the learner has made the move already
+  // note: something will be shown afterwards, so it has to be over (pirate/play.js)
   // explain: shows what was wrong, and resolves when it has been read; without it there is Continue
-  result: chSafely(async (res, { quick, explain, lost, fought } = {}) => {
+  result: chSafely(async (res, { quick, explain, lost, fought, note } = {}) => {
     const { thing } = chStage;
     if (!thing) return;
     if (res.correct && thing.busy) await thing.busy; // the words have done it
@@ -802,7 +805,7 @@ export const chScene = {
     if (chStage.crew) {
       chStage.hurry = false;
       if (res.correct) {
-        await chStage.crew.right(run, { quick, fought });
+        await chStage.crew.right(run, { quick, fought, note });
         if (same()) chCount(thing.def);
         return;
       }
@@ -884,6 +887,7 @@ export const chScene = {
   // Whatever is moving gets there at once.
   // tap: a tap on the scene; right after a change it was still meant for the action itself
   hurry(tap) {
+    if (chStage.crew && chStage.state === 'win') return; // the taps are still meant for what one does there
     if (!['win', 'fail', 'cheer', 'collapse'].includes(chStage.state) || (tap && performance.now() - chStage.since < 350)) return;
     chStage.hurry = true;
     [...chStage.ends].forEach((end) => end());

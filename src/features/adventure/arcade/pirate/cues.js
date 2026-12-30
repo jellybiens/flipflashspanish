@@ -3,12 +3,13 @@
 //   auto     nothing is asked: the words have done it already, or it has to be over quickly
 //   strict   in an endless battle a bad moment, or none in time, is the end of the scene: it breaks off with CH_MISSED
 
+import { CUTS } from '../actions.js';
 import { CH_SIGNS } from '../challenges.js';
 
 export const CH_MISSED = new Error('missed');
 const SLOW = 0.05; // the clock, while one may press
 const SURE = 16, EASIER = 2; // so near to the mark counts, in pixels; and after so many bad moments nearly twice as much
-const MARKS = { slash1: [-4, 0.62, -38], slash2: [2, 0.36, 30], slash3: [-6, 0.5, -12] }; // where a cut lies: x, how far up, how it is turned
+const BODY = { small: [50, 62], big: [80, 96] }; // width and height of what is cut
 
 export class Cues {
   // lend(): what is on the page (put, button, fuse, say … of scene.js), for this meeting; at(x, y): a place of the stage on the page
@@ -35,8 +36,8 @@ export class Cues {
     this.clear();
     throw CH_MISSED;
   }
-  // A button that is there already, but only counts from now() on.
-  button(call, sign, hint) {
+  // A button that is there already, but only counts from now() on. side: one of two, -1 is the left one; off: it cannot be pressed until then
+  button(call, sign, hint, { side = 0, off = false } = {}) {
     if (this.auto) return { now: async ({ last } = {}) => { if (last) this.won(); }, away() {} };
     const c = this.lend();
     let open = false, early = false, press;
@@ -45,46 +46,93 @@ export class Cues {
       if (open) return press();
       if (this.strict) return void (early = true);
       c.say('tooEarly');
-    }, { call, sign: CH_SIGNS[sign] });
+    }, { call, sign: CH_SIGNS[sign], side });
+    b.off(off);
     this.hint(hint);
-    c.enter(() => b.hit());
+    if (!off) c.enter(() => b.hit());
     return {
       now: async ({ last } = {}) => {
         if (early) { b.away(); this.miss(); }
         open = true;
+        b.off(false);
         b.now(true);
+        c.enter(() => b.hit());
         this.w.slow = SLOW;
         c.buzz('select');
         try {
           await this.inTime(pressed, 0.95);
         } finally {
           this.w.slow = 1;
-          b.away();
+          if (side) { b.now(false); b.off(true); } else b.away(); // of two, the other one stays where it is
         }
         if (last) this.won();
       },
       away: b.away,
     };
   }
-  // A cut on an enemy: tap it, or pull a finger through.
-  async mark(e, slash, last) {
-    if (!this.auto) {
-      const c = this.lend(), [dx, up, turn] = MARKS[slash], where = () => [e.x + dx, -up * (e.crew.big ? 100 : 74)];
-      let press;
-      const pressed = new Promise((f) => (press = f)), b = c.put(...this.at(...where()), c.def.action, () => press(), { cut: true, swipe: true, turn });
-      const hung = { b, where };
-      this.hung.add(hung);
-      b.now(true);
+  // So many cuts on an enemy, all there at once: tap them, or pull a finger through. hit(where): each of them lands at once
+  async marks(e, n, last, hit) {
+    const [wide, high] = BODY[e.crew.big ? 'big' : 'small'], list = n === 1 ? [[0, 0, -38]] : CUTS[n - 2];
+    const where = ([dx, dy]) => [e.x + dx * wide * 0.8, -high / 2 + dy * high * 0.8];
+    if (this.auto) {
+      for (const m of list) {
+        hit(where(m));
+        await this.w.wait(0.2);
+      }
+    } else {
+      const c = this.lend(), left = new Set();
+      let done;
+      const all = new Promise((f) => (done = f));
+      list.forEach((m, i) => {
+        const cut = { where: () => where(m) };
+        cut.b = c.put(...this.at(...where(m)), c.def.action, () => {
+          if (!left.delete(cut)) return;
+          this.hung.delete(cut);
+          cut.b.away();
+          hit(where(m));
+          if (!left.size) done();
+        }, { cut: true, swipe: true, late: i * 70, turn: m[2] });
+        cut.b.now(true);
+        left.add(cut);
+        this.hung.add(cut);
+      });
       this.hint('slashHint');
-      c.enter(() => b.hit());
+      c.enter(() => left.size && [...left][0].b.hit());
       try {
-        await this.inTime(pressed, 1.1);
+        await this.inTime(all, 0.9 + 0.42 * n);
       } finally {
-        this.hung.delete(hung);
-        b.away();
+        left.forEach((cut) => { this.hung.delete(cut); cut.b.away(); });
       }
     }
-    if (last === true) this.won();
+    if (last) this.won();
+  }
+  // A button that is right again and again, for a moment each time: lit(on) says when, taken() whether it has been pressed then.
+  beat(call, sign, hint) {
+    if (this.auto) {
+      let on = false;
+      return { lit: (v) => (on = v), taken: () => on, missed() {}, away() {} };
+    }
+    const c = this.lend();
+    let on = false, hit = false, early = false;
+    const b = c.button(() => {
+      if (on) return void (hit = true);
+      if (this.strict) return void (early = true);
+      c.say('tooEarly');
+    }, { call, sign: CH_SIGNS[sign] });
+    this.hint(hint);
+    c.enter(() => b.hit());
+    return {
+      lit: (v) => { if (v !== on) b.now((on = v)); },
+      taken: () => {
+        if (early) { b.away(); this.miss(); }
+        const was = hit;
+        hit = false;
+        return was;
+      },
+      // it went by: that costs nothing, but where it counts it is the end
+      missed: (say = true) => { if (this.strict) { b.away(); this.miss(); } if (say) c.say('missedIt'); },
+      away: b.away,
+    };
   }
   // The sight sways over the target: press while it is on it.
   async aim(call, hint, target, { last } = {}) {
@@ -185,7 +233,7 @@ export class Cues {
       if (near) off = true;
       else if (this.strict) early = true;
       else if (running) { missed++; c.say('tooEarly'); }
-    }, { call: 'jumpNow' });
+    }, { call: 'jumpNow', sign: CH_SIGNS.up });
     this.hint('jumpHint');
     c.enter(() => b.hit());
     try {

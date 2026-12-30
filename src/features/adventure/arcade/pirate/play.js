@@ -15,17 +15,18 @@ const FEET = 127, AHEAD = 24; // units: where the road is walked on; pixels: how
 const RUNUP = 44; // where every word is judged one stands so far away at first, and each right one brings one nearer
 const TEMPO = 1.2; // the scenes are a little faster than on the page where they were judged
 const HURRY = 2.6; // and so fast where the next answer has been given already
-const CHEER_MS = 1500, WON_MS = 650, READ_MS = 350;
+const CHEER_MS = 1500, WON_MS = 260, READ_MS = 350;
 export const chPirateHero = () => (settings.knight === 'woman' ? 'woman' : 'man');
 
 // lent by scene.js: stage (chStage), draw(), tool() for the buttons, hear, punch, buzz, state(name), act, shout, wait(ms)
 export function chPirates(lent) {
   const { stage, ground } = lent, hero = chPirateHero(), quiet = chReduced();
-  const e = document.createElement('div'), canvas = document.createElement('canvas'), pen = canvas.getContext('2d');
+  // two canvases: the hindmost lies behind the shore or the rail (scene.js), for what falls into the sea
+  const e = document.createElement('div'), back = document.createElement('div'), sheets = [back, e].map((q) => q.appendChild(document.createElement('canvas'))), pens = sheets.map((q) => q.getContext('2d'));
   let meeting = null, scene = null, tail = null, coming = null, aim = 0, rush = false, skipping = false, dead = false, words = false, broken = false;
   let begun = Promise.resolve(), begin = null, gate = null, victory = null, k = 1; // gate: { reached, open } while one reads; victory: called when nothing can go wrong any more; begun: the next one is on the stage
   e.className = 'ar-crew';
-  e.append(canvas);
+  back.className = 'ar-behind';
 
   const w = new World(hero, {
     hear: (name, up) => !skipping && lent.hear(name, up),
@@ -45,13 +46,15 @@ export function chPirates(lent) {
   // ---- the picture ----
   function fit() {
     const wide = stage.width / CH_PIXEL, size = Math.max(1, Math.min(4, Math.round(stage.k * CH_PIXEL * Math.min(devicePixelRatio || 1, 3))));
-    if (Math.abs(wide - w.wide) > 0.5 || size !== k || !canvas.style.width) {
+    if (Math.abs(wide - w.wide) > 0.5 || size !== k || !sheets[0].style.width) {
       w.wide = wide;
       k = size;
-      canvas.width = Math.ceil(wide * k);
-      canvas.height = HIGH * k;
-      canvas.style.cssText = `width:${wide * CH_PIXEL}px;height:${HIGH * CH_PIXEL}px`;
-      e.style.top = `${FEET - GROUND * CH_PIXEL}px`;
+      sheets.forEach((canvas) => {
+        canvas.width = Math.ceil(wide * k);
+        canvas.height = HIGH * k;
+        canvas.style.cssText = `width:${wide * CH_PIXEL}px;height:${HIGH * CH_PIXEL}px`;
+        canvas.parentElement.style.top = `${FEET - GROUND * CH_PIXEL}px`;
+      });
     }
     // all of a meeting has to be seen, and the character stands as far left as that takes
     const usual = Math.max(wide * 0.25, wide / 2 - 97);
@@ -72,7 +75,7 @@ export function chPirates(lent) {
     stage.shift = (h.x - w.cam) * CH_PIXEL - Math.max(stage.width * 0.25, stage.width / 2 - 70); // where the character is, for what hangs over it
     lent.draw();
     part();
-    w.draw(pen, k, ground);
+    w.draw(pens, k, ground);
     cue.step();
     if (e.dataset.pose !== h.move) e.dataset.pose = h.move;
   }
@@ -119,7 +122,10 @@ export function chPirates(lent) {
       feet += by / ((h.crew.moves[h.move].step * h.m.f.length) / 2);
       if (feet >= 1) { feet -= 1; w.hear(fast ? 'run' : 'step'); }
       return false;
-    }).then(() => { h.set('idle'); });
+    }).then(() => {
+      if (h.armed || !scene.armed || aim < 0) return void h.set(h.armed ? 'ready' : 'idle');
+      return w.unsheathe(h);
+    });
   };
   const go = () => (coming = coming || come().then(() => { coming = null; w.walking = false; }));
   const arrive = async (at = 0) => {
@@ -149,10 +155,11 @@ export function chPirates(lent) {
     await w.up(h);
   }
   const release = () => { if (gate && gate.open) { gate.read = true; gate.open(); } };
-  const halt = () => { w.waits = []; w.song = w.sway = w.carry = false; cue.clear(); };
+  const halt = () => { w.waits = w.waits.filter((x) => x.alone); w.song = w.sway = w.carry = false; cue.clear(); };
 
   return {
     e,
+    back,
     world: w,
     draw: () => { fit(); if (quiet) snap(); },
     start(byWords) {
@@ -183,6 +190,7 @@ export function chPirates(lent) {
       h.set('idle');
       fit();
       scene.set(w);
+      if (scene.enters) scene.enters(w, h);
       w.things.forEach((a) => chPic(a.look));
       aim = words ? -RUNUP : 0;
       w.walking = true;
@@ -211,7 +219,8 @@ export function chPirates(lent) {
       if (!good) halt();
       return good;
     },
-    async right(run, { quick, fought }) {
+    // note: something will be shown when it is over, so all of it is waited for
+    async right(run, { quick, fought, note }) {
       if (!fought) {
         skipping = !!quick;
         await arrive();
@@ -231,6 +240,7 @@ export function chPirates(lent) {
       lent.state('win');
       if (!quick) {
         lent.shout(meeting.action[0]);
+        if (note) await tail.then(() => w.gone());
         await lent.wait(WON_MS);
       }
     },

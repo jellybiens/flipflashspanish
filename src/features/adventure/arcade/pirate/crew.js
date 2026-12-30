@@ -6,6 +6,7 @@ import { chDust } from '../dust.js';
 import { CH_CREW } from './crew-data.js';
 
 export const GROUND = 300; // so much of the canvas is above the feet
+const ROAD = 4; // so far below the feet the dust of whoever is felled comes to lie, however they fell
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 export const lerp = (a, b, u) => a + (b - a) * u, ease = (u) => u * u * (3 - 2 * u);
 export const any = (list) => list[Math.floor(Math.random() * list.length)];
@@ -89,7 +90,7 @@ class Figure {
       still.height = h;
       still.getContext('2d', { willReadFrequently: true }).drawImage(img, x, y, w, h, 0, 0, w, h);
       still.style.left = '0px';
-      this.dust = chDust(still, 1);
+      this.dust = chDust(still, 1, Math.max(4, ROAD - oy));
     }
     this.dust.step(this.crumbs);
     c.drawImage(this.dust.e, ox - (this.dust.e.width - w) / 2, oy);

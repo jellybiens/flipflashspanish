@@ -87,7 +87,8 @@
 .ar-thing { position: absolute; left: 0; will-change: transform; }
 .ar-thing.is-front { z-index: 3; }
 .ar-crew { position: absolute; left: 0; z-index: 2; }
-.ar-crew canvas { display: block; image-rendering: pixelated; }
+.ar-behind { position: absolute; left: 0; }
+.ar-crew canvas, .ar-behind canvas { display: block; image-rendering: pixelated; }
 .ar-still.is-crew { overflow: hidden; }
 .is-crew img { display: block; max-width: none; transform-origin: 0 0; image-rendering: pixelated; }
 /* where to jump from: it ends at the edge */

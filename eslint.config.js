@@ -28,7 +28,7 @@ const map = writes('chWorld', 'Only features/adventure/map/ changes what the map
 const cards = writes('state', 'Only features/flashcards/state.js changes the session: add a named action there.');
 
 export default [
-  { ignores: ['dist/', 'dist-test/', 'dist-reach/', 'build/', 'app/', 'index.html', 'sw.js'] },
+  { ignores: ['dist/', 'dist-test/', 'dist-tester/', 'dist-reach/', 'build/', 'app/', 'index.html', 'sw.js'] },
   js.configs.recommended,
   {
     plugins: { 'import-x': importX },
@@ -51,7 +51,7 @@ export default [
   // the scripts that make the pixel art
   { files: ['_sprites/**'], languageOptions: { globals: globals.node } },
   // the audio studio is a page of its own, not a part of the game
-  { files: ['_audio-studio/**', '_sprite-picker/*.js', '_animation-tester/*.js', '_boss-demos/**/*.js', '_pirate-demo/**/*.js'], languageOptions: { globals: globals.browser } },
+  { files: ['_audio-studio/**', '_sprite-picker/*.js', '_animation-tester/*.js', '_pirate-tester/*.js', '_boss-demos/**/*.js', '_pirate-demo/**/*.js'], languageOptions: { globals: globals.browser } },
   { files: ['_boss-demos/*.mjs'], languageOptions: { globals: globals.node } },
   { files: ['src/sw.js'], languageOptions: { globals: globals.serviceworker } },
   { files: ['src/**/*.worker.js'], languageOptions: { globals: globals.worker } },

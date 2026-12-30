@@ -45,27 +45,31 @@ const IDS = ['hole', 'small', 'fishman', 'barrels', 'parrot', 'chest', 'clumsy',
   const parts = [];
 
   // each of them: right, then wrong
-  const CALLS = { hole: 'Jump!', small: 'cut', fishman: 'cut', barrels: 'Jump!,cut', parrot: 'Throw!', chest: 'Jump!,Tap!', clumsy: 'cut', rope: 'Grab!,Let go!', middle: 'Parry!,cut', bomber: 'Fire!', cannon: 'Throw!', mermaid: 'Cover your ears!,Kick!', big: 'Dash!,cut', duel: 'Fire!' };
+  const CALLS = { hole: 'Jump!', small: 'cut', fishman: 'cut', barrels: 'Jump!,cut', parrot: 'Throw!', chest: 'Jump!,Tap!', clumsy: 'cut', rope: 'Grab!', middle: 'Parry!,Attack!', bomber: 'Fire!', cannon: 'Throw!', mermaid: 'Cover your ears!,Kick!', big: 'Dodge!,Attack!', duel: 'Fire!' };
   IDS.forEach((id) => parts.push(async () => {
     const p = await open(), r = await p.evaluate(async (id) => {
       only(id); begin('verbs:5');
       const out = { meets: chEl.scene.dataset.meets, came: await is('wait') };
       answer(true);
+      const glad = new Set(), see = setInterval(() => glad.add(pose()), 20);
       Object.assign(out, await press());
       out.next = await till(() => ['approach', 'wait'].includes(chScene.state()));
       out.again = await is('wait'); // the last scene is over, and the next one stands there
+      clearInterval(see); out.cheers = [...glad].filter((x) => x.startsWith('cheer')).length;
       out.done = S().done.size; out.lives = S().lives;
       answer(false);
       out.fails = await is('fail');
-      const poses = new Set(), look = setInterval(() => chScene.on() && poses.add(pose()), 20);
+      const poses = new Set(); let last = ''; const look = setInterval(() => { if (chScene.on()) poses.add((last = pose())); }, 20);
+      await till(() => !chEl.tip.hidden); out.read = last; out.foes = chStage.crew.world.things.filter((a) => a.layer === 0 && !a.hidden && a.who !== 'props').length;
       out.note = await shut(); clearInterval(look);
       out.hurt = ['lie', 'liesword', 'blasted', 'hang', 'egged', 'soaked', 'dodgesword'].filter((x) => poses.has(x)).length;
-      out.on = await is('wait'); out.after = S().lives; await till(() => pose() === 'idle', 500); out.stands = pose();
+      out.on = await is('wait'); out.after = S().lives; await till(() => ['idle', 'ready'].includes(pose()), 500); out.stands = pose();
       chExit(); out.left = chEl.scene.innerHTML + chEl.act.innerHTML;
       return out;
     }, id);
     ok(`${id}: pressed in time it is won`, r.meets === id && r.came && r.now && r.seen.filter((x, i) => r.seen.indexOf(x) === i).join() === CALLS[id] && r.next && r.again && r.done === 1 && r.lives === 3, r);
-    ok(`${id}: a wrong answer hurts and costs one heart, and on one goes`, r.fails && r.hurt && /Answer/.test(r.note) && r.on && r.after === 2 && r.stands === 'idle' && r.left === '', r);
+    ok(`${id}: a wrong answer hurts and costs one heart, and on one goes`, r.fails && r.hurt && /Answer/.test(r.note) && r.on && r.after === 2 && ['idle', 'ready'].includes(r.stands) && r.left === '', r);
+    ok(`${id}: nobody cheers in the middle of a lesson, and what was wrong comes when all is over`, !r.cheers && ['idle', 'ready'].includes(r.read) && !r.foes, r);
     await p.context().close();
   }));
   // too early
@@ -78,6 +82,28 @@ const IDS = ['hole', 'small', 'fishman', 'barrels', 'parrot', 'chest', 'clumsy',
       return { said, ...(await press()), lives: S().lives };
     });
     ok('pressed too early it only says so', r.said === 'Too early!' && r.now && r.lives === 3, r);
+    await p.context().close();
+  });
+  // the marks are there all at once; a barrel that one does not jump over costs nothing; and however somebody falls, the dust lies on the road
+  parts.push(async () => {
+    const p = await open(), r = await p.evaluate(async () => {
+      const out = {}, all = { ...CH_MEETINGS };
+      for (const id of ['fishman', 'clumsy']) {
+        Object.assign(CH_MEETINGS, all); only(id); begin('verbs:5'); await is('wait'); answer(true);
+        await till(() => document.querySelector('.ar-tap')); out[id] = document.querySelectorAll('.ar-tap.is-cut').length;
+        const foe = chStage.crew.world.things.find((a) => a.who === id);
+        await press(); await till(() => foe.crumbs > 800);
+        const { e } = foe.dust, px = e.getContext('2d').getImageData(0, 0, e.width, e.height).data; let low = 0;
+        for (let i = 3; i < px.length; i += 4) if (px[i]) low = Math.floor(i / 4 / e.width);
+        out[`${id}-floor`] = foe.frame[5] + low; chExit();
+      }
+      Object.assign(CH_MEETINGS, all); only('barrels'); begin('verbs:5'); await is('wait'); answer(true);
+      await till(() => document.querySelector('.ar-tap.is-cut')); out.missed = S().lives; out.pressed = (await press()).now; chExit();
+      return out;
+    });
+    ok('the marks are there all at once, more of them on a bigger one', r.fishman === 3 && r.clumsy === 4, r);
+    ok('the dust falls down to the road, and no further', ['fishman-floor', 'clumsy-floor'].every((k) => r[k] >= 1 && r[k] <= 5), r);
+    ok('a barrel that is not jumped over costs no heart', r.missed === 3 && r.pressed, r);
     await p.context().close();
   });
   // word by word

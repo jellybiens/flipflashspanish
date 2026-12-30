@@ -12,6 +12,8 @@ const WET = 5; // so many eighths of pixels wide one needs it to be
 const HIGH = GROUND + 40;
 const CLOSE = 5; // how fast the camera comes along
 
+const along = (list, v) => list[((Math.floor(v / 8) % list.length) + list.length) % list.length];
+
 export class World {
   // host: what the lesson lends it (scene.js): hear, punch, buzz and the buttons
   constructor(hero, host) {
@@ -37,10 +39,10 @@ export class World {
     return p;
   }
   drop(p) { this.things = this.things.filter((q) => q !== p); }
-  // A new meeting begins at `by`: that is x 0 from now on. What lies about stays where it is on the road.
+  // A new meeting begins at `by`: that is x 0 from now on. What lies about stays where it is on the road, and whoever is felled goes on falling.
   rebase(by) {
-    this.waits = [];
-    this.things = this.things.filter((a) => a === this.h || (!a.hidden && a.crumbs === undefined && a.layer === 1 && a.y === 0));
+    this.waits = this.waits.filter((x) => x.alone);
+    this.things = this.things.filter((a) => a === this.h || a.felled || (!a.hidden && a.layer === 1 && a.y === 0));
     this.things.forEach((a) => (a.x -= by));
     this.holes = this.holes.map((g) => ({ ...g, x0: g.x0 - by, x1: g.x1 - by }));
     this.ropes.forEach((r) => (r.from[0] -= by));
@@ -58,7 +60,14 @@ export class World {
     for (const a of this.things) a.t += t * 1000 * a.rate;
     this.things = this.things.filter((a) => !(a instanceof Prop && a.over));
     for (const w of [...this.waits]) {
-      const u = w.till ? Number(!!w.till(t)) : Math.min(1, (this.now - w.from) / w.secs);
+      let u;
+      try {
+        u = w.till ? Number(!!w.till(t)) : Math.min(1, (this.now - w.from) / w.secs);
+      } catch (error) { // a bad moment (cues.js): that is for the scene
+        this.waits = this.waits.filter((q) => q !== w);
+        w.fail(error);
+        continue;
+      }
       if (w.fn) w.fn(u);
       if (u < 1) continue;
       this.waits = this.waits.filter((q) => q !== w);
@@ -80,14 +89,15 @@ export class World {
   get way() { return this.ways + this.cam; }
 
   // ---- what a scene is made of ----
-  over(secs, fn) { return new Promise((done) => this.waits.push({ from: this.now, secs: Math.max(secs, 0.001), fn, done })); }
+  // alone: it goes on whatever comes next
+  over(secs, fn, alone) { return new Promise((done) => this.waits.push({ from: this.now, secs: Math.max(secs, 0.001), fn, done, alone })); }
   wait(secs) { return this.over(secs); }
   // fn(seconds since the last time), until it says that it is over
-  until(till) { return new Promise((done) => this.waits.push({ till, done })); }
+  until(till) { return new Promise((done, fail) => this.waits.push({ till, done, fail })); }
   read() { return this.host.read(); }
   // plays a move to its end, or up to one of its pictures
-  play(a, move, upTo) { a.set(move); return this.wait(upTo === undefined ? a.length() : a.until(upTo)); }
-  rest(a) { return this.wait(Math.max(0, a.length() - a.t / 1000)); }
+  play(a, move, upTo, rate = 1) { a.set(move, rate); return this.wait((upTo === undefined ? a.length() : a.until(upTo)) / rate); }
+  rest(a) { return this.wait(Math.max(0, a.length() - a.t / 1000) / (a.rate || 1)); }
   async go(a, x, move = 'run', rate = 1) {
     if (Math.abs(x - a.x) < 1) return;
     a.set(move, rate);
@@ -106,42 +116,45 @@ export class World {
     await this.wait(a.until(i));
     await this.over(a.until(j + 1) - a.until(i), (u) => { a.x = lerp(from, x, u); a.y = lerp(y0, y, u) - up * 4 * u * (1 - u); });
   }
-  // off the road and into the sea
   // Where the sea begins at x, so many pixels above the feet; 0 where a house, a rock or a palm stands before it. The shore goes slower than the road.
   sea(x) {
-    const { at, speed, near } = this.coast, on = (list, v) => list[(((Math.floor(v / 8) % list.length) + list.length) % list.length)], sx = x - this.cam;
-    return on(near, this.way + sx) ? 0 : on(at, this.way * speed + sx);
+    const { at, speed } = this.coast;
+    return along(at, this.way * speed + x - this.cam);
   }
   // The nearest open water to where somebody wants to leap, on the picture still, and not over the character
   water(e, side, far) {
+    const open = (x) => this.sea(x) && !along(this.coast.near, this.way + x - this.cam);
     let best = side * far, least = Infinity;
     for (let d = -90; d <= 110; d += 4) {
       const x = e.x + d, sx = x - this.cam;
       if (Math.abs(d) < 12 || sx < 24 || x < this.h.x + 24) continue;
       let shut = 0;
-      for (let i = -WET >> 1; i <= WET >> 1; i++) shut += this.sea(x + i * 8) ? 0 : 1;
+      for (let i = -WET >> 1; i <= WET >> 1; i++) shut += open(x + i * 8) ? 0 : 1;
       const cost = shut * 40 + Math.abs(d - side * far) + (d * side < 0 ? 24 : 0) + Math.max(0, sx - this.wide + 24) * 2;
       if (cost < least) { least = cost; best = d; }
     }
     return best;
   }
+  splash(x, big) {
+    const top = 3 - (this.sea(x) || SEA);
+    this.fx('splash', x, top, { layer: 0 });
+    if (big) { this.shake = 0.6; [-34, -16, 18, 36].forEach((i) => this.fx('splash', x + i, top + 2, { layer: 0 })); }
+  }
+  // off the road and into the sea
   async overboard(e, side = 1, far = 26, move = 'jump', big = e.crew.big) {
     const by = this.water(e, side, far);
     e.back = by > 0;
-    const air = e.crew.moves[move].air || [0];
-    e.set(move);
-    await this.wait(e.until(air[0]));
+    e.set(move, 1.3);
+    await this.wait(e.until((e.m.air || [0])[0]) / 1.3);
     const x = e.x, high = 64, low = 130;
     let wet = false;
-    await this.over(0.85, (u) => {
+    await this.over(0.75, (u) => {
       e.x = x + by * u;
       e.y = -high * Math.sin((Math.min(1, u * 1.7) * Math.PI) / 2) + (u > 0.55 ? (low + high) * ((u - 0.55) / 0.45) ** 2 : 0);
       if (u > 0.5) e.layer = 0;
       if (u < 0.8 || wet) return;
       wet = true;
-      const top = 3 - (this.sea(e.x) || SEA);
-      this.fx('splash', e.x, top, { layer: 0 });
-      if (big) { this.shake = 0.6; [-34, -16, 18, 36].forEach((i) => this.fx('splash', e.x + i, top + 2, { layer: 0 })); }
+      this.splash(e.x, big);
     });
     e.hidden = true;
   }
@@ -167,16 +180,21 @@ export class World {
     this.wait(0.3).then(() => this.fx('boom', c.x + 52, -34, { layer: 2 }));
     this.wait(c.until(8, 'burst')).then(() => { this.shake = 0.7; this.fx('puff', c.x - 62, 2, { layer: 2 }); });
   }
-  // falls, lies there for a moment, and crumbles
+  // falls and crumbles; nobody has to wait for that
   async vanish(e, move = 'fall') {
-    await this.play(e, move, e.crew.moves[move].f.length - 1);
-    await this.wait(0.15);
+    e.felled = true;
+    e.set(move, 1.4);
+    await this.over(e.until(e.m.f.length - 1) / 1.4, null, true);
     await this.crumble(e);
   }
   async crumble(e) {
-    await this.over(CH_DUST_MS / 1000, (u) => (e.crumbs = u * CH_DUST_MS));
+    e.felled = true;
+    await this.over(CH_DUST_MS / 1000, (u) => (e.crumbs = u * CH_DUST_MS), true);
+    e.felled = false;
     e.hidden = true;
   }
+  // until nothing falls any more
+  gone() { return this.until(() => !this.things.some((a) => a.felled)); }
   async knocked(h, far, move = 'shot') {
     if (h.armed) move = 'hurtsword';
     const { x } = h;
@@ -187,37 +205,40 @@ export class World {
     this.fx('puff', h.x - 20, 2);
     h.set(h.armed ? 'liesword' : 'lie');
   }
-  // stays down until what was wrong has been read
+  // gets up again; when everything has come to rest one reads what was wrong
   async up(h) {
+    await this.play(h, h.armed ? 'upsword' : 'getup', undefined, 1.3);
+    h.set(h.armed ? 'ready' : 'idle');
     await this.read();
-    await this.play(h, h.armed ? 'upsword' : 'getup');
     if (h.armed) await this.sheathe(h);
-    h.set('idle');
   }
   // the cutlass comes out when an enemy is met who is beaten with it, and goes back when he is gone
-  async unsheathe(h) { await this.play(h, 'drawsword'); h.armed = true; h.set('ready'); }
-  async sheathe(h) { await this.play(h, 'sheathe'); h.armed = false; h.set('idle'); }
+  async unsheathe(h, rate = 1.6) { await this.play(h, 'drawsword', undefined, rate); h.armed = true; h.set('ready'); }
+  async sheathe(h) { h.armed = false; await this.play(h, 'sheathe', undefined, 2.4); }
 
   // ---- the picture ----
-  // c: the pen of a canvas that shows `wide` by HIGH pixels, k times as big; ground: what a hole is dug in
-  draw(c, k, ground) {
+  // c: the pens of two canvases that show `wide` by HIGH pixels, k times as big. The hindmost lies behind the road and what stands by it: whoever
+  // falls into the sea is there (layer 0), and what they leap into needs no edge. ground: what a hole is dug in
+  draw([back, c], k, ground) {
     const { wide, h } = this, cam = this.cam + (this.shaking ? Math.sin(this.now * 70) * 2 * this.shaking : 0);
-    c.setTransform(k, 0, 0, k, 0, 0);
-    c.imageSmoothingEnabled = false;
-    c.clearRect(0, 0, wide, HIGH);
-    const layer = (n) => this.things.filter((a) => !a.hidden && a.layer === n).sort((a, b) => (a === h) - (b === h)).forEach((a) => {
+    const layer = (n, pen) => this.things.filter((a) => !a.hidden && a.layer === n).sort((a, b) => (a === h) - (b === h)).forEach((a) => {
       const under = n === 0 ? -(this.sea(a.x) || SEA) : a.under;
-      c.save();
-      if (under !== undefined) { c.beginPath(); c.rect(0, 0, wide, GROUND + under); c.clip(); }
-      a.draw(c, cam);
-      c.restore();
+      pen.save();
+      if (under !== undefined) { pen.beginPath(); pen.rect(0, 0, wide, GROUND + under); pen.clip(); }
+      a.draw(pen, cam);
+      pen.restore();
     });
-    layer(0);
+    for (const pen of [back, c]) {
+      pen.setTransform(k, 0, 0, k, 0, 0);
+      pen.imageSmoothingEnabled = false;
+      pen.clearRect(0, 0, wide, HIGH);
+    }
+    layer(0, back);
     this.holes.forEach((g) => chHole(c, g, cam, ground, DEPTH));
     if (this.zone) chZone(c, this.zone, cam, this.now);
     this.ropes.forEach((r) => chRope(c, r, cam));
-    layer(1);
-    layer(2);
+    layer(1, c);
+    layer(2, c);
     if (this.sight) chSight(c, this.sight, cam);
   }
 }

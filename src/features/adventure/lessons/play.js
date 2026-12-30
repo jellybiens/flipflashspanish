@@ -142,12 +142,11 @@ function chAfterResult(res) {
   }
   if (res.milestone && s.status === 'playing') chCelebrate(res.milestone); // after the last question the summary comes, and says the best streak itself
   if (s.status === 'won') chShutTips(); // nothing stands between the last answer and the summary
-  else if (!res.correct && !res.late) chTip('tipLives');
-  else if (s.done.size === 3) chTip('tipProgress');
-  if (s.streak === 3 && s.status !== 'won') chTip('tipStreak');
+  const tips = s.status === 'won' ? [] : [!res.correct && !res.late ? 'tipLives' : s.done.size === 3 && 'tipProgress', s.streak === 3 && 'tipStreak'].filter(Boolean);
   const token = chState.token;
   clearTimeout(chState.timer);
-  if (chScene.on()) return void chPlayOut(res);
+  if (chScene.on()) return void chPlayOut(res, tips); // they come when the scene is over
+  tips.forEach((id) => chTip(id));
   const go = () => token === chState.token && chState.session === s && chMoveOn(); // not if the session was left or restarted
   const read = chNoteText(res) && CH.FEEDBACK_MS.correct > 100; // (tests that play whole lessons turn the waiting off)
   const wait = () => {
@@ -197,7 +196,7 @@ function chUnpress() {
   chEl.check.disabled = true;
 }
 // The arcade lessons: the scene shows what has been decided, and the next question comes when it is done.
-async function chPlayOut(res) {
+async function chPlayOut(res, tips = []) {
   const s = chState.session, token = chState.token, here = () => token === chState.token && chState.session === s;
   const quick = CH.FEEDBACK_MS.correct <= 100, note = !quick && !res.cut && chNoteText(res); // quick: tests that play whole lessons; cut: the last heart went in the middle of a sentence, and as in the plain lessons nothing is explained
   const closed = () => new Promise((f) => (chEl.tip.hidden ? f() : (chState.waiting = f)));
@@ -206,13 +205,14 @@ async function chPlayOut(res) {
     return closed();
   };
   const lost = s.status === 'lost';
-  await chScene.result(res, { quick, lost, explain: !res.correct && !res.late && !lost ? explain : null });
+  await chScene.result(res, { quick, lost, note: !!note, explain: !res.correct && !res.late && !lost ? explain : null });
   if (!here()) return;
   chUnpress(); // also when the scene has broken off
   if (!chScene.on() && !quick) await new Promise((f) => setTimeout(f, chHoldMs(res))); // the scene is gone: as without one
   if (!here()) return;
   if (lost) await chScene.end(false, quick);
   if (!here()) return;
+  tips.forEach((id) => chTip(id));
   if (note && (res.correct || lost)) await explain();
   else await closed();
   if (!here()) return;

@@ -41,10 +41,13 @@ The folder begins with `_` so that the website leaves it out.
   each place and where things move on them. The sheep, the garden, the banner, the mine cart, the fire, the dead trees and the flying dragon are drawn by the script; the
   smoke is the map's.
 - `scenery/pirate/`: the pirate world the same way (`make/pirate_places.py`, after `make/scenery.py`): `pirate` is what all its places share, `ship` the deck for lessons in the open sea, and the places have layers of their own.
-  The islands far off are cut out of the map's picture, with what moves on them there; the palms and the things on the shore come from Retro Diffusion (`source/scene/palms.png`, `jetty.png`);
-  the sea, the sand, the jetty, the ruins, the wreck and the skulls are drawn by the script; the houses, the stall and the rock are the medieval ones.
+  Everything is seen from the road, with the horizon at the height of the eye; nothing is taken from the map, which is seen from above. What stands there (islands, ships, houses, ruins, the wreck, the skull)
+  comes from Retro Diffusion, one sheet for each place in `source/scene/sea/`, cut out by `make/pirate_cut.py`; the palms and small things from `source/scene/palms.png` and `jetty.png`.
+  The sky, the sea, the foam, the shore, the jetty, the ship with its masts and what moves are drawn by the scripts.
 - `make/pack.py` puts it all into the game: `assets/arcade/` and `src/features/adventure/arcade/sprite-data.js`. Run it last, after any change to a picture.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
+- **Retro Diffusion costs real money. Before anything is made there, tell the owner the price and ask for the safe word, "pineapple".** Only when the owner types it in the chat, for that purchase, may it be paid; a plain yes or "go for it" is not enough. First see if it can be drawn by script or made from what is here; then
+  if the allowance of the plan covers it; then take the cheapest model that will do, and one version of each picture.
 - `make/`: the scripts. They run in this folder and need Python with Pillow: `python3 make/knights.py`, `python3 make/walk.py man`,
   `python3 make/walk.py woman`. `make/man.py` and `make/woman.py` hold what is drawn again by hand. `make/cuff.py` holds the woman's metal cuff. `python3 make/check.py` looks for gaps,
   loose pixels, pin holes and legs over the hem: run it after every change, and look at the whole figure too. `node make/page.mjs page.html` makes a page to watch the walk in the game's scenery.

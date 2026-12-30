@@ -8,18 +8,18 @@ import { chCrewStill } from './crew.js';
 const still = (who, move, at) => ({ picture: () => chCrewStill(who, move, 36, 32, at) });
 export const CH_MEETINGS = {
   hole: { name: ['a hole in the ground', 'un agujero en el suelo'], action: ['¡Salta!', 'Jump'], first: 100, reach: 166, picture: () => chHoleStill },
-  small: { most: 0.05, name: ['three cheeky fish', 'tres peces descarados'], action: ['¡Ataca!', 'Attack'], first: 70, reach: 222, ...still('goby', 'idle') },
-  fishman: { most: 0.2, name: ['a fish-man', 'un hombre pez'], action: ['¡Ataca!', 'Attack'], first: 120, reach: 196, ...still('fishman', 'idle') },
-  barrels: { most: 0.3, name: ['rolling barrels', 'barriles rodantes'], action: ['¡Salta!', 'Jump'], first: 100, reach: 226, ...still('props', 'barrel') },
+  small: { most: 0.05, name: ['three cheeky fish', 'tres peces descarados'], action: ['¡Ataca!', 'Attack'], first: 60, reach: 196, ...still('goby', 'idle') },
+  fishman: { most: 0.2, name: ['a fish-man', 'un hombre pez'], action: ['¡Ataca!', 'Attack'], first: 40, reach: 96, ...still('fishman', 'idle') },
+  barrels: { most: 0.3, name: ['rolling barrels', 'barriles rodantes'], action: ['¡Salta!', 'Jump'], first: 140, reach: 280, ...still('props', 'barrel') },
   parrot: { most: 0.3, never: ['skull', 'kraken'], name: ['a thieving parrot', 'un loro ladrón'], action: ['¡Toma!', 'Here you go'], first: 130, reach: 170, ...still('parrot', 'sit') },
-  chest: { most: 0.45, name: ['a chest with teeth', 'un cofre con dientes'], action: ['¡Písalo!', 'Stamp on it'], first: 90, reach: 170, ...still('chest', 'gape') },
-  clumsy: { most: 0.45, name: ['a clumsy hammerhead', 'un tiburón martillo torpe'], action: ['¡Ataca!', 'Attack'], first: 130, reach: 226, ...still('clumsy', 'idle') },
+  chest: { most: 0.45, name: ['a chest with teeth', 'un cofre con dientes'], action: ['¡Písalo!', 'Stamp on it'], first: 50, reach: 170, ...still('chest', 'gape') },
+  clumsy: { most: 0.45, name: ['a clumsy hammerhead', 'un tiburón martillo torpe'], action: ['¡Ataca!', 'Attack'], first: 90, reach: 170, ...still('clumsy', 'idle') },
   rope: { most: 0.5, name: ['a gap with a rope', 'un hueco con una cuerda'], action: ['¡Agárrate!', 'Hold on'], first: 70, reach: 190, picture: () => chRopeStill },
-  middle: { most: 0.55, name: ['a fish corsair', 'un corsario pez'], action: ['¡Ataca!', 'Attack'], first: 110, reach: 200, ...still('corsair', 'idle') },
+  middle: { most: 0.55, name: ['a fish corsair', 'un corsario pez'], action: ['¡Ataca!', 'Attack'], first: 45, reach: 106, ...still('corsair', 'idle') },
   bomber: { most: 0.65, name: ['a bomb fish', 'un pez bombardero'], action: ['¡Dispara!', 'Fire'], first: 125, reach: 212, ...still('bomber', 'fuse') },
   cannon: { most: 0.75, never: ['jetty'], name: ['a cannon', 'un cañón'], action: ['¡Lánzala!', 'Throw it'], first: 80, reach: 226, ...still('cannon', 'idle') },
-  mermaid: { most: 0.8, name: ['a wicked mermaid', 'una sirena malvada'], action: ['¡Toma patada!', 'Take that kick'], first: 80, reach: 180, ...still('mermaid', 'sing') },
-  big: { most: 0.95, name: ['a hammerhead', 'un tiburón martillo'], action: ['¡Ataca!', 'Attack'], first: 110, reach: 236, ...still('hammerhead', 'idle') },
+  mermaid: { most: 0.8, name: ['a wicked mermaid', 'una sirena malvada'], action: ['¡Toma patada!', 'Take that kick'], first: 60, reach: 170, ...still('mermaid', 'sing') },
+  big: { most: 0.95, name: ['a hammerhead', 'un tiburón martillo'], action: ['¡Ataca!', 'Attack'], first: 50, reach: 150, ...still('hammerhead', 'idle') },
   duel: { most: 1, name: ['the pirate captain', 'el capitán pirata'], action: ['¡Dispara!', 'Fire'], first: 120, reach: 218, ...still('captain', 'idle') },
 };
 Object.entries(CH_MEETINGS).forEach(([id, m]) => Object.assign(m, { scene: id, size: [44, 60], room: 40, sign: CH_SIGNS.cut, call: 'tapNow' }));

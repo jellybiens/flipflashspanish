@@ -1,12 +1,16 @@
 """puts the pictures into the game: each figure's moves cut to size and laid together on one sheet, in assets/arcade/, and where everything is on it in
 src/features/adventure/arcade/sprite-data.js. Run in _sprites, after the other scripts: python3 make/pack.py"""
 from PIL import Image
-import json,os,shutil
+import json,os
 from tone import tone
 OUT='../assets/arcade';JS='../src/features/adventure/arcade/sprite-data.js';WIDE=1024
 load=lambda f:json.load(open(f))
+kept=set()
 def save(im,name):
-    im.save(f'{OUT}/{name}.webp',lossless=True,quality=100,method=6,exact=False);return f'assets/arcade/{name}.webp'
+    f=f'{OUT}/{name}.webp';kept.add(f)
+    seen=lambda i:[v if v[3] else 0 for v in i.convert('RGBA').get_flattened_data()] if hasattr(i,'get_flattened_data') else [v if v[3] else 0 for v in i.convert('RGBA').getdata()]
+    if not(os.path.exists(f) and Image.open(f).size==im.size and seen(Image.open(f))==seen(im)):im.save(f,lossless=True,quality=100,method=6,exact=False)        # packing takes long: only what is new
+    return f'assets/arcade/{name}.webp'
 def sheet(name,parts):
     """parts: (picture, w, foot, x of the figure, {move: [(picture, ms), …]}). A frame is where it lies on the sheet, its size, and where its corner is from the point between the feet"""
     seen={};frames=[];moves={}
@@ -67,8 +71,10 @@ for l in Z['layers']:L[l['id']]=dict(src=save(Image.open(f"scenery/{l['id']}.png
 Z=load('scenery/places/meta.json');Y=load('scenery/pirate/meta.json');F={}          # what is different in each place of the map, and what moves there; a picture that two places share is only there once
 os.makedirs(OUT+'/places',exist_ok=True)
 for f in sorted({l['file'] for p in Z['places'].values() for l in p.values()}|{l['file'] for l in Z['live'].values()}):F[f]=save(Image.open(f'scenery/places/{f}.png').convert('RGBA'),'places/'+f)
-shutil.rmtree(OUT+'/pirate',ignore_errors=True);os.makedirs(OUT+'/pirate')          # and the same for the pirate world (pirate_places.py)
+os.makedirs(OUT+'/pirate',exist_ok=True)          # and the same for the pirate world (pirate_places.py)
 for f in sorted({l['file'] for p in Y['places'].values() for l in p.values()}|{l['file'] for l in Y['live'].values()}):F[f]=save(Image.open(f'scenery/pirate/{f}.png').convert('RGBA'),'pirate/'+f)
+for f in os.listdir(OUT+'/pirate'):
+    if f'{OUT}/pirate/{f}' not in kept:os.remove(f'{OUT}/pirate/{f}')
 for k in('skies','places','live'):Z[k].update(Y[k])
 # Where the sea begins behind the road, for who leaps into it (pirate/world.js): every 8 pixels of the shore so many pixels above the feet, and 0 where something stands before the water; then what stands by the roadside, which hides it too
 def coast(p):

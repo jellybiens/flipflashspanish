@@ -54,7 +54,7 @@ const chSized = (l) => ({ ...l, w: l.w * CH_PIXEL, h: l.h * CH_PIXEL });
 export function chThemeOf(world, lesson) {
   const { sky, layers, all, crew } = CH_THEMES[{ w1: 'medieval', w2: 'pirate' }[world]] || CH_THEMES.medieval, place = chPlaceOf(lesson), road = crew && !CH_ASHORE.includes(lesson) ? 'ship' : place;
   const own = { ...CH_PLACES[all], ...CH_PLACES[place], ...CH_PLACES[road] };
-  return { place, crew, road, ground: CH_GROUND[road] || 'earth', coast: CH_COASTS[road], dark: !!own.air, sky: own.air || sky, layers: layers.map((id) => chSized({ ...CH_LAYERS[id], ...own[id] })), dragon: CH_DRAGON[place] };
+  return { place, crew, road, ground: CH_GROUND[road] || 'earth', coast: CH_COASTS[road], sea: road === 'jetty' ? 'road' : 'forest', dark: !!own.air, sky: own.air || sky, layers: layers.map((id) => chSized({ ...CH_LAYERS[id], ...own[id] })), dragon: CH_DRAGON[place] };
 }
 export const chLayerImage = (l) => `url("${l.src}")`;
 

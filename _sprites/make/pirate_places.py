@@ -1,27 +1,15 @@
 """the scenery of the pirate world, by where a lesson is on its map: the beach of the fort, the jetty, the town on the cliff, the lighthouse, the lagoon, the sand islands,
-the two cliffs, the burning wreck, the ruins, the treasure island, the skull fortress and the dark water of the kraken. Far off stand the very islands of the map,
-cut out of its picture, with what moves on them there; near by stand palms, houses and wrecks. Run in _sprites, after scenery.py and before pack.py: python3 make/pirate_places.py"""
+the two cliffs, the wreck, the ruins, the treasure island, the skull fortress and the dark water of the kraken. Everything is seen from the road: the islands stand on the sea at the
+height of the eye, with a straight line of water at their foot (pirate_cut.py). Run in _sprites, after scenery.py and before pack.py: python3 make/pirate_places.py"""
 from PIL import Image,ImageDraw
 import json,math,os,random,shutil,sys,hashlib
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from scenery import *
 from scenery import U
+from pirate_cut import get
 from places import small,tidy,air,key,flip,row,strip,house,stall,cottage,boat,crag,CLIFF,small,fire,fern,rock,stone,torch,dead,flying
-OUT='scenery/pirate';MAP='../assets/maps/pirate/';base=Image.open(MAP+'base.webp').convert('RGBA');DEEP=hx('1a47ab')
+OUT='scenery/pirate';MAP='../assets/maps/pirate/'
 anim=lambda n:Image.open(f'{MAP}animations/{n}.webp').convert('RGBA')
-def isle(x0,y0,x1,y1,shore=True):
-    """an island of the map with the shallow water round it, without the deep; shore=False: dry, only what is above the water"""
-    im=base.crop((x0,y0,x1,y1));p=im.load();W,H=im.size
-    wet=lambda v:v==DEEP or (v[2]>v[0]+(40 if v[0]<200 else 12) and v[2]>=v[1] and not(v[0]>90 and v[1]<90)) and (not shore)
-    t=[(x,y) for x in range(W) for y in range(H) if (x in(0,W-1) or y in(0,H-1)) and (wet(p[x,y]) or p[x,y]==DEEP)];seen=set(t)
-    while t:
-        x,y=t.pop();p[x,y]=none
-        for q in((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
-            if 0<=q[0]<W and 0<=q[1]<H and q not in seen and (p[q]==DEEP or wet(p[q])):seen.add(q);t.append(q)
-    for y in range(H):
-        for x in range(W):
-            if p[x,y]==DEEP:p[x,y]=none
-    return max_part(im) if shore else tidy(im,20)
 def double(im):
     """twice as big, with round corners instead of steps (EPX)"""
     W,H=im.size;p=im.load();o=Image.new('RGBA',(W*2,H*2),none);q=o.load();g=lambda x,y:p[x,y] if 0<=x<W and 0<=y<H else none
@@ -46,7 +34,7 @@ def sea(far=(),W=640,H=100,up=26,C=('e4f6f6','9ad8ea','74c0e4','52a0dc','3a82d0'
         if w>7:p[(x+w)%W,y+up-1]=c
     for t,x in far:put(o,t,x,up+2-t.height)
     return o
-SEAY=62
+SEAY=73         # the horizon
 def near(C=('2a6cc8','3f92dc','62bfe8','9be4ee','effcff'),W=560,H=44,seed=4,things=()):
     """the shallow water before the shore, in long bands with foam"""
     o=Image.new('RGBA',(W,H+40),none);r=random.Random(seed);S=[hx(c) for c in C];p=o.load();w=lambda x,k,a,s:a*math.sin(x/W*math.tau*k+s)
@@ -64,7 +52,7 @@ def near(C=('2a6cc8','3f92dc','62bfe8','9be4ee','effcff'),W=560,H=44,seed=4,thin
         for i in range(l):
             if p[(x+i)%W,y] in S[:3]:p[(x+i)%W,y]=c
     return o
-NEARY=121-84*U
+NEARY=121-78*U
 # ---- the shore: sand in soft waves, or grass
 SAND=[hx(k) for k in('a8743c','e2b268','f0cc84','fbe3a8')];LIME=[hx(k) for k in('27502c','47822f','6ba636','a4c93e')]
 def dune(o,top,C,seed):
@@ -79,7 +67,8 @@ def dune(o,top,C,seed):
                 if p[(x+i)%W,y] in C[1:]:p[(x+i)%W,y]=C[max(1,C.index(p[(x+i)%W,y])-1)]
     return o
 LOW=8        # the sea comes close to the road: whoever is beaten leaps into it
-def shore(H,top0,items,C=SAND,seed=3,wave=3,W=760):
+def shore(H,top0,items,C=SAND,seed=3,wave=3,W=1184):
+    items=[(t,round(x*W/760),*d) for t,x,*d in items]        # with open sea in between, for who leaps into it
     top0+=5 if C is LIME else LOW;wave=min(wave,2.4);o=Image.new('RGBA',(W,H),none);top=lambda x:round(top0+wave*math.sin(x/W*math.tau*2)+wave*.6*math.sin(x/W*math.tau*5))
     for t,x,*d in items:put(o,t,x,top((x+t.width//2)%W)-t.height+(d[0] if d else 3))
     return dune(o,top,C,seed) if C is not LIME else bank(o,top,C,seed)
@@ -230,45 +219,44 @@ def ghosts(im,f):        # what shines through keeps doing so
         for x in range(im.width):
             if p[x,y][3]:p[x,y]=f(p[x,y])[:3]+(p[x,y][3],)
     return im
-def landed(b,up,erase=()):
-    """an island of the map as one sees it from the shore: the shallow water lies only on the sea, so many pixels up from the bottom"""
-    k=base.crop(b);q=k.load()
-    for x0,y0,x1,y1 in erase:
-        for y in range(max(0,y0-b[1]),min(k.height,y1-b[1])):
-            for x in range(max(0,x0-b[0]),min(k.width,x1-b[0])):q[x,y]=DEEP
-    W,H=k.size;o=Image.new('RGBA',k.size,none);p=o.load();blue=lambda v:v==DEEP or v[2]>v[0]+34 and v[2]>=v[1]+6 and v[2]>150 or v[2]>v[0]+50 and v[2]>v[1]+36 and v[0]<=v[1] or min(v[:3])>205 and v[2]>=v[0];t=[(x,y) for x in range(W) for y in range(H) if x in(0,W-1) or y in(0,H-1)];seen=set()
-    while t:
-        z=t.pop()
-        if z in seen or not(0<=z[0]<W and 0<=z[1]<H) or not blue(q[z]):continue
-        seen.add(z);x,y=z;t+=[(x+1,y),(x-1,y),(x,y+1),(x,y-1)]
-    dry={(x,y) for x in range(W) for y in range(H)}-seen;L=[]
-    while dry:          # what hangs together, without the neighbours that reach into the picture
-        g={dry.pop()};t=list(g)
-        while t:
-            x,y=t.pop()
-            for z in((x+1,y),(x-1,y),(x,y+1),(x,y-1),(x+1,y+1),(x-1,y-1),(x+1,y-1),(x-1,y+1)):
-                if z in dry:dry.remove(z);g.add(z);t.append(z)
-        if len(g)>30:L.append(g)
-    best=max(L,key=len);land=set().union(*[g for g in L if g is best or not any(x in(0,W-1) or y in(0,H-1) for x,y in g)])
-    for x,y in land:p[x,y]=q[x,y]
-    for x in range(W):
-        for y in range(max(0,H-up),H):
-            if (x,y) not in land and q[x,y]!=DEEP and any((x+i,y+j) in land for i in range(-7,8) for j in range(-5,6) if i*i+j*j*2<52):p[x,y]=q[x,y]
-    return o
-def far(place,items,W=640,moves=(),tint=HAZE,H=HILL,speed=.16,bottom=95):
-    """the islands of the map in the sea. items: (box on the map, x here, how far below the usual line, what is taken out of it); moves: (picture, x and y on the map, w, h, n, every, ms, which island)"""
-    o=Image.new('RGBA',(W,H),none);at=[];sky=round((bottom-SEAY)/U)-3
-    for b,x,d,*e in items:dy=H-(b[3]-b[1])+d;put(o,colours(landed(b,min(sky+d,b[3]-b[1]),e),tint),x,dy);at.append((x-b[0],dy-b[1]))
-    add(place,'hills',o,bottom-H*U,speed)
-    for n,x,y,w,h,k,every,ms,i in moves:live(place,'hills',f'{place}-{n}',[ghosts(f,tint) for f in frames(n,w,h,k,every)],ms,(x+at[i][0],y+at[i][1]))
+def taper(im,n=46):
+    """an island that the picture cuts off slopes down into the sea at both ends"""
+    p=im.load();W,H=im.size
+    for x in list(range(n))+list(range(W-n,W)):
+        u=min(x,W-1-x)/n;top=round((H-4)*(1-u**.62*(1+.06*math.sin(x*.9))));e=True
+        for y in range(0,max(0,top)):p[x,y]=none
+        for y in range(max(0,top),H):
+            if p[x,y][3]:
+                if e:p[x,y]=hx('1c2c2c')
+                e=False
+    return im
+WET=14
+def far(place,items,W=1000,tint=HAZE,H=HILL,speed=.16,foam=('e4f6f6','9ad8ea'),water='3a82d0',dn=8):
+    """what stands in the sea, on the line of its water. items: (picture, x, how far below the usual line, how big)"""
+    o=Image.new('RGBA',(W,H+WET),none);p=o.load();S=[hx(c) for c in foam];sea_=hx(water)
+    for t,x,d,*k in items:
+        t=small(t,k[0]) if k else t;t=colours(t.copy(),tint);foot=H-WET+d;put(o,t,x,foot-t.height);q=t.load();h=t.height
+        for i in range(t.width):            # its picture in the water, broken by the waves, and the foam at its foot
+            if not any(q[i,h-1-j][3] for j in range(3)):continue
+            X=(x+i)%W
+            for j in range(9):
+                y=foot+1+j
+                v=q[i,max(0,h-2-j*2)]
+                if y<H+WET and v[3] and (i*3+j*7)%11>j and (j+i//9)%4:p[X,y]=mix(v,sea_,.62)
+            p[X,foot]=S[0] if (i*5+x)%13<9 else S[1]
+            if (i*7+x)%17<5 and foot+1<H+WET:p[X,foot+1]=S[1]
+        for i in(-4,-3,-2,t.width+1,t.width+2,t.width+3):p[(x+i)%W,foot]=S[1]
+    add(place,'hills',o,SEAY+dn*U-(H-WET)*U,speed)
+T={}
+def big(n,k=1):
+    if (n,k) not in T:T[n,k]=small(get(n),k) if k!=1 else get(n)
+    return T[n,k]
 SIDEY=120-62*U
 def side(items,W=1040,H=70,ground=8):
     o=Image.new('RGBA',(W,H),none)
     for t,x,*d in items:put(o,t,x,H-ground-t.height+(d[0] if d else 0))
     return o
-FORT=(176,446,384,588);TOWN=(308,388,480,500);LIGHT=(458,360,548,438);LAGOON=(106,292,208,372);LONG=(232,300,318,385);CLIFFL=(208,185,292,262);CLIFFR=(288,172,362,252);RUINS=(66,170,176,252);SKULL=(440,160,590,294);WRECK=(84,448,176,508)
-SAND1=(386,212,434,236);MOON=(378,244,440,294);SAND2=(316,302,362,326);SAND3=(350,322,396,350);ROCK1=(192,424,252,466);ROCK2=(208,344,236,370);ROCK3=(410,292,444,318);SPIKE=(189,23,221,55);SPIKES=(186,44,242,85);SPIKE2=(194,83,226,113);SHIP=(452,38,504,76);TREASURE=(416,150,478,190)
-tiny=lambda b,k,t=.4:air(max_part(small(isle(*b,False),k)),'a8d4ea',t)
+tiny=lambda n,k,t=.4:air(big(n,k),'a8d4ea',t)
 # ---- the ship: most lessons of this world lie in the open sea, so one is on board there, and the islands go by behind
 WALLH=26        # the bulwark, from the deck up
 def hull(p,W,y0,y1,at=0):
@@ -302,15 +290,50 @@ def rope(p,W,x0,y0,x1,y1,w=2):
             for b in range(2 if abs(y1-y0)<abs(x1-x0) else 1):
                 X,Y=((x+a-1)%W,y+b) if abs(y1-y0)>=abs(x1-x0) else (x%W,y+a-1)
                 if 0<=Y<RIG:p[X,Y]=C[0] if a in(0,w+1) else C[2] if (i//2)%3 else C[1]
-RIG=190
+RIG=372         # up to where no phone sees any further
 def rigging(W=780):
-    """rope ladders up to the masts, and lanterns on the rail"""
-    o=Image.new('RGBA',(W,RIG),none);p=o.load()
-    for x in(70,470):
-        a=[(x+i*22,x+46+i*6) for i in range(4)];at=lambda k,y:round(a[k][0]+(a[k][1]-a[k][0])*(RIG-y)/(RIG+60))
-        for y in range(RIG-14,-6,-13):rope(p,W,at(0,y),y,at(3,y),y,1)
-        for b,t in a:rope(p,W,b,RIG,t,-60)
-    for x in(250,660):        # a lantern on a short post
+    """two masts behind the rail. Each has a top, a platform with a rim, where the rope ladders from both rails are tied, a yard with its sail rolled up, and the ropes that hold it"""
+    o=Image.new('RGBA',(W,RIG),none);p=o.load();T=[hx(k) for k in('20120e','4a2b1a','6c4428','8c5c36','a8744a','c08a5a')]
+    SAIL=[hx(k) for k in('5a4a3c','a89878','d4c6a0','ece2c4','fbf5e0')]
+    def pole(x,w,y0,y1):
+        for y in range(max(0,y0),min(RIG,y1)):
+            for i in range(-1,w+1):p[(x+i)%W,y]=T[0] if i in(-1,w) else T[5 if i<w*.22 else 4 if i<w*.45 else 3 if i<w*.7 else 2 if i<w*.88 else 1] if (y*7+i*3)%41 else T[2]
+    def band(x,w,y):
+        for i in range(-2,w+2):
+            for k in range(5):p[(x+i)%W,y+k]=T[0] if k in(0,4) or i in(-2,w+1) else hx('d8b878') if k==1 else hx('9a7440')
+    for m,top,up,half in((210,216,310,92),(596,190,286,74)):        # where, how high its top is, its yard, and how far that reaches
+        Y=RIG-top;c=m+7
+        for s in(-1,1):         # the ladder: its ropes run from the rail together to the top
+            foot=[c+s*(38+k*17) for k in range(4)];head=[c+s*(13+k*4) for k in range(4)];at=lambda k,y:round(head[k]+(foot[k]-head[k])*(y-Y)/(RIG-Y))
+            for y in range(RIG-13,Y+8,-12):rope(p,W,min(at(0,y),at(3,y)),y,max(at(0,y),at(3,y)),y,1)
+            for a,b in zip(foot,head):
+                rope(p,W,a,RIG,b,Y)
+                for y in range(RIG-9,RIG):      # the block it is made fast with
+                    for i in range(-3,4):p[(a+i)%W,y]=T[0] if abs(i)==3 or y in(RIG-9,RIG-1) else T[3]
+        pole(m,14,Y-6,RIG);pole(m+2,10,-1,Y)
+        for y in(RIG-30,RIG-96,Y+22):band(m,14,y)
+        for y in range(Y-2,Y+9):        # the platform, seen a little from below
+            t=y-Y+2;w=31-max(0,t-4)*2
+            for x in range(c-w,c+w):p[x%W,y]=T[0] if t in(0,10) or x in(c-w,c+w-1) else T[5] if t==1 else T[4] if t<4 else T[2] if (x-c)%9 else T[1]
+        for x in range(c-29,c+29):      # its rim
+            for y in(Y-15,Y-14,Y-13):p[x%W,y]=T[0] if y!=Y-14 else T[4]
+        for x in(c-29,c-15,c+13,c+27):
+            for y in range(Y-13,Y-2):
+                for i in range(3):p[(x+i)%W,y]=T[0] if i!=1 else T[4]
+        y=RIG-up                        # the yard and the sail on it
+        for s in(-1,1):rope(p,W,c+s*(half-6),y,c+s*5,max(0,y-62),1);rope(p,W,c+s*(half-14),y+4,c+s*27,Y-14,1)
+        for x in range(c-half,c+half):
+            e=abs(x-c)/half;h=round(3+3*(1-e))
+            for k in range(-h,h+1):p[x%W,y+k]=T[0] if abs(k)==h else T[5 if k<-h//2 else 3 if k<h//2 else 2]
+            if e>.93:continue
+            b=round((9+3*math.sin(x/9.5)+1.5*math.sin(x/4.1))*(1-e**4)+2)
+            for k in range(b+1):
+                v=p[x%W,y+h-1+k];p[x%W,y+h-1+k]=SAIL[0] if k==b else SAIL[4 if k<b*.3 else 3 if k<b*.55 else 2 if k<b*.8 else 1]
+            if (x-c)%23 in(0,1,2,3):
+                for k in range(-h-1,b+h+1):
+                    if 0<=y+k<RIG:p[x%W,y+k]=T[0] if (x-c)%23 in(0,3) else hx('b98a52') if k%3 else hx('8a6238')
+        band(m+2,10,y-2)
+    for x in(20,400,728):        # a lantern on a short post
         for y in range(RIG-26,RIG):
             for i in range(4):p[x+i,y]=WOOD[0] if i in(0,3) else WOOD[5]
         for i in range(-4,8):
@@ -327,23 +350,24 @@ def aboard(items,W=1040,f=lambda t:t,lights=()):
     for x in lights:put(o,torch,x,82-torch.height)
     return o
 # everywhere, unless a place has its own
-add('pirate','peaks',sea([(tiny(TOWN,.34),40),(tiny(SAND2,.5,.5),180),(tiny(LAGOON,.34),300),(tiny(CLIFFR,.36,.5),420),(tiny(ROCK1,.4,.5),540)]),SEAY-26*U,.05)
-far('pirate',[(SAND2,60,-10),(ROCK2,250,-14),(SAND1,400,-6)])
-add('pirate','wood',near(things=[(boulder,330,6)]),NEARY,.4)
+add('pirate','peaks',sea([(tiny('green',.5),40),(tiny('black',.3,.3),150),(tiny('stack',.4,.5),260),(tiny('town',.2,.5),360),(tiny('galleon',.28,.35),470),(tiny('crossed',.5),560)]),SEAY-26*U,.05)
+far('pirate',[(big('hutisle'),60,0),(big('galleon',.75),260,2),(big('green'),470,-1),(big('stack',.8),620,0),(big('bank'),780,1)])
 add('ship','forest',rigging(),RIGY,1);add('ship','road',deck(),120-17*U);add('ship','soil',hold())
 add('ship','roadside',aboard([(barrel,24),(crates,96),(barrel,330),(barrel,362),(anchor,470,2),(crates,620),(barrel,800),(drift,930)]),120-82*U)
-# the beach under the fort
-far('beach',[(FORT,40,2),(ROCK1,400,-14)],moves=[('flag-fort',261,447,20,26,16,1,125,0)])
+add('pirate','wood',near(things=[(big('stack2',.7),330,6)]),NEARY,.4)
+# the beach under the fort, and its village
+far('beach',[(big('fort',.72),50,1),(big('sloop'),310,3),(big('stack2',.8),440,-1),(big('black',.7),560,2),(big('crossed'),780,0)])
 for k in('beach','wreck','treasure','lagoon','cliffs','ruins'):add(k,'road',beach());add(k,'soil',soil())
 add('beach','roadside',side([(shell,30),(reed,120),(drift,220),(boulder,330),(skiff,430),(reed,540),(barrel,640),(shell,740),(anchor,820),(reed,900),(drift,970)]),SIDEY)
-add('beach','forest',shore(160,140,[(flip(tall),10),(hibiscus,96),(low,170),(pair,350),(banana,470),(low,560),(tall,650)]),FOREST(160))
+HUTS=nopink(big('huts').copy())
+add('beach','forest',shore(160,140,[(flip(tall),4),(HUTS,86,5),(hibiscus,322),(big('lookout'),392,4),(pair,462),(big('boats'),548,6)]),FOREST(160))
 # the jetty: planks over the water, the red roofs of the town behind it
 add('jetty','road',planks(),120-(9+8)*U);add('jetty','soil',under())
-far('jetty',[(FORT,300,2),(ROCK3,120,-16)],moves=[('flag-fort',261,447,20,26,16,1,125,0)])
+far('jetty',[(big('brig',.8),30,2),(big('fort',.72),200,0),(big('palmisle',.7),470,1),(big('galleon',.8),640,3),(big('stack'),840,0)])
 def quay(H=177):
     """the harbour wall with its houses, seen over the water"""
     W=760;o=Image.new('RGBA',(W,H),none);p=o.load();top=136
-    for t,x in((house,6),(low,166),(stall,226),(crates,308),(cottage,372),(tall,440),(flip(house),540),(barrel,700),(barrel,728)):put(o,t,x,top-t.height+2)
+    for t,x in((big('harbour'),4),(crates,506),(tall,560),(stall,612),(low,690),(barrel,712)):put(o,t,x,top-t.height+2)
     k=[hx(c) for c in('2a2430','6c5a50','94806c','b8a488')];r=random.Random(5)
     for x in range(W):
         for y in range(top,H):
@@ -354,119 +378,115 @@ def quay(H=177):
 add('jetty','forest',quay(),114-177*U,.6)
 add('jetty','roadside',side([(post,20),(barrel,120),(barrel,152),(crates,250),(post,380),(anchor,470),(board,560),(post,700),(crates,790),(barrel,850),(post,950)],ground=8),SIDEY)
 # the town on its cliff
-far('town',[(TOWN,60,4),(LIGHT,420,-10)],moves=[('flag-town',356,388,16,15,16,1,125,0)])
-# the lighthouse, whose light goes round
-far('lighthouse',[(LIGHT,150,2),(SAND3,30,-16),(SAND1,420,-6)],moves=[('lighthouse',440,343,137,59,32,2,250,0)],H=160)
+far('town',[(big('town',.74),40,1),(big('brig',.8),250,3),(big('light',.7),420,0),(big('sloop'),560,2),(big('green'),680,-1),(big('galleon',.8),810,3)])
+# the lighthouse, with its lamp
+far('lighthouse',[(big('light',.86),50,1),(big('stack'),210,-1),(big('hutisle'),330,1),(big('sloop'),500,3),(big('stack2'),620,0),(big('black',.8),760,3)])
+def lamp(n):        # it turns: the light in the glass grows and goes, and at its brightest it flashes
+    o=Image.new('RGBA',(60,24),none);p=o.load();g=(0,1,2,3,2,1,0,0)[n]
+    for y in range(24):
+        for x in range(60):
+            u,v=abs(x-30),abs(y-12)
+            if g and u<=2+g*2 and v<=3 and u+v<=3+g*2:p[x,y]=hx('fff8d8') if u+v<g*2 else hx('ffdf7a')
+            elif g==3 and (v==0 and u<20 or u==0 and v<11):p[x,y]=hx('ffe99a')
+    return o
+_l=big('light',.86);_t=next(y for y in range(_l.height) if any(_l.getpixel((x,y))[3] for x in range(_l.width)))
+live('lighthouse','hills','p-lamp',[lamp(n) for n in range(8)],240,(50+round(37*.86)-30,HILL-WET+1-_l.height+_t+round(17*.86)-12))
 # the lagoon with its waterfall
 G=lambda H,items,seed=3:shore(H,H-20,items,LIME,seed)
 grass=lambda:ground2(lambda v,x,y:mix(v,hx('a4c93e') if v[1]>120 else hx('47822f'),.6),lambda v,y:mix(v,hx('c98a4a'),.18))
-far('lagoon',[(LAGOON,330,2),(SAND2,80,-8)],moves=[('waterfall',143,323,49,34,32,2,200,0)])
-W1=warm(CLIFF)
-def jungle(im):        # palms instead of its firs
-    p=im.load()
-    for y in range(0,46):
-        for x in range(im.width):p[x,y]=none
-    return im.crop(im.getbbox())
-W1=jungle(W1);half=W1.crop((0,0,68,W1.height));WALL=Image.new('RGBA',(135,W1.height),none);WALL.paste(half,(0,0));WALL.paste(flip(half),(67,0));WALL=colours(tidy(WALL),lambda v:mix(v,LIME[2 if sum(v[:3])>330 else 1],.6) if v[1]>=v[0]+5 and v[1]>v[2]+12 else v);wf=Image.new('RGBA',(W1.width,W1.height+74),none);put(wf,small(low,.8),2,80-round(low.height*.8));put(wf,small(tall,.5),92,80-round(tall.height*.5));put(wf,W1,0,74)
-wf=colours(wf,lambda v:mix(v,LIME[2 if sum(v[:3])>330 else 1],.6) if v[1]>=v[0]+5 and v[1]>v[2]+12 else v)
-def lagoon():
-    o=G(236,[(wf,60,16),(banana,14),(pair,250),(hibiscus,350),(tall,430),(banana,540),(low,590),(hibiscus,690)]);return o
-add('lagoon','forest',lagoon(),FOREST(236))
+far('lagoon',[(taper(big('lagoon',.8).copy()),330,1),(big('bank'),20,3),(big('crossed'),120,0),(big('sloop'),240,2),(big('palmisle',.7),790,1),(big('green'),900,0)])
+wf=big('falls')
+add('lagoon','forest',G(214,[(wf,24,22),(banana,372),(pair,440),(hibiscus,540),(tall,600),(low,690)]),FOREST(214))
 def pour(n,N=6):
-    o=Image.new('RGBA',(wf.width,wf.height),none);p=o.load();c=wf.load();r=random.Random(4);T,B=92,wf.height-26;h=B-T
-    for _ in range(46):
-        x,j,l,k=r.randrange(88,126),r.randrange(h),r.randint(5,13),r.choice((0,1,1,2))
+    o=Image.new('RGBA',(60,wf.height),none);p=o.load();c=wf.load();r=random.Random(4);X=90;T,B=62,wf.height-14;h=B-T
+    for _ in range(54):
+        x,j,l,k=r.randrange(4,54),r.randrange(h),r.randint(5,13),r.choice((0,1,1,2))
         for i in range(l):
-            q=T+(j+i+n*h//N)%h;v=c[x,q]
-            if v[3] and v[2]>140 and v[2]>v[0]+18:p[x,q]=hx(('f2fbff','c4e6fa','7db4dc')[k])
-    return o.crop((86,0,128,wf.height))
+            q=T+(j+i+n*h//N)%h;v=c[X+x,q]
+            if v[3] and v[2]>170 and v[2]>v[0]+12:p[x,q]=hx(('f2fbff','c4d8fa','8fa4dc')[k])
+    return o
 def found(o,t,x):
     a=t.crop((40,60,80,90)).tobytes()
     return next(y for y in range(-20,140) if o.crop((x+40,y+60,x+80,y+90)).tobytes()==a)
-live('lagoon','forest','p-water',[pour(n) for n in range(6)],90,(60+86,found(P['lagoon']['forest'][0],wf,60)))
+live('lagoon','forest','p-water',[pour(n) for n in range(6)],90,(37+90,found(P['lagoon']['forest'][0],wf,37)))
 add('lagoon','road',grass())
 JUNGLE=[(hibiscus,10,3),(fern,110),(boulder,190),(small(banana,.62),280),(board,380),(fern,470),(rocks,560),(hibiscus,690,3),(reed,800),(fern,890),(boulder,960)]
 add('lagoon','roadside',side(JUNGLE),SIDEY)
 # low islands in the open sea
-far('isles',[(MOON,40,2),(SAND1,180,-16),(TREASURE,300,0),(SAND3,440,-16),(SAND2,540,-2)])
+far('isles',[(big('hutisle'),30,1),(big('bank'),190,-2),(big('palmisle',.9),290,2),(big('grave'),430,-1),(big('green'),520,0),(big('sloop'),640,3),(big('crossed'),740,1),(big('boatisle'),880,-1)])
 # the two cliffs with their wrecks
-far('cliffs',[(CLIFFL,70,2,(236,180,295,204)),(CLIFFR,300,-2),(ROCK2,480,-14)])
-add('cliffs','forest',G(176,[(WALL,20,18),(low,170),(hibiscus,250),(tall,320),(banana,420),(small(WALL,.7),500,14),(pair,610),(low,710)],6),FOREST(176));add('cliffs','road',grass())
+far('cliffs',[(big('arch',.84),30,1),(big('tower',.84),205,0),(big('stranded',.9),330,2),(big('stack'),500,-1),(big('green'),620,0),(big('brig',.8),760,3)])
+add('cliffs','forest',G(190,[(big('pillar'),10,20),(low,140),(hibiscus,220),(wf.crop((190,40,344,wf.height)),300,20),(tall,470),(banana,560),(pair,640)],6),FOREST(190));add('cliffs','road',grass())
 add('cliffs','roadside',side([(rocks,10),(fern,120),(hibiscus,230,3),(boulder,350),(board,450),(rocks,560),(drift,690),(fern,800),(boulder,900),(fern,970)]),SIDEY)
 # the burning wreck
-far('wreck',[(WRECK,120,0),(ROCK1,380,-12)])
-add('wreck','forest',shore(160,140,[(wreck(),30,8),(low,250),(boulder,330,4),(tall,420),(wreck().crop((116,0,190,120)),540,10),(reed,630),(low,680)],seed=8),FOREST(160))
+far('wreck',[(big('stack'),40,-1),(big('stranded',.9),160,2),(big('bank'),330,1),(big('black',.8),470,3),(big('stack2'),640,0),(big('hutisle'),760,0)])
+STERN=big('stern')
+add('wreck','forest',shore(160,140,[(STERN,20,7),(low,200),(big('ribs'),280,6),(tall,420),(big('sail'),510,7),(low,650)],seed=8),FOREST(160))
 FL=[fire(n).crop((0,0,34,31)) for n in range(6)]
-live('wreck','forest','p-fire',FL,110,(118,82));live('wreck','forest','p-fire',FL,110,(74,66))
+live('wreck','forest','p-fire',FL,110,(103,48));live('wreck','forest','p-fire',FL,110,(143,62))
 add('wreck','roadside',side([(barrel,20),(drift,90),(crates,200),(anchor,310),(coins(),400,1),(drift,500),(barrel,600),(shell,680),(crates,760),(reed,870),(drift,950)]),SIDEY)
 # the ruins and the glow of their cave
-far('ruins',[(RUINS,120,2),(ROCK2,340,-14),(LAGOON,440,-6)],moves=[('cave-glow',95,205,35,20,32,2,250,0)])
-add('ruins','forest',G(160,[(arch(),30,3),(column(50,True),136,3),(low,180),(hibiscus,270),(column(),370,3),(column(70,True),420,3),(tall,470),(banana,590),(arch(),660,3)],4),FOREST(160));add('ruins','road',grass())
+far('ruins',[(big('ruins',.76),50,1),(big('stack2'),260,-1),(big('green'),360,1),(big('sloop'),500,3),(big('lagoon',.45),600,-2),(big('crossed'),850,1)])
+add('ruins','forest',G(160,[(big('gate'),14,6),(low,150),(big('idol'),214,6),(hibiscus,300),(big('pillars'),370,6),(tall,500),(big('steps'),590,6),(banana,700)],4),FOREST(160));add('ruins','road',grass())
 add('ruins','roadside',side([(column(46,True),20,2),(fern,90),(boulder,190),(flip(column(40,True)),300,2),(hibiscus,370,3),(board,480),(fern,570),(column(38,True),670,2),(rocks,750),(fern,870),(reed,960)]),SIDEY)
 # the island of the treasure
-far('treasure',[(TREASURE,90,-4),(SKULL,330,-6)],tint=HAZE)
-add('treasure','forest',shore(160,140,[(pair,10),(boulder,120),(tall,250),(skullpost(),350,2),(low,420),(rocks,520,4),(tall,620)],seed=11),FOREST(160))
+far('treasure',[(big('treasure',.86),40,1),(big('black',.8),250,3),(big('bank'),400,-1),(tiny('skull',.4,.45),520,-3),(big('grave'),680,1),(big('hutisle'),780,0)])
+add('treasure','forest',shore(160,140,[(pair,10),(boulder,120),(tall,250),(skullpost(),350,2),(low,420),(big('pillar',.8),510,14),(tall,630)],seed=11),FOREST(160))
 add('treasure','roadside',side([(coins(),30,1),(reed,120),(skullpost(),230,2),(shell,300),(barrel,390),(coins(),480,1),(drift,590),(board,690),(crates,780),(shell,880),(reed,960)]),SIDEY)
 # ---- the evening: the skull fortress in its mist, and the dark water of the kraken
 def night(S,seed=0):
-    o=Image.new('RGBA',(16,256),none);p=o.load()
-    for y in range(256):
+    o=Image.new('RGBA',(16,296),none);p=o.load()
+    for y in range(296):
         for x in range(16):
             u=(y+(BAYER[y%4][x%4]-7.5)*.9)/256*10;u=max(0,min(10,round(u)))/10;i=next(i for i in range(len(S)-1) if u<=S[i+1][0]);a,b=S[i],S[i+1];p[x,y]=mix(hx(a[1]),hx(b[1]),(u-a[0])/(b[0]-a[0]))
     return o
 def gloom(im,t=.5,c='2a2250',k=.8):return colours(im.copy(),lambda v:mix(tuple(round(q*k) for q in v[:3])+(255,),hx(c),t))
 hi,lo=clouds()
 def dark(place,S,air_,cloud,C,glint,wc,items,moves,tint,forest=None,roadside=None,ground_=.34,under_='1c1630',H=HILL):
-    SKY[place]=air_;add(place,'sky',night(S));add(place,'high',gloom(hi,.62,cloud,.6));add(place,'clouds',gloom(lo,.5,cloud,.6));add(place,'peaks',sea([(gloom(tiny(SPIKES,.5),.6,cloud),90),(gloom(tiny(SPIKE,.6),.6,cloud),330),(gloom(tiny(ROCK1,.4),.6,cloud),520)],C=C,glint=glint),SEAY-26*U,.05)
-    far(place,items,moves=moves,tint=tint,H=H);add(place,'wood',near(C=wc,things=[(gloom(boulder,.4),300,6)]),NEARY,.4)
+    SKY[place]=air_;add(place,'sky',night(S));add(place,'high',gloom(hi,.62,cloud,.6));add(place,'clouds',gloom(lo,.5,cloud,.6));add(place,'peaks',sea([(gloom(tiny('needles',.35),.6,cloud),90),(gloom(tiny('claw',.35),.6,cloud),330),(gloom(tiny('stack',.4),.6,cloud),520)],C=C,glint=glint),SEAY-26*U,.05)
+    far(place,items,tint=tint,H=H,foam=(glint,wc[2]),water=C[4]);add(place,'wood',near(C=wc,things=[(gloom(big('stack2',.7),.4),300,6)]),NEARY,.4)
     if not forest:
         g=lambda t:gloom(t,.3,'121a40',.7);add(place,'forest',g(rigging()),RIGY,1);add(place,'road',g(deck()),120-17*U);add(place,'soil',gloom(hold(),.3,'121a40',.6));return
     add(place,'forest',forest,FOREST(forest.height));add(place,'road',gloom(beach(),ground_,under_,.72));add(place,'soil',gloom(soil(),.45,under_,.8));add(place,'roadside',roadside,120-82*U)
 g=lambda t:gloom(t,.34,'1c1630',.78)
 D=dead();dg=lambda t:colours(t.copy(),lambda v:mix(v,hx('241c38'),.3))
-big1,big2=[double(landed(b,0)) for b in(SPIKE,SPIKE2)]
-f=shore(160,140,[(dg(D),20),(g(rocks),110,4),(big1,190,8),(big2,232,10),(skullpost(),330,2),(dg(flip(D)),400),(g(low),490),(g(boulder),580,4),(dg(D),640)],DARK,7)
+f=shore(160,140,[(dg(D),20),(g(rocks),110,4),(big('hanging'),150,7),(big('bones'),276,7),(big('crystals'),390,8),(big('watch'),486,7),(big('bare'),600,7),(dg(flip(D)),670)],DARK,7)
 s=side([(torch,40),(g(boulder),110),(skullpost(),220,2),(g(drift),290),(torch,400),(g(rocks),450),(g(barrel),570),(skullpost(),650,2),(torch,740),(g(coins()),800,1),(g(boulder),900),(torch,990)],H=90)
-VT=lambda v:mix(v,hx('6a5cc0'),.62) if v[2]>v[0]+50 and v[2]>v[1]+8 or min(v[:3])>215 else mix(v,hx('3a2468'),.16)
-dark('skull',[(0,'1c1440'),(.3,'35205f'),(.5,'5c2f86'),(.68,'8f48a4'),(.84,'c274b4'),(1,'eab0c4')],'#1c1440','3a2468',('d8a8d0','8a62b4','6a4ca4','50409a','3e3890','323284','282c78','20286c'),'a88ae0',('322f80','44409a','5c58b4','8a80d0','d8ccf4'),[(SKULL,150,0),(ROCK3,420,-14)],[('skull-glow',443,174,104,105,16,1,250,0),('flag-skull',486,181,18,22,16,1,125,0),('flag-tower',517,162,23,24,16,1,125,0)],VT,f,s,H=150)
-KT=lambda v:mix(v,hx('3c6ca0'),.62) if v[2]>v[0]+50 and v[2]>v[1]+8 or min(v[:3])>215 else mix(v,hx('16204a'),.3)
-dark('kraken',[(0,'0c1230'),(.35,'16244e'),(.55,'234070'),(.75,'3a6690'),(.9,'6a98ae'),(1,'a8ccc8')],'#0c1230','16244e',('88b4c0','3a6690','2c5484','234574','1c3866','162e5a','12264e','0e1e44'),'6a9cc0',('12265a','1a366e','284e88','4c80b0','b8dcec'),[(SPIKES,20,-4),(SPIKE,90,-14),(SHIP,330,-8),(SPIKE2,400,-2),(SPIKES,500,-10)],[],KT,H=150)
+VT=lambda v:mix(v,hx('5a3a86'),.18)
+dark('skull',[(0,'1c1440'),(.3,'35205f'),(.5,'5c2f86'),(.68,'8f48a4'),(.84,'c274b4'),(1,'eab0c4')],'#1c1440','3a2468',('d8a8d0','8a62b4','6a4ca4','50409a','3e3890','323284','282c78','20286c'),'a88ae0',('322f80','44409a','5c58b4','8a80d0','d8ccf4'),[(big('skull',.86),60,1),(big('needles',.7),380,0),(big('black',.8),520,3),(big('claw',.8),700,1),(big('nest',.8),830,2)],[],VT,f,s,H=150)
+KT=lambda v:mix(v,hx('16204a'),.3)
+dark('kraken',[(0,'0c1230'),(.35,'16244e'),(.55,'234070'),(.75,'3a6690'),(.9,'6a98ae'),(1,'a8ccc8')],'#0c1230','16244e',('88b4c0','3a6690','2c5484','234574','1c3866','162e5a','12264e','0e1e44'),'6a9cc0',('12265a','1a366e','284e88','4c80b0','b8dcec'),[(big('needles',.8),10,0),(big('sinking',.84),250,2),(big('claw'),500,1),(big('nest',.9),650,3),(big('needles',.6),820,-2)],[],KT,H=150)
 add('kraken','roadside',aboard([(barrel,190),(anchor,300,2),(crates,560),(barrel,820),(barrel,852)],f=lambda t:gloom(t,.3,'121a40',.7),lights=(40,400,700)),120-82*U)
 def dread(n,k=frames('kraken',163,103,32,2)):
-    """not the kraken itself: a great shadow under the water that sways, two eyes in it that open and shut, a ship that is being pulled down, and one arm far off in the haze"""
-    W,H=230,96;o=Image.new('RGBA',(W,H),none);p=o.load();q=k[n%16];r=q.load();ink=hx('0a1330');deep=hx('0e1a40')
+    """not the kraken itself: a great shadow that sways under the water, and two eyes in it that open and shut"""
+    W,H,D=250,30,26;o=Image.new('RGBA',(W,H),none);p=o.load();r=k[n%16].load();ink=hx('0a1330');deep=hx('0e1a40')
     solid=lambda v:v[3] and not(v[2]>v[0]+20 or min(v[:3])>150)
-    for y in range(52):        # upside down and flat, as one sees it from above, with a soft edge
-        for x in range(200):
-            u,v=x*163//200,y*76//52
-            if v>=76:continue
-            i=round(1.6*math.sin((y+n*3)/48*math.tau*3+n/16*math.tau));u=min(162,max(0,u+i))
+    for y in range(D):        # upside down and flat, as one sees it across the water, with a soft edge
+        for x in range(236):
+            u,v=x*163//236,y*76//D;i=round(2*math.sin((y*2+n*3)/48*math.tau*3+n/16*math.tau));u=min(162,max(0,u+i))
             if u>104 and v>52 or not solid(r[u,v]):continue
-            e=min(1,(min(y,51-y)+2)/9);d=(BAYER[y%4][x%4]+.5)/16
-            if d<e:p[x+4,y+38]=ink if solid(r[max(0,u-5),v]) and solid(r[min(162,u+5),v]) else deep
-    lid=(0,0,1,3,4,4,4,4,4,4,3,4,4,4,2,0)[n%16]        # and in it two eyes
+            if min(1,(min(y,D-1-y)+2)/6)>(BAYER[y%4][x%4]+.5)/16:p[x+6,y+3]=ink if solid(r[max(0,u-5),v]) and solid(r[min(162,u+5),v]) else deep
+    lid=(0,0,1,2,3,3,3,3,3,3,2,3,3,3,1,0)[n%16]        # and in it two eyes
     for side in(-1,1):
-        X,Y=93+side*13,68
-        for i in range(-7,8):
-            t=i*side;up=round((1-(i/7.5)**2)*lid*.9-(max(0,-t)*.18 if lid else 0));dn=round((1-(i/7.5)**2)*lid*.6)
+        X,Y=112+side*14,14
+        for i in range(-8,9):
+            t=i*side;up=round((1-(i/8.5)**2)*lid-(max(0,-t)*.16 if lid else 0));dn=round((1-(i/8.5)**2)*lid*.6)
             for j in range(-up,dn+1):
-                if lid and dn>=0:p[X+i,Y+j]=hx('1a1420') if abs(i-side*-1)<1 and lid>1 else hx('f4e27a') if abs(j)<=1 and abs(i)<4 else hx('c89a34') if abs(i)<6 else hx('7a5a34')
-        if lid>2:
-            for i in range(-11,12):
-                for j in range(-6,7):
-                    if 1<(i/10)**2+(j/5.5)**2*1.0<1.5 and (i+j)%2==0 and p[X+i,Y+j] in(ink,deep):p[X+i,Y+j]=hx('3a3a4c')
-    night_=lambda v:mix(mix(v,hx('101a3c'),.62),hx('2c5484'),.12)
-    ship=q.crop((108,56,163,103))
-    for y in range(8):                  # without the arm behind it
-        for x in range(ship.width):
-            if x<16 or y<4:ship.putpixel((x,y),none)
-    ship=tidy(ship,12);put(o,ghosts(ship,night_),172,49)
-    arm=q.crop((100,4,128,46));arm=tidy(colours(arm,lambda v:v if solid(v) or v[0]>150 else none),30);put(o,ghosts(arm,lambda v:mix(mix(v,hx('101a3c'),.7),hx('3a6690'),.3)),18,12)
-    for x in range(10,52):              # the haze it stands in
-        for y in range(44,54):
-            if (x*3+y*5+n//4)%7<(y-42)//2 and p[x,y][3]:p[x,y]=hx('3a6690')
+                if lid and dn>=0:p[X+i,Y+j]=hx('1a1420') if abs(i+side)<1 and lid>1 else hx('f4e27a') if abs(j)<=1 and abs(i)<5 else hx('c89a34') if abs(i)<7 else hx('7a5a34')
     return o
-live('kraken','hills','kraken-kraken',[dread(n) for n in range(16)],320,(118,150-96+9))
+live('kraken','hills','kraken-kraken',[dread(n) for n in range(16)],320,(430,150-WET+5))
+def gulls(n,N=20):        # three gulls that circle over the sea
+    o=Image.new('RGBA',(96,38),none);p=o.load();W=hx('fbfdff');G=hx('7f93ac');K=hx('2c3a4e')
+    for k,(cx,cy,rx,ry,ph) in enumerate(((44,14,34,8,0),(56,20,28,10,.4),(40,24,26,7,.7))):
+        a=(n/N+ph)*math.tau;x,y=round(cx+rx*math.cos(a)),round(cy+ry*math.sin(a));up=(3,2,0,-1,0)[(n+k*2)%5] if (n+k*7)%20<12 else 1        # they beat their wings, then glide
+        for i in range(-5,6):
+            if not i:p[x,y]=W;p[x,y+1]=G;continue
+            d=abs(i);j=y-round(up*min(d,3)/3)+(d-3 if d>3 else 0)
+            p[x+i,j]=K if d==5 else W
+            if d<4:p[x+i,j+1]=G
+    return o
+FLOCK=[gulls(n) for n in range(20)]
+for pl,x in dict(beach=300,jetty=560,town=600,lighthouse=290,lagoon=180,isles=330,cliffs=410,wreck=400,ruins=420,treasure=430).items():live(pl,'hills','p-gulls',FLOCK,130,(x,24))
 for pl in('skull','kraken'):
     for x in{'skull':(40,400,740,990),'kraken':(40,400,700)}[pl]:live(pl,'roadside','p-flame',[fire(n).crop((6,4,28,31)) for n in range(6)],110,(x-5,90-8-60-9))
 if __name__=='__main__':

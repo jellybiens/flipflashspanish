@@ -37,8 +37,9 @@ export function chHeaps(grains, floor, parts, each = 1) {
 }
 
 // from: the canvas with the figure, as it lies there. Gives a canvas to lay over it, and step(ms).
-export function chDust(from, pixel) {
-  const w = from.width, h = from.height, seen = from.getContext('2d').getImageData(0, 0, w, h).data, W = w + 2 * SIDE, H = h, grains = [];
+// road: the row of the road, where the heap comes to lie; without it that is the lowest of the figure
+export function chDust(from, pixel, road) {
+  const w = from.width, h = from.height, seen = from.getContext('2d').getImageData(0, 0, w, h).data, W = w + 2 * SIDE, H = Math.max(h, (road || 0) + 2), grains = [];
   let y0 = h, floor = 0;
   for (let i = 0; i < w * h; i++) {
     if (seen[i * 4 + 3] < 128) continue;
@@ -48,13 +49,15 @@ export function chDust(from, pixel) {
     grains.push({ x, y, i });
   }
   const high = Math.max(1, floor - y0);
+  if (road !== undefined) floor = road;
   chHeaps(grains, floor);
   grains.forEach((g) => {
     const a = noise(g.i), b = noise(g.i + 0.37), c = noise(g.i + 0.71), [r, gr, bl] = [0, 1, 2].map((k) => seen[g.i * 4 + k]);
     g.rgb = [r, gr, bl];
     g.grey = 70 + (0.3 * r + 0.55 * gr + 0.15 * bl) * 0.4 + b * 20 + g.lit * 26;
     g.off = GREY_MS + ((g.y - y0) / high) * 0.35 * (FALL_MS - GREY_MS) + a * 0.65 * (FALL_MS - GREY_MS); // from the top, in crumbs
-    g.falls = Math.sqrt(Math.max(1.5, g.ty - g.y) / 330); // seconds, until it lies there
+    g.falls = Math.sqrt(Math.max(1.5, Math.abs(g.ty - g.y)) / 330); // seconds, until it lies there
+    if (g.y > g.ty) Object.assign(g, { off: GREY_MS + a * 120, falls: 0.2 }); // what lay lower than the road: into the heap with it, and at once
     g.sinks = g.end - g.ty + 3;
     g.stay = c * 0.35; // not all of it goes down at once
   });
@@ -81,7 +84,7 @@ export function chDust(from, pixel) {
         if (u > g.stay) y += g.sinks * ((u - g.stay) / (1 - g.stay)) ** 1.3;
         if (u > 0 && y > g.end + 1) continue;
         const cx = Math.round(x) + SIDE, cy = Math.round(y);
-        if (cx < 0 || cy < 0 || cx >= W || cy > floor) continue;
+        if (cx < 0 || cy < 0 || cx >= W || cy >= H) continue;
         const k = (cy * W + cx) * 4;
         for (let n = 0; n < 3; n++) px[k + n] = g.rgb[n] + (g.grey + n * 3 - g.rgb[n]) * dull;
         px[k + 3] = 255;

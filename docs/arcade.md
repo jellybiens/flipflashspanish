@@ -38,11 +38,11 @@ which it differs. The castle of the dragon is seen from the mountains, small, an
 a dragon flies past now and then. A lesson that isn't in the list has the open fields. Where the sky is dark, the letters are
 light (`is-evening`).
 
-The Pirate Archipelago has a sea with a horizon instead of peaks and hills, and what one sees across it are the very islands of
-the map. A lesson that lies on an island (`CH_ASHORE`) is played there: on the beach, the jetty, by the wreck, the waterfall, the
+The Pirate Archipelago has a sea with a horizon instead of peaks and hills, and across it one sees islands, ships and rocks,
+drawn as they look from the water. A lesson that lies on an island (`CH_ASHORE`) is played there: on the beach, the jetty, by the wreck, the waterfall, the
 cliffs, the ruins, the treasure or the skull fortress. All others lie in the open sea, so one is on the deck of a ship (`ship`), and
 the islands of that place go by. Near the Kraken the ship is dark, and of the Kraken itself there is only a shadow under the water,
-two eyes that open and shut, one arm in the haze and a ship that is being pulled down. `all` in `themes.js` names the layers every
+two eyes that open and shut, and a ship that is going down. `all` in `themes.js` names the layers every
 place of a world shares.
 
 ## What happens (`scene.js`)
@@ -66,13 +66,16 @@ place of a world shares.
 
 ## The pirate world (`pirate/`)
 
-Who walks in the pirate world has a stage of their own: one canvas over the scenery, with its own clock. `scene.js` hands over to it (`chStage.crew`)
+Who walks in the pirate world has a stage of their own: two canvases, with its own clock: one over the scenery, one behind the shore for who falls into the sea and for the splash. `scene.js` hands over to it (`chStage.crew`)
 when the theme says `crew`; the states above are the same.
 
 - `meetings.js`: the fourteen meetings: holes, a rope over the sea, small fish, barrels, a corsair with a sword, a cannon, the parrot,
   the mermaid, the chest that bites, the hammerhead, the bomb fish, the clumsy hammerhead, the captain's pistol and the fish-man.
 - `scenes.js`: how each looks when answered right and wrong, one step after the other. A wrong answer always costs a heart.
-- `cues.js`: the moves one is asked for (jump, grab and let go, cut, parry, aim, throw, kick, cover the ears). `play.js`: when what comes.
+  Blows are struck close by, as in the first world; only shots and throws keep their distance. Cuts appear all at once. Who is dodged or parried has no cuts but one
+  Attack button, and the pirate strikes once, or two or three times when the enemy is big. Pressing too late costs nothing. The cheer comes only at the end of the lesson,
+  and the window with the correction only when everything on the stage is over.
+- `cues.js`: the moves one is asked for (jump, grab, cut, dodge, parry, attack, aim, throw, kick, cover the ears). `play.js`: when what comes.
 - `world.js`: who is where, the camera and the picture. Whoever is beaten off leaps into the sea: `CH_COASTS` (made by `pack.py`) says where the
   water is open and how high it begins, and the leap goes to the nearest such place, on a ship over the rail.
 - `road.js`: holes and gaps, cut into sand, earth or boards; between two ships there is a gap in the rail too.
