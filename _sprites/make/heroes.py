@@ -3,7 +3,7 @@ import json,sys,os,importlib
 from multiprocessing import Pool
 from hero_rig import *
 import hero_moves,knight_moves
-OUTFITS=('knight','pirate');BODIES=('man','woman')
+OUTFITS=('knight','pirate','caveman','scifi','snow');BODIES=('man','woman')
 outfit=lambda n:importlib.import_module('outfit_'+n)
 _P={}
 def job(a):

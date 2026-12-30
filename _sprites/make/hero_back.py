@@ -1,4 +1,4 @@
-"""the hero from behind, for the bosses: man and woman in every outfit. Run in _sprites: python3 make/hero_back.py [knight|pirate …] writes heroes/back-<outfit>-<who>.png/json.
+"""the hero from behind, for the bosses: man and woman in every outfit. Run in _sprites: python3 make/hero_back.py [knight|pirate|caveman|scifi|snow …] writes heroes/back-<outfit>-<who>.png/json.
 The standing pictures (source/heroes/backs.png) are cut into head, hair, body with cape or coat, shoulders and legs; the arms are drawn at every place, sword, shield and what is
 shot with come from the outfit, so they are those of the figure from the side. The same poses for all of them.
 
@@ -12,6 +12,7 @@ import sys,json,importlib,os
 from rig import *
 import hero_rig as hr
 from outfit_check import *
+import back_drawn as cb          # the outfits that are drawn anew
 W,H,OX,FOOT=208,184,104,162
 REST=dict(x=0,y=0,b=0,k=1,sw=0,h=0,hy=0,t=0,ll=(0,0),rl=(0,0),r=(23,-41),l=(-23,-41),rf=0,lf=0,rb=0,lb=0,hold='sword',v=62,vk=.92,sv=-80,shield='side',sx=-19,sy=-92,lift=0,trail=0,fx=None,spent=0)
 HANDS={'rf','lf','rb','lb','hold','shield','trail','spent','fx'};SWITCH.update(HANDS)
@@ -23,13 +24,15 @@ HAIR={'e7b961':'eec963','d29e4f':'d9a450','bf8447':'bd8342','aa7240':'966234'}  
 BODY={'knight-man':([(24,42),(45,42),(50,57),(59,100),(9,100),(19,57)],43),'knight-woman':([(25,45),(44,45),(48,57),(58,100),(10,100),(21,57)],46),
     'pirate-man':([(24,41),(45,41),(49,48),(47,60),(46.5,68),(50,75),(56,88),(59,102),(9,102),(12,88),(18,75),(21.5,68),(21,60),(19,48)],41),'pirate-woman':([(25,43),(44,43),(47,49),(45,60),(44.5,68),(48,75),(55,88),(57,102),(11,102),(13,88),(20,75),(23.5,68),(23,60),(21,49)],44)}
 TAIL={'knight-woman':[(27,45),(40,45),(39,72),(29,72)],'pirate-woman':[(28,40),(40,40),(39,68),(29,68)]}
-SH=dict(knight=(17.5,-70),pirate=(14.5,-70))
+SH=dict(knight=(17.5,-70),pirate=(14.5,-70),**cb.SHOULDER)
 def recolour(a,m):
     o=a.copy()
     for k,v in m.items():o[(a[...,:3]==hexa(k)).all(-1)&(a[...,3]>0),:3]=hexa(v)
     return o
 def pieces(n):
-    outfit,who=n.split('-');src=load('source/heroes/backs.png');cx=CX[n];a=np.zeros((128,68,4),np.uint8);x0=max(0,cx-34);s=src[:,x0:cx+34];a[:,x0-cx+34:x0-cx+34+s.shape[1]]=s
+    outfit,who=n.split('-')
+    if outfit in cb.OF:return cb.pieces(n)
+    src=load('source/heroes/backs.png');cx=CX[n];a=np.zeros((128,68,4),np.uint8);x0=max(0,cx-34);s=src[:,x0:cx+34];a[:,x0-cx+34:x0-cx+34+s.shape[1]]=s
     Y,X=np.mgrid[0:128,0:68];on=a[...,3]>0;raw=a;poly,neck=BODY[n];P={}
     a=recolour(raw,KNIGHT if outfit=='knight' else PIRATE);fair=recolour(raw,HAIR) if who=='woman' else a
     if outfit=='knight':          # one of his two feathers is cream
@@ -68,6 +71,7 @@ def arm(c,o,n,s,h,bend,sleeve=True):
     outfit,who=n.split('-');e,h=hr.elbow(s,h,0,15,14.5) if not bend else hr.elbow(s,h,bend,15,14.5)
     if not bend:          # as it falls: away from the body
         a,_=hr.elbow(s,h,1,15,14.5);b,_=hr.elbow(s,h,-1,15,14.5);out=1 if s[0]>OX else -1;e=max(a,b,key=lambda v:v[0]*out)
+    if outfit in cb.OF:cb.arm(c,n,s,e,h);return h
     d=math.dist(e,h) or 1;ux,uy=(h[0]-e[0])/d,(h[1]-e[1])/d;nx,ny=-uy,ux
     if nx>0:nx,ny=-nx,-ny
     Q=lambda t,w:((e[0]+ux*t+nx*w)*S,(e[1]+uy*t+ny*w)*S);th=1 if who=='man' else .88
@@ -86,6 +90,7 @@ def arm(c,o,n,s,h,bend,sleeve=True):
 def shield_up(c,outfit,at,turn):
     """the inside of the shield, held against what comes: boards, the rim, and the straps for the arm"""
     cs,sn=math.cos(math.radians(turn)),math.sin(math.radians(turn));T=lambda x,y:((at[0]+x*cs-y*sn)*S,(at[1]+x*sn+y*cs)*S)
+    if outfit in cb.OF:return cb.OF[outfit].shield(c,at,turn)
     if outfit=='pirate':shape=lambda g:[T((15.5-g)*math.cos(a),(15.5-g)*math.sin(a)) for a in(math.tau*i/48 for i in range(48))];rim,w=('6a7286','a0a8b8'),('38201c','543226','764830')
     else:
         f=[(-17,-19),(-9,-20.5),(0,-22),(9,-20.5),(17,-19),(17.5,-4),(14.5,9),(8,18),(0,24),(-8,18),(-14.5,9),(-17.5,-4)];shape=lambda g:[T(x*(1-g/17),y*(1-g/22)) for x,y in f];rim,w=('bd885c','e0b375'),('2d1812','5e3526','77462a')
@@ -128,7 +133,7 @@ def picture(o,P,n,q,path=None):
     if not q['lf']:left()
     if not q['rf']:right()
     nk=body(0,-(121-44)*(1 if who=='man' else .97));nk=(nk[0],nk[1]+q['hy']);np_=(34,44 if who=='man' else 46);he=q['b']+q['h']
-    if 'tail' in P:c.turn(P['tail'],he+q['t'],(34,46 if outfit=='knight' else 42),(nk[0],nk[1]+(0 if outfit=='knight' else -4)))
+    if 'tail' in P:c.turn(P['tail'],he+q['t'],(34,42 if outfit=='pirate' else 46),(nk[0],nk[1]+(-4 if outfit=='pirate' else 0)))
     c.turn(P['head'],he,np_,nk,kx=min(1,q['k']+.05))
     if q['trail'] and path:
         t=Canvas(W,H,FOOT);hr.arc(t,path,o.BLADE*.95);on=c.a[...,3]>0;m=(t.a[...,3]>0)&~on;c.a[m]=t.a[m]
@@ -141,6 +146,7 @@ def torch(c,h):
     """a burning match on a stick, for the cannon"""
     c.draw(lambda D,k:D.line([((h[0])*S,(h[1]+4)*S),((h[0]+2)*S,(h[1]-15)*S)],fill=k('764830'),width=int(2.4*S)));c.draw(lambda D,k:(D.polygon([((h[0]+x)*S,(h[1]+y)*S) for x,y in((-1.6,-15),(-2,-19),(2,-26),(5.6,-19),(5,-15))],fill=k('e27a22')),D.polygon([((h[0]+x)*S,(h[1]+y)*S) for x,y in((0,-15.5),(0,-18),(2,-22),(4,-18),(3.6,-15.5))],fill=k('ffd65a'))))
 def grip(c,n,h):
+    if n.split('-')[0] in cb.OF:return cb.hand(c,n,h)
     a,b=('543226','764830') if n.startswith('pirate') else('c99a73','f0cda1');c.draw(lambda D,k:(D.ellipse([(h[0]-3.4)*S,(h[1]-3.4)*S,(h[0]+3.4)*S,(h[1]+3.4)*S],fill=k(a)),D.ellipse([(h[0]-2.8)*S,(h[1]-3)*S,(h[0]+2)*S,(h[1]+1.4)*S],fill=k(b))))
 def moves():
     """name: ([(pose, ms, pictures, way)], loops). hit, release: the picture in which it happens"""
@@ -180,6 +186,7 @@ def make(n):
     global Pside
     outfit,who=n.split('-');o=importlib.import_module('outfit_'+outfit);Pside=o.pieces(who);P=pieces(n);fr=[];data={};box=None
     if outfit=='knight':o.size(H)
+    if outfit in cb.OF:cb.ready(outfit,who,Pside)
     for k,(keys,loop,info) in moves().items():
         base=info.get('base') or {};ps=tween({**REST,**base},keys,REST);f=[];ms=[t for _,t in ps]
         for q,_ in ps:
@@ -192,7 +199,7 @@ def make(n):
         data[k]=dict(f=f,ms=ms,loop=loop,**{a:b for a,b in info.items() if a!='base'})
     return fr,data
 if __name__=='__main__':
-    names=[a for a in sys.argv[1:]] or ['knight','pirate']
+    names=[a for a in sys.argv[1:]] or ['knight','pirate','caveman','scifi','snow']
     for outfit in names:
         for who in('man','woman'):
             n=f'{outfit}-{who}';fr,data=make(n);A=np.max([np.asarray(f)[...,3] for f in fr],0);ys,xs=np.nonzero(A);l=int(min(xs.min(),2*OX-xs.max()-1));t=int(ys.min());b=(l,t,2*OX-l,FOOT);im=[f.crop(b) for f in fr]

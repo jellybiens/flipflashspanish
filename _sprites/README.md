@@ -46,7 +46,7 @@ The folder begins with `_` so that the website leaves it out.
   The sky, the sea, the foam, the shore, the jetty, the ship with its masts and what moves are drawn by the scripts.
 - `make/pack.py` puts it all into the game: `assets/arcade/` and `src/features/adventure/arcade/sprite-data.js`. Run it last, after any change to a picture.
 - `source/`: what came from Retro Diffusion, before the changes by hand.
-- **Retro Diffusion costs real money. Before anything is made there, tell the owner the price and ask for the safe word, "pineapple".** Only when the owner types it in the chat, for that purchase, may it be paid; a plain yes or "go for it" is not enough. First see if it can be drawn by script or made from what is here; then
+- **Retro Diffusion costs real money. Before anything is made there, tell the owner the price and ask for the safe word, "pineapple".** Only when the owner types it in the chat, for that purchase, may it be paid; it has to be spelled exactly right and all in lower case (a typo or a capital does not count: ask again); a plain yes or "go for it" is not enough. First see if it can be drawn by script or made from what is here; then
   if the allowance of the plan covers it; then take the cheapest model that will do, and one version of each picture.
 - **Before a picture is paid for, work out how big it has to be** and show the owner: how large the figure stands on the screen, on every screen size (320 x 568 up to 1280 x 800, and sideways), how much of it is seen,
   and that one of its pixels is then no bigger than one of the hero's. Compare it with the demo. The dragon was bought too small at first (256 across, of which 128 real).
@@ -70,7 +70,9 @@ Nothing may touch the ground but the feet, the backpack stays in every picture, 
   Every version of each figure is on the page `_sprite-picker/`, cut out by `make/pirate_picker.py`.
   `drafts/pirates/chosen/` holds the chosen ones with the owner's changes, put together by `make/pirate_final.py`; `chosen-sheet.png` shows them.
 - `heroes/`: **the hero in every outfit**, man and woman, with every move there is (`make/heroes.py`; how it works and how to add an outfit: `docs/outfits.md`). `w1-…`: the knight's own moves of the first world, for the others.
-  `back-…`: the same four from behind, for the bosses (`make/hero_back.py`, from `source/heroes/backs.png`, Retro Diffusion).
+  `back-…`: the same from behind, for the bosses (`make/hero_back.py`; knight and pirate from `source/heroes/backs.png`, Retro Diffusion; caveman, sci-fi and snow drawn by `make/back_*.py`).
+  Caveman, sci-fi and snow are drawn by `make/drawn.py`, after the owner's drawings in `source/outfits/`, and are not in the game yet.
+  `source/outfits/snow-1.png`: fur suits from Retro Diffusion, kept by the owner for a snowy place; the pattern for `make/outfit_snow.py`.
 - `bosses/`: **the bosses of the demos** in parts (dragon, ogre, king), the crews (trolls, ghosts: six each, at the ready and with their arms up) and the places (mine, castle); `make/bosses.py`, `make/boss_places.py`.
   From Retro Diffusion: the dragon's head, shoulders, leg and wing (the other side is the same, turned round), trolls, ghosts. From pictures of the owner, turned into pixel art by us: ogre, king, mine, castle.
 - `pirates/`: **all moves of the pirate world**; `make/pirate_pack.py` puts them into the game (`assets/arcade/crew/`, `arcade/pirate/crew-data.js`): the heroes from `heroes/`, the enemies, the cannon and the chest with their colours

@@ -7,7 +7,7 @@ anywhere once it is unlocked. The phone only ever gets finished pictures: nothin
 | --- | --- |
 | The skeleton: joints, how a pose becomes a picture, drawing order | `_sprites/make/hero_rig.py` |
 | All moves, as poses | `_sprites/make/hero_moves.py` (pirate world, new moves), `knight_moves.py` (the knight's own moves, read from the scripts that drew them) |
-| An outfit: parts, arm, leg, hand, what is held | `_sprites/make/outfit_knight.py`, `outfit_pirate.py` |
+| An outfit: parts, arm, leg, hand, what is held | `_sprites/make/outfit_knight.py`, `outfit_pirate.py`, `outfit_caveman.py`, `outfit_scifi.py`, `outfit_snow.py` (the last three drawn anew in every picture, by way of `drawn.py`) |
 | The hero from behind, for the bosses: 23 moves | `_sprites/make/hero_back.py` → `_sprites/heroes/back-*` |
 | Is an outfit complete? | `_sprites/make/outfit_check.py`, and `tests/unit/outfits.test.js` for what is in the game |
 | All pictures of everybody | `_sprites/make/heroes.py` → `_sprites/heroes/`; then `pirate_pack.py` and `pack.py` put them into the game |
@@ -21,36 +21,24 @@ come out of the rig exactly, pixel for pixel, as they were approved.
 
 ## Adding an outfit
 
-1. **Get the pictures** (list below) and put them in `_sprites/source/`.
-2. **Copy the nearest outfit file** to `outfit_<name>.py`. Fill in `ABOUT`, the joints, and `pieces(who)`, which cuts the standing picture into parts.
-   Every part goes on under its neighbours, so that a joint never opens; nothing is cut exactly along a visible edge.
-3. **Run `python3 make/outfit_check.py <name> <folder>`** in `_sprites`. It names every part, joint and face that is missing, says where a figure falls apart or leaves its picture, and draws the
-   nineteen hard poses. Look at those: a gap is found by the script, an ugly shoulder is not.
-4. **Put a part right, never one picture.** In this order: the joint, the drawing order, a second drawing of the part for that angle, a part only for that pose,
-   and only then a whole picture drawn by hand (which goes into `ABOUT` under `own`).
-5. **Make everything**: `python3 make/heroes.py`, `pirate_props.py` (the hat that flies), `pirate_pack.py`, `pack.py`. Add the name to `HERO` in `pirate_pack.py` and to the list in `pack.py`.
-6. **Tell the game**: a line in `outfits.js`, and its words in `src/shared/language/interface.js`. `npm run test:unit` fails until nothing is missing.
-7. **The owner looks at it** on the tester page, at the size of the phone, before it goes in.
+The way caveman, sci-fi and snow were made, and the owner wants every new outfit made. It costs nothing: no image generator.
+
+1. **Agree on the look.** The owner's drawing or words, put in `_sprites/source/outfits/`. It is a pattern for clothes and gear, never for the person: face, hair, skin and build stay those of our two heroes.
+   Settle: what is on the head and can come off, what is swung, held up and shot with, the colours of him and her, and which world it belongs to.
+2. **Draw it in code**: copy the nearest of `outfit_caveman.py` (skirt, bare skin), `outfit_scifi.py` (close suit, plates) or `outfit_snow.py` (thick coat) to `outfit_<name>.py`. Colours first, then leg, arm, hand,
+   body, head-wear, gear. `drawn.py` has the pencil. Nothing is cut out of the big drawing, nothing is shrunk.
+3. **The run first.** Draw standing and running, man and woman, and show them to the owner enlarged and moving, next to the knight. Every remark is about these few pictures; put them right here, before there are hundreds.
+4. **Then the hard poses**: `python3 make/outfit_check.py <name> <folder>` in `_sprites` names what is missing, says where a figure falls apart or leaves its picture, and draws nineteen of them. Look at those: a gap is found by the
+   script, an ugly shoulder is not. Put the outfit right, never one picture.
+5. **From behind**: `back_<name>.py`, and its line in `back_drawn.py`.
+6. **Everything**: the name in `heroes.py`, `hero_back.py` and `outfit_page.py`; then `python3 make/heroes.py <name>`, `hero_back.py <name>`, `outfit_page.py`. The owner tries all moves on `_outfit-tester/`.
+7. **Into the game, after the owner's yes**: the name in `pack.py`, `pirate_pack.py` (`HERO`) and `pirate_props.py` (the hat that flies), run them; a line in `outfits.js`, its logo, and its words in
+   `src/shared/language/interface.js`. `npm run test:unit` fails until nothing is missing.
+
+What to look at, because the owner did: a round soft jaw and no hard line under the chin; shoulders not too broad, arms slim, no big muscles; the far shoulder high, beside the neck; the skirt covers the back of the leg;
+gear that is not in use does not poke out (leave it away); no line across one piece of cloth (hips and legs of a suit); light things on a light ground become a blob.
 
 No move is touched for a new outfit. A new *move* goes into `hero_moves.py` once and is then there for everybody.
-
-## The pictures to ask for
-
-For each body (man, woman), as big as the others: about 94 pixels from the sole to the top of the head without a hat, hard pixels, black line round it, light from the upper left, half turned to the right,
-nothing behind it, no shadow. PNG.
-
-| Picture | Needed | What for |
-| --- | --- | --- |
-| Standing, arms a little away from the body, empty hands | **always** | nearly everything is cut from this one |
-| The same without the hat or helmet, with hair | **always** when there is one | a parrot steals it, he throws it up |
-| Whatever is held: something to swing, to hold up, to shoot | **always** | flat from the side, on its own |
-| Seen from behind, standing | for boss fights | the hero stands with the back to us |
-| Arms raised, crouched, striking | only if clothes do something there that cannot be guessed | big sleeves, long skirts, fur |
-| Front | not needed | no scene shows it |
-
-Can be cut from the standing picture: head, body, hat, feathers, hair that hangs, coat or cape. Drawn by the outfit file, because turning small limbs makes them ragged: arms, legs, hands, boots, blades.
-Made from the head: the six other faces. Shared by man and woman: arm, leg, hand and everything held, with their own colours and shoulders.
-Joints are not marked in the picture: they are numbers in `joints()`, in whole or half pixels of the standing picture.
 
 ## Parts and names
 
@@ -70,14 +58,17 @@ Three ways to show a part, the cheapest first: **turned** (body, head, coat), **
 (faces; the head the other way round when he looks behind him; the blade over the hand when it points at us; the shield as it lies down). Turning is done on an enlargement and counted
 down again without new colours.
 
-## The caveman (World 3): what is needed
+## Caveman, sci-fi and snow: drawn anew in every picture, on the rig, not in the game yet
 
-- [ ] Man and woman standing, empty hands, bare feet, fur over one shoulder (two pictures).
-- [ ] Both from behind (two pictures, for the bosses).
-- [ ] Hair: they have no hat, so the thing that the parrot steals and that is thrown up has to be something else: a bone through the hair, or a skull worn as a helmet. **The owner chooses.**
-- [ ] A club to swing, a hide or turtle-shell shield, a sling or throwing stones to shoot.
-- To draw in `outfit_caveman.py`, no pictures needed: bare arms and legs with a fur edge, bare hands and feet (fist, grip), the front and the back of the fur as two parts, so that a leg can go between them, the beard as a loose part.
-- To decide: does the backpack stay? The knight has one, the pirate does not.
+Cutting the clothes out of a big drawing and shrinking or turning them looked messy, and an image generator changes the pose. So `make/drawn.py` draws them at the size of the game,
+in every picture: shapes between the joints with clean edges, a line of one pixel, and light, fur or leather of their own. The next outfit copies the nearest of the three files.
+From behind: `back_caveman.py`, `back_scifi.py`, `back_snow.py`, all by way of `back_drawn.py`.
+
+- Face, hair, skin and the size of the head are those of the knight, man and woman; jaw and neck are drawn in `outfit_caveman.py`, as no scarf hides them. Skull, goggles and fur hat lie over his head without a hat, so taking them off shows his own hair.
+- What the owner asked for: close to the body, slim arms, no big muscles; her shoulders bare as a cavewoman, with one strap of fur; the skirt covers the back of the leg; a round soft jaw and no hard line under the chin.
+- Caveman: club, shell of a turtle, sling. Sci-fi: sword of light, blaster, shield; orange for him, purple for her. Snow, after `source/outfits/snow-1.png`: axe, round shield, sling with snowballs .
+- **What the moves cannot do**: when they shoot, the right hand keeps the club, so nobody pulls the band of the sling: it is drawn back by itself. A hand for it would be a new move.
+- The owner approved all three on 30 December 2026. Each belongs to a world and opens when that world is reached: caveman World 3, sci-fi World 5, snow World 8 (the underwater world, which may become a frozen waste).
 
 ## What was found out
 
