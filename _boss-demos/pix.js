@@ -1,8 +1,9 @@
 // A small canvas on which one draws with ordinary shapes, and which then becomes pixel art: every pixel is there or not, and has the
-// nearest colour of the palette. Everything is measured in its pixels: 240 across the stage.
+// nearest colour of the palette. Everything is measured in its pixels: 240 across the stage, on a phone.
 import { chHeaps } from '../src/features/adventure/arcade/dust.js';
 
-export const WIDE = 240;
+export let WIDE = 240;
+export const widen = (w) => (WIDE = w); // the Kraken's stage is as wide as the screen
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export const C = {
   black: '#0a0410', white: '#fff6e0', pale: '#f3e3bd',
@@ -19,9 +20,12 @@ export const C = {
   // the troll
   l1: '#3b3a2a', l2: '#5b6038', l3: '#82894a', l4: '#acb267', grey: '#8a8790', blue: '#5aa9e6',
 };
-const LIST = Object.values(C).map(hex), near = new Int16Array(32768).fill(-1);
-// more colours for another world
-export const more = (colours) => { Object.assign(C, colours); LIST.push(...Object.values(colours).map(hex)); near.fill(-1); };
+let LIST = Object.values(C).map(hex);
+const near = new Int16Array(32768).fill(-1);
+// More colours for another world. later: only once they are asked for (paints), so that the other fights look as they always did.
+const own = LIST.slice(), others = [];
+export const more = (colours, later) => { Object.assign(C, colours); (later ? others : own).push(...Object.values(colours).map(hex)); paints(false); };
+export function paints(all) { LIST = all ? [...own, ...others] : own; near.fill(-1); }
 function nearest(r, g, b) {
   const k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
   if (near[k] >= 0) return near[k];
@@ -29,14 +33,15 @@ function nearest(r, g, b) {
   LIST.forEach((c, i) => { const d = 2 * (c[0] - r) ** 2 + 4 * (c[1] - g) ** 2 + 3 * (c[2] - b) ** 2; if (d < least) { least = d; best = i; } });
   return (near[k] = best);
 }
-export function crisp(ctx, w, h) {
-  const im = ctx.getImageData(0, 0, w, h), p = im.data;
+// x, y: when only a part of it has anything on it
+export function crisp(ctx, w, h, x = 0, y = 0) {
+  const im = ctx.getImageData(x, y, w, h), p = im.data;
   for (let i = 0; i < p.length; i += 4) {
     if (p[i + 3] < 130) { p[i + 3] = 0; continue; }
     const c = LIST[nearest(p[i], p[i + 1], p[i + 2])];
     p[i] = c[0]; p[i + 1] = c[1]; p[i + 2] = c[2]; p[i + 3] = 255;
   }
-  ctx.putImageData(im, 0, 0);
+  ctx.putImageData(im, x, y);
   return im;
 }
 export const layer = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }); };

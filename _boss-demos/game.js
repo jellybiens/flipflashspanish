@@ -1,10 +1,12 @@
-// The two boss fights. One picture of 240 pixels across for the stage, buttons over it for the words.
+// The boss fights. One picture of 240 pixels across for the stage, buttons over it for the words.
 import { C, WIDE, crisp, dust, ease, layer, limb, mix, oval, poly, shape } from './pix.js';
 import { knight } from './knight.js';
 import { HIGH, dragon, dragonFlesh, paw, where } from './dragon.js';
 import { TALL, lamps, mine, miner, troll, trollAt, trollFlesh } from './mine.js';
 import { breath } from './fire.js';
-import { DRAGON, FOREMAN, WAVES } from './sentences.js';
+import { krakenFight } from './kraken-fight.js';
+import { KRAKEN_TUNES } from './sea-battle.js';
+import { DRAGON, FOREMAN, KRAKEN, WAVES } from './sentences.js';
 import { hear, music, sound, turn } from './sounds.js';
 import { CLIPS } from './clips.js';
 import { speaker } from './voice.js';
@@ -12,13 +14,13 @@ import { CH_SIGNS } from '../src/features/adventure/arcade/challenges.js';
 import { MEDIEVAL } from '../_audio-studio/compositions/medieval.js';
 
 const $ = (id) => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const tunes = { dragon: MEDIEVAL.find((m) => m.id === 'MUSIC-W1-DRAGON').tunes, mine: MEDIEVAL.find((m) => m.id === 'MUSIC-W1-MINIBOSS').tunes };
+const tunes = { dragon: MEDIEVAL.find((m) => m.id === 'MUSIC-W1-DRAGON').tunes, mine: MEDIEVAL.find((m) => m.id === 'MUSIC-W1-MINIBOSS').tunes, kraken: KRAKEN_TUNES };
 const say = speaker(CLIPS);
 const failed = MEDIEVAL.find((m) => m.id === 'MUSIC-W1-FAILED').tunes;
-const picked = { dragon: 0, mine: 0 };
+const picked = { dragon: 0, mine: 0, kraken: 0 };
 const HEARTS = 3, mixUp = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const canvas = $('stage'), out = canvas.getContext('2d');
-let H = 400, G = 300, top = 100, art, front, back, who = 'man', game = null, clock = 0, last = 0, shake = 0, flash = 0, still = 0;
+let H = 400, G = 300, top = 100, art, front, back, who = 'man', outfit = 'pirate', game = null, clock = 0, last = 0, shake = 0, flash = 0, still = 0;
 const acts = new Set(), sparks = [], cuts = [], piles = [];
 
 // ---- small helpers for what happens over time ----
@@ -37,6 +39,7 @@ function over(secs, step) {
 function size() {
   const box = $('game').getBoundingClientRect();
   if (!box.width) return;
+  if (game?.kind === 'kraken') { [canvas.width, canvas.height] = deep.size(box); H = canvas.height; G = H; return measure(true); }
   H = Math.round(Math.max(330, Math.min(560, (WIDE * box.height) / box.width)));
   G = H - 85;
   canvas.width = WIDE; canvas.height = H;
@@ -52,6 +55,7 @@ function size() {
 function measure(now) {
   const box = $('game').getBoundingClientRect();
   top = (WIDE * (document.querySelector('.ask').getBoundingClientRect().bottom - box.top)) / box.width + 4;
+  if (game?.kind === 'kraken') return deep.plan(top);
   const b = game?.boss;
   if (!b) return;
   b.to = b.kind === 'dragon' ? Math.min(1.25, (G - top) / HIGH) : Math.min(1.2, (standsAt() - top) / TALL);
@@ -80,7 +84,18 @@ function lair(c) {
   for (let i = 0; i < 7; i++) { const x = rnd(i + 3.2) * WIDE, y = lie + 14 + rnd(i + 5.1) * 60, s = 0.6 + (y - lie) / 60; limb(c, [[x - 5 * s, y], [x + 5 * s, y - 2 * s]], 2.6 * s, C.o3, 1.6); shape(c, oval(x + 5 * s, y - 2 * s, 2.200 * s, 2.200 * s), C.o4, 1.4); }
 }
 function spark(c, s, dt) { s.t += dt; if (s.scale) { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 420 * dt; if (s.t < s.life) { const a = s.t * s.turn, q = (n, v) => [s.x + Math.cos(a) * n - Math.sin(a) * v, s.y + Math.sin(a) * n + Math.cos(a) * v]; shape(c, poly(q(-s.r, -s.r * 0.6), q(s.r, -s.r * 0.6), q(0, s.r)), s.cols[0], 1.6); } return; } s.x += s.vx * dt; s.y += s.vy * dt; s.vy += (s.g || 0) * dt; const u = s.t / s.life; if (u < 1) shape(c, oval(s.x, s.y, s.r * (s.grow ? 0.5 + u * 1.3 : 1 - u * 0.7), s.r * (s.grow ? 0.5 + u * 1.3 : 1 - u * 0.7)), s.cols[Math.min(s.cols.length - 1, Math.floor(u * s.cols.length))], 0); }
+// the light that a blade leaves in the air
+function trails(c, dt) {
+  cuts.forEach((k) => { k.t += dt; const u = k.t / k.life, from = Math.max(0, u * 2 - 1), to = Math.min(1, u * 2.6), w = k.w * (1 - u * 0.8), p = (v) => [mix(k.a[0], k.b[0], v), mix(k.a[1], k.b[1], v) - Math.sin(v * Math.PI) * k.bow]; const line = []; for (let v = from; v < to; v += 0.06) line.push(p(v)); if (line.length > 1) { limb(c, line, w + 3, '#5aa9e6', 0); limb(c, line, w, C.white, 0); } });
+  for (let i = cuts.length; i--; ) if (cuts[i].t >= cuts[i].life) cuts.splice(i, 1);
+}
 function draw(dt) {
+  if (game?.kind === 'kraken') {
+    shake = Math.max(0, shake - dt * 3); flash = Math.max(0, flash - dt * 3.5);
+    deep.draw(out, dt, clock, calm ? [0, 0] : [0, 0].map(() => Math.round((Math.random() - 0.5) * shake * 9)));
+    if (flash && !calm) { out.fillStyle = `rgba(255,246,224,${flash * 0.6})`; out.fillRect(0, 0, WIDE, H); }
+    return;
+  }
   let c = art;
   const g = game;
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -105,8 +120,7 @@ function draw(dt) {
   if (b?.kind === 'dragon' && !b.gone) paw(c, WIDE, b.G, t, b.m, b.S, H - 46);
   sparks.forEach((s) => s.behind || spark(c, s, dt));
   for (let i = sparks.length; i--; ) if (sparks[i].t >= sparks[i].life) sparks.splice(i, 1);
-  cuts.forEach((k) => { k.t += dt; const u = k.t / k.life, from = Math.max(0, u * 2 - 1), to = Math.min(1, u * 2.6), w = k.w * (1 - u * 0.8), p = (v) => [mix(k.a[0], k.b[0], v), mix(k.a[1], k.b[1], v) - Math.sin(v * Math.PI) * k.bow]; const line = []; for (let v = from; v < to; v += 0.06) line.push(p(v)); if (line.length > 1) { limb(c, line, w + 3, '#5aa9e6', 0); limb(c, line, w, C.white, 0); } });
-  for (let i = cuts.length; i--; ) if (cuts[i].t >= cuts[i].life) cuts.splice(i, 1);
+  trails(c, dt);
   crisp(c, WIDE, H);
   shake = Math.max(0, shake - dt * 3);
   const sx = calm ? 0 : Math.round((Math.random() - 0.5) * shake * 9), sy = calm ? 0 : Math.round((Math.random() - 0.5) * shake * 9);
@@ -121,6 +135,7 @@ const burst = (x, y, n, cols, fast = 60) => { for (let i = 0; i < n; i++) { cons
 const chips = (x, y, n, cols, side) => { for (let i = 0; i < n; i++) sparks.push({ scale: true, x, y, vx: -side * (30 + Math.random() * 90) + (Math.random() - 0.5) * 80, vy: -70 - Math.random() * 110, r: 3 + Math.random() * 3, turn: (Math.random() - 0.5) * 24, t: 0, life: 0.6 + Math.random() * 0.35, cols: [cols[i % cols.length]] }); };
 // the place on its body that is nearest to a place beside it
 function land(at, head) {
+  if (game.kind === 'kraken') return at;
   const P = bossAt(), [mx, my, rx, ry] = (game.boss.kind === 'dragon' ? dragonFlesh : trollFlesh)[head ? 'head' : 'body'], k = head ? P.big * P.S : P.S, from = head ? P.head : [P.x, P.G];
   const x = (at[0] - from[0]) / k - mx, y = (at[1] - from[1]) / k - my, far = Math.max(1, Math.hypot(x / rx, y / ry));
   return [from[0] + (mx + x / far) * k, from[1] + (my + y / far) * k];
@@ -146,11 +161,11 @@ function placeWords() {
   const g = game;
   if (!g) return;
   const box = canvas.getBoundingClientRect(), k = box.width / WIDE;
-  const S = g.boss && bossAt().words;
+  const S = g.kind === 'kraken' ? deep.slots() : g.boss && bossAt().words;
   for (const w of [...g.words, ...g.marks]) {
     if (w.gone) continue;
     let [x, y] = w.mark ? w.at() : w.foe ? [w.foe.x, w.low ? w.foe.y + 15 : w.foe.y - 76 * w.foe.s - 13] : S[w.spot];
-    if (!w.foe && !w.mark) { x += Math.sin(clock * 0.9 + w.spot * 2.1) * 2; y += Math.sin(clock * 1.2 + w.spot * 1.7) * 2.5; }
+    if (!w.foe && !w.mark && g.kind !== 'kraken') { x += Math.sin(clock * 0.9 + w.spot * 2.1) * 2; y += Math.sin(clock * 1.2 + w.spot * 1.7) * 2.5; }
     const half = w.el.offsetWidth / 2 / k + 2;
     x = Math.max(half, Math.min(WIDE - half, x));
     y = Math.max(top + 13, y);
@@ -166,19 +181,35 @@ function deal([es, en, extra = []], foes) {
   $('said').innerHTML = right.map(() => '<i></i>').join('');
   $('words').innerHTML = '';
   let all = [...right.map(plain), ...extra];
-  const places = g.boss && pickSpots(all.length);
   measure();
+  const deepOne = g.kind === 'kraken', places = deepOne ? deep.places(all.length) : g.boss && pickSpots(all.length);
   g.all = g.left = 3.5 + 1.5 * right.length;
   all = mixUp(all);
-  g.words = all.map((text, i) => {
-    const el = document.createElement('button'), w = { text, el, spot: places?.[i], foe: foes?.[i], low: i % 2 === 1 };
+  g.queue = [];
+  // more than there is room for: the others wait, but never the one that is next
+  if (deepOne && all.length > places.length) { const at = all.findIndex((x) => x === plain(right[0])); if (at >= places.length) [all[0], all[at]] = [all[at], all[0]]; g.queue = all.splice(places.length); }
+  if (deepOne) places.sort(() => Math.random() - 0.5);
+  g.words = all.map((text, i) => word(text, places?.[i], foes?.[i], i));
+  placeWords();
+}
+// A word has been cut and others are waiting: the arm grows again, and one of them comes there. The one that is next goes first.
+async function another(spot) {
+  const g = game, need = g.need;
+  await wait(0.3);
+  if (g !== game || need !== g.need || !g.queue.length || g.done >= need.length) return;
+  const next = plain(need[g.done]), after = plain(need[g.done + 1] || ''), seen = (x) => g.words.some((w) => !w.gone && w.text === x), at = !seen(next) ? g.queue.indexOf(next) : after && !seen(after) ? g.queue.indexOf(after) : -1;
+  const [text] = g.queue.splice(Math.max(0, at), 1);
+  deep.grown(spot);
+  g.words.push(word(text, spot, null, g.words.length));
+  placeWords();
+}
+function word(text, spot, foe, i) {
+    const el = document.createElement('button'), w = { text, el, spot, foe, low: i % 2 === 1 };
     el.type = 'button'; el.lang = 'es'; el.textContent = text;
     el.addEventListener('pointerdown', (e) => { e.preventDefault(); hit(w); });
     el.addEventListener('click', () => hit(w)); // for the keyboard: a second go is ignored
     $('words').append(el);
     return w;
-  });
-  placeWords();
 }
 // The words of a boss lie close together, never over its head: two and two, and an odd one in the middle below.
 const pickSpots = (n) => (n > 5 ? [0, 1, 2, 3, 5, 6] : n % 2 ? [...Array(n - 1).keys(), 4] : [...Array(n).keys()]);
@@ -198,7 +229,7 @@ async function late() {
   g.hearts--; g.late++;
   shout('Too slow!', [WIDE / 2, Math.max(top + 24, H - 262)], 'is-bad');
   await wait(0.35);
-  await (g.boss ? (g.boss.kind === 'troll' ? hammer() : g.late % 2 ? claw(Math.random() < 0.5 ? -1 : 1) : fire()) : struckBy(foes[Math.floor(Math.random() * foes.length)]));
+  await (g.kind === 'kraken' ? deep.late() : g.boss ? (g.boss.kind === 'troll' ? hammer() : g.late % 2 ? claw(Math.random() < 0.5 ? -1 : 1) : fire()) : struckBy(foes[Math.floor(Math.random() * foes.length)]));
   hud();
   if (!g.hearts) return end(false);
   g.left = g.all;
@@ -229,14 +260,14 @@ function split(w) {
 
 // ---- a turn ----
 const swing = (side = 1, secs = 0.32) => { const k = game.k; Object.assign(k, { pose: 'cut', side }); return over(secs, (u) => (k.u = u)).then(() => { k.pose = 'idle'; k.u = 0; }); };
-const home = () => ({ x: WIDE / 2, y: H - 4, s: 1 });
+const home = () => (game?.kind === 'kraken' ? deep.home() : { x: WIDE / 2, y: H - 4, s: 1 });
 // He runs in, or leaps as high as it takes, cuts, and springs back. hit: when the blade is there; back: when he stands at his place again.
 // Who taps faster than he runs: he goes straight on to the next one.
 function lunge(at, side, secs = 0.14) {
-  const k = game.k, mine = ++k.no, far = Math.max(0, Math.min(1, (H - 70 - at[1]) / (H * 0.6))), s = mix(0.98, 0.66, far);
+  const k = game.k, mine = ++k.no, far = Math.max(0, Math.min(1, (H - 70 - at[1]) / (H * 0.6))), s = mix(0.98, 0.66, far) * home().s;
   const go = (to, high) => { const a = { x: k.x, y: k.y, s: k.s }; return (u) => { if (k.no !== mine) return; const e = ease(u); k.x = mix(a.x, to.x, e); k.y = mix(a.y, to.y, e) - high * Math.sin(u * Math.PI); k.s = mix(a.s, to.s, e); }; };
   if (calm) { const cut = swing(side); return { hit: Promise.resolve(), back: cut }; }
-  const to = { x: Math.max(26, Math.min(WIDE - 26, at[0] - side * 27 * s)), y: Math.min(H - 4, at[1] + 74 * s), s };
+  const to = { x: Math.max(26, Math.min(WIDE - 26, at[0] - side * 27 * s)), y: Math.min(home().y, at[1] + 74 * s), s };
   for (let i = 0; i < 6; i++) sparks.push({ x: k.x + (i - 2.5) * 5, y: k.y - 2, vx: (Math.random() - 0.5) * 40, vy: -8 - Math.random() * 20, r: 2.5 + Math.random() * 2, t: 0, life: 0.35, cols: [C.d4, C.d3] });
   Object.assign(k, { pose: 'cut', side, u: 0 });
   const there = go(to, 6), hit = over(secs, (u) => { there(u); if (k.no === mine) k.u = u * 0.3; });
@@ -253,7 +284,7 @@ async function hit(w) {
   const no = g.done++, at = w.at, side = at[0] < WIDE / 2 ? -1 : 1, whole = g.done === g.need.length;
   const slot = $('said').children[no];
   if (sound.voice) say(w.text);
-  slot.textContent = no ? w.text : g.need[0]; slot.className = 'is-in';
+  slot.textContent = no ? w.text : g.need[0]; slot.className = 'is-in'; $('said').scrollTo?.({ left: slot.offsetLeft - $('said').offsetLeft - $('said').clientWidth * 0.6, behavior: calm ? 'auto' : 'smooth' });
   g.words.forEach((o) => o.el.classList.remove('is-hint'));
   w.gone = true;
   if (whole) lock(true);
@@ -265,8 +296,9 @@ async function hit(w) {
   slash(g.boss ? land(at, !w.spot) : at, side, g.boss ? 1.3 : 1);
   navigator.vibrate?.(g.boss ? 24 : 12);
   if (w.foe) { burst(at[0], at[1], 8, [C.white, C.f4, C.f3]); fell(w.foe, 0.05); }
+  else if (g.kind === 'kraken') { deep.chop(w, at, side); if (g.queue.length) another(w.spot); }
   else bite(at, side, !w.spot, whole);
-  if (whole) { await wait(0.4); return g.boss ? wounded() : cutTheRest(); }
+  if (whole) { await wait(0.4); return g.kind === 'kraken' ? deep.answered() : g.boss ? wounded() : cutTheRest(); }
 }
 async function miss(w) {
   const g = game;
@@ -291,6 +323,7 @@ async function counter(w) {
   await lunge(at, side).hit;
   k.no++; // not back by himself
   hear('parry'); burst(...at, 10, [C.white, C.f5, C.f4], 90); slash(at, side);
+  if (g.kind === 'kraken') return deep.lashes(w);
   if (f) await over(0.2, (u) => (f.hit = 0.3 + u * 0.35));
   else if (b.kind === 'troll') await over(0.2, (u) => (m.hit = 0.3 + u * 0.32));
   else { m.to = [Math.max(-60, Math.min(60, (k.x - WIDE / 2) / b.S)), -150]; hear('roar', { up: 1.5 }); await over(0.2, (u) => { m.near = u * 0.55; m.jaw = 1 - u; }); }
@@ -565,6 +598,7 @@ addEventListener('pointermove', (e) => { if (!game?.marks.length || !e.buttons) 
 // ---- a whole fight ----
 function next() {
   const g = game;
+  if (g.kind === 'kraken') { deal(KRAKEN[g.beaten]); return lock(false); }
   if (g.kind === 'dragon') { deal(DRAGON[g.beaten]); return lock(false); }
   if (g.beaten < WAVES.length) return nextRow();
   if (!g.boss) return foreman();
@@ -587,14 +621,16 @@ async function foreman() {
   next();
 }
 async function start(kind) {
-  still = 0; round++; acts.clear(); [sparks, cuts, piles].forEach((a) => (a.length = 0));
-  game = { kind, name: kind === 'dragon' ? 'The dragon' : 'The old mine', beaten: 0, of: kind === 'dragon' ? DRAGON.length : WAVES.length + FOREMAN.length, hearts: HEARTS, wrong: 0, late: 0, turns: 0, left: 0, all: 0, runs: false, points: 0, slashes: 0, open: 0, words: [], marks: [], foes: [], rows: null, k: { pose: 'idle', u: 0, no: 0, x: WIDE / 2, y: 0, s: 1 }, busy: true };
+  still = 0; round++; deep.leave(); acts.clear(); [sparks, cuts, piles].forEach((a) => (a.length = 0));
+  game = { kind, name: { dragon: 'The dragon', mine: 'The old mine', kraken: 'The Kraken' }[kind], beaten: 0, of: kind === 'kraken' ? KRAKEN.length : kind === 'dragon' ? DRAGON.length : WAVES.length + FOREMAN.length, hearts: HEARTS, wrong: 0, late: 0, turns: 0, left: 0, all: 0, runs: false, points: 0, slashes: 0, open: 0, words: [], marks: [], foes: [], queue: [], shots: [], rows: null, k: { pose: 'idle', u: 0, no: 0, x: WIDE / 2, y: 0, s: 1 }, busy: true };
   document.body.dataset.at = kind;
   $('menu').hidden = $('done').hidden = true; $('game').hidden = false;
   $('boss').textContent = game.name; $('words').innerHTML = ''; $('said').innerHTML = '';
   $('time').hidden = false; points(0);
-  hud(); size(); game.k.y = H - 4;
+  if (kind === 'kraken') { deep.enter(`${outfit}-${who}`); game.boss = { kind: 'kraken', m: { rise: 0, worn: 0, broken: 0, arms: [] } }; $('en').textContent = 'The sea goes quiet…'; }
+  hud(); size(); Object.assign(game.k, home());
   music(tunes[kind][picked[kind]]); tuneName();
+  if (kind === 'kraken') { lock(true); await deep.begin(); return next(); }
   if (kind === 'mine') { $('en').textContent = 'Something stirs in the dark…'; lock(true); await wait(1); return next(); }
   game.boss = { kind: 'dragon', G, m: { rear: 1 }, S: 1, to: 1 };
   measure(true);
@@ -609,14 +645,15 @@ async function end(won) {
   if (won) { g.k.pose = 'win'; hear('won'); } else { music(failed[0]); g.k.pose = 'down'; hear('collapse'); over(0.9, (u) => (g.k.u = u)); }
   await wait(won ? 1.6 : 1.4);
   $('done').hidden = false;
-  $('result').textContent = won ? (g.kind === 'dragon' ? 'The dragon is dust' : 'The mine is quiet again') : 'The knight is down';
-  $('detail').textContent = won ? `${g.of} sentences, ${g.wrong ? `${g.wrong} wrong word${g.wrong > 1 ? 's' : ''}` : 'not one wrong word'}${g.late ? `, ${g.late} time${g.late > 1 ? 's' : ''} too slow` : ''}. ${g.points} points, with ${g.slashes} of ${g.open} extra slashes.` : `${g.beaten} of ${g.of} sentences done. The word that was next: ${g.need[g.done]}.`;
+  $('result').textContent = won ? { dragon: 'The dragon is dust', mine: 'The mine is quiet again', kraken: 'The sea is calm again' }[g.kind] : g.kind === 'kraken' ? 'The Kraken holds the sea' : 'The knight is down';
+  $('detail').textContent = won ? `${g.of} sentences, ${g.wrong ? `${g.wrong} wrong word${g.wrong > 1 ? 's' : ''}` : 'not one wrong word'}${g.late ? `, ${g.late} time${g.late > 1 ? 's' : ''} too slow` : ''}. ${g.points} points, with ${g.slashes} of ${g.open} extra slashes.` : `${g.beaten} of ${g.of} sentences done.${g.need[g.done] ? ` The word that was next: ${g.need[g.done]}.` : ""}`;
   $('again').focus({ preventScroll: true });
 }
 const tuneName = () => { const k = game?.kind, t = k && tunes[k][picked[k]]; $('tune').textContent = t ? `${t.id.replace('W1-', '')}: ${t.name}` : ''; $('music').setAttribute('aria-pressed', sound.music); $('effects').setAttribute('aria-pressed', sound.effects); $('voice').setAttribute('aria-pressed', sound.voice); };
-function leave() { round++; acts.clear(); game = null; music(null); document.body.dataset.at = ''; $('game').hidden = $('done').hidden = true; $('menu').hidden = false; }
+function leave() { round++; deep.leave(); acts.clear(); game = null; music(null); document.body.dataset.at = ''; $('game').hidden = $('done').hidden = true; $('menu').hidden = false; }
 
-const bossDemo = (globalThis.bossDemo = { get game() { return game; }, say, hit, plain, pace: 1 }); // for the checks
+const deep = krakenFight({ game: () => game, who: () => `${outfit}-${who}`, over, wait, hear, burst, chips, calm, home, piles, hurt, dodges, bonus, slash, shout, points, hud, end, next, lively: () => sparks.length + cuts.length > 0, trails: (c, dt) => { sparks.forEach((s) => spark(c, s, dt)); for (let i = sparks.length; i--; ) if (sparks[i].t >= sparks[i].life) sparks.splice(i, 1); trails(c, dt); }, shake: (v) => (shake = Math.max(shake, v)), flash: (v) => (flash = v), still: (v) => (still = calm ? 0 : v) });
+const bossDemo = (globalThis.bossDemo = { get game() { return game; }, deep, say, hit, plain, pace: 1 }); // for the checks
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000 || 0);
   last = now;
@@ -625,13 +662,15 @@ function frame(now) {
 }
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => start(b.dataset.go)));
 document.querySelectorAll('[data-who]').forEach((b) => b.addEventListener('click', () => { who = b.dataset.who; document.querySelectorAll('[data-who]').forEach((o) => o.setAttribute('aria-pressed', o === b)); }));
+document.querySelectorAll('[data-outfit]').forEach((b) => b.addEventListener('click', () => { outfit = b.dataset.outfit; document.querySelectorAll('[data-outfit]').forEach((o) => o.setAttribute('aria-pressed', o === b)); }));
 $('again').addEventListener('click', () => start(game.kind));
 $('home').addEventListener('click', leave); $('leave').addEventListener('click', leave);
 $('music').addEventListener('click', () => { turn('music'); tuneName(); });
 $('effects').addEventListener('click', () => { turn('effects'); tuneName(); });
 $('voice').addEventListener('click', () => { turn('voice'); tuneName(); });
 $('other').addEventListener('click', () => { const k = game.kind; picked[k] = (picked[k] + 1) % tunes[k].length; if (!sound.music) turn('music'); music(tunes[k][picked[k]]); tuneName(); });
-addEventListener('resize', () => { if (game) { size(); if (game.boss) game.boss.G = game.boss.kind === 'dragon' ? G : standsAt(); measure(true); Object.assign(game.k, home()); } });
+addEventListener('resize', () => { if (game) { size(); if (game.boss && game.kind !== 'kraken') game.boss.G = game.boss.kind === 'dragon' ? G : standsAt(); measure(true); Object.assign(game.k, home()); } });
 // the pictures of the menu
+{ const v = $('pic-kraken'), l = deep.picture(240, 330); v.width = 240; v.height = 210; v.getContext('2d').drawImage(l, 0, -70); }
 [['pic-dragon', (c) => { const w = H, g = G; H = 330; G = 262; lair(c); H = w; G = g; dragon(c, WIDE, 268, 3.1, {}, 0.86); knight(c, { x: 120, y: 324, t: 0 }); }], ['pic-mine', (c) => { mine(c, WIDE, 330, 176); lamps(c, WIDE, 176, 1); [[60, 222, 0.6], [180, 222, 0.6], [120, 214, 0.52], [44, 268, 0.86], [196, 268, 0.86]].forEach(([x, y, s], no) => miner(c, { x, y, s, no, t: 1.2, run: 1 })); knight(c, { x: 120, y: 324, t: 0 }); }]].forEach(([id, go]) => { const l = layer(WIDE, 330); go(l); crisp(l, WIDE, 330); const v = $(id); v.width = WIDE; v.height = 210; v.getContext('2d').drawImage(l.canvas, 0, id === 'pic-mine' ? -100 : -20); });
 requestAnimationFrame(frame);

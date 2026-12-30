@@ -5,8 +5,11 @@ import { rolldown } from 'rolldown';
 
 const [, , folder, to] = process.argv;
 const made = await (await rolldown({ input: path.join(folder, 'game.js') })).generate({ format: 'esm' });
+// the heroes from behind go into the page
+const from = path.join(folder, '..', '_sprites', 'heroes'), names = ['knight-man', 'knight-woman', 'pirate-man', 'pirate-woman'];
+const heroes = Object.fromEntries(names.map((n) => [n, { data: JSON.parse(fs.readFileSync(path.join(from, `back-${n}.json`), 'utf8')), png: `data:image/png;base64,${fs.readFileSync(path.join(from, `back-${n}.png`)).toString('base64')}` }]));
 const code = made.output[0].code.replace(/<\/script/g, '<\\/script');
-const page = fs.readFileSync(path.join(folder, 'index.html'), 'utf8').replace('<script type="module" src="game.js"></script>', () => `<script type="module">\n${code}</script>`);
+const page = fs.readFileSync(path.join(folder, 'index.html'), 'utf8').replace('<script type="module" src="game.js"></script>', () => `<script>globalThis.HERO_PICTURES = ${JSON.stringify(heroes)};</script>\n<script type="module">\n${code}</script>`);
 fs.mkdirSync(path.dirname(to), { recursive: true });
 fs.writeFileSync(to, page);
 console.log(`${page.length >> 10} KB`);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flip Flash boss fights</title>
-<meta name="claude:search" content="Two playable boss fights in pixel art for a Spanish learning game. A knight seen from behind faces a huge red dragon, or rows of small troll miners and their big foreman; tap the Spanish words in the right order to cut them, and a wrong word gets you burnt or struck. With medieval chip music. Also: boss battle demo, word order game, sentence game.">
+<meta name="claude:search" content="Three playable boss fights in pixel art for a Spanish learning game. A knight seen from behind faces a huge red dragon, rows of small troll miners and their big foreman, or a Kraken at sea that is shot at with three cannons; tap the Spanish words in the right order to cut them, and a wrong word gets you burnt or struck. With medieval chip music. Also: boss battle demo, word order game, sentence game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600&family=Nunito:wght@700;800&display=swap">
 <style>
@@ -59,6 +59,14 @@ canvas { image-rendering: pixelated; display: block; width: 100%; }
 .shout { position: absolute; z-index: 4; transform: translate(-50%, -50%); font-size: 30px; white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px var(--ink), 0 3px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); animation: up 1s ease-out forwards; } .is-good { color: var(--ember); } .is-bad { color: #ff9d86; } @keyframes up { 0% { opacity: 0; margin-top: 14px; } 15%, 70% { opacity: 1; margin-top: 0; } 100% { opacity: 0; margin-top: -26px; } }
 .side { position: absolute; z-index: 3; left: 8px; right: 8px; bottom: 8px; display: flex; justify-content: space-between; align-items: end; gap: 6px; pointer-events: none; font-size: 14px; } .side button { pointer-events: auto; padding: 0 10px; background: rgb(36 16 44 / .85); } .side div { display: grid; gap: 6px; } #tune { max-width: 92px; text-align: right; line-height: 1.15; text-shadow: 0 1px 0 var(--ink), 0 0 4px var(--ink); font-size: 13px; }
 #done { position: absolute; inset: auto 16px 24%; z-index: 5; background: var(--cream); color: var(--ink); border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 5px 0 var(--ink); } #done h2 { font-size: 30px; } #done p { margin: 8px 0 16px; } #done button { padding: 0 20px; background: var(--ember); margin: 0 4px; } #home { background: #e0cda0 !important; }
+/* the Kraken: the stage is as wide as the screen, and the sentence takes less of it */
+[data-at="kraken"] #game { width: 100vw; }
+[data-at="kraken"] #words button:not(.mark, .tap) { font-size: 16px; padding: 0 9px; }
+[data-at="kraken"] #said { flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; pointer-events: auto; } [data-at="kraken"] #said i { flex: none; white-space: nowrap; }
+[data-at="kraken"] #words .tap { top: 71%; height: 78px; } [data-at="kraken"] .tap svg { width: 32px; height: 32px; }
+[data-at="kraken"] .top > * { max-width: 900px; width: 100%; justify-self: center; } [data-at="kraken"] :is(.name, #hearts, #leave) { width: auto; justify-self: start; } [data-at="kraken"] #leave { width: 44px; }
+@media (max-height: 620px) { [data-at="kraken"] .top { padding-top: 2px; gap: 3px 10px; } [data-at="kraken"] #en { font-size: 17px; } [data-at="kraken"] .ask { padding: 3px 10px 5px; } [data-at="kraken"] #said { margin-top: 0; min-height: 25px; } [data-at="kraken"] #time { height: 9px; padding: 2px; margin-top: 1px; } }
+@media (max-height: 480px) and (min-width: 540px) { [data-at="kraken"] .top { grid-template-columns: auto minmax(0, 1fr) auto auto; } [data-at="kraken"] #life { grid-column: 2; grid-row: 1; } [data-at="kraken"] #hearts { grid-column: 3; grid-row: 1; } [data-at="kraken"] #leave { grid-column: 4; grid-row: 1; min-height: 38px; } [data-at="kraken"] .ask { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 16px; } [data-at="kraken"] .side #tune, [data-at="kraken"] #other { display: none; } [data-at="kraken"] #words .tap { height: 66px; top: 80%; left: 66%; } }
 @media (max-height: 700px) { #tune { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; } .shout { animation: none; } }
 </style>
@@ -66,11 +74,13 @@ canvas { image-rendering: pixelated; display: block; width: 100%; }
 <body>
 <main id="menu">
   <h1>Boss fights</h1>
-  <p>Tap the words in the order of the Spanish sentence. A right word is a cut. A wrong one, and you get hurt. The bar is your time: too slow, and they strike. After a right sentence, slash; the dragon and the foreman strike once more before that, so dodge or lift your shield, or you lose a heart and cannot strike back. What is left of it when the sentence is right is yours for extra slashes.</p>
+  <p>Tap the words in the order of the Spanish sentence. A right word is a cut. A wrong one, and you get hurt. The bar is your time: too slow, and they strike. After a right sentence, slash; the big ones strike once more before that, so dodge or lift your shield, or you lose a heart and cannot strike back. What is left of it when the sentence is right is yours for extra slashes.</p>
   <div class="who" role="group" aria-label="Knight"><button type="button" data-who="man" aria-pressed="true">Man</button><button type="button" data-who="woman" aria-pressed="false">Woman</button></div>
+  <div class="who" role="group" aria-label="Clothes against the Kraken"><button type="button" data-outfit="pirate" aria-pressed="true">Pirate</button><button type="button" data-outfit="knight" aria-pressed="false">Knight</button><span>against the Kraken</span></div>
   <div class="fights">
     <button type="button" data-go="dragon"><canvas id="pic-dragon" aria-hidden="true"></canvas><h2>The dragon</h2><span>Eight sentences. He burns, and he strikes.</span></button>
     <button type="button" data-go="mine"><canvas id="pic-mine" aria-hidden="true"></canvas><h2>The old mine</h2><span>Five rows of small trolls, then their foreman.</span></button>
+    <button type="button" data-go="kraken"><canvas id="pic-kraken" aria-hidden="true"></canvas><h2>The Kraken</h2><span>Eight sentences on the open sea. Cut its arms, and load the cannons.</span></button>
   </div>
 </main>
 <section id="game" hidden>

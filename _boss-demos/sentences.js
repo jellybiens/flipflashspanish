@@ -22,3 +22,14 @@ export const FOREMAN = [
   ['Trabajo todos los días', 'I work every day', ['las']],
   ['Mi hermano tiene dos perros', 'My brother has two dogs', ['tengo']],
 ];
+// The Kraken: shorter ones first, the longest at the end. More words than eight: they come one after another (words of the second world).
+export const KRAKEN = [
+  ['Quiero una camisa roja', 'I want a red shirt', ['rojo', 'un']],
+  ['Mi abuela hace la cena', 'My grandmother makes dinner', ['abuelo', 'el']],
+  ['El vestido verde es barato', 'The green dress is cheap', ['barata', 'está']],
+  ['Mi tío cocina pescado con arroz', 'My uncle cooks fish with rice', ['cocino', 'sin']],
+  ['Tus zapatos están debajo de la cama', 'Your shoes are under the bed', ['es']],
+  ['No tenemos leche para el desayuno', "We don't have milk for breakfast", ['por', 'tienen']],
+  ['La chaqueta azul cuesta más que la verde', 'The blue jacket costs more than the green one', ['el', 'menos']],
+  ['Mis primos quieren comer pizza en nuestra casa', 'My cousins want to eat pizza at our house', ['nuestro', 'quiere']],
+];
