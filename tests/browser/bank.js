@@ -34,7 +34,7 @@ const URL = require('../support/app.cjs').url;
       const bad = [], base = {}, seen = { 1: 0, 2: 0, 3: 0 };
       const at = () => ({ ask: chEl.prompt.getBoundingClientRect().top, built: chEl.built.getBoundingClientRect().top, bank: chEl.tiles.getBoundingClientRect().top, act: document.querySelector('.ch-tile-actions').getBoundingClientRect().top });
       const list = Object.keys(CH_SENTENCES).flatMap(chSentences), forms = chSelItems('presente', chVerbRows().slice(0, 30), chVerbRows().slice(0, 30), []);
-      const some = [...Array.from({ length: 80 }, (_, i) => list[(i * 37) % list.length]), ...Array.from({ length: 25 }, (_, i) => forms[(i * 11) % forms.length])];
+      const some = [...Array.from({ length: 120 }, (_, i) => list[(i * 37) % list.length]), ...Array.from({ length: 25 }, (_, i) => forms[(i * 11) % forms.length])];
       for (const it of some) for (const dir of ['en2es', 'es2en']) {
         chStart({ makeSession: () => ({ items: [Object.assign({}, it, { dir })], pool: [], fallback: [] }), title: '', returnTo: 'map' });
         const q = chState.session.q, zero = at();

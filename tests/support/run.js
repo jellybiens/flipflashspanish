@@ -20,16 +20,19 @@ if (!args.includes('--no-build')) {
   if (b.status) process.exit(b.status);
 }
 let bad = 0;
+// what failed, and which of it is only about speed where that doesn't count
+const fails = (r) => `${r.stdout}${r.stderr}`.split('\n').filter((l) => l.startsWith('FAIL'));
+const slowOnes = (list) => (process.env.SPEED === 'warn' ? list.filter((l) => /\bms\b|speed|smooth|frames?/i.test(l)) : []);
+const onlySlow = (r) => fails(r).length > 0 && slowOnes(fails(r)).length === fails(r).length;
 for (const t of list) {
   const t0 = Date.now(), run = () => spawnSync('node', [`tests/browser/${t}.js`, ...extra], { encoding: 'utf8', timeout: 15 * 60e3 });
   let r = run();
-  if (r.status && process.env.RETRY) { // words are drawn at random: what fails only once is told, but doesn't stop a release
+  if (r.status && process.env.RETRY && !onlySlow(r)) { // words are drawn at random: what fails only once is told, but doesn't stop a release
     console.log(`     ${t} failed once: ${(r.stdout.split('\n').filter((l) => l.startsWith('FAIL')).join(' | ') || r.stderr).slice(0, 600)}`);
     r = run();
   }
-  const lines = `${r.stdout}${r.stderr}`.split('\n'), failed = lines.filter((l) => l.startsWith('FAIL'));
-  const slow = process.env.SPEED === 'warn' ? failed.filter((l) => /\bms\b|speed|smooth|frames?/i.test(l)) : [];
-  const ok = r.status === 0 || (failed.length > 0 && slow.length === failed.length);
+  const lines = `${r.stdout}${r.stderr}`.split('\n'), failed = fails(r), slow = slowOnes(failed);
+  const ok = r.status === 0 || onlySlow(r);
   if (!ok) bad++;
   console.log(`${ok ? (slow.length ? 'slow' : 'ok  ') : 'FAIL'} ${t.padEnd(12)} ${String(lines.filter((l) => l.startsWith('PASS')).length).padStart(4)} passed  ${Math.round((Date.now() - t0) / 1000)}s`);
   if (failed.length) console.log(failed.map((l) => `     ${l.slice(0, 400)}`).join('\n'));

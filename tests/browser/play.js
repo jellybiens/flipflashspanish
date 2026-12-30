@@ -44,9 +44,9 @@ await start();await tap('ella');await p.evaluate(()=>chUseItem('skip'));r=await 
 for(const id of ['cp3:w1','cp3:w2','wb3:w1','wb3:w10']){r=await p.evaluate(id=>{chData.tips.tipTime=true;Object.assign(chData.inv,{potion:3,elimination:3,skip:3,time:3});chStart(chOpenBoss(chBossById(id)));const s=chState.session,b=i=>document.querySelector('.ch-item[data-item="'+i+'"]'),out={full:b('potion').disabled};
  s.lives=2;chRenderHud();b('potion').click();out.lives=s.lives;
  const end=chState.deadline;b('time').click();out.time=chState.deadline-end;
- const gone=()=>s.q.tiles.filter(t=>t.removed),had=gone().length;b('elimination').click();out.gone=gone().length-had;out.right=gone().some(t=>t.correct);
+ const gone=()=>s.q.tiles.filter(t=>t.removed),had=gone().length;out.most=Math.min(2,s.q.tiles.filter(t=>!t.correct&&!t.removed).length);b('elimination').click();out.gone=gone().length-had;out.right=gone().some(t=>t.correct);
  const q=s.q.id,n=s.total;b('skip').click();out.skip=s.q.id!==q&&s.total===n-1&&s.done.size===0;
- out.left=['potion','elimination','skip','time'].map(i=>chData.inv[i]).join();return out},id);ok(id+': potion, spell, scroll and hourglass work',r.full&&r.lives===3&&r.time===20000&&r.gone===2&&!r.right&&r.skip&&r.left==='2,2,2,2',r)}
+ out.left=['potion','elimination','skip','time'].map(i=>chData.inv[i]).join();return out},id);ok(id+': potion, spell, scroll and hourglass work',r.full&&r.lives===3&&r.time===20000&&r.most>0&&r.gone===r.most&&!r.right&&r.skip&&r.left==='2,2,2,2',r)}
 // Immediate Feedback is unchanged, apart from the optional pronoun
 await start('immediate');await p.evaluate(()=>chState.session.q.answerMode='immediate');await tap('tienes');r=await st();ok('immediate: a wrong tile costs a heart at once',r.lives===2&&!r.ans&&r.built==='',r);await tap('ella');r=await st();ok('immediate: ella is a hit, not the end',!r.ans&&r.built==='ella',r);await tap('va');r=await st();ok('immediate: finished after a miss, asked again later',r.ans&&r.done===0&&r.lives===2,r);
 await start('immediate');await tap('va');r=await st();ok('immediate: va alone is enough',r.ans&&r.done===1,r);
