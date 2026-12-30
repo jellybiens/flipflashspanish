@@ -5,7 +5,7 @@ SKIN=('c08a63','d9ab7f','f0cda1','f7dcb8')
 class Pen:
     def __init__(s,c,dim=1):s.c,s.dim=c,dim;s.Y,s.X=np.mgrid[0:c.h,0:c.w]
     def ink(s,ramp,far):
-        k=(.9,.87,.86) if far else (1,1,1);return [tuple(int(v*j) for v,j in zip(hexa(q),k)) for q in ramp]
+        k=(.9,.87,.86) if far and far!='back' else (1,1,1);return [tuple(int(v*j) for v,j in zip(hexa(q),k)) for q in ramp]
     def fill(s,m,lv,ramp,far=False,line=True):
         """the mask in the colours of the ramp by its levels 0-3; round it the line"""
         if not m.any():return m

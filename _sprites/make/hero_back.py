@@ -136,8 +136,9 @@ def picture(o,P,n,q,path=None):
     if 'tail' in P:c.turn(P['tail'],he+q['t'],(34,42 if outfit=='pirate' else 46),(nk[0],nk[1]+(-4 if outfit=='pirate' else 0)))
     c.turn(P['head'],he,np_,nk,kx=min(1,q['k']+.05))
     if q['trail'] and path:
-        t=Canvas(W,H,FOOT);hr.arc(t,path,o.BLADE*.95);on=c.a[...,3]>0;m=(t.a[...,3]>0)&~on;c.a[m]=t.a[m]
+        t=Canvas(W,H,FOOT);hr.arc(t,path,o.BLADE*.95,**(dict(cols=o.trail()) if hasattr(o,'trail') else {}));on=c.a[...,3]>0;m=(t.a[...,3]>0)&~on;c.a[m]=t.a[m]
     c.clean(ground=True)
+    if hasattr(o,'light'):o.light(c)
     if q['fx']=='flash':c.flash()
     if q['fx']=='soot':c.soot()
     if q['lift']:z=np.zeros_like(c.a);m=round(q['lift']);z[:H-m]=c.a[m:];c.a=z
@@ -189,7 +190,8 @@ def make(n):
     if outfit in cb.OF:cb.ready(outfit,who,Pside)
     for k,(keys,loop,info) in moves().items():
         base=info.get('base') or {};ps=tween({**REST,**base},keys,REST);f=[];ms=[t for _,t in ps]
-        for q,_ in ps:
+        for j,(q,_) in enumerate(ps):
+            if hasattr(o,'beat'):t=next((t for t in(5,4,3,2) if len(ps)%t==0),4);o.beat=j%t/t
             old=q.pop('_from');path=None
             if q['trail']:
                 path=[]
@@ -199,7 +201,7 @@ def make(n):
         data[k]=dict(f=f,ms=ms,loop=loop,**{a:b for a,b in info.items() if a!='base'})
     return fr,data
 if __name__=='__main__':
-    names=[a for a in sys.argv[1:]] or ['knight','pirate','caveman','scifi','snow']
+    names=[a for a in sys.argv[1:]] or ['knight','pirate','caveman','scifi','snow','desert','candy','mystic','diver','ki']
     for outfit in names:
         for who in('man','woman'):
             n=f'{outfit}-{who}';fr,data=make(n);A=np.max([np.asarray(f)[...,3] for f in fr],0);ys,xs=np.nonzero(A);l=int(min(xs.min(),2*OX-xs.max()-1));t=int(ys.min());b=(l,t,2*OX-l,FOOT);im=[f.crop(b) for f in fr]

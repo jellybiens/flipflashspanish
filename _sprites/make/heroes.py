@@ -3,7 +3,7 @@ import json,sys,os,importlib
 from multiprocessing import Pool
 from hero_rig import *
 import hero_moves,knight_moves
-OUTFITS=('knight','pirate','caveman','scifi','snow');BODIES=('man','woman')
+OUTFITS=('knight','pirate','caveman','scifi','snow','desert','candy','mystic','diver','ki');BODIES=('man','woman')
 outfit=lambda n:importlib.import_module('outfit_'+n)
 _P={}
 def job(a):
@@ -12,7 +12,7 @@ def job(a):
     return picture(o,_P[n,who],who,q)
 key=lambda q:repr(sorted((k,v if not isinstance(v,dict) else {a:b for a,b in v.items() if a!='_from'}) for k,v in q.items() if k!='_from' or q.get('trail')))
 def make(n,who,only=None,M=None):
-    M=M or {**{k:v for k,v in hero_moves.moves().items() if n=='knight' or k[:2]!='k-'},**({} if n=='knight' else knight_moves.moves())};todo=[];idx={};meta={}
+    M=M or {**{k:v for k,v in hero_moves.moves().items() if n=='knight' or k[:2]!='k-'},**({} if n=='knight' else knight_moves.moves())};M=beats(outfit(n),M);todo=[];idx={};meta={}
     for name,m in M.items():
         if only and name not in only:continue
         fr=[]

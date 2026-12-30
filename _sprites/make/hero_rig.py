@@ -24,13 +24,19 @@ def elbow(s,h,bend,A1=12,A2=11.5):
     a=max(-1,min(1,(A1*A1+d*d-A2*A2)/(2*A1*d)));e=A1*a;k=A1*math.sqrt(max(0,1-a*a));p=(s[0]+x/d*e-y/d*k,s[1]+y/d*e+x/d*k);q=(s[0]+x/d*e+y/d*k,s[1]+y/d*e-x/d*k)
     if bend:return (p if bend>0 else q),h
     return (max(p,q,key=lambda v:v[1]*1.2-v[0]),h)          # as a rule down and back
-def arc(c,path,L=38):
+def beats(o,M):
+    """what glows is alive: the poses with it get a beat, 0 to 1, which comes round with the move. Only for an outfit that has one"""
+    if not hasattr(o,'beat'):return M
+    def f(l):
+        n=next((n for n in(5,4,3,2) if len(l)%n==0),4);return [(dict(q,beat=i%n/n) if q.get('hold')=='sword' or q.get('block') or 'pistol' in(q.get('hold'),q.get('fhold')) else q,ms) for i,(q,ms) in enumerate(l)]
+    return {k:dict(m,f=f(m['f'])) for k,m in M.items()}
+def arc(c,path,L=38,cols=('ffffff','c8d6ea')):
     """the white trail of the blade"""
     n=len(path)-1;Q=[]
     for i,(h,v,k) in enumerate(path):
         w=13*(i/n)**.8;u=(math.cos(math.radians(v))*k,math.sin(math.radians(v))*k);Q.append([((h[0]+u[0]*l)*S,(h[1]+u[1]*l)*S) for l in(L,L-w/2,L-w)])
     def fn(D,k):
-        for a,b in zip(Q,Q[1:]):D.polygon([a[0],b[0],b[1],a[1]],fill=k('ffffff'));D.polygon([a[1],b[1],b[2],a[2]],fill=k('c8d6ea'))
+        for a,b in zip(Q,Q[1:]):D.polygon([a[0],b[0],b[1],a[1]],fill=k(cols[0]));D.polygon([a[1],b[1],b[2],a[2]],fill=k(cols[1]))
     c.draw(fn,line=False)
 def stars(c,at,f,far=None):
     for n in range(3):
@@ -97,7 +103,8 @@ def picture(o,P,who,q):
         f=q['_from'];path=[];n0,h0=p.J['near'],p.J['hip'];k=p.J.get('reach',1)
         for i in range(25):
             u=i/24;b=f.get('b',0)+(p.r-f.get('b',0))*u;z={k:mix(f.get(k,REST[k]),q[k],u) for k in('x','y','arm','v','vk')};v=spin(n0[0]-h0[0],n0[1]-h0[1],b);path.append(((OX+HIPX+z['x']+v[0]+z['arm'][0]*k,FOOT+HIPY+z['y']+v[1]+z['arm'][1]*k),z['v'],z['vk']))
-        t=Canvas(W,H,FOOT);arc(t,path,o.BLADE);m=t.a[...,3]>0;k=Canvas(W,H,FOOT);old=c;c=k;front();c=old;m&=~(k.a[...,3]>0);c.a[m]=t.a[m]
+        t=Canvas(W,H,FOOT);arc(t,path,o.BLADE,**(dict(cols=o.trail()) if hasattr(o,'trail') else {}));m=t.a[...,3]>0;k=Canvas(W,H,FOOT);old=c;c=k;front();c=old;m&=~(k.a[...,3]>0);c.a[m]=t.a[m]
+    if hasattr(o,'light'):o.light(c)
     fx=q['fx']
     if fx:
         if fx[0]=='stars':stars(c,(p.neck[0]-6,p.neck[1]-33),fx[1])

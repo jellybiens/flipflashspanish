@@ -7,7 +7,7 @@ anywhere once it is unlocked. The phone only ever gets finished pictures: nothin
 | --- | --- |
 | The skeleton: joints, how a pose becomes a picture, drawing order | `_sprites/make/hero_rig.py` |
 | All moves, as poses | `_sprites/make/hero_moves.py` (pirate world, new moves), `knight_moves.py` (the knight's own moves, read from the scripts that drew them) |
-| An outfit: parts, arm, leg, hand, what is held | `_sprites/make/outfit_knight.py`, `outfit_pirate.py`, `outfit_caveman.py`, `outfit_scifi.py`, `outfit_snow.py` (the last three drawn anew in every picture, by way of `drawn.py`) |
+| An outfit: parts, arm, leg, hand, what is held | `_sprites/make/outfit_knight.py`, `outfit_pirate.py`, `outfit_caveman.py`, `outfit_scifi.py`, `outfit_snow.py` (from caveman on drawn anew in every picture, by way of `drawn.py`), and `outfit_desert.py`, `outfit_candy.py`, `outfit_mystic.py`, `outfit_diver.py`, `outfit_ki.py` |
 | The hero from behind, for the bosses: 23 moves | `_sprites/make/hero_back.py` → `_sprites/heroes/back-*` |
 | Is an outfit complete? | `_sprites/make/outfit_check.py`, and `tests/unit/outfits.test.js` for what is in the game |
 | All pictures of everybody | `_sprites/make/heroes.py` → `_sprites/heroes/`; then `pirate_pack.py` and `pack.py` put them into the game |
@@ -75,6 +75,24 @@ From behind: `back_caveman.py`, `back_scifi.py`, `back_snow.py`, all by way of `
 - Caveman: club, shell of a turtle, sling. Sci-fi: sword of light, blaster, shield; orange for him, purple for her. Snow, after `source/outfits/snow-1.png`: axe, round shield, sling with snowballs .
 - **What the moves cannot do**: when they shoot, the right hand keeps the club, so nobody pulls the band of the sling: it is drawn back by itself. A hand for it would be a new move.
 - The owner approved all three on 30 December 2026. Each belongs to a world and opens when that world is reached: caveman World 3, sci-fi World 5, snow World 8 (the underwater world, which may become a frozen waste).
+
+## Desert, candy, mystic, diver and ki: not in the game yet
+
+After `source/outfits/new-1.png` (desert, ki), `new-2.png` (diver, mystic) and `new-3.png` (candy), 30 December 2026. What they share is in `wear.py` (heads with something on them, skirts, capes,
+round shields) and, from behind, in `back_wear.py`; there the arms are those of the figure from the side.
+
+| | He | She | Weapon, shield, what is shot |
+| --- | --- | --- | --- |
+| Desert Wanderer | cream shawl, blue skirt | long cream dress, blue panel | curved sword, ankh shield, throwing knives |
+| Candy Sorcerer | chocolate coat, cap of cream | dress with icing, strawberry | lollipop / cupcake, biscuit, blaster |
+| Mystic Mage | green cape, golden leaves | purple cape, flower | staff, pointed shield, magic |
+| Deep Sea Diver | helmet, tanks, teal straps | the same, coral straps | harpoon (it is swung), octopus shield, harpoon gun |
+| Ki User | white jacket, headband, blue light | short jacket, pink light | blade of light out of the fist, ring of light, ball of light |
+
+- The owner's order of the worlds: 1 knight, 2 pirate, 3 caveman, 4 candy, 5 sci-fi, 6 mystic, 7 desert, 8 diver, 9 snow, 10 ki. Whoever had snow in World 8 keeps it.
+- **Light that is alive**: an outfit with `beat` gets one in every pose in which its weapon, shield or shot is seen (`hero_rig.beats`), from 0 to 1 and round again within the move; its blade swells and its
+  flames run outwards with it. `light` draws the shimmer in the air when the picture is finished, `trail` gives the colours of the swing. His light is blue, hers pink, all of it.
+- The diver's hose is only there while the helmet is on. The badge on the shoulder is an anchor: an octopus of seven pixels looks like a skull.
 
 ## What was found out
 

@@ -4,13 +4,14 @@ import importlib,json,re,shutil
 from hero_rig import *
 import hero_moves,knight_moves
 O='../_outfit-tester/';D={}
-SHOWN=('knight','pirate','caveman','scifi','snow')
+SHOWN=('knight','pirate','caveman','scifi','snow','desert','candy','mystic','diver','ki')
 M={**hero_moves.moves(),**knight_moves.moves()}
 def bones(o,who,q):
     """every joint, from the middle of the feet: neck, hips, then shoulder, elbow, hand, and hip, ankle, near and far"""
     p=Pose(o,who,q);e,h=p.elbow(p.ns,p.nh,p.q['bend'],p.ne);f,g=p.elbow(p.fs,p.fh,p.q['fbend'],p.fe);l=[p.neck,p.hip,p.ns,e,h,p.fs,f,g,p.at(*p.J['nleg']),p.foot(p.q['nl'])[0],p.at(*p.J['fleg']),p.foot(p.q['fl'])[0]]
     return [round(v) for x,y in l for v in(x-OX,y-FOOT-p.q['lift'])]
-GEAR=dict(knight=('sword','crossbow','shield','hat'),pirate=('cutlass','pistol','small shield','hat'),caveman=('club','sling','turtle shell','skull'),scifi=('sword of light','blaster','shield','goggles'),snow=('axe','sling','round shield','fur hat'))
+GEAR=dict(knight=('sword','crossbow','shield','hat'),pirate=('cutlass','pistol','small shield','hat'),caveman=('club','sling','turtle shell','skull'),scifi=('sword of light','blaster','shield','goggles'),snow=('axe','sling','round shield','fur hat'),
+    desert=('curved sword','throwing knives','round shield','headband'),candy=('lollipop or cupcake','candy blaster','biscuit shield','cream cap or strawberry'),mystic=('staff','magic','pointed shield','leaves or flower'),diver=('harpoon','harpoon gun','octopus shield','helmet'),ki=('blade of light','ball of light','ring of light','headband'))
 def held(n,o,q):
     """what is in his hands and on his head"""
     q={**REST,**{k:v for k,v in q.items() if v is not None or k in MAYBE}};w,g,s,h=GEAR[n];nm=dict(sword=w,pistol=g,bottle='bottle',cracker='cracker',hat=h);far=nm.get(q['fhold']) or (s if o.has_shield(q) else 'empty')

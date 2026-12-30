@@ -1,8 +1,8 @@
 """the outfits that are drawn anew (drawn.py), from behind, for hero_back.py: his own hair, made from the knight's back, and which file draws the rest"""
-from types import SimpleNamespace
 from drawn import *
-import back_caveman,back_scifi,back_snow,outfit_caveman,outfit_scifi,outfit_snow
-OF=dict(caveman=back_caveman,scifi=back_scifi,snow=back_snow);SIDE=dict(caveman=outfit_caveman,scifi=outfit_scifi,snow=outfit_snow);SIZE=(68,128);SHOULDER={k:v.SHOULDER for k,v in OF.items()}
+import back_caveman,back_scifi,back_snow,outfit_caveman,outfit_scifi,outfit_snow,back_desert,outfit_desert,back_candy,outfit_candy,back_mystic,outfit_mystic,back_diver,outfit_diver,back_ki,outfit_ki
+from back_wear import NOW
+OF=dict(caveman=back_caveman,scifi=back_scifi,snow=back_snow,desert=back_desert,candy=back_candy,mystic=back_mystic,diver=back_diver,ki=back_ki);SIDE=dict(caveman=outfit_caveman,scifi=outfit_scifi,snow=outfit_snow,desert=outfit_desert,candy=outfit_candy,mystic=outfit_mystic,diver=outfit_diver,ki=outfit_ki);SIZE=(68,128);SHOULDER={k:v.SHOULDER for k,v in OF.items()}
 HAIRS=dict(man=('2e1810','4e2d1c','6b3f26'),woman=('875430','c08643','f0cc66'))
 def pieces(n):
     import hero_back as hb
@@ -22,6 +22,6 @@ def pieces(n):
     if man:T+=[((23,38),(18.6,39.4),(23,33),d),((45,38),(49,40),(45,33),d),((28,41),(26,46),(32,42),d),((36,42),(38,46.4),(41,41),d)]
     c=Canvas(w,h,h);c.draw(lambda D,k:[D.polygon([(x*S,y*S) for x,y in t[:3]],fill=k(t[3])) for t in T]);o=c.a;air=grow(a[...,3]==0);keep=(a[...,3]>0)&~(dark(a)&air&(Y<44));o[keep]=a[keep];P['bare']=Part(o)
     return OF[outfit].pieces(who,P)
-def ready(outfit,who,P):o=SIDE[outfit];o.now=SimpleNamespace(who=who)
+def ready(outfit,who,P):o=SIDE[outfit];o.now=NOW(who)
 def arm(c,n,s,e,h):outfit,who=n.split('-');OF[outfit].arm(c,who,s,e,h)
 def hand(c,n,h):outfit,who=n.split('-');OF[outfit].hand(c,who,h)
