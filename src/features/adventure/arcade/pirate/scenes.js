@@ -10,6 +10,7 @@
 
 import { any, chLooks, ease, lerp } from './crew.js';
 
+const HEAD = 56; // so high above its feet one of the three fish has another one on its head
 const REACH = 46; // how far before an enemy one stands to hit it with the sword
 const NEAR = 66; // so far away waits who is fought hand to hand, as in the first world: nobody has to run first
 const two = (list) => { const a = any(list); return [a, any(list.filter((x) => x !== a))]; };
@@ -61,24 +62,25 @@ async function caught(w, h, x) {
 export const CH_SCENES = {
   hole: {
     missed: true,
-    set(w) { w.holes.push({ x0: 100, x1: 166 }); },
+    set(w) { w.holes.push({ x0: 100, x1: 168 }); },
     async right(w, h) {
       await w.cue.leap(h, 62, 94);
       await w.jump(h, 194, 46);
       w.fx('puff', h.x, 2);
     },
     async wrong(w, h) {
-      const edge = 166 - RIM;
+      const edge = 168 - RIM;
       await w.go(h, Math.max(70, h.x));
       h.set('jump');
       await w.wait(h.until(2));
       const { x } = h;
       await w.over(0.24, (u) => { h.x = lerp(x, 120, u); h.y = -20 * Math.sin((u * Math.PI) / 2); });
       h.set('fall');
-      h.under = 26;
+      [w.within] = w.holes.slice(-1);
       await w.over(0.24, (u) => { h.x = lerp(120, edge - 3, u); h.y = lerp(-20, 34, u * u); });
       await caught(w, h, edge);
       await w.play(h, 'climb');
+      w.within = null;
       h.x += h.crew.moves.climb.ends;
       h.set('idle');
       await w.read();
@@ -86,28 +88,66 @@ export const CH_SCENES = {
   },
   small: {
     armed: true,
-    set(w) { const c = two(chLooks('goby')); w.gobies = [0, 1, 2].map((i) => w.add('goby', 92 + i * 42, { look: c[i % 2], move: 'hop', t: i * 210 })); },
-    // they come at him one after the other
+    set(w) { const c = two(chLooks('goby')); w.gobies = [0, 1, 2].map((i) => w.add('goby', 62 + i * 32, { look: c[i % 2], move: 'hop', t: i * 210 })); },
+    // They run at him together and leap on each other's heads: a tower of three. Whoever is cut out of it, those above come down.
     async right(w, h) {
-      for (const [n, g] of w.gobies.entries()) {
-        await w.go(g, h.x + REACH + 4, 'run', 2.7);
-        await slash(w, h, g, 1, n === 2, n);
-      }
+      const tower = [], feet = h.x + REACH + 16;
+      await Promise.all(w.gobies.map(async (g, i) => {
+        await w.wait(i * 0.13);
+        const near = feet + 34;
+        if (!i) await w.go(g, feet, 'run', 2.4);
+        else {
+          await w.go(g, near, 'run', 2.4);
+          g.layer = 2;
+          await w.jump(g, feet, 26, { y: -HEAD * i });
+          w.shake = 0.2;
+          w.fx('puff', feet, -HEAD * i + 4, { layer: 2 });
+        }
+        g.y = -HEAD * i;
+        tower[i] = g;
+        g.set('idle');
+      }));
+      let blows = 0;
+      const down = () => tower.forEach((g, i) => {
+        const y = g.y, to = -HEAD * i;
+        if (y >= to) return;
+        w.over(0.16, (u) => (g.y = lerp(y, to, u * u))).then(() => { w.shake = 0.3; w.fx('puff', g.x, to + 2, { layer: 2 }); });
+      });
+      await w.cue.each(w.gobies.map((g, i) => ({
+        turn: [-38, 34, -20][i],
+        where: () => [g.x - 2, g.y - HEAD / 2 - 4],
+        hit: () => {
+          blow(w, h, g, blows++, [g.x - 6, g.y - 30], blows === 3);
+          tower.splice(tower.indexOf(g), 1);
+          const { x, y } = g;
+          w.over(0.34, (u) => { g.x = x + 34 * u; g.y = y * (1 - u * u); }, true);
+          w.vanish(g);
+          down();
+        },
+      })), true);
+      await w.wait(0.2);
       await sheathed(w, h);
     },
+    // one after the other they run past, each with a leap and a slash, and away on the left
     async wrong(w, h) {
-      await Promise.all(w.gobies.map(async (g, i) => {
-        await w.wait(i * 0.16);
-        await w.go(g, h.x + 34 + i * 20, 'run', 2.2);
-        await w.play(g, 'bite', 2);
-        w.fx('spark', h.x + 10, -44);
-        if (i < 2) h.set('dodgesword');
-        else await w.knocked(h, 34, 'hurt');
-        await w.rest(g);
-        g.set('laugh');
-      }));
-      await w.wait(0.5);
-      await Promise.all(w.gobies.map(async (g, i) => { await w.wait(i * 0.15); await w.overboard(g, 1, 40); }));
+      const gone = w.gobies.map(async (g, i) => {
+        await w.wait(i * 0.42);
+        await w.go(g, h.x + 46, 'run', 2.6);
+        g.layer = 2;
+        w.wait(0.2).then(() => {
+          w.fx('spark', h.x + 6, -52, { layer: 2 });
+          w.host.buzz('hit');
+          w.shake = 0.4;
+          if (i < 2) h.set('dodgesword', 1.4);
+          else w.fell = w.knocked(h, 30, 'hurt');
+        });
+        await w.jump(g, h.x - 44, 44);
+        await w.go(g, w.cam - 70, 'run', 2.4);
+        g.hidden = true;
+      });
+      await Promise.all(gone);
+      await w.fell;
+      await w.wait(0.2);
       await w.up(h);
     },
   },
@@ -176,7 +216,10 @@ export const CH_SCENES = {
       h.x = 226 - RIM;
       h.y = 0;
       w.fx('splash', h.x - 4, 26, { layer: 2 });
-      await w.play(h, 'climbsea');
+      w.foam = [h.x - 9, 24];
+      const up = w.play(h, 'climbsea');
+      w.wait(h.until(9)).then(() => (w.foam = null));
+      await up;
       h.x += h.crew.moves.climbsea.ends;
       h.set('soaked');
       for (let i = 0; i < 9; i++) {
@@ -233,8 +276,8 @@ export const CH_SCENES = {
   },
   barrels: {
     set(w) {
-      w.gob = w.add('goby', 250, { look: any(chLooks('goby')) });
-      w.kegs = [[166, 0], [200, 0], [183, -28]].map(([x, y]) => w.prop('barrel', x, y, { rate: 0 }));
+      w.gob = w.add('goby', 206, { look: any(chLooks('goby')) });
+      w.kegs = [[122, 0], [156, 0], [139, -28]].map(([x, y]) => w.prop('barrel', x, y, { rate: 0 }));
     },
     async kick(w) {
       await w.play(w.gob, 'kick', 2);
@@ -249,14 +292,14 @@ export const CH_SCENES = {
     },
     // he runs towards them all the time, and over each that comes
     async right(w, h) {
-      const v = 130, run = 50, b = w.cue.beat('jumpNow', 'up', 'barrelHint');
+      const v = 112, run = 44, b = w.cue.beat('jumpNow', 'up', 'barrelHint');
       await this.kick(w);
       [0, 0.84, 2.05].forEach((late, i) => w.wait(late).then(() => this.roll(w, w.kegs[i], 420, v)));
       h.set('run', 0.7);
       let n = 0, air = null, hit = 0;
       await w.until((dt) => {
         const k = w.kegs[n], eta = k ? (k.x - h.x) / (v + run) : 9;
-        h.x += run * dt;
+        if (hit <= 0) h.x += run * dt;
         if (air) {
           const u = Math.min(1, (air.t += dt) / air.long);
           h.y = -Math.max(34, 60 * air.long) * 4 * u * (1 - u);
@@ -269,9 +312,9 @@ export const CH_SCENES = {
         }
         if (hit > 0 && (hit -= dt) <= 0) { h.set('run', 0.7); if (n > 2) return true; }
         if (!k || !k.rate) { b.lit(false); return false; }
-        const near = eta < 0.4 && eta > 0.09;
+        const near = eta < 0.52 && eta > 0.09;
         b.lit(near);
-        if (b.taken() && (!w.cue.auto || eta < 0.32)) {
+        if (b.taken() && (!w.cue.auto || eta < 0.34)) {
           air = { t: 0, long: Math.max(0.42, eta * 2) };
           h.set('jump');
           h.t = h.until(2) * 1000;
@@ -281,19 +324,21 @@ export const CH_SCENES = {
         } else if (eta <= 0.09) { // it runs into him: that is all
           n++;
           b.lit(false);
-          b.missed();
-          hit = 0.28;
-          h.set('hurt', 1.4);
-          w.fx('spark', h.x + 14, -16);
-          w.shake = 0.4;
-          k.rate = -3;
+          b.missed('dodgedIt');
+          // lucky: a step aside, towards us, and it rolls by behind him
+          hit = 0.5;
+          h.set('dodge', 0.8);
+          h.layer = 2;
+          w.over(0.5, (u) => (h.y = 12 * Math.sin(Math.min(1, u * 1.25) * Math.PI))).then(() => { h.y = 0; h.layer = 1; });
         }
         return false;
       });
       b.away();
       w.unsheathe(h, 3).then(() => w.go(h, w.gob.x - REACH - 8, 'runsword', 1.4)).then(() => h.set('ready'));
+      const cut = w.cue.button('attackNow', 'cut', 'rollerHint'); // the same button, now for the other thing
       await w.wait(0.3);
-      await slash(w, h, w.gob, 2);
+      await cut.now({ last: true });
+      await strike(w, h, w.gob, 1);
       await sheathed(w, h);
     },
     async wrong(w, h) {
@@ -320,20 +365,7 @@ export const CH_SCENES = {
       w.fish.set('blow');
     },
     async right(w, h) {
-      const f = w.fish, b = w.cue.button('parryNow', 'clash', 'blowHint', { side: -1 }), hit = w.cue.button('attackNow', 'cut', 'blowHint', { side: 1, off: true });
-      await this.lift(w);
-      await w.wait(f.until(1));
-      await b.now();
-      h.set('parry');
-      await w.wait(Math.max(0, f.until(2) - f.t / 1000));
-      w.fx('spark', h.x + 34, -50, { layer: 2 });
-      w.host.buzz('blow');
-      w.shake = 0.35;
-      f.set('parried');
-      const { x } = f;
-      await w.over(0.2, (u) => (f.x = x + 10 * u));
-      await hit.now({ last: true });
-      await strike(w, h, f, 1);
+      await slash(w, h, w.fish, 3);
       await sheathed(w, h);
     },
     async wrong(w, h) {
@@ -352,8 +384,8 @@ export const CH_SCENES = {
   },
   cannon: {
     set(w) {
-      w.gun = w.add('lantern', 208, { look: any(chLooks('lantern')) });
-      w.can = w.add('cannon', 142);
+      w.gun = w.add('lantern', 172, { look: any(chLooks('lantern')), y: -5 }); // on its far side, and so near that all of it is seen at once
+      w.can = w.add('cannon', 122);
     },
     async bottle(w, h, to, up, secs) {
       h.set('bottle');
@@ -432,37 +464,34 @@ export const CH_SCENES = {
       b.set('hover');
       await w.over(0.2, (u) => { b.y = -92 - 26 * u; w.hold(); });
     },
+    // it flies at him, and waits before his face for as long as he likes; a cracker, and off it goes
     async right(w, h) {
-      const b = w.bird;
-      await this.steal(w, h);
-      // back to where it sat, and the hat with it
-      b.back = true;
-      b.set('fly');
-      await w.over(0.45, (u) => { b.x = lerp(h.x + 8, w.box.x, ease(u)); b.y = lerp(-118, -48, u * u); w.hold(); });
-      b.back = false;
-      b.set('sit');
-      w.hat.x = b.x - 2;
-      w.hat.y = -38;
-      h.set('bare');
-      await w.cue.aim('throwNow', 'parrotHint', () => [b.x - 10, -66], { last: true });
-      h.set('cracker');
-      await w.wait(h.until(5));
-      const [x, y] = h.hand(0), c = w.prop('cracker', x, y - 4);
-      await w.fly(c, [b.x - 14, -66], 0.45, 26);
-      w.drop(c);
+      const b = w.bird, { x, y } = b, at = [h.x + 62, -74], c = w.cue.button('throwNow', 'cracker', 'parrotHint');
+      b.set('fly', 1.3);
+      await w.over(0.5, (u) => { b.x = lerp(x, at[0], ease(u)); b.y = lerp(y, at[1], ease(u)) - 30 * Math.sin(u * Math.PI); });
+      b.set('hover');
+      w.hover = true;
+      let t = 0;
+      w.until((dt) => { if (w.hover) b.y = at[1] + 4 * Math.sin((t += dt) * 6); return !w.hover; });
+      await c.now({ last: true });
+      h.set('toss', 1.5);
+      await w.wait(h.until(5) / 1.5);
+      const [u0, v0] = h.hand(0), bit = w.prop('cracker', u0, v0 - 4);
+      await w.fly(bit, [b.x - 12, b.y - 12], 0.16, 6);
+      w.drop(bit);
+      w.hover = false;
+      w.fx('spark', b.x - 12, b.y - 12, { layer: 2 });
+      w.host.buzz('blow');
+      w.shake = 0.3;
       b.set('squawk');
-      await w.rest(h);
-      h.set('bare');
-      w.hat.rate = 1;
-      const a = [w.hat.x, w.hat.y], up = h.crew.moves.catch, to = h.until(4, 'catch');
-      b.set('flap');
-      w.over(1.5, (u) => { b.x = w.box.x + 190 * u; b.y = -48 - 170 * u; }).then(() => (b.hidden = true));
+      await w.wait(0.22);
+      b.set('flap', 1.3);
       b.back = true;
-      w.wait(0.75 - to).then(() => h.set('catch'));
-      await w.over(0.75, (u) => { w.hat.x = lerp(a[0], h.x + 2, u); w.hat.y = lerp(a[1], -108, u) - 60 * Math.sin(u * Math.PI); });
-      w.drop(w.hat);
-      await w.wait(up.ms.slice(4).reduce((p, q) => p + q, 0) / 1000);
+      const [x1, y1] = [b.x, b.y];
+      w.over(1.2, (u) => { b.x = x1 + 230 * u; b.y = y1 - 170 * u * u - 20 * u; }).then(() => (b.hidden = true));
+      await w.rest(h);
       h.set('idle');
+      await w.wait(0.35);
     },
     async wrong(w, h) {
       const b = w.bird;
@@ -503,7 +532,7 @@ export const CH_SCENES = {
       m.hidden = false;
       m.layer = 0;
       m.set('leap');
-      await w.over(m.until(4), (u) => { m.x = lerp(202, 116, u); m.y = lerp(90, 0, u) - 100 * Math.sin(u * Math.PI); if (u > 0.45) m.layer = 1; });
+      await w.over(m.until(4), (u) => { m.size = lerp(w.coast.far, 1, u); m.x = lerp(202, 116, u); m.y = lerp(90, 0, u) - 100 * Math.sin(u * Math.PI); if (u > 0.45) m.layer = 1; });
       m.y = 0;
       w.shake = 0.6;
       w.fx('puff', m.x + 60, 2);
@@ -547,6 +576,7 @@ export const CH_SCENES = {
       let wet = 0;
       await w.over(1.25, (u) => {
         m.x = x + by * u;
+        m.size = lerp(1, w.coast.far, u);
         m.y = -150 * Math.sin(Math.min(1, u / 0.42) * (Math.PI / 2)) + (u > 0.42 ? 430 * ((u - 0.42) / 0.58) ** 2 : 0);
         if (m.move === 'kicked' && u > 0.24) Object.assign(m, { move: 'dive', t: m.until(6, 'dive') * 1000, rate: 1.7 });
         if (u > 0.55) m.layer = 0;
@@ -578,10 +608,10 @@ export const CH_SCENES = {
       await w.wait(0.8);
       m.set('dive');
       await w.wait(m.until(2));
-      await w.over(0.42, (u) => { m.y = -186 * (1 - (1 - u) ** 2); });
+      await w.over(0.42, (u) => { m.y = -186 * (1 - (1 - u) ** 2); m.size = lerp(1, w.coast.far, u * 0.4); });
       m.layer = 0;
       let wet = 0;
-      await w.over(0.78, (u) => { m.y = -186 + 470 * u * u; if (u > 0.5 + wet * 0.2 && wet < 2) w.splash(m.x, wet++ === 0); });
+      await w.over(0.78, (u) => { m.y = -186 + 470 * u * u; m.size = lerp(1, w.coast.far, 0.4 + u * 0.6); if (u > 0.5 + wet * 0.2 && wet < 2) w.splash(m.x, wet++ === 0); });
       m.hidden = true;
       await w.up(h);
     },
@@ -599,14 +629,18 @@ export const CH_SCENES = {
       w.shake = 0.6;
       w.fx('puff', c.x, 2);
       h.set('idle');
-      await w.cue.taps('tapNow', 'chestHint', 5, async () => {
-        h.set('stomp');
+      await w.cue.taps('stompNow', 'stompHint', 7, async () => {
+        h.set('stomp', 1.3);
         c.set('rattle');
         w.shake = 0.3;
         w.fx('puff', c.x, 2);
-        await w.wait(h.length());
+        await w.wait(h.length() / 1.3);
       });
-      c.set('beaten');
+      // that was the last one: it is done for, and falls to dust as he hops off
+      w.shake = 1;
+      w.host.buzz('blow');
+      w.fx('spark', c.x, -40, { layer: 2 });
+      w.vanish(c, 'beaten');
       h.set('idle');
       const p = w.prop('coin', c.x - 40, -30, { layer: 2 });
       w.fly(p, [h.x + 34, -118], 0.7, 60).then(() => w.drop(p));
@@ -636,6 +670,10 @@ export const CH_SCENES = {
       c.set('snap');
       await w.rest(c);
       c.set('shut');
+      // it melts, and seeps away into the ground
+      const ooze = w.fx('ooze', c.x + 1, 4, { layer: 2 });
+      w.wait(ooze.until(3)).then(() => (c.hidden = true));
+      await w.wait(ooze.until(9));
       await w.up(h);
     },
   },
@@ -668,6 +706,8 @@ export const CH_SCENES = {
       await w.wait(0.12);
       h.set('ready');
       await hit.now({ last: true });
+      b.away();
+      hit.away();
       await w.go(h, f.x - 78, 'runsword', 2);
       await strike(w, h, f, 3);
       await sheathed(w, h);
@@ -736,6 +776,7 @@ export const CH_SCENES = {
   },
   clumsy: {
     armed: true,
+    missed: true,
     set(w) { w.fish = w.add('clumsy', 122); },
     async right(w, h) {
       const f = w.fish;
@@ -744,12 +785,14 @@ export const CH_SCENES = {
       await slash(w, h, f, 4);
       await sheathed(w, h);
     },
-    // a lucky escape: he trips over himself
+    // A lucky escape: he trips over himself, and is out cold. What was that? It costs nothing.
     async wrong(w, h) {
       const f = w.fish;
-      await w.play(h, 'miss');
-      h.set('ready');
-      await w.go(f, 100, 'charge');
+      if (h.y || f.x < h.x + 78) await w.go(f, h.x + 104, 'walk', 2.4);
+      if (!h.armed) h.set('idle');
+      else await w.play(h, 'miss');
+      h.set(h.armed ? 'ready' : 'idle');
+      await w.go(f, h.x + 100, 'charge');
       f.set('fumble');
       h.set('dodgesword');
       w.rest(h).then(() => h.set('ready'));
@@ -762,18 +805,23 @@ export const CH_SCENES = {
       f.set('down');
       w.shake = 0.7;
       w.fx('puff', f.x - 30, 2);
-      await w.wait(0.4);
+      await w.wait(0.25);
+      await w.sheathe(h);
+      h.set('confused');
+      const huh = w.prop('huh', h.x + 4, -106, { layer: 2 });
+      await w.wait(0.7);
       w.crumble(s);
       await w.crumble(f);
       await w.read();
-      await w.sheathe(h);
+      w.drop(huh);
+      h.set('idle');
     },
   },
   fishman: {
     armed: true,
     set(w) { w.fish = w.add('fishman', NEAR); },
     async right(w, h) {
-      await slash(w, h, w.fish, 3);
+      await slash(w, h, w.fish, 2);
       await sheathed(w, h);
     },
     async wrong(w, h) {

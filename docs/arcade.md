@@ -16,13 +16,32 @@ Bosses and Time Attacks keep the plain screen (`chIsArcade` in `lessons/state.js
 
 ## The screen
 
-The scene fills the screen. From top to bottom: hearts, streak and coins; progress; the question; the answer; the items one
-has; the character on the road; and in the ground the words, what there is to say, and the button.
+The scene fills the screen. From top to bottom: hearts, streak and coins; progress; the question; the answer; the items;
+the character on the road; and in the ground the words, what there is to say, and the button.
 
 - `.ch-ground` has one height for a whole lesson, so the road and the button never move. A long answer grows down into the sky.
 - The scene asks where `.ch-ground` begins and lays the road there. The character is as big as that sky allows.
 - Sideways the question and the answer are side by side, and the button is beside the words.
 - Text in the sky and the ground has fixed colours: the scene looks the same in every theme.
+
+## The same in every world
+
+A new world brings its own pictures and its own encounters. Everything below is shared, and `tests/browser/worlds.js` compares the worlds: put a new one into its `WORLDS`.
+
+- **The sign.** The question stands on a solid wooden sign that hangs from ropes or chains, always as big and at the same place. A long sentence is written
+  smaller (`chFitNotes`). Each world has its own sign: `sign` and `hung` in `themes.js`, drawn by `_sprites/make/signs.py`.
+- **The places** of the sign, the answer, the items, the words and the button are the same to the pixel. All three items are always there, grey when one has none.
+  On a phone shorter than 760 px they are beside the button, so that nothing covers a character.
+- **The boxes are only there while one reads and answers** (`is-out` in `lessons/play.js`): the answer turns green or red, then all of it leaves the screen
+  to the action, and comes back with the next question, when one walks on. Hearts and progress stay. For 320 ms after that a tap on a word does nothing.
+- **Time to breathe** (`chBreathe`): the next words come 850 ms after the last press at the earliest, 1300 ms after tapping fast; and never before the
+  scene is quite over, dust and all. Then the next one is still out of sight: there are never two in the picture.
+- **One tap is one cut** (`slashes.js`): the marks are at least 68 px apart on every body, and a finger takes the next one along only after a pull of 40 px.
+- **The camera comes nearer** to the action after a right answer (`chLook`), as far as everything that matters stays in the picture. It moves; the character doesn't.
+- **A pit** has a front edge that lies over whoever is in it. Nobody is ever cut off in the open.
+- **Aiming**: the sight comes quickly from the left to the grey one on the target, and stays there until one presses. Against the clock it doesn't.
+- A wrong answer costs a heart, unless the encounter `spares`.
+- **Far away is small.** Whoever leaps into the background gets smaller on the way (`coast.far` in `themes.js`). An encounter that needs the water beside it names its roads (`only`).
 
 ## The scenery
 
@@ -71,9 +90,9 @@ when the theme says `crew`; the states above are the same.
 
 - `meetings.js`: the fourteen meetings: holes, a rope over the sea, small fish, barrels, a corsair with a sword, a cannon, the parrot,
   the mermaid, the chest that bites, the hammerhead, the bomb fish, the clumsy hammerhead, the captain's pistol and the fish-man.
-- `scenes.js`: how each looks when answered right and wrong, one step after the other. A wrong answer always costs a heart.
-  Blows are struck close by, as in the first world; only shots and throws keep their distance. Cuts appear all at once. Who is dodged or parried has no cuts but one
-  Attack button, and the pirate strikes once, or two or three times when the enemy is big. Pressing too late costs nothing. The cheer comes only at the end of the lesson,
+- `scenes.js`: how each looks when answered right and wrong, one step after the other. A wrong answer costs a heart, except with the clumsy hammerhead, who knocks himself out (`spares`).
+  Blows are struck close by, as in the first world; only shots and throws keep their distance. Cuts appear all at once. The big hammerhead has no cuts: he is dodged, and then there is one
+  Attack button for three blows. Three fish stand on each other, with one mark each. `reach`, `middle` and `behind` in `meetings.js` say what has to be in the picture. Pressing too late costs nothing. The cheer comes only at the end of the lesson,
   and the window with the correction only when everything on the stage is over.
 - `cues.js`: the moves one is asked for (jump, grab, cut, dodge, parry, attack, aim, throw, kick, cover the ears). `play.js`: when what comes.
 - `world.js`: who is where, the camera and the picture. Whoever is beaten off leaps into the sea: `CH_COASTS` (made by `pack.py`) says where the

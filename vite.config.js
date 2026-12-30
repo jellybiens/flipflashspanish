@@ -7,6 +7,15 @@ const root = import.meta.dirname;
 // Files that are used as they are. They stay at the top of the repository, where the live site also finds them.
 const STATIC = ['manifest.json', 'icons', 'assets'];
 
+// Every picture gets a mark of what is in it: beach.webp?v=1a2b3c4d. When it changes its address does too, and so does the name of
+// the script: otherwise a phone goes on showing the picture that it kept from the version before.
+function dated() {
+  const mark = (all, f) => {
+    try { return `${f}?v=${createHash('sha256').update(readFileSync(resolve(root, f))).digest('hex').slice(0, 8)}`; } catch { return all; }
+  };
+  return { name: 'dated', apply: 'build', renderChunk: (code) => ({ code: code.replace(/(assets\/[\w./-]+\.webp)(?![\w?])/g, mark), map: null }) };
+}
+
 // Copies the static files, and writes sw.js with the names of everything the app needs without a network.
 function installable() {
   return {
@@ -18,11 +27,12 @@ function installable() {
       const art = readdirSync(resolve(root, 'assets'), { recursive: true, withFileTypes: true })
         .filter((f) => f.isFile())
         .map((f) => resolve(f.parentPath, f.name).slice(root.length + 1).replaceAll('\\', '/'))
-        .filter((f) => Object.values(bundle).some((b) => b.code && b.code.includes(f))) // only what the app shows
+        .map((f) => Object.values(bundle).map((b) => b.code && b.code.includes(`${f}?v=`) && f + b.code.split(f)[1].slice(0, 11)).find(Boolean)) // only what the app shows
+        .filter(Boolean)
         .sort();
       const shell = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', ...built.sort()];
       const hash = createHash('sha256').update(readFileSync(resolve(dir, 'index.html')));
-      [...shell.slice(2), ...art].forEach((f) => hash.update(f).update(readFileSync(resolve(dir, f))));
+      [...shell.slice(2), ...art].forEach((f) => hash.update(f).update(readFileSync(resolve(dir, f.split('?')[0]))));
       const sw = readFileSync(resolve(root, 'src/sw.js'), 'utf8');
       hash.update(sw);
       writeFileSync(
@@ -110,7 +120,7 @@ export default defineConfig(({ mode }) => ({
   root: 'src',
   base: './',
   publicDir: false,
-  plugins: [screens(), installable(), mode === 'reach' && reach(), (mode === 'test' || mode === 'reach') && testNames()],
+  plugins: [screens(), dated(), installable(), mode === 'reach' && reach(), (mode === 'test' || mode === 'reach') && testNames()],
   server: { fs: { allow: [root] } },
   build: {
     outDir: mode === 'test' ? '../dist-test' : mode === 'reach' ? '../dist-reach' : '../dist',

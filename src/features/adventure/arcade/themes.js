@@ -12,8 +12,8 @@ export const CH_STAGE = { grass: 120, hole: 26, deep: 400 }; // hole: how deep o
 
 const LAYERS = ['sky', 'high', 'clouds', 'peaks', 'hills', 'wood', 'forest', 'soil', 'road', 'roadside'];
 const CH_THEMES = {
-  medieval: { sky: '#63b4ee', layers: LAYERS },
-  pirate: { sky: '#63b4ee', layers: LAYERS, all: 'pirate', crew: true }, // all: the place whose layers the whole world has, unless a place has its own; crew: who walks there has a stage of its own (pirate/)
+  medieval: { sky: '#63b4ee', layers: LAYERS, sign: 'assets/arcade/sign-medieval.webp', hung: 'assets/arcade/hung-medieval.webp' },
+  pirate: { sky: '#63b4ee', layers: LAYERS, sign: 'assets/arcade/sign-pirate.webp', hung: 'assets/arcade/hung-pirate.webp', all: 'pirate', crew: true }, // all: the place whose layers the whole world has, unless a place has its own; crew: who walks there has a stage of its own (pirate/); sign, hung: the board of the question, and the rope or chain it hangs from (_sprites/make/signs.py)
 };
 // The lessons by what is near them on the map. A lesson that is not here has the open fields.
 const CH_WHERE = {
@@ -46,15 +46,16 @@ const CH_DRAGON = { waterfall: [24, 0.45, 40], 'dragon-far': [14, 0.7, 30], drag
 const CH_ASHORE = ['verbs:5', 'words:possessives', 'words:home', 'words:fashion', 'words:demonstratives', 'verbs:7', 'words:colours', 'prog-irr', 'cp3:w2', 'bonus:skull', 'mix:2b', 'wb3:w2']; // (the kraken has a ship of its own)
 // What a hole is dug in (pirate/road.js)
 const CH_GROUND = { ship: 'deck', kraken: 'night', skull: 'dusk', jetty: 'planks', beach: 'sand', wreck: 'sand', treasure: 'sand' };
+const CH_BY_THE_SEA = ['ship', 'kraken', 'jetty']; // the water is right behind the road; elsewhere there are houses, rocks and a beach between, so who leaps into it looks smaller (coast.far)
 export const chPlaceOf = (lesson) => Object.keys(CH_WHERE).find((k) => CH_WHERE[k].includes(lesson)) || '';
 
 const chSized = (l) => ({ ...l, w: l.w * CH_PIXEL, h: l.h * CH_PIXEL });
 // The other worlds have the scenery of the first until they get their own.
 // dark: the sky needs light letters
 export function chThemeOf(world, lesson) {
-  const { sky, layers, all, crew } = CH_THEMES[{ w1: 'medieval', w2: 'pirate' }[world]] || CH_THEMES.medieval, place = chPlaceOf(lesson), road = crew && !CH_ASHORE.includes(lesson) ? 'ship' : place;
+  const { sky, layers, all, crew, sign, hung } = CH_THEMES[{ w1: 'medieval', w2: 'pirate' }[world]] || CH_THEMES.medieval, place = chPlaceOf(lesson), road = crew && !CH_ASHORE.includes(lesson) ? 'ship' : place;
   const own = { ...CH_PLACES[all], ...CH_PLACES[place], ...CH_PLACES[road] };
-  return { place, crew, road, ground: CH_GROUND[road] || 'earth', coast: CH_COASTS[road], sea: road === 'jetty' ? 'road' : 'forest', dark: !!own.air, sky: own.air || sky, layers: layers.map((id) => chSized({ ...CH_LAYERS[id], ...own[id] })), dragon: CH_DRAGON[place] };
+  return { place, crew, road, sign, hung, ground: CH_GROUND[road] || 'earth', coast: CH_COASTS[road] && { ...CH_COASTS[road], far: CH_BY_THE_SEA.includes(road) ? 0.55 : 0.45 }, sea: road === 'jetty' ? 'road' : 'forest', dark: !!own.air, sky: own.air || sky, layers: layers.map((id) => chSized({ ...CH_LAYERS[id], ...own[id] })), dragon: CH_DRAGON[place] };
 }
 export const chLayerImage = (l) => `url("${l.src}")`;
 

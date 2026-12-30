@@ -76,3 +76,13 @@ test('a word missed the second time comes back until it is right', () => {
   assert.equal(s.status, 'won');
   assert.equal(s.done.size, s.total);
 });
+
+test('a wrong answer costs no heart when what stands in the way does no harm', () => {
+  const s = play();
+  s.spared = true;
+  CH._resolve(s, CH.nextQuestion(s), false);
+  assert.equal(s.lives, CH.LIVES);
+  s.spared = false;
+  CH._resolve(s, CH.nextQuestion(s), false);
+  assert.equal(s.lives, CH.LIVES - 1);
+});

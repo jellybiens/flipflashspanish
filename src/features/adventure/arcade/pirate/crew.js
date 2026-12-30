@@ -59,7 +59,7 @@ export function chCrewLive(who, moves, size) {
 
 class Figure {
   constructor(who, look, x, y, move, more) {
-    Object.assign(this, { who, look, x, y, move, back: false, layer: 1, hidden: false, rate: 1, t: 0, ...more });
+    Object.assign(this, { who, look, x, y, move, back: false, size: 1, layer: 1, hidden: false, rate: 1, t: 0, ...more });
     this.crew = CH_CREW[who];
   }
   get m() { return this.crew.moves[this.move]; }
@@ -77,7 +77,7 @@ class Figure {
     if (!img.complete || !img.naturalWidth || !f) return;
     c.save();
     c.translate(this.x - cam, GROUND + this.y);
-    if (this.back) c.scale(-1, 1);
+    c.scale(this.back ? -this.size : this.size, this.size); // size: the further away, the smaller
     if (this.crumbs !== undefined) this.crumble(c, img, f);
     else c.drawImage(img, f[0], f[1], f[2], f[3], f[4], f[5], f[2], f[3]);
     c.restore();

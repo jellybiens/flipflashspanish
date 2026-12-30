@@ -24,10 +24,11 @@ import { chLoadThings, chMakeThing, chThingIcon } from './things.js';
 import { CH_MEETINGS } from './pirate/meetings.js';
 import { chCrewLive } from './pirate/crew.js';
 import { chPirateHero, chPirates } from './pirate/play.js';
+import { chFingerDown, chFingerMoves } from './slashes.js';
 import { CH_WORDS } from './words.js';
 
-const CREW_SIZE = 0.84; // the pirates are seen from a little further away: they have more to do
-const PACE_MS = 36, APPROACH_MS = [1800, 5400], RUNNING = 0.055, AHEAD = 20, RUSH_MS = 320, LAND_MS = 200, COAST_MS = 1300, CHEER_MS = 1500, COLLAPSE_MS = 1700, AFTER_MS = 600, STEADY = 0.68; // PACE_MS: how long the way to the next thing takes, for one unit, but not less or more than APPROACH_MS; RUNNING: units in a millisecond from which on one runs; AHEAD: how far out of sight things start; STEADY: how much of the approach is at full speed
+const CREW_SIZE = 0.88; // the pirates are seen from a little further away: they have more to do
+const PACE_MS = 36, APPROACH_MS = [1800, 5400], RUNNING = 0.055, AHEAD = 20, RUSH_MS = 320, LAND_MS = 200, COAST_MS = 1300, CHEER_MS = 1500, COLLAPSE_MS = 1700, AFTER_MS = 600, BREATH_MS = 850, TAPPED_MS = 1300, STEADY = 0.68; // PACE_MS: how long the way to the next thing takes, for one unit, but not less or more than APPROACH_MS; RUNNING: units in a millisecond from which on one runs; AHEAD: how far out of sight things start; BREATH_MS: so long after the last press of an action the next words come, in every world, and TAPPED_MS after one that is tapped fast; STEADY: how much of the approach is at full speed
 const FEET = 127; // where the road is walked on
 
 // dist: how far the world has moved by. thing: what stands in the way now. ends: running steps, to end them early. shift: how far the character is ahead of where they belong
@@ -170,7 +171,7 @@ function chFitStage() {
   const all = Math.min(w / 185, sky * 0.0071, 2.6, Math.max(0.9, (sky - above) / 60)), k = chStage.crew ? Math.min(all, Math.max(0.8, all * CREW_SIZE)) : all;
   chStage.width = w / k;
   Object.assign(chStage, { k, sky });
-  ground.style.setProperty('--hole', `${CH_STAGE.hole * k}px`); // the words begin below it
+  ground.style.setProperty('--hole', `${CH_STAGE.hole * all}px`); // the words begin below it, in every world at the same place
   el.style.width = `${chStage.width}px`;
   el.style.setProperty('--wide', `${chStage.width}px`);
   el.style.transform = `translateY(${sky - CH_STAGE.grass * k}px) scale(${k})`;
@@ -189,14 +190,14 @@ function chFitStage() {
 // Where the camera looks when it comes nearer: between the character and what is in the way, along the road, so that the road
 // stays where it is.
 const chMiddle = () => (chPlace() + 22) * chStage.k;
-const chAim = () => (chStage.cam.style.transformOrigin = `${chMiddle()}px ${chStage.sky}px`);
-function chLook(zoom, ms) {
+const chAim = (at = chMiddle()) => (chStage.cam.style.transformOrigin = `${(chStage.focus = at)}px ${chStage.sky}px`);
+function chLook(zoom, ms, at) {
   const { cam } = chStage;
   // out again more gently than in; one that is on its way already is left alone
   if (zoom === chStage.zoom && ms) return;
   cam.style.transition = ms ? `transform ${ms}ms ${zoom < chStage.zoom ? 'ease-in-out' : 'cubic-bezier(0.3, 0, 0.2, 1)'}` : 'none';
   chStage.zoom = chStage.quiet ? 1 : zoom;
-  chAim();
+  chAim(at);
   cam.style.transform = `scale(${chStage.zoom})`;
 }
 function chShift(by) {
@@ -360,7 +361,7 @@ function chOver(e, u, v) {
   let du = u - chPlace(); // from the character, who stands elsewhere when the phone is turned
   const mark = {
     lay() {
-      const { k, sky, zoom, box } = chStage, x0 = chMiddle(), x = x0 + ((chPlace() + du) * k - x0) * zoom, y = sky + (v - CH_STAGE.grass) * k * zoom, half = (e.offsetWidth || 60) / 2;
+      const { k, sky, zoom, box } = chStage, x0 = chStage.focus, x = x0 + ((chPlace() + du) * k - x0) * zoom, y = sky + (v - CH_STAGE.grass) * k * zoom, half = (e.offsetWidth || 60) / 2;
       e.style.left = `${Math.max(half + 6, Math.min(box.clientWidth - half - 6, x))}px`;
       e.style.top = `${y}px`;
     },
@@ -479,11 +480,13 @@ function chMakeMove(run, gone) {
     x: () => chPlace() + thing.def.room, top: FEET - thing.def.size[1],
     // where the shield is, and from where it shoots
     shield: () => chPlace() + 22, from: (i) => middle(i),
+    unit: () => chStage.k * chStage.zoom,
     pose: only(chPose),
     it: only((it) => chDo(it, true)),
     buzz: only((kind) => Haptics[kind]()),
     hear: only(chSound),
     say: only((key) => { Haptics.error(); chSound('too-early'); chFleeting('ar-say', chs(key), chPlace() - 4, 64, 700); }),
+    well: only((key) => { chSound('now'); chFleeting('ar-say is-good is-small', chs(key), chPlace() + 4, 52, 900); }),
     spark: only((u, v, turn) => { Haptics.hit(); chFleeting('ar-spark', '<i></i>', u, v, 260).style.setProperty('--turn', `${turn}deg`); }),
     punch: only(chJolt),
     walk: (to, ms) => (here() ? chTravel(to, ms, chEven) : Promise.resolve()),
@@ -549,6 +552,7 @@ function chMakeMove(run, gone) {
         const t = performance.now();
         if (!here() || t - since < 120 || t - last < 90) return; // a press is a pointerdown and a click
         last = t;
+        chStage.pressed = { at: t, fast };
         Haptics.press(); // what the press does may have a stronger one
         if (fast) chSound('press');
         hit();
@@ -570,12 +574,12 @@ function chMakeMove(run, gone) {
     },
   };
 }
-// A finger that is pulled through the cuts.
-function chSwipe(ev) {
-  if (!ev.buttons && ev.pointerType === 'mouse') return;
-  const e = document.elementFromPoint(ev.clientX, ev.clientY), b = e && e.closest('.ar-tap.is-swipe');
-  if (b) b.chHit();
-}
+// After an action, before the next question: a finger that is still tapping has to come to rest first.
+const chBreathe = () => {
+  const { pressed } = chStage, left = pressed ? pressed.at + (pressed.fast ? TAPPED_MS : BREATH_MS) - performance.now() : 0;
+  chStage.pressed = null;
+  return left > 0 && !chStage.hurry ? chWait(left) : undefined;
+};
 // The learner's move, from the first button to the last.
 // pace: in an endless run a bad moment is the end of it, and there is so much less time. Says whether it is done.
 async function chMove(run, pace) {
@@ -585,7 +589,7 @@ async function chMove(run, pace) {
   chStage.leave = leave;
   chSound('ready');
   chStage.act({ hint: thing.def.hint || 'goOn', fire: () => chStage.fire && chStage.fire() });
-  chLook(thing.def.zoom && thing.def.zoom[2] ? thing.def.zoom[2] : 1.22, 420);
+  if (!chStage.crew) chLook(thing.def.zoom && thing.def.zoom[2] ? thing.def.zoom[2] : 1.22, 420);
   try {
     done = (await chAction({ ...chMakeMove(run, gone), pace: pace || 1, strict: !!pace }, chStage.quiet)) !== false;
   } finally {
@@ -639,7 +643,7 @@ function chCrew({ ground, coast }) {
     hear: chSound, punch: chJolt, buzz: (kind) => Haptics[kind](),
     act: (hint) => { if (!hint) chStage.fire = null; chStage.act(hint && { hint, fire: () => chStage.fire && chStage.fire() }); },
     shout: (es) => chFleeting('ar-say is-good', `<span lang="es">${es}</span>`, chPlace() + 24, 56, 800),
-    press: (run, pace) => chMove(run, pace),
+    press: (run, pace) => chMove(run, pace), breathe: chBreathe, look: chLook,
   });
 }
 // Something in here went wrong: the lesson goes on without a picture.
@@ -676,7 +680,8 @@ export const chScene = {
   // layer: an element over everything, for what can be touched in the scene
   // ground: the element that lies in the ground; the scene has its road along the top of it
   // words: every word is judged, and tells the scene (word)
-  dark: (world, lesson) => chThemeOf(world, lesson).dark, // is it evening there?
+  look: (world, lesson) => chThemeOf(world, lesson), // dark: is it evening there? sign, hung: what the question stands on
+  spares: () => !!chStage.thing && !!chStage.thing.def.spares, // what stands there does no harm: a wrong answer costs no heart
   start(box, { world, lesson, along, many, press, act, ground, layer, pad, words }) {
     chScene.stop();
     try {
@@ -684,7 +689,7 @@ export const chScene = {
       box.innerHTML = `<div class="ar-cam"><div class="ar-stage">${theme.layers.map(() => '<div class="ar-layer"></div>').join('')}</div></div>`;
       box.style.background = theme.sky;
       box.dataset.place = theme.place;
-      Object.assign(chStage, { box, cam: box.firstChild, el: box.firstChild.firstChild, ground, layer, pad, words, air: null, where: { world, place: theme.place, along, many }, recent: [], hurry: false, press, act, going: false, speed: 0, was: 0, drawn: 0, crew: null, zoom: 1, shift: 0, dist: 0, passed: [], beaten: {}, felledBy: null, quiet: chReduced(), knight: chMakeCharacter('idle', () => chStage.dist + chStage.shift) });
+      Object.assign(chStage, { box, cam: box.firstChild, el: box.firstChild.firstChild, ground, layer, pad, words, air: null, where: { world, place: theme.place, road: theme.road, along, many }, recent: [], hurry: false, press, act, going: false, speed: 0, was: 0, drawn: 0, crew: null, pressed: null, zoom: 1, shift: 0, dist: 0, passed: [], beaten: {}, felledBy: null, quiet: chReduced(), knight: chMakeCharacter('idle', () => chStage.dist + chStage.shift) });
       if (!theme.crew) {
         chLoadCharacter();
         chLoadThings();
@@ -714,7 +719,8 @@ export const chScene = {
       }
       box.hidden = layer.hidden = false;
       chSetState('walk');
-      layer.onpointermove = chSwipe;
+      layer.parentNode.onpointerdown = chFingerDown; // a pull may begin anywhere, also beside the marks
+      layer.parentNode.onpointermove = chFingerMoves;
       chFitStage();
       if (chStage.crew) chStage.crew.start(words);
       chStage.watch = new ResizeObserver(chFitStage);
@@ -842,6 +848,7 @@ export const chScene = {
       if (!quick && !chStage.going) {
         chPose('idle'); // a moment to breathe
         await chWait(LAND_MS);
+        if (same()) await chBreathe();
       }
       if (same()) chPose('walk');
       return;
@@ -897,7 +904,7 @@ export const chScene = {
     if (!chStage.box) return;
     chStage.run++;
     chClearOver();
-    chStage.layer.onpointermove = null;
+    chStage.layer.parentNode.onpointerdown = chStage.layer.parentNode.onpointermove = null;
     [...chStage.ends].forEach((end) => end());
     cancelAnimationFrame(chStage.frame);
     if (chStage.watch) chStage.watch.disconnect();

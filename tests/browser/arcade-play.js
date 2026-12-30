@@ -143,7 +143,7 @@ r = await p.evaluate(async () => { chData.inv = { skip: 3 }; chRenderTiles(); aw
       await is('wait'); answer(false); const t1 = performance.now(); await till(() => HURT.includes(look().pose) || !chEl.tip.hidden); const early = !chEl.tip.hidden, fail = performance.now() - t1; const lost = [...poses], hurt = look().pose; await rest(80);
       const k = document.querySelector('.ar-knight').getBoundingClientRect(), th = [...document.querySelectorAll('.ar-thing')].pop().getBoundingClientRect(); poses.clear(); await shut(); await is('approach'); const up = [...poses].join(' '); return { button, early, hurt, up, text, move, ms, won, wonIt, fail, lost, its: [...its], behind: th.right <= (k.left + k.right) / 2, lives: S().lives, done: S().done.size };
     });
-    ok(`${id}: ${label}, done at once, won in about a second, and a wrong answer in about one`, (says ? r.text === says : r.button.startsWith(label) && r.text === '') && !r.early && r.move < 3200 && r.ms > 500 && r.ms < 1400 && r.fail > 900 && r.fail < 1900 && (r.behind || id !== 'trap') && r.lives === 2 && r.done === 1, r);
+    ok(`${id}: ${label}, done at once, won in about a second and time to breathe, and a wrong answer in about one`, (says ? r.text === says : r.button.startsWith(label) && r.text === '') && !r.early && r.move < 3200 && r.ms > 500 && r.ms < 2100 && r.fail > 900 && r.fail < 1900 && (r.behind || id !== 'trap') && r.lives === 2 && r.done === 1, r);
     ok(`${id}: hurt in its own way, then up, then on`, r.hurt === { gap: 'hang', goblin: 'lying', trap: 'lying' }[id] && r.up === (id === 'gap' ? 'climb walk' : 'rise walk'), r);
     ok(`${id}: it has its own poses`, { gap: 'jump fall sunk', goblin: 'attack hurt lying', trap: 'dash hurt lying' }[id].split(' ').every((x) => [...r.won, ...r.lost].includes(x)) && (id === 'gap' || r.wonIt.length), r);
     await p.context().close();
@@ -395,7 +395,7 @@ r = await p.evaluate(async () => { chData.inv = { skip: 3 }; chRenderTiles(); aw
         chOpenMap(); chStart(chOpenLesson(id)); if (!chEl.tip.hidden) chCloseTip();
         const scene = chEl.scene, urls = [...scene.querySelectorAll('.ar-layer, .ar-live, .ar-drift')].map((e) => (getComputedStyle(e).backgroundImage.match(/url\("(.+)"\)/) || [])[1]).filter(Boolean);
         for (const u of new Set(urls)) { const img = new Image(); img.src = u; await img.decode().catch(() => bad.push(`${id} ${u}`)); }
-        const a = [scene.dataset.place, scene.querySelectorAll('.ar-live').length, !!scene.querySelector('.ar-dragon'), getComputedStyle(document.querySelector('.ch-prompt')).color, scene.querySelectorAll('.ar-layer').length];
+        const a = [scene.dataset.place, scene.querySelectorAll('.ar-live').length, !!scene.querySelector('.ar-dragon'), getComputedStyle(document.querySelector('.ch-progress')).color, scene.querySelectorAll('.ar-layer').length];
         chExit(); return a;
       };
       for (const id of ['words:subject', 'words:people', 'verbs:2', 'words:connectors', 'words:food', 'words:numbers', 'pres-reg', 'pres-irr', 'prog-reg', 'mix:1b']) out[id] = await see(id);

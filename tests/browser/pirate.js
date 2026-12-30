@@ -11,7 +11,7 @@ const shots = process.argv[2];
   const open = async (won, blocked) => {
     const p = await b.newPage({ viewport: { width: 1100, height: 900 } });
     p.on('pageerror', (e) => errs.push(e.message));
-    if (blocked) await p.route('**/maps/pirate/base.webp', (r) => r.abort());
+    if (blocked) await p.route('**/maps/pirate/base.webp*', (r) => r.abort());
     await p.goto(URL);
     await p.evaluate((n) => { if (n === 9) chSetDev(true); else chWorlds().slice(0, n).forEach((w) => { chData.bosses[`wb3:${w.id}`] = { defeated: true, count: 1 }; }); chOpenMap(); }, won);
     await p.waitForFunction(() => Object.values(chArtState).every((s) => s !== 'loading'));

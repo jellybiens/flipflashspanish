@@ -20,6 +20,7 @@ export async function chFight(meta, here) {
     if (!here() || !chScene.on()) return;
     const won = await chScene.fight(pace);
     if (!here() || !chScene.on()) return;
+    s.spared = chScene.spares();
     CH.encounter(s, won);
     if (won) {
       meta.score++;

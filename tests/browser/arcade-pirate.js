@@ -45,10 +45,11 @@ const IDS = ['hole', 'small', 'fishman', 'barrels', 'parrot', 'chest', 'clumsy',
   const parts = [];
 
   // each of them: right, then wrong
-  const CALLS = { hole: 'Jump!', small: 'cut', fishman: 'cut', barrels: 'Jump!,cut', parrot: 'Throw!', chest: 'Jump!,Tap!', clumsy: 'cut', rope: 'Grab!', middle: 'Parry!,Attack!', bomber: 'Fire!', cannon: 'Throw!', mermaid: 'Cover your ears!,Kick!', big: 'Dodge!,Attack!', duel: 'Fire!' };
+  const CALLS = { hole: 'Jump!', small: 'cut', fishman: 'cut', barrels: 'Jump!,Attack!', parrot: 'Throw!', chest: 'Jump!,Stomp! Stomp! Stomp!', clumsy: 'cut', rope: 'Grab!', middle: 'cut', bomber: 'Fire!', cannon: 'Throw!', mermaid: 'Cover your ears!,Kick!', big: 'Dodge!,Attack!', duel: 'Fire!' };
+  const FREE = ['clumsy']; // he knocks himself out: a wrong answer costs nothing
   IDS.forEach((id) => parts.push(async () => {
     const p = await open(), r = await p.evaluate(async (id) => {
-      only(id); begin('verbs:5');
+      only(id); begin(id === 'mermaid' ? 'words:possessives' : 'verbs:5');
       const out = { meets: chEl.scene.dataset.meets, came: await is('wait') };
       answer(true);
       const glad = new Set(), see = setInterval(() => glad.add(pose()), 20);
@@ -62,20 +63,20 @@ const IDS = ['hole', 'small', 'fishman', 'barrels', 'parrot', 'chest', 'clumsy',
       const poses = new Set(); let last = ''; const look = setInterval(() => { if (chScene.on()) poses.add((last = pose())); }, 20);
       await till(() => !chEl.tip.hidden); out.read = last; out.foes = chStage.crew.world.things.filter((a) => a.layer === 0 && !a.hidden && a.who !== 'props').length;
       out.note = await shut(); clearInterval(look);
-      out.hurt = ['lie', 'liesword', 'blasted', 'hang', 'egged', 'soaked', 'dodgesword'].filter((x) => poses.has(x)).length;
+      out.hurt = ['lie', 'liesword', 'blasted', 'hang', 'egged', 'soaked', 'dodgesword', 'confused'].filter((x) => poses.has(x)).length;
       out.on = await is('wait'); out.after = S().lives; await till(() => ['idle', 'ready'].includes(pose()), 500); out.stands = pose();
       chExit(); out.left = chEl.scene.innerHTML + chEl.act.innerHTML;
       return out;
     }, id);
     ok(`${id}: pressed in time it is won`, r.meets === id && r.came && r.now && r.seen.filter((x, i) => r.seen.indexOf(x) === i).join() === CALLS[id] && r.next && r.again && r.done === 1 && r.lives === 3, r);
-    ok(`${id}: a wrong answer hurts and costs one heart, and on one goes`, r.fails && r.hurt && /Answer/.test(r.note) && r.on && r.after === 2 && ['idle', 'ready'].includes(r.stands) && r.left === '', r);
-    ok(`${id}: nobody cheers in the middle of a lesson, and what was wrong comes when all is over`, !r.cheers && ['idle', 'ready'].includes(r.read) && !r.foes, r);
+    ok(`${id}: a wrong answer ${FREE.includes(id) ? 'costs nothing, he only wonders' : 'hurts and costs one heart'}, and on one goes`, r.fails && r.hurt && /Answer/.test(r.note) && r.on && r.after === (FREE.includes(id) ? 3 : 2) && ['idle', 'ready'].includes(r.stands) && r.left === '', r);
+    ok(`${id}: nobody cheers in the middle of a lesson, and what was wrong comes when all is over`, !r.cheers && ['idle', 'ready', 'confused'].includes(r.read) && !r.foes, r);
     await p.context().close();
   }));
   // too early
   parts.push(async () => {
     const p = await open(), r = await p.evaluate(async () => {
-      only('middle'); begin('verbs:5'); await is('wait'); answer(true);
+      only('big'); begin('verbs:5'); await is('wait'); answer(true);
       await till(() => document.querySelector('.ar-tap')); await rest(200);
       document.querySelector('.ar-tap').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
       const said = (document.querySelector('.ar-say') || {}).textContent;
@@ -89,7 +90,7 @@ const IDS = ['hole', 'small', 'fishman', 'barrels', 'parrot', 'chest', 'clumsy',
     const p = await open(), r = await p.evaluate(async () => {
       const out = {}, all = { ...CH_MEETINGS };
       for (const id of ['fishman', 'clumsy']) {
-        Object.assign(CH_MEETINGS, all); only(id); begin('verbs:5'); await is('wait'); answer(true);
+        Object.assign(CH_MEETINGS, all); only(id); begin(id === 'mermaid' ? 'words:possessives' : 'verbs:5'); await is('wait'); answer(true);
         await till(() => document.querySelector('.ar-tap')); out[id] = document.querySelectorAll('.ar-tap.is-cut').length;
         const foe = chStage.crew.world.things.find((a) => a.who === id);
         await press(); await till(() => foe.crumbs > 800);
@@ -98,12 +99,38 @@ const IDS = ['hole', 'small', 'fishman', 'barrels', 'parrot', 'chest', 'clumsy',
         out[`${id}-floor`] = foe.frame[5] + low; chExit();
       }
       Object.assign(CH_MEETINGS, all); only('barrels'); begin('verbs:5'); await is('wait'); answer(true);
-      await till(() => document.querySelector('.ar-tap.is-cut')); out.missed = S().lives; out.pressed = (await press()).now; chExit();
+      await till(() => (document.querySelector('.ar-say.is-small') || {}).textContent === 'Good dodge!'); out.dodged = !!document.querySelector('.ar-say.is-small'); await till(() => /Attack/.test((document.querySelector('.ar-tap') || {}).innerText)); out.missed = S().lives; out.pressed = (await press()).now; chExit();
       return out;
     });
-    ok('the marks are there all at once, more of them on a bigger one', r.fishman === 3 && r.clumsy === 4, r);
+    ok('the marks are there all at once, more of them on a bigger one', r.fishman === 2 && r.clumsy === 4, r);
     ok('the dust falls down to the road, and no further', ['fishman-floor', 'clumsy-floor'].every((k) => r[k] >= 1 && r[k] <= 5), r);
-    ok('a barrel that is not jumped over costs no heart', r.missed === 3 && r.pressed, r);
+    ok('a barrel that is not jumped over costs no heart', r.missed === 3 && r.dodged && r.pressed, r);
+    await p.context().close();
+  });
+  // three fish: a tower, one mark on each, and whoever is above comes down
+  parts.push(async () => {
+    const p = await open(), r = await p.evaluate(async () => {
+      only('small'); begin('verbs:5'); await is('wait'); answer(true);
+      await till(() => document.querySelectorAll('.ar-tap.is-cut').length === 3); await rest(300);
+      const w = chStage.crew.world, up = () => w.gobies.filter((g) => !g.hidden && !g.dust).map((g) => Math.round(g.y)).sort((a, b) => b - a), before = up();
+      const low = [...document.querySelectorAll('.ar-tap.is-cut')].sort((a, b) => b.getBoundingClientRect().y - a.getBoundingClientRect().y)[0];
+      low.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 })); low.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
+      await rest(500);
+      const left = document.querySelectorAll('.ar-tap.is-cut:not(.is-hit)').length, after = up();
+      return { before, after, left, ...(await press()) };
+    });
+    ok('three fish stand on each other; the lowest one cut out, the others come down', r.before.join() === '0,-56,-112' && r.after.slice(-2).join() === '0,-56' && r.now, r);
+    await p.context().close();
+  });
+  // the sight comes to the mark by itself and stays there for as long as one likes
+  parts.push(async () => {
+    const p = await open(), r = await p.evaluate(async () => {
+      only('bomber'); begin('verbs:5'); await is('wait'); answer(true);
+      await till(() => document.querySelector('.ar-tap')); const t0 = performance.now(); await till(() => document.querySelector('.ar-tap.is-now')); const ms = performance.now() - t0;
+      await rest(2500);
+      return { ms, stays: !!document.querySelector('.ar-tap.is-now'), ...(await press()) };
+    });
+    ok('the sight is on the mark in half a second, and stays there', r.ms < 900 && r.stays && r.now, r);
     await p.context().close();
   });
   // word by word

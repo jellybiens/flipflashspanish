@@ -9,22 +9,23 @@ import { chPic } from './crew.js';
 import { CH_MISSED, Cues } from './cues.js';
 import { CH_MEETINGS } from './meetings.js';
 import { CH_SCENES } from './scenes.js';
-import { GROUND, HIGH, World } from './world.js';
+import { GROUND, World } from './world.js';
 
-const FEET = 127, AHEAD = 24; // units: where the road is walked on; pixels: how far out of sight things start
+const FEET = 127, AHEAD = 110; // units: where the road is walked on; pixels: how far out of sight things start, so that one is over long before the next one is seen
 const RUNUP = 44; // where every word is judged one stands so far away at first, and each right one brings one nearer
 const TEMPO = 1.2; // the scenes are a little faster than on the page where they were judged
 const HURRY = 2.6; // and so fast where the next answer has been given already
-const CHEER_MS = 1500, WON_MS = 260, READ_MS = 350;
+const CHEER_MS = 1500, LAND_MS = 200, READ_MS = 350;
+const NEAR = 1.24, HURT = 1.12, BESIDE = 36; // how near the camera comes for the learner's move, and for a wrong answer, if all of it can still be seen; pixels: so much room there is behind the character
 export const chPirateHero = () => (settings.knight === 'woman' ? 'woman' : 'man');
 
-// lent by scene.js: stage (chStage), draw(), tool() for the buttons, hear, punch, buzz, state(name), act, shout, wait(ms)
+// lent by scene.js: stage (chStage), draw(), tool() for the buttons, hear, punch, buzz, state(name), act, shout, wait(ms), look(zoom, ms, at), breathe()
 export function chPirates(lent) {
   const { stage, ground } = lent, hero = chPirateHero(), quiet = chReduced();
   // two canvases: the hindmost lies behind the shore or the rail (scene.js), for what falls into the sea
   const e = document.createElement('div'), back = document.createElement('div'), sheets = [back, e].map((q) => q.appendChild(document.createElement('canvas'))), pens = sheets.map((q) => q.getContext('2d'));
   let meeting = null, scene = null, tail = null, coming = null, aim = 0, rush = false, skipping = false, dead = false, words = false, broken = false;
-  let begun = Promise.resolve(), begin = null, gate = null, victory = null, k = 1; // gate: { reached, open } while one reads; victory: called when nothing can go wrong any more; begun: the next one is on the stage
+  let begun = Promise.resolve(), begin = null, gate = null, victory = null, k = 1, high = 0; // gate: { reached, open } while one reads; victory: called when nothing can go wrong any more; begun: the next one is on the stage
   e.className = 'ar-crew';
   back.className = 'ar-behind';
 
@@ -46,19 +47,27 @@ export function chPirates(lent) {
   // ---- the picture ----
   function fit() {
     const wide = stage.width / CH_PIXEL, size = Math.max(1, Math.min(4, Math.round(stage.k * CH_PIXEL * Math.min(devicePixelRatio || 1, 3))));
-    if (Math.abs(wide - w.wide) > 0.5 || size !== k || !sheets[0].style.width) {
+    if (Math.abs(wide - w.wide) > 0.5 || size !== k || high !== w.high) {
       w.wide = wide;
+      high = w.high;
       k = size;
       sheets.forEach((canvas) => {
         canvas.width = Math.ceil(wide * k);
-        canvas.height = HIGH * k;
-        canvas.style.cssText = `width:${wide * CH_PIXEL}px;height:${HIGH * CH_PIXEL}px`;
+        canvas.height = high * k;
+        canvas.style.cssText = `width:${wide * CH_PIXEL}px;height:${high * CH_PIXEL}px`;
         canvas.parentElement.style.top = `${FEET - GROUND * CH_PIXEL}px`;
       });
     }
-    // all of a meeting has to be seen, and the character stands as far left as that takes
-    const usual = Math.max(wide * 0.25, wide / 2 - 97);
-    w.left = Math.max(36, Math.min(usual, wide - (meeting ? meeting.reach : 0) - 8));
+    // All of a meeting has to be seen: the camera goes on so far that the character is on the left of the picture. A fight at close quarters is in the middle of it.
+    const usual = Math.max(wide * 0.25, wide / 2 - 97), { reach = 0, middle, behind = BESIDE } = meeting || {};
+    w.left = Math.max(behind, Math.min(middle === undefined ? usual : wide / 2 - middle, wide - reach - 8));
+  }
+  // The camera comes nearer, as in the first world, but only so far that nobody is cut off. most: 1 is the whole picture again
+  function near(most, ms) {
+    const { reach, zoom = 1, behind = BESIDE } = meeting, from = Math.max(0, w.left - behind), to = w.left + reach, z = Math.min(zoom ? most : 1, w.wide / (to - from));
+    if (z < 1.03) return lent.look(1, 900);
+    const half = ((to - from) / 2) * z, mid = (from + to) / 2, goal = Math.max(half, Math.min(w.wide - half, mid)); // what is in the middle of it, and where that comes to be
+    lent.look(z, ms, Math.max(0, Math.min(w.wide, (goal - mid * z) / (1 - z))) * CH_PIXEL * stage.k);
   }
   // Between two ships there is no rail either, and nothing that stands on it
   function part() {
@@ -155,7 +164,7 @@ export function chPirates(lent) {
     await w.up(h);
   }
   const release = () => { if (gate && gate.open) { gate.read = true; gate.open(); } };
-  const halt = () => { w.waits = w.waits.filter((x) => x.alone); w.song = w.sway = w.carry = false; cue.clear(); };
+  const halt = () => { w.waits = w.waits.filter((x) => x.alone); w.song = w.sway = w.carry = w.hover = false; cue.clear(); };
 
   return {
     e,
@@ -182,6 +191,7 @@ export function chPirates(lent) {
       if (dead) return;
       tail = gate = victory = null;
       broken = false;
+      lent.look(1, 1200);
       w.pace = TEMPO * pace;
       meeting = CH_MEETINGS[id];
       scene = CH_SCENES[meeting.scene];
@@ -190,6 +200,7 @@ export function chPirates(lent) {
       h.set('idle');
       fit();
       scene.set(w);
+      fit(); // a gap goes down all the way
       if (scene.enters) scene.enters(w, h);
       w.things.forEach((a) => chPic(a.look));
       aim = words ? -RUNUP : 0;
@@ -212,6 +223,7 @@ export function chPirates(lent) {
       cue.auto = quiet;
       cue.strict = pace;
       lent.state('ready');
+      near(NEAR, 420);
       const won = new Promise((f) => (victory = () => f(true)));
       if (quiet) { if (!(await lent.press(run, pace))) return !(broken = true); }
       const good = await Promise.race([won, play('right').then(() => !broken)]);
@@ -228,6 +240,7 @@ export function chPirates(lent) {
         cue.auto = words || !!quick || quiet;
         cue.strict = 0;
         lent.state('ready');
+        if (!quick) near(NEAR, 420);
         if (quiet && !quick && !words) await lent.press(run);
         if (!here(run)) return;
         const won = new Promise((f) => (victory = f));
@@ -240,8 +253,12 @@ export function chPirates(lent) {
       lent.state('win');
       if (!quick) {
         lent.shout(meeting.action[0]);
-        if (note) await tail.then(() => w.gone());
-        await lent.wait(WON_MS);
+        // it is over before there are new words; and a finger that still taps comes to rest
+        await tail;
+        if (!quiet) await w.gone(note);
+        lent.look(1, 1200);
+        await lent.wait(LAND_MS);
+        await lent.breathe();
       }
     },
     // rest(): resolves when what was wrong has been read
@@ -254,6 +271,7 @@ export function chPirates(lent) {
       if (!here(run)) return;
       cue.auto = true;
       lent.state('fail');
+      if (!quick) near(HURT, 260);
       const reached = new Promise((reach) => (gate = { reach, open: null }));
       play(fell && !scene.missed ? 'broken' : 'wrong');
       const until = Promise.race([reached, tail]);
@@ -261,6 +279,7 @@ export function chPirates(lent) {
       else await until;
       if (!here(run) || lost) return;
       if (!quick) {
+        lent.look(1, 900);
         await lent.wait(READ_MS);
         await rest();
       }

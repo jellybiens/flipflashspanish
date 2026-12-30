@@ -10,14 +10,14 @@ const LENGTH = 0.2; // a long answer counts as further along the road, a short o
 
 export const chGuests = (many) => Math.min(LIMIT, RARE + Math.max(0, many - 10) * LONG);
 // How likely it is, from 0 to 1.
-export function chLikely({ most, never = [] }, { along = 0.5, place = '', many = 10, hard = 0.5 }) {
-  if (never.includes(place)) return 0;
+export function chLikely({ most, never = [], only }, { along = 0.5, place = '', road = '', many = 10, hard = 0.5 }) {
+  if (never.includes(place) || (only && !only.includes(road))) return 0;
   if (most === undefined) return 0.6;
   const off = (Math.max(0, Math.min(1, along + (hard - 0.5) * LENGTH)) - most) / WIDE, rare = chGuests(many);
   return rare + (1 - rare) * Math.exp((-off * off) / 2);
 }
 // where: { world, place, along: how far along the road (0 to 1), many: how many questions, hard: how long this one is (0 to 1),
-//   recent: what came last, the newest first }. Never the same twice in a row when there is another.
+//   road: what one walks on there, recent: what came last, the newest first }. Never the same twice in a row when there is another.
 // from: the list of what there is, CH_CHALLENGES or that of another world
 export function chNextChallenge({ world, recent = [], from = CH_CHALLENGES, ...where } = {}) {
   const ids = Object.keys(from).filter((id) => !from[id].worlds || from[id].worlds.includes(world));

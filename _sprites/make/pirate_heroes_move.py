@@ -337,7 +337,7 @@ def moves():
     def thrown(w):
         t=dict(arm=(-14,-13),hold=w,v=-120,b=-13,h=8,x=-5,y=3,nl=(-14,0,0),fl=(13,2,-14),farm=(15,-2),co=-8,face='grit')
         return [(dict(arm=(6,14),hold=w,v=-70),160,2),(t,200,3,'out',50),(dict(b=4,x=2,arm=(4,-20),v=-60,fl=(18,0,0),nl=(-15,0,20),farm=(4,12)),40),(dict(b=16,h=-8,x=6,arm=(20,-6),hold=None,fl=(20,0,0),nl=(-17,0,34),farm=(-9,16),co=16,fe=-8),60),(dict(b=22,y=5,arm=(15,12)),180),(dict(fresh=1),120,3)]
-    m('bottle',thrown('bottle'),release=5);m('cracker',[({**k[0],'hat':0},*k[1:]) for k in thrown('cracker')],dict(REST,hat=0),release=5)
+    m('bottle',thrown('bottle'),release=5);m('cracker',[({**k[0],'hat':0},*k[1:]) for k in thrown('cracker')],dict(REST,hat=0),release=5);m('toss',thrown('cracker'),release=5)
     D=dict(b=34,h=8,y=17,x=-3,nl=(-13,0,24),fl=(13,0,0),arm=(9,-9),farm=(2,-12),face='shut',front=2,co=-14,bend=1)
     m('duck',[(D,90,2,'out'),(dict(y=18),130),(dict(y=17),130),(dict(y=18),130)],back=1);m('ducked',[(dict(D),130),(dict(D,y=18,x=-2),130)],{**REST,**D},True)
     m('cheer',[(dict(y=6,b=6,arm=(-6,16),farm=(6,16),face='glad'),80,2),({**CHEER,'lift':10,'farm':(12,-17),'nl':(-12,6,30),'fl':(12,8,10),'co':16,'ta':-14,'fe':-10},120,2,'out'),(dict(lift=11),70),(dict(CHEER,lift=0,y=5,nl=(-12,0,0),fl=(10,0,0),farm=(9,-14),co=-6,fe=10,ta=10),80),(dict(CHEER,y=0,farm=(7,14),co=0,fe=0,ta=0),130),(dict(arm=(-14,-17)),130),(dict(arm=(-6,-21)),130),(dict(arm=(-14,-17)),160),(dict(fresh=1),160,3)])
@@ -366,6 +366,9 @@ def moves():
     KN=dict(b=14,h=14,y=18,x=-1,nl=(-15,0,52),fl=(12,0,0),arm=(15,8),hold='sword',v=88,farm=(8,15),face='shut',co=-10)
     m('beaten',[(dict(b=-8,h=12,y=4,arm=(-4,20),v=60,face='ouch'),140,2),(KN,300,4)],READY);m('breath',[(KN,300),(dict(y=19,h=17,b=16),300,3,'io',120),(dict(y=18,h=14,b=14),200,3,'io',120)],{**REST,**KN},True)
     m('look',[(dict(flip=0,h=-6),160),(dict(flip=1,h=0,face='o',y=3),420),(dict(flip=0,face=''),200)])
+    # what was that? He scratches his head, looks one way and the other, and shrugs
+    Q=dict(arm=(-2,-20),bend=-1,h=9,b=2,face='o',fe=4,ta=4)
+    up,down=dict(arm=(0,-22)),dict(arm=(-4,-19));m('confused',[(Q,130,2,'out'),(up,90),(down,90),(up,90),({**down,'h':-4,'b':-2,'face':'shut','fe':-4,'ta':-4},130,2),({**up,'face':'o'},110),(down,110),(up,110),({**down,'h':9,'b':2,'fe':4,'ta':4},150,2)],REST,True)
     m('duckball',[(D,60,2,'out'),(dict(y=19),300),(dict(fresh=1),110,3)])
     m('dodge',[(dict(b=-22,h=14,x=-8,y=4,arm=(-14,8),farm=(-2,18),nl=(-18,0,0),fl=(10,2,-18),face='o',co=-14),240,2,'out',40),(dict(fresh=1),110,3)])
     return M

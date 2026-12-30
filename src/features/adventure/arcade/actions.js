@@ -9,13 +9,8 @@
 //   pose, it, say, spark, punch, walk, rest, at, stop, enter, and a few that only one of them needs
 
 import { CH_SIGNS } from './challenges.js';
+import { chMarksOn } from './slashes.js';
 
-// Where the cuts lie, in parts of its size from its middle, and how they are turned.
-export const CUTS = [
-  [[-0.52, -0.5, -38], [0.62, 0.3, 34]],
-  [[-0.42, -0.47, -38], [0.44, -0.12, 34], [-0.2, 0.42, -12]],
-  [[-0.34, -0.42, -38], [0.32, -0.3, 34], [-0.24, 0.12, 22], [0.28, 0.36, -20]],
-];
 const EASIER = 2; // after so many bad moments
 // How long there is to be done with it where it counts. Resolves to false when that is over, or the stage has gone on.
 function chInTime(c, ms) {
@@ -28,8 +23,7 @@ function chInTime(c, ms) {
 async function chSlashes(c) {
   const [w, h] = c.def.size, x = c.x() + w / 2, y = c.top + h / 2;
   const cut = new Promise((done) => {
-    const left = CUTS[(c.def.cuts || 3) - 2].map(([a, b, turn], i) => {
-      const dx = a * w, dy = b * h;
+    const left = chMarksOn(c.def.cuts || 3, [w * 1.1, h], c.unit()).map(([dx, dy, turn], i) => {
       const cut = c.put(x + dx, y + dy, c.def.action, () => {
         if (!left.includes(cut)) return;
         left.splice(left.indexOf(cut), 1);

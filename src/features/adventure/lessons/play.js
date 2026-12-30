@@ -63,7 +63,11 @@ export function chStart(meta) {
   chEl.play.hidden = false;
   const { world } = chLesson(meta.lesson) || meta, place = meta.endless ? `wb3:${world}` : meta.lesson, fights = !!meta.endless && !meta.more;
   chEl.screen.classList.toggle('is-arcade', chIsArcade());
-  chEl.screen.classList.toggle('is-evening', chIsArcade() && chScene.dark(world, place));
+  const look = chIsArcade() && chScene.look(world, place);
+  chEl.screen.classList.toggle('is-evening', !!look.dark);
+  chEl.question.style.borderImageSource = look ? `url("${look.sign}")` : '';
+  chEl.question.style.setProperty('--hung', look ? `url("${new URL(look.hung, document.baseURI)}")` : 'none');
+  chEl.play.classList.remove('is-out');
   chEl.screen.classList.toggle('is-fight', fights);
   if (chIsArcade()) chScene.start(chEl.scene, { world, lesson: place, along: chHowFar(meta.lesson), many: meta.endless ? 40 : chState.session.total, press: chPress, act: chAct, ground: chEl.ground, layer: chEl.act, pad: chEl.tiles, words: chState.session.answerMode === 'immediate' });
   else chScene.stop();
@@ -89,6 +93,7 @@ function chAsk(other) {
   const q = CH.nextQuestion(s);
   if (!q) return chFinish();
   chState.locked = false;
+  chComeBack(other);
   chEl.feedback.textContent = '';
   chEl.feedback.className = 'ch-feedback';
   chEl.dir.textContent = q.label || (q.dir === 'en2es' ? 'Translate to Spanish' : 'Translate to English');
@@ -110,10 +115,23 @@ function chAsk(other) {
   chRenderTiles();
   chFitTiles();
   chRenderItems();
-  if (chScene.on() && !chReduced()) [chEl.prompt, chEl.built, chEl.tiles].forEach((e) => e.animate([{ opacity: 0 }, {}], 260));
   if (!other) chScene.next(chHardness());
   // Drop focus on a new question so a stray key press can't re-trigger the last button.
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+// The boxes are there while one reads and answers; what follows has the whole screen (chPlayOut), and with the next question they are back. Every world has that from here.
+// Right after they have come nobody can tap a word: that tap was meant for the action.
+const COMING_MS = 320;
+function chComeBack(other) {
+  const { play, question, built, tiles, items } = chEl;
+  play.classList.remove('is-out');
+  if (!chScene.on() || chReduced()) return;
+  if (other) return void [chEl.prompt, built, tiles].forEach((e) => e.animate([{ opacity: 0 }, {}], 260));
+  play.classList.add('is-coming');
+  clearTimeout(chState.coming);
+  chState.coming = setTimeout(() => play.classList.remove('is-coming'), COMING_MS);
+  question.animate([{ opacity: 0, transform: 'translateY(-40px)' }, { transform: 'translateY(4px)', offset: 0.75 }, {}], { duration: 340, easing: 'ease-out' });
+  [built, tiles, items].forEach((e) => e.animate([{ opacity: 0 }, {}], 260));
 }
 function chMoveOn() {
   const s = chState.session;
@@ -142,7 +160,7 @@ function chAfterResult(res) {
   }
   if (res.milestone && s.status === 'playing') chCelebrate(res.milestone); // after the last question the summary comes, and says the best streak itself
   if (s.status === 'won') chShutTips(); // nothing stands between the last answer and the summary
-  const tips = s.status === 'won' ? [] : [!res.correct && !res.late ? 'tipLives' : s.done.size === 3 && 'tipProgress', s.streak === 3 && 'tipStreak'].filter(Boolean);
+  const tips = s.status === 'won' ? [] : [!res.correct && !res.late ? !s.spared && 'tipLives' : s.done.size === 3 && 'tipProgress', s.streak === 3 && 'tipStreak'].filter(Boolean);
   const token = chState.token;
   clearTimeout(chState.timer);
   if (chScene.on()) return void chPlayOut(res, tips); // they come when the scene is over
@@ -205,6 +223,7 @@ async function chPlayOut(res, tips = []) {
     return closed();
   };
   const lost = s.status === 'lost';
+  if (!quick && !res.late) chEl.play.classList.add('is-out');
   await chScene.result(res, { quick, lost, note: !!note, explain: !res.correct && !res.late && !lost ? explain : null });
   if (!here()) return;
   chUnpress(); // also when the scene has broken off
@@ -219,9 +238,12 @@ async function chPlayOut(res, tips = []) {
   if (!lost && s.status === 'won') await chScene.end(true, quick);
   if (here()) chMoveOn();
 }
+// Some of those who stand in the way do no harm: then a wrong answer costs no heart.
+const chSpare = () => (chState.session.spared = chScene.on() && chScene.spares());
 export function chPickTile(id) {
   if (chState.locked) return;
   const s = chState.session;
+  chSpare();
   const res = CH.place(s, id);
   if (!res) return;
   chHushCheer();
@@ -275,6 +297,7 @@ export function chUnpick(id) {
 export function chCheck() {
   if (chState.press) return chState.press();
   if (chState.locked) return;
+  chSpare();
   const res = CH.check(chState.session);
   if (res) chAfterResult(res);
 }

@@ -33,6 +33,33 @@ def boom(big):
             for n in range(9):
                 a=math.tau*n/9+.1;d=(20+i*7)*m;x,y=w+math.cos(a)*d,h+math.sin(a)*d*.8+i*i*.5;c.draw(lambda D,k:D.rectangle([(x-1.4)*S,(y-1.4)*S,(x+1.4)*S,(y+1.4)*S],fill=k('fcd848' if i<4 else 'e8501c')),line=False)
     return fn
+def ooze(c,i,u):
+    """the chest melts: black slime wells up over it, it sinks into a puddle, and the puddle into the ground. Foot at row 62"""
+    rnd=random.Random(11);mid=c.w/2;t=i/14;up=min(1,t/.2);down=max(0,(t-.2)/.42);down=min(1,down);d2=down*down*(3-2*down);gone=max(0,(t-.68)/.32)
+    top=(1-d2)*56*(.35+.65*up)+4.5*(1-gone);half=(36+26*d2)*(1-gone)**.7;B=61
+    if half<3:return
+    cols=('0a0810','16121f','2c2440','55487a','9a8cc8');edge={}
+    for x in range(int(mid-half),int(mid+half)+1):
+        e=(x-mid)/half;shape=max(0,1-abs(e)**(3.4-1.4*d2))**(.5+.1*d2);lump=1+.07*math.sin(x*.16+i*.7)+.05*math.sin(x*.29-i*.5);edge[x]=B-top*shape*lump
+    front={x:B+2.6*(1-gone)*math.sqrt(max(0,1-((x-mid)/half)**2)) for x in edge}
+    for x,y0 in edge.items():
+        for y in range(int(round(y0)),int(round(front[x]))+1):
+            if not 0<=y<c.h:continue
+            dy=y-y0;l=edge.get(x-1,99);r=edge.get(x+1,99);q=0 if dy<1 or y>=front[x]-1 or x-1 not in edge or x+1 not in edge else 1
+            run=math.sin(x*.55+rnd.random()*.0+2.1)
+            if q and dy>2 and run>.35 and dy<8+10*run*(1-d2):q=2
+            if q and 2<=dy<4 and l>y0-.2 and (x*7+i)%9<5:q=3
+            c.a[y,x]=hexa(cols[q])+(255,)
+    if top>9:                      # it shines, and it bubbles
+        for n in range(4):
+            x=int(mid-half*.55+n*half*.36);y=int(edge.get(x,B)+4+n%2*3)
+            for a,b in((0,0),(1,0),(2,0),(0,1)):
+                if y+b<front.get(x,0)-2:c.a[y+b,x+a]=hexa(cols[4])+(255,)
+    for n in range(5):
+        k=(i*1.0+n*2.7)%5;x=mid+(rnd.random()-.5)*half*1.5;y=edge.get(int(x),B)-1
+        if k<2.4 and gone<.6:
+            r=1.4+k
+            c.draw(lambda D,q:(D.ellipse([(x-r)*S,(y-r)*S,(x+r)*S,(y+r)*S],fill=q(cols[1])),D.ellipse([(x-r*.5)*S,(y-r*.7)*S,(x+r*.1)*S,(y-r*.1)*S],fill=q(cols[4]))),col=hexa(cols[0]))
 def build():
     frames('bang',210,196,10,[55,55,65,80,90,90,90,100,100,100],boom(1.65),foot=122);frames('boom',128,120,10,[50,50,60,70,80,80,80,90,90,90],boom(True),foot=76);frames('blast',84,80,10,[45,45,50,60,60,70,70,70,70,80],boom(False),foot=50)
     def muzzle(c,i,u):
@@ -123,6 +150,16 @@ def build():
         return fn
     frames('heart',10,10,1,100,pix(HEART,{'#':'5a0c1c','r':'f04860','w':'ffd0d8'}),clean=False)
     for n,col in(('note1','f8c848'),('note2','f07898'),('note3','70e0c8')):frames(n,10,11,1,100,pix(NOTE,{'#':'14202c','c':col}),clean=False)
+    HUH=['.#####.','##www##','#wwwww#','#ww#ww#','###.#ww#'[:7],'...#ww#','..#ww#.','..#ww#.','..####.','..#ww#.','..#ww#.','..####.']
+    def huh(c,i,u):          # what a puzzled head thinks
+        d=(0,1,2,1)[i]
+        for y,r in enumerate(HUH):
+            for x,v in enumerate(r):
+                if v!='.':
+                    for a in(0,1):
+                        for b in(0,1):c.a[y*2+a+2+d,x*2+b+2]=hexa({'#':'20120e','w':'ffe066' if y<7 else 'ffc230'}[v])+(255,)
+    frames('huh',18,32,4,[260,120,260,120],huh,True,foot=31,clean=False)
+    frames('ooze',150,66,15,[70,70,80,80,80,80,80,80,90,90,90,100,110,120,140],ooze,foot=62,clean=False)
     def drip(c,i,u):c.draw(lambda D,k:D.polygon(P((4,1),(6.4,6),(4,8.500),(1.600,6)),fill=k('8cd0ec')),col=hexa('1c4a78'))
     frames('drop',9,10,1,100,drip)
     for who in('man','woman'):

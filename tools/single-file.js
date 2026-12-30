@@ -7,7 +7,7 @@ const { output } = await build({ mode: 'single', logLevel: 'error', build: { wri
 const file = (end) => output.find((f) => f.fileName.endsWith(end));
 const script = file('.js').code, page = file('.html').source, css = file('.css').source;
 const picture = (all, name) => `data:image/webp;base64,${readFileSync(name).toString('base64')}`;
-const js = script.replace(/assets\/[\w/.-]+\.webp/g, (name) => picture(null, name)).replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
+const js = script.replace(/(assets\/[\w/.-]+\.webp)(\?v=\w+)?/g, picture).replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 let html = page
   .replace(/<script type="module"[^>]*src="[^"]*"[^>]*><\/script>/, () => `<script type="module">${js}</script>`)
   .replace(/<link rel="stylesheet"[^>]*href="\.\/app\/[^"]*"[^>]*>/, () => `<style>${css}</style>`)

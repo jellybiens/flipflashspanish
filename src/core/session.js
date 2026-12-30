@@ -337,6 +337,12 @@ CH.wordsLeft = (q) => {
   return Math.min(...q.accepted.filter((a) => a.length >= n && chSameWords(chLower(w), chLower(a.slice(0, n)))).map((a) => a.length - n));
 };
 CH.isComplete = (q, words) => q.accepted.some((a) => chSameWords(chLower(words), chLower(a)));
+// spared: what stands in the way does no harm (the clumsy hammerhead): a wrong answer costs no heart
+CH._hurt = (s) => {
+  if (s.spared) return false;
+  s.lives--;
+  return true;
+};
 // Marks a question finished and updates lives, streak and the queue. correct = no mistakes.
 CH._resolve = (s, q, correct, late) => {
   if (q.answered) return null; // never score a question twice
@@ -366,10 +372,10 @@ CH._resolve = (s, q, correct, late) => {
     if (!late) {
       s.wrong++;
       s.streak = 0;
-      s.lives--;
+      const hurt = CH._hurt(s);
       if (s.hooks.onWrong) s.hooks.onWrong(q.item, s);
       CH.emit(s, 'answerWrong', { q });
-      CH.emit(s, 'lifeLost', { lives: s.lives });
+      if (hurt) CH.emit(s, 'lifeLost', { lives: s.lives });
       CH.emit(s, 'comboBreak', { combo: 0 });
       if (s.lives <= 0) s.status = 'lost';
     }
@@ -423,10 +429,10 @@ CH.place = (s, tid) => {
   s.combo = 0;
   if (price) {
     s.streak = 0;
-    s.lives--;
+    CH._hurt(s);
   }
   CH.emit(s, 'tileWrong', { tile });
-  if (price) CH.emit(s, 'lifeLost', { lives: s.lives });
+  if (price && !s.spared) CH.emit(s, 'lifeLost', { lives: s.lives });
   CH.emit(s, 'comboBreak', { combo: 0 });
   if (s.hooks.onWrong && q.misses === 1) s.hooks.onWrong(q.item, s);
   if (s.lives <= 0) {
@@ -506,7 +512,8 @@ CH.encounter = (s, won) => {
   else {
     s.wrong++;
     s.streak = 0;
-    if (--s.lives <= 0) s.status = 'lost';
+    CH._hurt(s);
+    if (s.lives <= 0) s.status = 'lost';
   }
 };
 CH.skip = (s) => {

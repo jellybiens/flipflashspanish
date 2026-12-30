@@ -3,7 +3,7 @@
 // Each gets the stage (c, made in scene.js), how much is done with this word and how much was before it (0 to 1), and resolves
 // when that part is over. What the last word leads to is the win in challenges.js.
 
-import { CUTS } from './actions.js';
+import { chMarksOn } from './slashes.js';
 
 const EPS = 1e-6;
 const chDue = (n, at, was) => [Math.floor(was * n + EPS), Math.floor(at * n + EPS)];
@@ -17,11 +17,11 @@ async function chCuts(c, at, was) {
     return c.rest(180);
   }
   for (let i = from; i < to; i++) {
-    const [a, b, turn] = CUTS[n - 2][i];
+    const [dx, dy, turn] = chMarksOn(n, [w, h], c.unit())[i];
     c.pose('idle');
     c.pose('attack');
     c.it('ouch');
-    c.spark(c.x() + w / 2 + a * w, c.top + h / 2 + b * h, turn);
+    c.spark(c.x() + w / 2 + dx, c.top + h / 2 + dy, turn);
     c.punch(i === n - 1 ? 2 : 1);
     await c.rest(300);
   }

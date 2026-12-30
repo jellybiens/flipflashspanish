@@ -44,6 +44,10 @@ const LAST_SINGLE_PAGE = '41b9baa'; // the last release that was one big index.h
     dir = next;
     await p.reload(); await p.waitForTimeout(300);
     ok(`${name}: the next start shows the new version`, await p.evaluate(() => document.querySelectorAll('script[src*="app/"]').length === 1 && globalThis.chOpenMap !== undefined), await page());
+    // The kept pictures of the version before must not be shown in place of the new ones: a new picture has a new address.
+    const art = JSON.parse(/const ART = (\[.*?\]);/.exec(fs.readFileSync(path.join(next, 'sw.js'), 'utf8'))[1]), some = art.filter((u) => /pirate|base/.test(u)).slice(0, 40);
+    const sizes = await p.evaluate((l) => Promise.all(l.map(async (u) => (await (await fetch(u)).arrayBuffer()).byteLength)), some);
+    ok(`${name}: the pictures are the new ones at once, each with an address of its own`, art.length > 100 && art.every((u) => /\?v=[0-9a-f]{8}$/.test(u)) && some.every((u, i) => fs.statSync(path.join(next, u.split('?')[0])).size === sizes[i]), [art.length, some.length]);
     // The one thing an update changes: seven verbs had a wrong meaning in the saved list.
     const right = [['llamar', 'to be called', 'to call'], ['conocer', 'to meet up', 'to know / to meet'], ['tirar', 'to pull', 'to throw / to pull'],
       ['ser', 'to be (always)', 'to be (what or who)'], ['estar', 'to be (temporal)', 'to be (how or where)'], ['informar', 'to report', 'to inform / to report'], ['establecer', 'to set', 'to establish / to set up']];

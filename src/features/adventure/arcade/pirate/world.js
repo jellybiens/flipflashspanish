@@ -4,12 +4,13 @@
 import { CH_DUST_MS } from '../dust.js';
 import { Actor, GROUND, Prop, any, ease, lerp } from './crew.js';
 import { chHeardOf } from './heard.js';
-import { chHole, chRope, chSight, chZone } from './road.js';
+import { chFoam, chHole, chInto, chRim, chRope, chSight, chZone } from './road.js';
 
-const DEPTH = 27; // so much one sees of a hole, down to where the words lie
 const SEA = 23; // so high above the feet the sea begins, unless the coast says something else
 const WET = 5; // so many eighths of pixels wide one needs it to be
-const HIGH = GROUND + 40;
+const HIGH = GROUND + 40, DEEP = GROUND + 290; // how high the picture is; with a gap that the sea runs through one sees all the way down
+const DOWN = ['hurt', 'hurtsword', 'shot', 'blasted', 'lie', 'liesword'];
+const HEAP_MS = 640; // so long after it began to crumble it is a heap
 const CLOSE = 5; // how fast the camera comes along
 
 const along = (list, v) => list[((Math.floor(v / 8) % list.length) + list.length) % list.length];
@@ -48,8 +49,8 @@ export class World {
     this.ropes.forEach((r) => (r.from[0] -= by));
     this.cam -= by;
     this.ways += by;
-    this.sway = this.song = this.carry = false;
-    this.zone = this.sight = null;
+    this.sway = this.song = this.carry = this.hover = false;
+    this.zone = this.sight = this.within = this.foam = null;
     this.slow = 1;
     Object.assign(this.h, { y: 0, layer: 1, under: undefined, hidden: false, back: false });
   }
@@ -77,7 +78,8 @@ export class World {
   }
   follow(dt) {
     const { h, left, wide } = this, want = h.x < -8 && !this.walking ? h.x - Math.max(left, 64) : this.walking ? h.x - left : Math.max(-left, h.x - wide * 0.46);
-    this.cam += (want - this.cam) * Math.min(1, dt * CLOSE);
+    const lies = !this.walking && DOWN.includes(h.move) ? Math.min(want, h.x - 92) : want; // whoever lies on his back needs room behind him
+    this.cam += (lies - this.cam) * Math.min(1, dt * CLOSE);
     // what lies far behind is forgotten
     if (this.walking) {
       this.things = this.things.filter((a) => a === h || a.x > this.cam - 200);
@@ -136,20 +138,21 @@ export class World {
     return best;
   }
   splash(x, big) {
-    const top = 3 - (this.sea(x) || SEA);
-    this.fx('splash', x, top, { layer: 0 });
-    if (big) { this.shake = 0.6; [-34, -16, 18, 36].forEach((i) => this.fx('splash', x + i, top + 2, { layer: 0 })); }
+    const top = 3 - (this.sea(x) || SEA), size = this.coast.far;
+    this.fx('splash', x, top, { layer: 0, size });
+    if (big) { this.shake = 0.6; [-34, -16, 18, 36].forEach((i) => this.fx('splash', x + i * size, top + 2, { layer: 0, size })); }
   }
-  // off the road and into the sea
+  // Off the road and into the sea, smaller and smaller on the way: coast.far is how big somebody still is out there
   async overboard(e, side = 1, far = 26, move = 'jump', big = e.crew.big) {
     const by = this.water(e, side, far);
     e.back = by > 0;
     e.set(move, 1.3);
     await this.wait(e.until((e.m.air || [0])[0]) / 1.3);
-    const x = e.x, high = 64, low = 130;
+    const x = e.x, high = 64, low = 130, { far: small } = this.coast;
     let wet = false;
     await this.over(0.75, (u) => {
       e.x = x + by * u;
+      e.size = lerp(1, small, u);
       e.y = -high * Math.sin((Math.min(1, u * 1.7) * Math.PI) / 2) + (u > 0.55 ? (low + high) * ((u - 0.55) / 0.45) ** 2 : 0);
       if (u > 0.5) e.layer = 0;
       if (u < 0.8 || wet) return;
@@ -193,8 +196,9 @@ export class World {
     e.felled = false;
     e.hidden = true;
   }
-  // until nothing falls any more
-  gone() { return this.until(() => !this.things.some((a) => a.felled)); }
+  // until whoever was felled lies there as a heap of dust; whole: until that has blown away too
+  gone(whole) { return this.until(() => !this.things.some((a) => a.felled && (whole || !(a.crumbs > HEAP_MS)))); }
+  get high() { return this.holes.some((g) => g.sea) ? DEEP : HIGH; }
   async knocked(h, far, move = 'shot') {
     if (h.armed) move = 'hurtsword';
     const { x } = h;
@@ -217,7 +221,9 @@ export class World {
   async sheathe(h) { h.armed = false; await this.play(h, 'sheathe', undefined, 2.4); }
 
   // ---- the picture ----
-  // c: the pens of two canvases that show `wide` by HIGH pixels, k times as big. The hindmost lies behind the road and what stands by it: whoever
+  // foam: [x, y], where somebody is up to the body in the sea
+  // within: the hole somebody is in; its front edge is before them
+  // c: the pens of two canvases that show `wide` by `high` pixels, k times as big. The hindmost lies behind the road and what stands by it: whoever
   // falls into the sea is there (layer 0), and what they leap into needs no edge. ground: what a hole is dug in
   draw([back, c], k, ground) {
     const { wide, h } = this, cam = this.cam + (this.shaking ? Math.sin(this.now * 70) * 2 * this.shaking : 0);
@@ -225,21 +231,24 @@ export class World {
       const under = n === 0 ? -(this.sea(a.x) || SEA) : a.under;
       pen.save();
       if (under !== undefined) { pen.beginPath(); pen.rect(0, 0, wide, GROUND + under); pen.clip(); }
+      if (a === h && this.within) chInto(pen, this.within, cam, wide);
       a.draw(pen, cam);
       pen.restore();
     });
     for (const pen of [back, c]) {
       pen.setTransform(k, 0, 0, k, 0, 0);
       pen.imageSmoothingEnabled = false;
-      pen.clearRect(0, 0, wide, HIGH);
+      pen.clearRect(0, 0, wide, DEEP);
     }
     layer(0, back);
-    this.holes.forEach((g) => chHole(c, g, cam, ground, DEPTH));
+    this.holes.forEach((g) => chHole(c, g, cam, ground, DEEP - GROUND));
     if (this.zone) chZone(c, this.zone, cam, this.now);
     this.ropes.forEach((r) => chRope(c, r, cam));
     layer(1, c);
+    if (this.within) chRim(c, this.within, cam, ground);
+    if (this.foam) chFoam(c, this.foam[0] - cam, this.foam[1], this.now);
     layer(2, c);
     if (this.sight) chSight(c, this.sight, cam);
   }
 }
-export { DEPTH, GROUND, HIGH, any, ease, lerp };
+export { GROUND, any, ease, lerp };

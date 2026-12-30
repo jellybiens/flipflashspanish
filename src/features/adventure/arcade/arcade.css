@@ -27,18 +27,22 @@
 .is-arcade .ch-play .ch-progress { gap: 8px; color: #14263a; font-size: 0.8rem; line-height: 14px; }
 .is-arcade .ch-play .ch-bar { height: 8px; background: rgba(20, 38, 58, 0.28); }
 .is-arcade .ch-play .ch-bar-fill { background: #ffc928; }
-.is-arcade .ch-play .ch-question { padding: 0 4px; }
-.is-arcade .ch-play :is(.ch-dir, .ch-prompt) { color: #0d2036; text-shadow: 0 0 6px rgba(255, 255, 255, 0.85), 0 0 3px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 0.95); }
-.is-evening .ch-play :is(.ch-dir, .ch-prompt) { color: #fff6e6; text-shadow: 0 1px 3px rgba(20, 8, 30, 0.9), 0 0 8px rgba(20, 8, 30, 0.6); }
+/* The question stands on a sign: solid, always as big and in the same place, in every world. Its picture and what it hangs from are the world's own (themes.js). */
+.is-arcade .ch-play .ch-question { --sign: 116px; position: relative; box-sizing: border-box; height: var(--sign); margin-top: 8px; padding: 2px 6px; display: flex; flex-direction: column; justify-content: center; border: 14px solid transparent; border-width: 12px 14px; border-image: none 9 fill / 18px round; image-rendering: pixelated; }
+.is-arcade .ch-play .ch-question::before, .is-arcade .ch-play .ch-question::after { content: ''; position: absolute; z-index: -1; top: -48px; height: 40px; width: 10px; background: var(--hung) 0 0 / 10px auto repeat-y; image-rendering: pixelated; }
+.is-arcade .ch-play .ch-question::before { left: 56px; }
+.is-arcade .ch-play .ch-question::after { right: 56px; }
+.is-arcade .ch-play :is(.ch-dir, .ch-prompt) { color: #fff6e2; text-shadow: 0 2px 0 rgba(20, 10, 4, 0.75); }
+.is-arcade .ch-play .ch-dir { color: #ffd98a; }
 .is-evening .ch-play .ch-progress { color: #fff6e6; }
 .is-evening .ch-play .ch-bar { background: rgba(255, 240, 220, 0.3); }
 .is-arcade .ch-play .ch-dir { margin: 0 0 2px; font-size: 0.75rem; font-weight: 600; }
-.is-arcade .ch-play .ch-ask { min-height: calc(var(--ask-text) * 2.4 + 4px); justify-content: center; }
+.is-arcade .ch-play .ch-ask { flex: 1 1 0; min-height: 0; justify-content: center; }
 .is-arcade .ch-play .ch-notes { flex: 0 0 auto; }
-.is-arcade .ch-play .ch-built { --pad: 4px; flex: 0 1 auto; min-height: calc(var(--tile) * 3 + var(--tile-gap) * 2 + 12px); border-color: rgba(20, 38, 58, 0.45); background: rgba(255, 255, 255, 0.55); }
+.is-arcade .ch-play .ch-built { --pad: 4px; flex: 0 1 auto; min-height: calc(var(--tile) * 2 + var(--tile-gap) + 12px); border-color: rgba(20, 38, 58, 0.45); background: rgba(255, 255, 255, 0.55); }
 .is-arcade .ch-play .ch-built.is-correct { border-color: #1f8a4c; background: rgba(205, 245, 215, 0.88); }
 .is-arcade .ch-play .ch-built.is-wrong { border-color: #c22f3b; background: rgba(255, 218, 214, 0.88); }
-.is-arcade .ch-play .ch-subbar { order: 1; justify-content: flex-end; min-height: 0; margin: 0; }
+.is-arcade .ch-play .ch-subbar { order: 1; justify-content: flex-start; min-height: 0; margin: 0; }
 .is-arcade .ch-play .ch-items { gap: 6px; flex-wrap: nowrap; }
 .is-arcade .ch-play .ch-item { width: 44px; height: 44px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
 .is-arcade .ch-play .ch-item:disabled { opacity: 0.62; }
@@ -60,8 +64,17 @@
 /* small: three rows of words without scrolling */
 @media (max-height: 720px) { .is-arcade .ch-play .ch-feedback:empty { display: none; } .is-arcade .ch-play .ch-tiles { row-gap: 5px; padding: 1px 4px 3px; border-width: 1px; } }
 @media (max-height: 600px) { .challenge-screen.is-arcade { --tile: 35px; } }
-@media (max-height: 720px) { .is-arcade .ch-play .ch-built { min-height: calc(var(--tile) * 2 + var(--tile-gap) + 12px); } }
-@media (max-height: 760px) { .is-arcade .ch-play .ch-dir { display: none; } }
+@media (min-height: 860px) { .is-arcade .ch-play .ch-built { min-height: calc(var(--tile) * 3 + var(--tile-gap) * 2 + 12px); } }
+@media (max-height: 760px) { .is-arcade .ch-play .ch-question { --sign: 96px; } .is-arcade .ch-play .ch-dir { display: none; } }
+/* short: the characters reach up to the answer, so the items go down beside the button */
+@media (max-height: 690px) {
+  .is-arcade .ch-play .ch-question { --sign: 70px; margin-top: 3px; border-width: 10px 12px; padding-block: 0; }
+  .is-arcade .ch-play .ch-built { min-height: calc(var(--tile) * 2 + var(--tile-gap) + 8px); padding-block: 2px; }
+}
+@media (max-height: 760px) and (max-width: 559px) {
+  .is-arcade .ch-play .ch-items { position: absolute; z-index: 5; left: 0; bottom: 3px; }
+  .is-arcade .ch-play .ch-tile-actions { padding-left: 154px; }
+}
 @media (max-height: 600px) { .is-arcade .ch-play { --ask-text: 1.2rem; } }
 /* sideways: question and answer side by side in the sky, the button beside the words */
 @media (max-height: 480px) and (min-width: 560px) {
@@ -70,7 +83,8 @@
   .is-arcade .ch-play .ch-progress { align-self: center; }
   .is-arcade .ch-play .ch-subbar { gap: 6px; }
   .is-arcade .ch-play .ch-coins { display: block; position: static; order: -1; }
-  .is-arcade .ch-play .ch-question { width: 0; min-width: 100%; height: 70px; padding: 0 4px; display: grid; align-items: center; box-sizing: border-box; overflow: visible; }
+  .is-arcade .ch-play .ch-question { --sign: 68px; width: 0; min-width: 100%; margin: 0; max-height: none; overflow: visible; }
+  .is-arcade .ch-play .ch-question::before, .is-arcade .ch-play .ch-question::after { top: -30px; height: 22px; }
   .is-arcade .ch-play .ch-built { min-height: calc(var(--tile) + 12px); width: 0; min-width: 100%; align-self: start; max-height: 106px; }
   .is-arcade .ch-play .ch-ground { grid-area: ground; margin: 0; padding-top: calc(var(--hole, 40px) + 4px); display: grid; gap: 0 12px; grid-template: 'tiles say' minmax(0, 1fr) 'tiles act' auto / minmax(0, 1fr) minmax(180px, 32%); }
   .is-arcade .ch-play .ch-feedback { align-self: center; }
@@ -95,10 +109,18 @@
 .ar-thing.has-zone::before { content: ''; position: absolute; top: 8px; right: 100%; width: var(--zone); height: 6px; background: repeating-linear-gradient(90deg, #ffe14d 0 4px, #ffb400 4px 8px); animation: ar-zone 0.3s linear infinite alternate; }
 @keyframes ar-zone { to { filter: brightness(1.3); } }
 
+/* What follows an answer has the whole screen: the words go at once, the sign and the answer when one has seen whether it was right (lessons/play.js) */
+.is-arcade .ch-play :is(.ch-question, .ch-built, .ch-feedback) { transition: opacity 0.2s, transform 0.25s; }
+.is-arcade .ch-play .ch-items { transition: opacity 0.2s; }
+.is-arcade .ch-play.is-out :is(.ch-question, .ch-built, .ch-feedback) { opacity: 0; pointer-events: none; transition-delay: 0.45s; }
+.is-arcade .ch-play.is-out .ch-question { transform: translateY(-40px); }
+.is-arcade .ch-play.is-out :is(.ch-tiles, .ch-items) { opacity: 0; pointer-events: none; }
+.is-arcade .ch-play.is-out #ch-check { visibility: hidden; }
+.is-arcade .ch-play.is-coming .ch-ground, .is-arcade .ch-play.is-coming .ch-items { pointer-events: none; }
+
 /* ---- The learner's move: what can be touched lies over the scene ---- */
 .ar-act { position: fixed; inset: 0; z-index: 4; pointer-events: none; touch-action: none; overflow: hidden; }
 .ar-act[hidden] { display: none; }
-.is-arcade .ch-play:has(.ar-tap) .ch-items { opacity: 0; transition: opacity 0.2s; }
 .is-arcade .ch-play .ch-tile-actions[data-hint]::after { content: attr(data-hint); align-self: center; padding: 6px 16px; border-radius: 999px; background: rgba(20, 12, 6, 0.55); color: #ffe39a; font-weight: 700; text-align: center; }
 .ar-tap { position: absolute; pointer-events: auto; touch-action: none; width: 72px; height: 68px; margin: 0; padding: 0; display: grid; place-items: center; transform: translate(-50%, -50%); border: 3px solid #6d5a44; border-radius: 18px; background: #cdbfae; color: #3a2c1e; cursor: pointer; box-shadow: 0 5px 0 #6d5a44; animation: ar-pop 0.22s ease-out backwards; -webkit-tap-highlight-color: transparent; user-select: none; }
 .ar-tap svg { width: 40px; height: 40px; }
@@ -106,7 +128,7 @@
 .ar-tap.is-now { border-color: #14612f; background: #37c863; color: #06260f; box-shadow: 0 5px 0 #14612f, 0 0 0 7px rgba(80, 235, 130, 0.4); }
 .ar-tap:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 /* a cut: as big as a finger, drawn thin */
-.ar-tap.is-cut { width: 58px; height: 58px; border: 0; border-radius: 50%; background: radial-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 68%); box-shadow: none; }
+.ar-tap.is-cut { width: 60px; height: 60px; border: 0; border-radius: 50%; background: radial-gradient(rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 68%); box-shadow: none; }
 .is-cut i, .ar-spark i { position: absolute; left: 50%; top: 50%; width: 66px; height: 11px; margin: -5.5px 0 0 -33px; transform: rotate(var(--turn)); clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); background: #ff5a36; }
 .is-cut i { animation: ar-beat 0.5s ease-in-out infinite alternate; }
 .is-cut i::after { content: ''; position: absolute; inset: 3px 9px; clip-path: inherit; background: #fff2b8; }
@@ -135,6 +157,7 @@
 .ar-spark i { width: 150px; height: 16px; margin: -8px 0 0 -75px; background: #fff; animation: ar-cut 0.24s ease-out both; }
 .ar-say { position: absolute; pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap; font-size: 1.15rem; font-weight: 800; color: #fff; -webkit-text-stroke: 5px #9d2a22; paint-order: stroke fill; animation: ar-rise 0.7s ease-out both; }
 .ar-say.is-good { font-size: 1.7rem; color: #fff3b0; -webkit-text-stroke-color: #14612f; }
+.ar-say.is-good.is-small { font-size: 1.25rem; }
 @keyframes ar-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.4); } 70% { transform: translate(-50%, -50%) scale(1.1); } }
 @keyframes ar-beat { from { filter: brightness(1); } to { filter: brightness(1.35); transform: rotate(var(--turn)) scale(1.12); } }
 @keyframes ar-cut { from { transform: rotate(var(--turn)) scale(0.1, 1.4); } 45% { transform: rotate(var(--turn)) scale(1); } to { transform: rotate(var(--turn)) scale(1.1, 0); } }

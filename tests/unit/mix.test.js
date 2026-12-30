@@ -42,3 +42,8 @@ test('a longer sentence brings a bigger goblin', () => {
   const mean = (hard) => { const w = walk({ along: 0.5, hard }); return (w.of('goblin:middle') + 2 * w.of('goblin:big')) / (w.of('goblin:small') + w.of('goblin:middle') + w.of('goblin:big')); };
   assert.ok(mean(1) > mean(0) + 0.1);
 });
+test('the mermaid only comes where the sea is right beside the road', () => {
+  const from = { mermaid: { most: 0.8, only: ['ship'] }, fish: { most: 0.5 } };
+  const met = (road) => Array.from({ length: 400 }, () => chNextChallenge({ from, road, along: 0.8 }).id).includes('mermaid');
+  assert.ok(met('ship') && !met('beach'));
+});

@@ -3,12 +3,13 @@
 //   auto     nothing is asked: the words have done it already, or it has to be over quickly
 //   strict   in an endless battle a bad moment, or none in time, is the end of the scene: it breaks off with CH_MISSED
 
-import { CUTS } from '../actions.js';
 import { CH_SIGNS } from '../challenges.js';
+import { chMarksOn } from '../slashes.js';
+import { CH_PIXEL } from '../sprites.js';
 
 export const CH_MISSED = new Error('missed');
 const SLOW = 0.05; // the clock, while one may press
-const SURE = 16, EASIER = 2; // so near to the mark counts, in pixels; and after so many bad moments nearly twice as much
+const SWEEP = 0.45, EASIER = 2; // so long the sight needs to get to the mark; after so many bad moments it is easier
 const BODY = { small: [50, 62], big: [80, 96] }; // width and height of what is cut
 
 export class Cues {
@@ -71,12 +72,20 @@ export class Cues {
     };
   }
   // So many cuts on an enemy, all there at once: tap them, or pull a finger through. hit(where): each of them lands at once
-  async marks(e, n, last, hit) {
-    const [wide, high] = BODY[e.crew.big ? 'big' : 'small'], list = n === 1 ? [[0, 0, -38]] : CUTS[n - 2];
-    const where = ([dx, dy]) => [e.x + dx * wide * 0.8, -high / 2 + dy * high * 0.8];
+  marks(e, n, last, hit) {
+    const [wide, high] = BODY[e.crew.big ? 'big' : 'small'], c = this.auto ? null : this.lend();
+    const at = chMarksOn(n, [wide, high], c ? c.unit() * CH_PIXEL : 9), up = Math.max(high / 2, 18 + Math.max(...at.map(([, dy]) => dy))); // all of them above the road
+    const list = at.map(([dx, dy, turn]) => {
+      const where = () => [e.x + dx, e.y - up + dy];
+      return { where, turn, hit: () => hit(where()) };
+    });
+    return this.each(list, last);
+  }
+  // list: { where(), turn, hit() }, each a mark that goes where it belongs; they can be tapped in any order
+  async each(list, last) {
     if (this.auto) {
       for (const m of list) {
-        hit(where(m));
+        m.hit();
         await this.w.wait(0.2);
       }
     } else {
@@ -84,14 +93,14 @@ export class Cues {
       let done;
       const all = new Promise((f) => (done = f));
       list.forEach((m, i) => {
-        const cut = { where: () => where(m) };
-        cut.b = c.put(...this.at(...where(m)), c.def.action, () => {
+        const cut = { where: m.where };
+        cut.b = c.put(...this.at(...m.where()), c.def.action, () => {
           if (!left.delete(cut)) return;
           this.hung.delete(cut);
           cut.b.away();
-          hit(where(m));
+          m.hit();
           if (!left.size) done();
-        }, { cut: true, swipe: true, late: i * 70, turn: m[2] });
+        }, { cut: true, swipe: true, late: i * 70, turn: m.turn });
         cut.b.now(true);
         left.add(cut);
         this.hung.add(cut);
@@ -99,7 +108,7 @@ export class Cues {
       this.hint('slashHint');
       c.enter(() => left.size && [...left][0].b.hit());
       try {
-        await this.inTime(all, 0.9 + 0.42 * n);
+        await this.inTime(all, 0.9 + 0.42 * list.length);
       } finally {
         left.forEach((cut) => { this.hung.delete(cut); cut.b.away(); });
       }
@@ -130,41 +139,35 @@ export class Cues {
         return was;
       },
       // it went by: that costs nothing, but where it counts it is the end
-      missed: (say = true) => { if (this.strict) { b.away(); this.miss(); } if (say) c.say('missedIt'); },
+      missed: (say) => { if (this.strict) { b.away(); this.miss(); } if (say) c.well(say); },
       away: b.away,
     };
   }
-  // The sight sways over the target: press while it is on it.
+  // The sight comes over from the left, quickly, to the grey one on the target, and stays on it until one presses. Pressed on the way, it goes off as it gets there.
   async aim(call, hint, target, { last } = {}) {
     if (!this.auto) {
       const { w } = this, c = this.lend(), t0 = w.now;
-      let on = false, missed = 0, press, wrong = false;
+      let on = false, over = false, early = false, press;
       const pressed = new Promise((f) => (press = f));
-      const b = c.button(() => {
-        if (on) return press();
-        missed++;
-        if (this.strict) { wrong = true; return press(); }
-        c.say('notOnIt');
-      }, { call, sign: CH_SIGNS.sight });
+      const b = c.button(() => { if (on) press(); else early = true; }, { call, sign: CH_SIGNS.sight });
       this.hint(hint);
       c.enter(() => b.hit());
-      let over = false;
-      w.until(() => {
+      const there = w.until(() => {
         if (over) return true;
-        const t = w.now - t0, [x, y] = target(), dx = 54 * Math.cos(t * 1.15), dy = 20 * Math.sin(t * 2.3);
-        on = Math.hypot(dx, dy) < SURE * (missed >= EASIER ? 1.8 : 1);
-        b.now(on);
-        w.sight = [x + dx, y + dy, on];
+        const u = Math.min(1, (w.now - t0) / SWEEP), at = target(), was = on;
+        on = u >= 1;
+        if (on !== was) { b.now(on); c.buzz('select'); if (early) press(); }
+        w.sight = { at, x: at[0] - 96 * (1 - u), on };
         return false;
       });
       try {
-        await this.inTime(pressed, 7);
+        await this.inTime(pressed, SWEEP + 1.3);
       } finally {
         over = true;
         w.sight = null;
         b.away();
       }
-      if (wrong) this.miss();
+      await there;
     }
     if (last) this.won();
   }
@@ -218,7 +221,7 @@ export class Cues {
       b.away();
     }
     this.won();
-    await this.w.wait(0.3);
+    await this.w.wait(0.12);
   }
   // Runs up to the edge: off while the road is lit. After a miss it is back to where one stood, and again.
   async leap(h, from, to) {

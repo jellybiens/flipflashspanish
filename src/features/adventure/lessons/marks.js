@@ -4,7 +4,7 @@ import { chOnce } from '../../../core/text.js';
 import { CH_MARKS } from '../../../data/marks.js';
 import { escapeHtml } from '../../../shared/dom.js';
 import { chs } from '../../../shared/language/text.js';
-import { chEl } from './state.js';
+import { chEl, chIsArcade } from './state.js';
 
 const chMark = (k) => `<button type="button" class="ch-mark is-${k}" data-mark="${k}" aria-describedby="ch-mark-tip"><svg viewBox="${CH_MARKS[k].box}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CH_MARKS[k].icon}</svg><span>${escapeHtml(chs('mark_' + k))}</span></button>`;
 // Badges are all there is beside a question: no loose words.
@@ -19,10 +19,20 @@ export function chShowMarks(tags) {
 export function chFitNotes() {
   const ask = chEl.marks.parentNode.parentNode;
   ask.classList.remove('is-tight');
+  if (chIsArcade()) return chFitSign(ask);
   // four lines or more: the reminder of what to do makes room for the words
   chEl.play.classList.toggle('has-long-ask', chEl.prompt.offsetHeight > parseFloat(getComputedStyle(chEl.prompt).lineHeight) * 3.5);
   const rows = new Set([...chEl.marks.children, chEl.badge].filter((e) => e.offsetWidth).map((e) => Math.round(e.getBoundingClientRect().top / 8))).size;
   if (!chEl.marks.hidden && rows > 1 && ask.offsetHeight > parseFloat(getComputedStyle(ask).minHeight) + 1) ask.classList.add('is-tight');
+}
+// In the arcade lessons the question stands on a sign that is always as big, so that nothing below it ever moves: what is long is written smaller.
+function chFitSign(ask) {
+  const { play, question } = chEl, fits = () => ask.scrollHeight <= ask.clientHeight + 1 && ask.scrollWidth <= ask.clientWidth + 1;
+  play.classList.remove('has-long-ask');
+  question.style.removeProperty('--ask-text');
+  if (!ask.clientHeight || fits()) return;
+  ask.classList.add('is-tight'); // first the badges drop their words
+  for (let size = parseFloat(getComputedStyle(chEl.prompt).fontSize); size > 13 && !fits(); size -= 1) question.style.setProperty('--ask-text', `${size - 1}px`);
 }
 export function chHideMarkTip() {
   chEl.markTip.hidden = true;
