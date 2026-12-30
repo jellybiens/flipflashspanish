@@ -17,6 +17,7 @@ export const WAVES = [
   ['Mi libro es nuevo', 'My book is new', ['nueva', 'son', 'tu']],
   ['No quiero comer carne', "I don't want to eat meat", ['bebo', 'quieres', 'sí']],
 ];
+// the ogre
 export const FOREMAN = [
   ['La mesa es blanca', 'The table is white', ['el']],
   ['Trabajo todos los días', 'I work every day', ['las']],
@@ -32,4 +33,17 @@ export const KRAKEN = [
   ['No tenemos leche para el desayuno', "We don't have milk for breakfast", ['por', 'tienen']],
   ['La chaqueta azul cuesta más que la verde', 'The blue jacket costs more than the green one', ['el', 'menos']],
   ['Mis primos quieren comer pizza en nuestra casa', 'My cousins want to eat pizza at our house', ['nuestro', 'quiere']],
+];
+// Skull Island: the ghosts, then their king (words of the second world)
+export const GHOSTS = [
+  ['Hay queso en la cocina', 'There is cheese in the kitchen', ['el']],
+  ['Ella lleva un sombrero', 'She is wearing a hat', ['llevo', 'una']],
+  ['La llave no está aquí', 'The key is not here', ['es', 'el']],
+  ['Nuestra tía hace pan', 'Our aunt makes bread', ['nuestro', 'hago']],
+  ['Mi camisa está muy sucia', 'My shirt is very dirty', ['sucio', 'es']],
+];
+export const KING = [
+  ['Los zapatos son muy caros', 'The shoes are very expensive', ['caras']],
+  ['Mi abuelo quiere más sopa', 'My grandfather wants more soup', ['quiero']],
+  ['La carta está en casa', 'The letter is at home', ['el']],
 ];

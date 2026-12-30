@@ -1,4 +1,4 @@
-// The heroes from behind, from the shared moves (docs/outfits.md; _sprites/make/hero_back.py). In place of knight.js, with the same call.
+// The heroes from behind, from the shared moves (docs/outfits.md; _sprites/make/hero_back.py).
 import { layer } from './pix.js';
 
 const HERE = new URL('../_sprites/heroes/', import.meta.url).href, sheets = {};
@@ -8,7 +8,7 @@ export function heroSheet(name) {
   if (sheets[name]) return sheets[name];
   const mine = (sheets[name] = { ready: false, made: new Map() }), image = new Image();
   const inside = pictures()?.[name];
-  Promise.all([inside ? inside.data : fetch(`${HERE}back-${name}.json`).then((r) => r.json()), new Promise((ok, no) => { image.onload = ok; image.onerror = no; image.src = inside ? inside.png : `${HERE}back-${name}.png`; })]).then(([data]) => Object.assign(mine, { data, image, ready: true }));
+  mine.loaded = Promise.all([inside ? inside.data : fetch(`${HERE}back-${name}.json`).then((r) => r.json()), new Promise((ok, no) => { image.onload = ok; image.onerror = no; image.src = inside ? inside.png : `${HERE}back-${name}.png`; })]).then(([data]) => Object.assign(mine, { data, image, ready: true }));
   return mine;
 }
 // what the fights call it, and which move that is. A move with u goes as far as u says, the others by the clock

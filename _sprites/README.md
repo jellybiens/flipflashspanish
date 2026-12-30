@@ -71,6 +71,8 @@ Nothing may touch the ground but the feet, the backpack stays in every picture, 
   `drafts/pirates/chosen/` holds the chosen ones with the owner's changes, put together by `make/pirate_final.py`; `chosen-sheet.png` shows them.
 - `heroes/`: **the hero in every outfit**, man and woman, with every move there is (`make/heroes.py`; how it works and how to add an outfit: `docs/outfits.md`). `w1-…`: the knight's own moves of the first world, for the others.
   `back-…`: the same four from behind, for the bosses (`make/hero_back.py`, from `source/heroes/backs.png`, Retro Diffusion).
+- `bosses/`: **the bosses of the demos** in parts (dragon, ogre, king), the crews (trolls, ghosts: six each, at the ready and with their arms up) and the places (mine, castle); `make/bosses.py`, `make/boss_places.py`.
+  From Retro Diffusion: the dragon's head, shoulders, leg and wing (the other side is the same, turned round), trolls, ghosts. From pictures of the owner, turned into pixel art by us: ogre, king, mine, castle.
 - `pirates/`: **all moves of the pirate world**; `make/pirate_pack.py` puts them into the game (`assets/arcade/crew/`, `arcade/pirate/crew-data.js`): the heroes from `heroes/`, the enemies, the cannon and the chest with their colours
   (`make/pirate_enemies_move.py`), what flies, bursts and splashes, and the deck (`make/pirate_props.py`). `make/rig.py` takes the standing pictures apart and turns them at the joints. Each `.json`: the size of a
   picture, where the figure stands in it (`x`, `foot`), and of each move the pictures, their times, the `step`, and the picture in which something happens (`hit`, `release`, `air`). Times and steps follow the knights and goblins.
