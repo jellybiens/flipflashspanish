@@ -16,6 +16,8 @@ for n in('knight','pirate'):
         for a,v in m['moves'].items():
             for i,(q,_) in zip(v['f'],M[a]['f']):J[i]=bones(o,who,q)
         D[k]=dict(cols=m['cols'],w=m['w'],h=m['h'],x=m['x'],foot=m['foot'],bones=J,moves={a:dict(f=v['f'],ms=v['ms'],loop=v['loop']) for a,v in m['moves'].items()})
+for n in('knight-man','knight-woman','pirate-man','pirate-woman'):          # from behind (hero_back.py)
+    m=json.load(open(f'heroes/back-{n}.json'));Image.open(f'heroes/back-{n}.png').save(f'{O}img/back-{n}.webp',lossless=True,method=5,exact=False);D['back-'+n]={k:m[k] for k in('cols','w','h','x','foot')};D['back-'+n]['moves']={'back:'+a:dict(f=v['f'],ms=v['ms'],loop=v['loop']) for a,v in m['moves'].items()}
 js=open('../src/features/adventure/arcade/sprite-data.js').read()          # the knight as he was drawn, in the first world
 for who in('man','woman'):
     t=re.search(rf"^  '{who}': \{{ src: '[^']*', w: \d+, h: \d+, frames: (\[.*?\]\]), moves: \{{ (.*) \}} \}},$",js,re.M);fr=json.loads(t[1]);mv={a:json.loads(b) for a,b in re.findall(r"(\w+): (\[\[.*?\]\])",t[2])}

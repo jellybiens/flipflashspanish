@@ -8,6 +8,7 @@ anywhere once it is unlocked. The phone only ever gets finished pictures: nothin
 | The skeleton: joints, how a pose becomes a picture, drawing order | `_sprites/make/hero_rig.py` |
 | All moves, as poses | `_sprites/make/hero_moves.py` (pirate world, new moves), `knight_moves.py` (the knight's own moves, read from the scripts that drew them) |
 | An outfit: parts, arm, leg, hand, what is held | `_sprites/make/outfit_knight.py`, `outfit_pirate.py` |
+| The hero from behind, for the bosses: 23 moves | `_sprites/make/hero_back.py` → `_sprites/heroes/back-*` |
 | Is an outfit complete? | `_sprites/make/outfit_check.py`, and `tests/unit/outfits.test.js` for what is in the game |
 | All pictures of everybody | `_sprites/make/heroes.py` → `_sprites/heroes/`; then `pirate_pack.py` and `pack.py` put them into the game |
 | Which there are, what opens them, which sheet is worn | `src/features/adventure/arcade/outfits.js` |
@@ -82,6 +83,7 @@ down again without new colours.
 
 - The pirate's old rig had both arms and both legs already, so its joints were kept.
 - The knight's standing picture has enough for every move but two things: what is under his hat, and the shield seen from the front.
-- One drawing direction is enough for all moves there are; the back is a figure of its own, for the bosses.
+- One drawing direction is enough for all moves there are; the back is a figure of its own, for the bosses. One picture of each figure from behind was enough for all its moves:
+  head, hair, cape or coat, shoulders and legs are cut from it, the arms are drawn, and sword and gun are those of the figure from the side.
 - Man and woman share every pose. Only joints differ, by up to three pixels.
 - The checks find gaps, loose pixels, soft edges and pictures that are cut off. They do not find what is ugly.
