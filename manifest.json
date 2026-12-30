@@ -1,7 +1,7 @@
 {
-  "name": "Spanish Flashcards",
-  "short_name": "Flashcards",
-  "description": "Spanish verb, noun and adjective flashcards with conjugation tables.",
+  "name": "Langventure",
+  "short_name": "Langventure",
+  "description": "Learn Spanish as an adventure: lessons on a map, flashcards and conjugation tables.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

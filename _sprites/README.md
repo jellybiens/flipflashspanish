@@ -58,6 +58,7 @@ What was learned with the walk, for the moves that follow: the bodies are half t
 further forward and 2 pixels higher, and the near hip stays under the body when that leg is back. The sword arm swings against the near leg.
 Nothing may touch the ground but the feet, the backpack stays in every picture, and there are no gaps in the outline and no loose pixels.
 - `icons/`: the items, the hearts (whole and lost), the flame, the coin and the plain arrow back (`make/icons.py`, which also writes `src/shared/icon-data.js`). In the game.
+- `make/app_icon.py` makes the icon of the app (`icons/`): the parrot in its hat.
 - `make/signs.py` draws the signs on which the question stands in the arcade lessons, and what they hang from, one of each for every world (`assets/arcade/sign-*.webp`, `hung-*.webp`).
 - `drafts/pirates/`: **drafts, not approved and not used**: the hero and the heroine in pirate clothes (standing, 88 x 104), and the enemies of `_pirate-demo/`: goby, corsair, hammerhead, lantern-fish, duellist, mermaid, parrot, chest. `sheet.png` shows them beside the medieval figures, three times as large.
   Drawn with Retro Diffusion (`source/pirates/`) from our own knights and the goblin as the pattern, cut out and put right by `make/pirate_heroes.py` and `make/pirate_crew.py`.

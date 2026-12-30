@@ -341,7 +341,6 @@ function uiWalk(root) {
 export function applyUiLanguage() {
   document.documentElement.setAttribute('data-ui-lang', settings.lang);
   uiWalk(document.body);
-  document.title = settings.lang === 'es' ? 'Tarjetas de espa\u00f1ol' : 'Spanish Flashcards';
   setRadio(document.getElementById('opt-lang'), settings.lang);
   fitMenuText();
 }

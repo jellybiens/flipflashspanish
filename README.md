@@ -1,8 +1,8 @@
-# Flip Flash Spanish
+# Langventure
 
 A browser-based Spanish learning app combining traditional flashcards with a word-building adventure. Practise vocabulary, verb forms and sentence construction, then follow a branching curriculum across a continuous world map.
 
-Flip Flash Spanish is designed to run as a static web app. Its source lives in `src/` and is built with Vite into a few static files, with no separate application backend required for the core experience.
+Langventure is designed to run as a static web app. Its source lives in `src/` and is built with Vite into a few static files, with no separate application backend required for the core experience.
 
 ## Learning modes
 
