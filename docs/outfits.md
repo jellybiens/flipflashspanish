@@ -22,8 +22,14 @@ While he stands there a hero does something to pass the time, five seconds after
 world nobody ever puts the weapon away, as the knight does not: standing, walking, climbing and these four are made once more with it in the hand (`k-…` and the end of
 `knight_moves.py`). Another one: add the move with and without the weapon, and its name in `knight_moves.py` and to `CH_RESTS` in `sprites.js`.
 
-**Pictures that were approved stay as they are.** The knight's moves in the first world are his own drawings; the rig only makes what he never had. The pirate's moves
-come out of the rig exactly, pixel for pixel, as they were approved.
+**Pictures that were approved stay as they are.** The knight's moves in the first world are his own drawings (`run.py`, `attack.py` and the others); the rig only makes what he never had. He is the
+measure for the others in size, face, hands, outline and shading. Nobody wears a pack any more, only the cape (`cape.py`).
+
+- **Arms, legs and hands** are in one piece each (`limbs.py`, `hands.py`), hair in `hair.py`. The near leg is turned out to us when he stands on it (`out` in a pose).
+- **A coat** is not a cape: it is sewn on at the shoulder. Its near side is one piece whose edge runs in one line from the lapel to the back corner of the hem; above the belt it stays on
+  the body, below it swings as the cape does (`coat`, `hang` in `outfit_pirate.py`). Breeches run into the hips without a line (`hips`).
+- **Knocked down** he lands propped up on a hand, not flat. In a cheer the arm is bent.
+- **From standing to running** there are four pictures (`start`, `startsword`), then the run comes round from its picture `into`. The knight of the first world has none.
 
 ## Adding an outfit
 

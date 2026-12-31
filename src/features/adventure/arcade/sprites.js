@@ -63,6 +63,7 @@ export function chFigure(sheet) {
   const f = {
     e, sheet,
     // list: pictures, then: what goes round after them. steps: { size, at() }: the picture goes with the way, so that the feet do not slide.
+    // lead: with steps, the pictures it begins with, before the others come round from number `into`
     // way: [[ms, x, y], …] in units; go: it runs off, so many pixels in a millisecond; flip: [from, till]
     // still: which picture stands for it without motion
     // dust: { after }: so many milliseconds later it falls apart and crumbles into the floor
@@ -89,8 +90,8 @@ export function chFigure(sheet) {
       let q, t = now - since;
       if (chReduced()) q = how.still === undefined ? (after || list)[0] : list[how.still];
       else if (how.steps) {
-        const n = list.length, i = Math.floor((how.steps.at() - how.from) / how.steps.size) % n;
-        q = list[(i + n) % n];
+        const n = list.length, lead = how.lead || [], i = Math.floor((how.steps.at() - how.from) / how.steps.size);
+        q = i >= 0 && i < lead.length ? lead[i] : list[(((i - lead.length + (how.into || 0)) % n) + n) % n];
       } else {
         let l = list, u = t;
         if (u >= all && after) {

@@ -8,6 +8,8 @@ import { CH_REST_AFTER, CH_RESTS } from '../sprites.js';
 import { CH_CREW } from './crew-data.js';
 
 export const GROUND = 300; // so much of the canvas is above the feet
+// From standing to running: the first pictures, before the run comes round with its picture `into` (hero_moves.py, start)
+const STARTS = { run: 'start', runsword: 'startsword' }, STANDS = ['idle', 'ready'];
 const ROAD = 4; // so far below the feet the dust of whoever is felled comes to lie, however they fell
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 export const lerp = (a, b, u) => a + (b - a) * u, ease = (u) => u * u * (3 - 2 * u);
@@ -86,6 +88,11 @@ class Figure {
         u -= wait + lasts;
       }
     }
+    if (this.lead) {
+      const lead = this.crew.moves[this.lead], lasts = sum(lead.ms);
+      if (this.t < lasts) [move, times, t] = [this.lead, lead.ms, this.t];
+      else t = (this.t - lasts + sum(ms.slice(0, lead.into))) % all;
+    }
     while (i < times.length - 1 && t >= times[i]) t -= times[i++];
     return [move, i];
   }
@@ -121,7 +128,8 @@ export class Actor extends Figure {
   // heard: what one hears of it, set by the world
   set(move, rate = 1) {
     const was = this.move;
-    Object.assign(this, { move, t: 0, rate });
+    const lead = STANDS.includes(was) && this.crew.moves[STARTS[move]] ? STARTS[move] : '';
+    Object.assign(this, { move, t: 0, rate, lead });
     if (this.heard) this.heard(this, move, was);
     return this;
   }

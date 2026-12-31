@@ -59,7 +59,7 @@ for who in('man','woman'):         # 48: from the left of the picture of the wal
 # more to the left than in the rig; at the hole he hangs 4 from where the feet of the rig are
 def outfit(n):
     m=load(f'heroes/{n}.json');M=m['moves'];p=lambda k:[(i,ms) for i,ms in zip(M[k]['f'],M[k]['ms'])];mv={k[3:]:p(k) for k in M if k[:3]=='w1-'}
-    mv.update(stand=[(M['w1-idle']['f'][0],1000)],ready=p('ready'),run=p('runsword'));hole={k:mv.pop(k) for k in('edge','hang','climb')}
+    mv.update(stand=[(M['w1-idle']['f'][0],1000)],ready=p('ready'),run=p('runsword'),start=p('startsword'));hole={k:mv.pop(k) for k in('edge','hang','climb')}
     q=(f'heroes/{n}.png',m['w'],m['foot']);S[n]=sheet(n,[(*q,m['x']-2,mv,m['cols'],m['h']),(*q,m['x']-4,hole,m['cols'],m['h'])])
     S[n]['steps']={k:round(M[v]['step']*68/94,4) for k,v in(('walk','walk'),('run','runsword'))}
 for n in[f'{o}-{b}' for o in('pirate','caveman','scifi','snow','desert','candy','mystic','diver','ki') for b in('man','woman')]:outfit(n)

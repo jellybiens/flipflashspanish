@@ -83,7 +83,9 @@ def leg(c,hip,ank,sole,far,out,who,tr,bt):
     if far or front:return stamp(c,z,round(x)-at,sole,tones)
     # half turned: the toe looks out a little to the front
     P=lambda l,q,ln=True:pen.shape([(x+i,sole+j) for i,j in l],[('%02x%02x%02x'%tuple(e[:3])) for e in(bt[0],bt[1],bt[1],bt[2])],line=ln)
-    P(((-4,-11),(5,-11),(5,-7),(-4,-7)),1);P(((-4.6,0),(-4.4,-6),(4.2,-6),(6,-3.6),(6.2,0)),1)
+    if who=='woman':P(((-3.6,-11),(4.4,-11),(4.4,-6),(-3.6,-6)),1);P(((-4.6,-14.4),(5.4,-14.4),(5,-10.4),(-4.2,-10.4)),1)          # hers are higher, with a broad top
+    else:P(((-4,-11),(5,-11),(5,-7),(-4,-7)),1)
+    P(((-4.6,0),(-4.4,-6),(4.2,-6),(6,-3.6),(6.2,0)),1)
 
 # ---- what the other outfits are drawn with: a limb in one piece, of which each stuff covers a stretch
 def tube(pen,L,t0,t1,r0,r1,ramp,stuff='',far=False,top=0,line=True,at=None,form=None):

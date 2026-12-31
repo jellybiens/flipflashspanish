@@ -8,11 +8,12 @@ import { CH_SHEETS } from './sprite-data.js';
 export const CH_CHARACTER = { width: 40, height: 68, feet: [20, 68] };
 
 const HOP = [0, 8, 12, 8, 0]; // how high the hop of the cheer is, in pixels
-// once: the moves it begins with; then: what goes round after that (standing still and breathing, if nothing is said); steps: goes with the way, so many units a picture
+// once: the moves it begins with; then: what goes round after that (standing still and breathing, if nothing is said); steps: goes with the way, so many units a picture;
+// lead: the first pictures of that, for who stood still before, and into: with which picture the rest comes round then (only the outfits from the rig have them)
 const CH_DOES = {
   idle: { then: ['idle'], still: 0 },
   walk: { steps: 1.6277, then: ['walk'] },
-  run: { steps: 3.5165, then: ['run'] },
+  run: { steps: 3.5165, then: ['run'], lead: 'start', into: 7 },
   march: { steps: 2.2363, then: ['march'] },
   jump: { once: ['jump'], still: 4 },
   // the jump that falls short: off the ground, against the far edge, hanging there, and up
@@ -60,9 +61,11 @@ export function chMakeCharacter(pose = 'idle', way = () => 0) {
   let blow = 0;
   e.chPose = (name) => {
     const up = SHIELD.includes(e.dataset.pose) && name === 'cover'; // the shield is up already
+    const stood = ['idle', 'ready', 'notice'].includes(e.dataset.pose);
     e.dataset.pose = name;
     const d = CH_DOES[name === 'attack' && blow++ % 2 ? 'attack2' : name] || CH_DOES.idle;
-    fig.play(d.once && !up ? list(d.once) : [], { then: d.stay ? null : d.then && d.then[0] !== 'idle' ? list(d.then) : chIdle(sheet), still: d.still, steps: d.steps && { size: stepOf(sheet, name), at: way } });
+    const lead = d.lead && stood && chMoves.of(sheet)[d.lead];
+    fig.play(d.once && !up ? list(d.once) : [], { then: d.stay ? null : d.then && d.then[0] !== 'idle' ? list(d.then) : chIdle(sheet), still: d.still, steps: d.steps && { size: stepOf(sheet, name), at: way }, ...(lead && { lead, into: d.into }) });
   };
   e.chUp = up;
   e.chPose(pose);
