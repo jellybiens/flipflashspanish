@@ -1,7 +1,7 @@
 """what the outfits from desert on share: a head with something on it that comes off, limbs, skirts with a plain or a dripping hem, capes, round shields. Each outfit says
 what it is made of; the pencil is that of drawn.py, head, hair and jaw are those of outfit_caveman.py"""
 from drawn import *
-import outfit_caveman as cave,outfit_knight as knight
+import hands,hair,outfit_caveman as cave,outfit_knight as knight
 GOLD=('80501a','bb7b27','e5ad46','ffe080');BROWN=('3b2116','67402a','94613b','bd8753')
 joints=cave.joints
 def rows(R,cols,at,h,w):
@@ -19,7 +19,7 @@ def heads(who,hat,gone=None):
 def begin(o,p):o.now=cave.now=p;p.knees={}
 def tail(part,p):part('tail',p.he+p.q['ta'],(47,55),p.on(47,55 if p.who=='man' else 56.2))
 def head(part,p):
-    n='head' if p.q['hat'] else 'bare';part(n+('-'+p.q['face'] if p.q['face'] else ''),p.he,(59,61),p.neck)
+    n='head' if p.q['hat'] else 'bare';hair.shown(part,p,n+('-'+p.q['face'] if p.q['face'] else ''),paper(part))
 def lifted(part,p):
     if p.q['hup'] is not None:z=p.on(59,45);part('hat',p.he,(59,45),(z[0],z[1]-p.q['hup']))
 def paper(part):return next(x.cell_contents for x in part.__closure__ if isinstance(x.cell_contents,Canvas))
@@ -45,7 +45,7 @@ def sole(pen,ank,turn,m,col,y=4.6):
     a,b=foot_frame(ank,turn)([(-4.8,y),(8.2,y)]);n=int(math.dist(a,b)*2)
     for i in range(n+1):pen.dot(*map(math.floor,between(a,b,i/n)),col,m)
 def fist(c,now,h,far,ramp,r=0):
-    pen=Pen(c);x,y=round(h[0]),round(h[1]);m=np.hypot(pen.X-x+.5,pen.Y-y)<(4.75 if now.who=='man' else 4.2)+r;l=1.02-.055*np.hypot(pen.X-x-.6,pen.Y-y+1)**1.75;pen.fill(m,np.minimum(2,pen.light(np.maximum(l,.2))),ramp,far)
+    m=hands.fist(c,now,h,far,ramp)
     if not far:cave.soften(c)
     return m
 def shoulder(now,s,e,k=1,lean=.3):

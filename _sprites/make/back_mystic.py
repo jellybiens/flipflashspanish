@@ -9,7 +9,7 @@ def pieces(who,hair):
     else:pen.stamp(28,70,('......g......','.....ggg.....','....ggggg....','....gghgg....','.gg.gghgg.gg.','ggggghghggggg','.ggghghghggg.','..ggggggggg..','....gghgg....','.....ghg.....','......g......','......g......'),dict(g=GOLD[2],h=GOLD[0]),False)
     m=pen.shape([(27,43.4),(41,43.4),(47.4,47.4),(49.6,53),(43,56.6),(34,58.6),(25,56.6),(18.4,53),(20.6,47.4)],R)
     for x in range(19,50):y=56.4-abs(x-34)*.24;pen.dot(x,y,GOLD[2],m);pen.dot(x,y+1,GOLD[2],m)
-    P['body']=Part(c.a);legs(P,.9 if w else .98,TR,BROWN,107,lambda pen:pen.shape([(20.6,103),(31.6,103),(31.2,107.6),(20.8,107.6)],BROWN))
+    P['body']=Part(c.a)
     def top(pen):
         if w:pen.stamp(15,24,('..pp..pp...','.phpppphp..','.pppyyppp.g','..pyyyyp.gl','.pppyyppplg','.phpppphpg.','..pp..pp...'),dict(p=ROSE[2],h=ROSE[3],y='ffe080',g=LEAF[1],l=LEAF[2]))
         else:

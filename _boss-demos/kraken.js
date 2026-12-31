@@ -10,16 +10,17 @@ export const SEA = {
 more(SEA, true);
 const rnd = (n) => { const s = Math.sin(n * 78.2) * 4375.8; return s - Math.floor(s); };
 
-// Where everything is. top: how far down the box with the sentence reaches; k: how many points of the screen one pixel of the stage has
+// Where everything is. top: how far down the box with the sentence reaches; k: how many points of the screen one pixel of the stage has.
+// The deck is the narrow one of the levels. One stands right at the rail, and every word is on an arm of its own that comes up behind it.
+const DEEP = 62; // of the deck, in pixels: see _sprites/make/boss_deck.py
+export const RAIL = 40;
 export function plan(W, H, top, k) {
-  const wide = W / H > 1.1, row = 49 / k, area = Math.min(W, (wide ? 940 : 560) / k), left = (W - area) / 2, first = Math.max(top + row / 2 + 1, H * 0.3);
-  const cols = (wide ? [0.13, 0.375, 0.625, 0.87] : [0.26, 0.74]).map((u) => left + area * u), rows = Array.from({ length: wide ? 2 : 4 }, (_, i) => first + row * i);
-  const slots = wide ? [0, 1, 2, 3].flatMap((i) => [[cols[i], rows[0], i], [cols[i], rows[1], i]]) : [[cols[0], rows[0], 0], [cols[0], rows[1], 0], [cols[0], rows[2], 1], [cols[0], rows[3], 1], [cols[1], rows[2], 2], [cols[1], rows[3], 2], [cols[1], rows[0], 3], [cols[1], rows[1], 3]];
-  const last = rows[rows.length - 1], bow = Math.max(H * 0.6, Math.min(H * 0.66, last + row * 0.3));
-  // few words: one on each arm first, the lower place; then the upper ones
-  const order = wide ? [3, 5, 1, 7, 2, 4, 0, 6] : [1, 7, 3, 5, 0, 6, 2, 4];
-  const size = Math.max(0.5, Math.min(0.74, (H * 0.19) / 112));
-  return { W, H, wide, row, slots, order, bow, horizon: H * 0.45, water: H * 0.545, x: W / 2, big: Math.min(H * 0.225, W * 0.42) / 112, guns: [0.18, 0.39, 0.77].map((u) => [W * u, H * 0.83]), gun: Math.min(1.15, H / 400), size, home: { x: W / 2 + (wide ? W * 0.04 : 10), y: H * 0.975, s: size } };
+  const wide = W / H > 1.1, row = 46 / k, size = Math.max(0.62, Math.min(0.9, H / 540)), floor = Math.round(H - DEEP - (wide ? 8 : 44)), rail = floor - RAIL;
+  const n = wide ? 8 : 6, area = Math.min(W, (wide ? 1000 : 560) / k), left = (W - area) / 2;
+  // two lines of words, one a little higher; the arms come up side by side
+  const slots = Array.from({ length: n }, (_, i) => { const up = i % 2, c = wide ? (i + 0.5) / n : (Math.floor(i / 2) + 0.5) / 3; return [left + area * c, rail - 14 - row * (up ? 1.75 : 0.65), wide ? 0 : up ? 11 : -13]; });
+  const high = slots[1][1], room = high - row * 0.7 - top, big = Math.max(0.45, Math.min(W * 0.47, room * 1.02, 135) / 118), water = Math.min(high - row * 0.35, top + 122 * big + 4);
+  return { W, H, wide, row, slots, order: wide ? [3, 4, 2, 5, 1, 6, 0, 7] : [2, 0, 4, 3, 1, 5], rail, floor, water, horizon: water - 42 * big, x: W / 2, big, guns: [0.15, 0.36, 0.85].map((u) => [Math.round(W * u), floor + 12]), gun: Math.min(1, size * 1.05), size, home: { x: W / 2 + (wide ? 8 : 12), y: floor + 44, s: size } };
 }
 
 // ---- the sky, the sea ----
@@ -37,43 +38,18 @@ export function sea(c, L) {
 const foam = (c, x, y, r, t) => { for (let i = 0; i < 7; i++) { const a = i / 6 - 0.5; shape(c, oval(x + a * r * 2, y + Math.sin(t * 2.1 + i * 1.7) * 1.2 + Math.abs(a) * -3, r * 0.22, 2.6), i % 2 ? C.foam : C.q5, 0); } };
 
 // ---- the ship ----
-const edge = (L, y, s) => { const u = (y - L.bow) / (L.H - L.bow); return L.x + s * mix(L.W * (L.wide ? 0.3 : 0.36), L.W * 0.56, u); };
-// broken: 0 to 3, how much it has been through. It never gives way under one's feet
-export function ship(c, L, broken = 0) {
-  const { W, H, x, bow } = L, tip = bow - H * 0.028, wall = Math.max(9, H * 0.032);
-  const rim = (o) => (k) => { k.moveTo(edge(L, H, -1) - o, H + 4); k.lineTo(edge(L, bow, -1) - o, bow); k.quadraticCurveTo(x - W * 0.17, tip - o * 0.4, x, tip - o * 0.6); k.quadraticCurveTo(x + W * 0.17, tip - o * 0.4, edge(L, bow, 1) + o, bow); k.lineTo(edge(L, H, 1) + o, H + 4); };
-  // the bowsprit, with its ropes
-  limb(c, [[x, tip + 2], [x, tip - H * 0.055]], 5, C.n3, 2.4); limb(c, [[x - 1.2, tip], [x - 1.2, tip - H * 0.05]], 1.4, C.n4, 0);
-  shape(c, (k) => { rim(5)(k); k.closePath(); }, C.n2, 3);
-  // boards that run towards the bow
-  c.save(); c.beginPath(); rim(0)(c); c.closePath(); c.clip();
-  c.fillStyle = C.n3; c.fillRect(0, tip - 4, W, H);
-  const n = Math.max(12, Math.round(W / 17));
-  for (let i = 0; i <= n; i++) {
-    const u = i / n - 0.5, a = [x + u * W * 0.86, tip - 6], b = [x + u * W * 1.7, H + 4];
-    if (i % 3 === 1) shape(c, poly(a, [a[0] + (W * 0.86) / n, a[1]], [b[0] + (W * 1.7) / n, b[1]], b), i % 2 ? '#96744c' : C.d2, 0);
-    limb(c, [a, b], 1.5, C.n1, 0);
-    for (let j = 0; j < 3; j++) { const v = (rnd(i * 3 + j) * 0.8 + 0.1) ** 0.8, p = [mix(a[0], b[0], v), mix(a[1], b[1], v)], q = mix((W * 0.86) / n, (W * 1.7) / n, v); limb(c, [p, [p[0] + q, p[1]]], 1.4, C.n1, 0); c.fillStyle = C.n1; c.fillRect(Math.round(p[0] + 2), Math.round(p[1] - 3), 1, 1); c.fillRect(Math.round(p[0] + q - 3), Math.round(p[1] - 3), 1, 1); }
-  }
+// picture: the deck of the levels. broken: 0 to 3, how much it has been through. It never gives way under one's feet
+export function ship(c, L, broken = 0, picture = null) {
+  const { W, rail, floor } = L, off = 15;
+  if (picture) for (let x = -off; x < W; x += picture.width) c.drawImage(picture, x, rail);
+  // pieces of the rail go missing with time: jagged ends are left
+  const gone = [[0.26, 26, 1], [0.7, 34, 2], [0.05, 20, 3], [0.93, 26, 3]].filter((q) => q[2] <= broken);
+  gone.forEach(([u, w, no]) => { const x0 = Math.round(W * u - w / 2); for (let i = 0; i < w; i++) { const end = Math.min(i, w - 1 - i), low = end < 5 ? 26 - end * 5 - ((i * 7 + no) % 3) * 2 : 0; c.clearRect(x0 + i, rail - 2, 1, RAIL - 4 - Math.max(0, low)); } });
   // cracks and holes; always between the cannons and never under the hero
-  const hurt = [[0.3, 0.9, 1], [0.62, 0.77, 1], [0.27, 0.72, 2], [0.66, 0.93, 2], [0.55, 0.71, 2], [0.88, 0.95, 3], [0.1, 0.94, 3], [0.6, 0.85, 3]].filter((q) => q[2] <= broken);
-  hurt.forEach(([u, v, since], i) => {
-    const p = [W * u, H * v], r = (since > 1 ? 8 : 6) * (H / 430);
-    if (since > 1) { shape(c, blob([p[0] - r, p[1]], [p[0] - r * 0.4, p[1] - r * 0.5], [p[0] + r * 0.7, p[1] - r * 0.6], [p[0] + r, p[1] + r * 0.2], [p[0] + r * 0.1, p[1] + r * 0.6]), C.ink, 2); limb(c, [[p[0] - r * 1.2, p[1] + 1], [p[0] - r * 0.2, p[1] - r * 0.1]], 2, C.n4, 1); }
-    limb(c, [[p[0] - r * 1.6, p[1] + r * 0.8], [p[0] - r * 0.5, p[1] + r * 0.1], [p[0] + r * 0.6, p[1] - r * 0.7], [p[0] + r * 1.7, p[1] - r * (i % 2 ? 0.6 : 1.3)]], 1.6, C.n1, 0);
-  });
-  c.restore();
-  // the rail: posts, and a beam on them. Pieces go missing with time
-  const post = (px, py, big, gone) => { limb(c, [[px, py + 1], [px, py - wall * big * (gone ? 0.45 : 1)]], 3.4 * big, C.n3, 2); };
-  const beam = (a, b) => { limb(c, [a, b], 4.4, C.n3, 2.4); limb(c, [[a[0], a[1] - 1.2], [b[0], b[1] - 1.2]], 1.5, C.n4, 0); };
-  const line = []; for (let i = 0; i <= 14; i++) { const u = i / 14, side = edge(L, bow, 1) - x, q = Math.abs(u * 2 - 1); line.push([x + (u * 2 - 1) * side, mix(tip, bow, q ** 2.2)]); }
-  const out = { 1: [3], 2: [3, 10, 11], 3: [2, 3, 10, 11, 6] }[broken] || [];
-  line.forEach((p, i) => post(...p, 0.8, out.includes(i)));
-  line.slice(1).forEach((p, i) => { const q = line[i]; if (!out.includes(i)) beam([q[0], q[1] - wall * 0.8], [p[0], p[1] - wall * 0.8]); else { limb(c, [[q[0], q[1] - wall * 0.8], [mix(q[0], p[0], 0.35), q[1] - wall * 0.55]], 3, C.n3, 2); } });
-  [-1, 1].forEach((s) => {
-    const p = Array.from({ length: 7 }, (_, i) => { const y = mix(bow, H * 1.02, (i / 6) ** 1.3); return [edge(L, y, s), y, mix(0.8, 1.9, i / 6)]; }), lost = broken > 1 ? (s < 0 ? [2] : broken > 2 ? [3] : []) : [];
-    p.slice(1).forEach((b, i) => { const a = p[i]; if (!lost.includes(i)) { limb(c, [[a[0], a[1] - wall * a[2]], [b[0], b[1] - wall * b[2]]], 3 + b[2] * 1.6, C.n3, 2.4); limb(c, [[a[0], a[1] - wall * a[2] - 1.4], [b[0], b[1] - wall * b[2] - 1.4]], 1.6, C.n4, 0); } });
-    p.forEach((q, i) => post(q[0], q[1], q[2], lost.includes(i)));
+  [[0.24, 0.62, 1], [0.7, 0.35, 1], [0.66, 0.78, 2], [0.08, 0.7, 2], [0.93, 0.8, 3], [0.29, 0.3, 3]].filter((q) => q[2] <= broken).forEach(([u, v, no], i) => {
+    const x = Math.round(W * u), y = Math.round(floor + v * DEEP), w = 7 + no * 2;
+    for (let j = -3; j <= 3; j++) { const half = Math.round(w * (1 - Math.abs(j) / 4.5) + ((i * 5 + j * 3 + 20) % 3)); c.fillStyle = Math.abs(j) === 3 ? '#20120e' : j < -1 ? '#0d0b1c' : '#180d0c'; c.fillRect(x - half, y + j, half * 2, 1); }
+    c.fillStyle = '#9a683f'; c.fillRect(x - w + 2, y + 2, 5, 1); c.fillRect(x + 1, y - 2, 4, 1);
   });
 }
 // A cannon from behind: it looks at the Kraken. lit: whether its lantern burns; kick: thrown back by its shot
@@ -117,49 +93,70 @@ export function tube(c, line, r0, r1, side = 1, tone = 0) {
   const body = at(0, 1); body.forEach(([x, y, r], i) => { if (i % 6 !== 3 || r < 3) return; const a = line[i][2]; limb(c, [[x + Math.sin(a) * r * 0.85 * side, y - Math.cos(a) * r * 0.85 * side], [x, y]], 1.6, C.a1, 0); });
   at(0.6, 1).forEach(([x, y, r], i) => { if (i % 3 || r < 2.2) return; shape(c, oval(x, y, r * 0.34, r * 0.3, line[i][2]), C.u3, 0); if (r > 5) shape(c, oval(x, y, r * 0.15, r * 0.13), C.u1, 0); });
 }
-const LEFT = [0, 1];
-// The places an arm runs through. out: 0 under water, 1 all of it over the rail; it sways by a few pixels, and never its words
-function path(L, i, t, out, calm) {
-  const { W, H, slots, row } = L, s = LEFT.includes(i) ? 1 : -1, x = (u) => (s > 0 ? u : W - u), mine = slots.filter((q) => q[2] === i), top = mine[0][1], low = mine[1][1], col = s > 0 ? mine[0][0] : W - mine[0][0];
-  const outer = i === 0 || i === 3, w = calm ? 0 : 1, sway = (n) => Math.sin(t * 1.1 + n + i * 1.9) * 3 * w, d = Math.max(20, Math.min(46, L.wide ? W * 0.055 : col * 0.62)), free = W / 2 - 60 * L.big; // free: beside the face, so that the eyes stay in sight
-  const p = outer
-    ? [[Math.max(-24, col - W * 0.3), H * 0.74], [Math.max(2, col - d * 1.5), low + row * 0.55], [Math.max(6, col - d * 1.25), low - row * 0.4], [Math.max(8, col - d), top - row * 0.1], [col - d * 0.2, top - row * 0.42], [col + d * 0.7, top - row * 0.32]]
-    : [[Math.min(free, col + d * (L.wide ? 0.9 : 0.25)), L.bow + 16], [Math.min(free + 4, col + d * (L.wide ? 0.85 : 0.5)), low + row * 0.3], [col + d * 0.1, low - row * 0.35], [col - d * 0.75, low - row * 0.75], [col - d * 0.8, top - row * 0.2], [col - d * 0.05, top - row * 0.45], [col + d * 0.65, top - row * 0.2]];
-  const away = (1 - ease(out)) * (H * 0.5);
-  return p.map(([a, b], n) => { const f = n / (p.length - 1); return [x(a + sway(n) * f - (outer ? away * 0.35 : 0)), b + sway(n + 2) * f * 0.8 + away * (0.35 + f * 0.9)]; });
+// Its arms are drawn anew ten times a second, each time as a whole: a wave runs through them from the rail to the tip.
+const FPS = 10, beat = (t) => Math.floor(t * FPS) / FPS;
+// where an arm comes over the rail, how far up it is cut
+export const root = (L, i) => { const [x, , off] = L.slots[i], [w] = [L.W]; return Math.max(12, Math.min(w - 12, x + off)); };
+export const neck = (L, i) => [root(L, i), L.rail - 9];
+const ways = (L, i) => (root(L, i) < L.x ? 1 : -1);
+// out: 0 under water, 1 up; back: 0 to 1, it bends back to strike
+function stands(L, i, t, out, calm, back = 0) {
+  const [x, y] = L.slots[i], bx = root(L, i), s = ways(L, i), low = L.rail + 22, high = low - y + L.row * 0.62, w = calm ? 0 : 1, wave = (n) => Math.sin(t * 2.6 - n * 0.95 + i * 1.7) * (1.5 + n * 1.25) * w, b = back * 16 * s;
+  const p = [[bx, low], [bx + s * 1.5, low - high * 0.3], [bx - s * 7, low - high * 0.55], [bx - s * 5, low - high * 0.82], [mix(bx, x, 0.6) + s * 3, low - high * 1.02], [mix(bx, x, 0.7) + s * 16, low - high * 1.03], [mix(bx, x, 0.7) + s * 19, low - high * 0.92]], down = (1 - ease(out)) * (high + 40);
+  return p.map(([a, q], n) => [a + wave(n) - b * (n / 6) ** 1.4 * 2, q + wave(n + 2) * 0.35 + down - back * n * 1.5]);
 }
-export const armAt = (L, i, u, t = 0) => { const l = along(path(L, i, t, 1, true), 30); return l[Math.round(u * 30)]; };
-// one that strikes: how far it is with it (0 to 1), and from which side. it: 'slam', 'grab' or 'lash'
-function blow(L, { it, side, u, to }) {
-  const { W, H } = L, s = side, e = (v) => ease(v), foot = [L.x + s * (W * 0.5 + 14), H * 0.7], up = e(u / 0.36), hit = u > 0.36 ? e((u - 0.36) / 0.2) : 0, back = u > 0.76 ? e((u - 0.76) / 0.24) : 0, go = (a, b, d) => [0, 1].map((k) => mix(mix(mix(a[k], b[k], up), d[k], hit), a[k], back)), [hx, hy] = to;
-  const rest = [[W * 0.5 * s + L.x + s * 20, H * 0.7], [L.x + s * W * 0.56, H * 0.6], [L.x + s * W * 0.6, H * 0.62], [L.x + s * W * 0.62, H * 0.7]];
-  const high = it === 'grab' ? [[L.x + s * W * 0.4, H * 0.62], [L.x + s * W * 0.2, H * 0.56], [L.x + s * W * 0.02, H * 0.62], [L.x + s * W * 0.1, H * 0.7]] : [[L.x + s * W * 0.42, H * 0.56], [L.x + s * W * 0.3, H * 0.38], [L.x + s * W * 0.08, H * 0.34], [L.x - s * W * 0.03, H * 0.42]];
-  const down = it === 'grab' ? [[hx + s * 60, hy - 24], [hx + s * 14, hy - 12], [hx - s * 22, hy - 26], [hx + s * 12, hy - 42]] : [[L.x + s * W * 0.4, H * 0.62], [hx + s * 52, hy - 48], [hx + s * 18, hy - 20], [hx - s * 24, hy - 5]];
-  return [foot, ...rest.map((r, i) => go(r, high[i], down[i]))];
+const THICK = (L) => Math.max(7, Math.min(10.5, L.H * 0.02));
+// The blow over the rail, picture by picture: [how long, the places it runs through]. x: where it comes up, to: where it lands
+// (0, 0 is where it lands; e is how far beside that it comes up)
+const POSES = {
+  up1: (e, r) => [[e, r + 24], [e * 1.03, r - 6], [e * 1.1, r - 34], [e * 1.02, r - 60], [e * 0.8, r - 70], [e * 0.66, r - 60]],
+  up2: (e, r) => [[e, r + 24], [e * 1.05, r - 14], [e * 1.22, r - 52], [e * 1.3, r - 86], [e * 1.12, r - 108], [e * 0.86, r - 104]],
+  up3: (e, r) => [[e, r + 24], [e * 1.04, r - 16], [e * 1.2, r - 58], [e * 1.42, r - 92], [e * 1.5, r - 116], [e * 1.28, r - 128]],
+  high: (e, r) => [[e, r + 24], [e * 1.0, r - 20], [e * 0.94, r - 66], [e * 0.72, r - 104], [e * 0.3, r - 118], [-e * 0.1, r - 104]],
+  fall: (e, r) => [[e, r + 24], [e * 0.96, r - 18], [e * 0.78, r - 46], [e * 0.4, r - 52], [-e * 0.05, r - 34], [-e * 0.42, r - 6]],
+  flat: (e, r) => [[e, r + 24], [e * 0.98, r - 9], [e * 0.8, r + 6], [e * 0.5, -5], [0, -2], [-e * 0.52, -3]],
+  jump: (e, r) => [[e, r + 24], [e * 0.98, r - 12], [e * 0.8, r + 2], [e * 0.48, -13], [0, -6], [-e * 0.5, -17]],
+  lie1: (e, r) => [[e, r + 24], [e * 0.98, r - 8], [e * 0.8, r + 8], [e * 0.52, -4], [e * 0.04, -5], [-e * 0.5, -9]],
+  lie2: (e, r) => [[e, r + 24], [e * 0.98, r - 8], [e * 0.82, r + 7], [e * 0.48, -6], [-e * 0.02, -2], [-e * 0.52, -4]],
+  drag: (e, r) => [[e, r + 24], [e * 1.0, r - 10], [e * 0.9, r - 6], [e * 0.72, r + 18], [e * 0.5, -8], [e * 0.3, -14]],
+  gone: (e, r) => [[e, r + 40], [e * 1.02, r + 20], [e * 1.04, r + 4], [e * 0.98, r - 8], [e * 0.9, r - 6], [e * 0.86, r + 4]],
+};
+const FILM = [[0.06, 'up1'], [0.14, 'up1', 'up2', 0.5], [0.2, 'up2'], [0.28, 'up3'], [0.4, 'up3', 'high', 0.12], [0.45, 'high'], [0.5, 'fall'], [0.56, 'flat'], [0.62, 'jump'], [0.68, 'lie1'], [0.74, 'lie2'], [0.8, 'lie1'], [0.88, 'drag'], [1.01, 'gone']];
+export const LANDS = 0.5; // that is when it is on the deck
+function blow(L, { from, to, u, held }) {
+  const e = from - to[0], r = L.rail - to[1], f = held !== undefined ? [0, Math.floor(held * 5) % 2 ? 'lie1' : 'lie2'] : FILM.find((q) => u < q[0]), a = POSES[f[1]](e, r), b = f[2] ? POSES[f[2]](e, r) : a, v = f[3] || 0;
+  return a.map((p, i) => [Math.round(to[0] + mix(p[0], b[i][0], v)), Math.round(to[1] + mix(p[1], b[i][1], v))]);
 }
-export function strike(c, L, m) { if (m.blow) tube(c, along(blow(L, m.blow), Math.round(Math.max(36, L.W * 0.16))), 15 * L.gun + 3, 4.5, -m.blow.side); }
+export function strike(c, L, m) { if (!m.blow) return; const line = along(blow(L, m.blow), 60), s = m.blow.from > m.blow.to[0] ? 1 : -1; tube(c, line, THICK(L) * 1.25, 3.5, -s); (m.blow.scars || []).forEach((u, k) => mark(c, line, u, THICK(L) * 1.25, 3.5, k % 2 ? 1 : -1)); }
+export const lying = (L, b, u) => along(blow(L, { ...b, held: 0 }), 60)[Math.round(u * 60)].slice(0, 2);
 // scars: a pale cut across it
 function mark(c, line, u, r0, r1, bow = 1) { const i = Math.max(1, Math.min(line.length - 1, Math.round(u * (line.length - 1)))), [x, y, a] = line[i], r = mix(r0, r1, u ** 0.9); [[-1.200, C.a0, 3.2], [0, C.scar, 1.9]].forEach(([d, col, w]) => limb(c, [[x + Math.sin(a) * r * 0.95 + Math.cos(a) * d, y - Math.cos(a) * r * 0.95], [x + Math.cos(a) * 3 * bow, y + Math.sin(a) * 3 * bow], [x - Math.sin(a) * r * 0.8, y + Math.cos(a) * r * 0.8]], w, col, 0)); }
-// m.arms: for each { out, scars: [how far along], cut: the places whose branch is gone, lash }
-// which: the inner ones come up beyond the bow, behind the rail; the outer ones reach over the sides
-export const INNER = [1, 2], OUTER = [0, 3];
-export function arms(c, L, t, m, calm, which) {
-  const thick = Math.max(9, Math.min(15, L.H * 0.031));
-  which.forEach((i) => {
-    const a = m.arms[i];
-    if (a.out <= 0.01) return;
-    const line = along(path(L, i, t, a.out, calm), Math.round(Math.max(40, L.W * 0.1))), s = LEFT.includes(i) ? 1 : -1, down = (1 - ease(a.out)) * L.H * 0.5;
-    // the branches that hold the words: from the arm to behind the word, and a little curl beyond it
-    L.slots.forEach(([x, y, arm], n) => {
-      if (arm !== i) return;
-      const near = line.reduce((b, p, k) => { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2 * 1.6; return d < b[0] ? [d, k] : b; }, [1e9, 0])[1], [bx, by] = line[Math.max(4, near)], gone = a.cut.has(n), yy = y + down;
-      if (gone) { shape(c, oval(mix(bx, x, 0.22), mix(by, yy, 0.22), 6, 5), C.black, 0); shape(c, oval(mix(bx, x, 0.22), mix(by, yy, 0.22), 4.600, 3.6), C.scar, 0); shape(c, oval(mix(bx, x, 0.22), mix(by, yy, 0.22), 2, 1.5), C.scar2, 0); return; }
-      const w = calm ? 0 : Math.sin(t * 1.3 + n) * 2;
-      tube(c, along([[bx, by], [mix(bx, x, 0.5), yy + 5], [x + s * 6, yy + 3], [x + s * 26, yy - 3 + w], [x + s * 33, yy - 11 + w], [x + s * 27, yy - 14 + w]], 20), thick * 0.52, 2, -s);
-    });
-    tube(c, line, thick, 3, s);
-    a.scars.forEach((u, k) => mark(c, line, u, thick, 3, k % 2 ? 1 : -1));
+// m.arms: for each { out, cut, hide: it is the one that strikes }
+export function arms(c, L, time, m, calm) {
+  const t = beat(time), thick = THICK(L);
+  m.arms.forEach((a, i) => {
+    if (a.hide || a.out <= 0.01) return;
+    const line = along(stands(L, i, t + (i % 3) * 0.03, a.out, calm, a.back), 46);
+    if (!a.cut) return tube(c, line, thick, 2.4, -ways(L, i));
+    // what is left of it stands behind the rail, and twitches
+    const end = line.findIndex((p) => p[1] < L.rail - 9), [x, y] = line[Math.max(2, end)];
+    tube(c, line.slice(0, Math.max(3, end)), thick, thick * 0.86, -ways(L, i));
+    shape(c, oval(x, y, thick * 0.9, thick * 0.5), C.scar, 1.8); shape(c, oval(x, y, thick * 0.52, thick * 0.27), C.u2, 0); shape(c, oval(x, y, thick * 0.2, thick * 0.13), C.scar, 0);
   });
+}
+// The two at the sides lie over the rail all the time. Now and then one rises and slams down again.
+const SIDE = [['lie1', 4], ['lie2', 4], ['lie1', 4], ['lie2', 4], ['lie1', 4], ['lie2', 3], ['up1', 1], ['up2', 2], ['up3', 4], ['high', 1], ['fall', 1], ['flat', 1], ['jump', 1]], ROUND = SIDE.reduce((n, q) => n + q[1], 0);
+export function sides(c, L, time, m, calm) {
+  if (!m.sides) return 0;
+  let slams = 0;
+  [-1, 1].forEach((s, k) => {
+    let n = calm ? 0 : (Math.floor(time * FPS) + k * 19) % ROUND, i = 0;
+    while (n >= SIDE[i][1]) n -= SIDE[i++][1];
+    if (SIDE[i][0] === 'flat') slams = s;
+    const e = s * 24, to = [L.x + s * (L.W / 2 - 30), L.floor + 14 + k * 8], pose = POSES[SIDE[i][0]](e, L.rail - to[1]), down = (1 - ease(m.sides)) * 150;
+    tube(c, along(pose.map(([x, y], j) => [to[0] + x, to[1] + (y < -40 ? -40 + (y + 40) * 0.72 : y) + down * (j ? 1 : 0)]), 40), THICK(L) * 0.95, 2.6, -s);
+  });
+  return slams;
 }
 
 // ---- its head ----
@@ -214,5 +211,9 @@ export function ink(c, { from, to, u }) {
   for (let i = 0; i < 14; i++) { const v = u - i * 0.035; if (v < 0 || v > 1) continue; const [x, y] = p(v), r = mix(3, 15, v) * (1 - i * 0.045); shape(c, oval(x + (rnd(i) - 0.5) * r * 1.4, y + (rnd(i + 3) - 0.5) * r, r, r * 0.8), i < 5 ? C.ink : C.ink2, i ? 0 : 2); }
 }
 export function stain(c, { x, y, u }) { const k = 1 - ease(u); if (k <= 0.02) return; [[0, 0, 22, 7], [-22, 3, 9, 3.500], [24, -2, 8, 3], [12, 8, 7, 2.600], [-12, -7, 6, 2.2]].forEach(([a, b, r, q]) => shape(c, oval(x + a, y + b, r * k, q * k), C.ink, 0)); shape(c, oval(x - 6, y - 2, 7 * k, 1.6 * k), C.ink2, 0); }
-// what is left of a branch: it tumbles into the sea
-export function chunk(c, k) { c.save(); c.translate(k.x, k.y); c.rotate(k.a); tube(c, along([[-16, 2], [-4, -2], [8, 2], [17, -4], [15, -10]], 12), 6.5, 2, 1); shape(c, oval(-17, 2, 2.6, 5.600), C.scar, 1.6); c.restore(); }
+// what has been cut off: it topples, and drops into the sea behind the rail
+export function chunk(c, L, q) {
+  const f = Math.floor(q.t * 12), long = q.long, bend = [6, 11, 15, 10, 4, -5, -10][Math.min(6, f)] * q.side, pts = [[0, 0], [bend * 0.5, -long * 0.3], [bend, -long * 0.6], [bend * 0.4 + q.side * 5, -long * 0.88], [q.side * 17, -long * 0.94], [q.side * 20, -long * 0.8]], a = [0, 0.1, 0.26, 0.5, 0.82, 1.15, 1.45, 1.7][Math.min(7, f)] * q.side;
+  const line = along(pts.map(([x, y]) => [q.x + x * Math.cos(a) - y * Math.sin(a), q.y + x * Math.sin(a) + y * Math.cos(a)]), 34);
+  tube(c, line, THICK(L) * 0.9, 2.4, -q.side); shape(c, oval(line[0][0], line[0][1], THICK(L) * 0.85, THICK(L) * 0.45, a), C.scar, 1.6);
+}

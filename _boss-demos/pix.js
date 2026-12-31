@@ -75,27 +75,6 @@ export function limb(c, points, thick, fill, line = LINE) {
 export const mix = (a, b, u) => a + (b - a) * u;
 export const ease = (u) => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
 
-// ---- what a blade leaves behind: it stays until the end of the fight ----
-// list: { part, x, y, a: its direction, l: how long, big, t: how old }; cols: [deep inside, glowing inside, its torn edge, scraped]
-export function wounds(c, list, part, cols, t) {
-  // a cut: a bent line, widest a little before its middle and pointed at both ends
-  const cut = (w, off, len, wide, col, bend = 0.13) => shape(c, (k) => {
-    const dx = Math.cos(w.a), dy = Math.sin(w.a), at = (u, v) => [w.x + dx * u - dy * v, w.y + dy * u + dx * v], n = 10, row = (s) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n, q = Math.sin(u ** 0.8 * Math.PI); return at((u - 0.5) * len, off + Math.sin(u * Math.PI) * len * bend * (w.bow || 1) + s * q * wide); });
-    [...row(-1), ...row(1).reverse()].forEach((p, i) => (i ? k.lineTo(...p) : k.moveTo(...p)));
-    k.closePath();
-  }, col, 0);
-  for (const w of list || []) {
-    if (w.part !== part) continue;
-    const fresh = w.t < 0.35;
-    if (w.big) {
-      cut(w, -2.2, w.l * 0.96, 2.6, cols[2]); // its upper edge catches the light
-      cut(w, 0, w.l, 3.9, cols[0]);
-      cut(w, 0.2, w.l * 0.66, 1.7, fresh ? C.f5 : Math.sin(t * 3 + w.x) > 0 ? cols[1] : cols[3]);
-      cut(w, 7.5, w.l * 0.42, 1.5, cols[0]);
-    } else [[-5, 0.7], [0, 1], [5, 0.62]].forEach(([off, k]) => { cut(w, off - 1.3, w.l * k, 1.2, cols[2]); cut(w, off, w.l * k, 1.5, fresh ? C.f5 : cols[0]); });
-  }
-}
-
 // ---- dust: what was there falls apart into heaps, and they crumble into the floor ----
 const some = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 // parts: the heaps, see chHeaps; every: only one of so many pixels becomes a grain

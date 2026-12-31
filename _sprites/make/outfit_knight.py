@@ -3,12 +3,12 @@ jump.py), so that a move that is new to him looks like the others. The approved 
 from hero_rig import *
 import attack as a,jump as j,hurt as u
 from tone import tone
-import fall as fl
+import fall as fl,hair as locks,hands,limbs
 def size(h):a.W=j.W=u.W=fl.W=W;a.H=j.H=u.H=fl.H=h          # they draw in pictures of this size
-ABOUT=dict(name=('Knight','Caballero'),after=None,gear=dict(melee='sword',block='shield, on his back when it is not in his hand',ranged='small crossbow'),
+ABOUT=dict(name=('Knight','Caballero'),after=None,gear=dict(melee='sword',block='shield',ranged='small crossbow'),
     loose=('feather','tail','cape'),own='his moves in the first world are drawn, not made by the rig: attack.py, jump.py, run.py, hurt.py, fall.py, last.py, more.py, idle.py, walk.py',
     swaps=('hand: the blade is over it when it points at us','shield: narrower as it lies down','head: a face for every mood; the other way round when he looks behind him'),back=False)
-BLADE=37;TOWARD=HILT_FIRST=True;SHIELD_AT=(5,2,0,1)
+now=None;BLADE=37;TOWARD=HILT_FIRST=True;SHIELD_AT=(5,2,0,1)
 def joints(who):return dict(hip=(57,91),near=(a.HER['SHOULDER'] if who=='woman' else a.HIM['SHOULDER'],65.5),far=(68 if who=='woman' else 65,67),neck=(59,61),fleg=(63,91),nleg=(52,91),arm=(13,13),reach=1.08,hat=(59,45),back=(33,70))
 has_shield=lambda q:bool(q['block'] or q['hold']=='sword' and not q['fhold'] and not q['rim'] or q['shield'])
 ink=lambda who,l:(a.HER if who=='woman' else a.HIM)['C'][l]
@@ -27,17 +27,16 @@ def pieces(who):
     head=on&((Y<=59)|(Y<=61)&(X>=(57 if who=='man' else 58)));tail=on&(X<=48)&(Y>=54)&(Y<=63)&(r>150)&(l<120)
     if who=='woman':tail=grow(tail)&on&(X<=49)&(Y>=53);head&=~tail
     else:tail[:]=False
-    fz=inside([(18,24),(45,26),(51,36),(53,43),(50,46),(41,47.5),(34,52),(34,60),(18,60)],w,h)&head;P['tail']=cut(b,tail);P['feather']=cut(b,fz);hd=head&~fz
+    fz=inside([(18,24),(45,26),(51,36),(53,43),(50,46),(41,47.5),(34,52),(34,60),(18,60)],w,h)&head;P['tail']=cut(b,tail);
+    if who=='woman':P['tail'][63,42:45]=a.C['D'];P['tail'][64,41]=a.C['m']          # the shade under its end
+    P['feather']=cut(b,fz);hd=head&~fz
     # under the scarf the neck goes on, so that the head can be turned
     n=cut(b,hd);skin=np.array(hexa(SKIN[who])+(255,),np.uint8);hair=[np.array(hexa(c)+(255,),np.uint8) for c in HAIR[who]]
     m=(Y>=60)&(Y<=65)&(X>=57)&(X<=66)&(n[...,3]==0);n[m]=skin;n[(Y>=60)&(Y<=64)&(X>=50)&(X<57)&(n[...,3]==0)]=hair[1];P['head']=n
-    # the body: what of it is before the legs; the strap lies over it
+    # the body: what of it is before the legs
     t=f.copy();t[head|(Y<60)]=0;t[(Y==60)&(X>54)]=0;P['body']=t
-    # behind: the pack, and the cape that hangs over it
-    behind=on&~head&~tail&(X<=(49 if who=='man' else 47)) | on&(Y>=97);purple=(l>g+14)&(l>=r-14);trim=(r>170)&(g>110)
-    cape=behind&(purple|trim&(Y>=84))&(Y>=61);cape=closing(cape,1)&on;cape|=behind&dark(b)&grow(cape,True);cape|=(Y>=97)&on
-    pack=behind&~cape;k=cut(b,behind);under=(Y>=61)&(Y<=84)&(X>=31)&(X<=48)&~pack
-    k=heal(cut(b,pack),under&~pack&(X<=46)&(X>=33)&(Y<=82));cc=Canvas(w,h,h);cc.a=k;cc.clean(loose=30,ground=False);P['pack']=cc.a;P['cape']=cut(b,cape)
+    # behind: the cape; under the body it goes on, so that there is no gap when it swings
+    purple=(l>g+14)&(l>=r-14);behind=on&~head&~tail&(X<=(49 if who=='man' else 47)) | on&(Y>=97);e=a.cp.edge(who);z=np.array([e.get(y,99) for y in range(h)])[:,None];behind&=X<z;m=(b[...,3]==0)|~behind;under=m&(X>=np.where(Y<86,44,40))&(X<=54)&(Y>=66)&(Y<=100);k=cut(b,behind);k[under]=np.array(a.C['D'],np.uint8);k[(Y>=93)&(Y<=96)&(X>=40)&(X<=54)]=np.array(a.C['D'],np.uint8);P['cape']=k
     # no hat: his own hair
     c=Canvas(w,h,h)
     def dome(D,q):
@@ -71,19 +70,39 @@ def pieces(who):
         return z
     for n in('head','bare'):
         s=P[n];P[n+'-shut']=face(s,'shut');P[n+'-glad']=mouth(face(s,'glad'),'smile');P[n+'-smile']=mouth(s,'smile');P[n+'-o']=mouth(s,'o');P[n+'-ouch']=mouth(face(s,'shut'),'grit');P[n+'-grit']=mouth(s,'grit')
+    for n in [n for n in P if n.startswith('bare')]:P[n]=locks.face(locks.crown(P[n],who),P['head'+n[4:]])          # his own hair and face, as in every outfit
     # the whole shield: hers for both, as in his own moves where it is seen from the front (fall.py)
     z=fl.shield((W/2,64),0,1,True);q=np.asarray(z);P['shield']=q.copy();size(H)
     return {k:Part(v) for k,v in P.items()}
 def _pil(c,fn):
     im=Image.fromarray(c.a).copy();fn(im);c.a=np.asarray(im).copy()
 def leg(c,hip,ank,_t,far):
-    who=a.WHO;_pil(c,lambda im:j.leg(im,hip,ank,_t,j.TONE[who][far],FOOT+(30 if ank[1]>FOOT-3 else 0)-1))
+    """no leg looks out over the hem behind his tunic, when he draws it up"""
+    was=c.a.copy();leg_(c,hip,ank,_t,far);o,u,v=(np.array(now.at(*z),float) for z in((57,91),(58,91),(57,92)));u-=o;v-=o;h,w=c.a.shape[:2];Y,X=np.mgrid[0:h,0:w]
+    bx=(X-o[0])*u[0]+(Y-o[1])*u[1];by=(X-o[0])*v[0]+(Y-o[1])*v[1];over=(by<-2)&(bx<0);c.a=c.a.copy();c.a[over]=was[over]
+def leg_(c,hip,ank,_t,far):
+    who=a.WHO;up=ank[1]+5.6
+    if up>FOOT-3 and abs(_t)<4 and now.out>.27 and (not far or abs(hip[0]-ank[0])<11):return limbs.leg(c,hip,ank,round(ank[1]+5.6),far,now.out,who,*j.TONE[who][far])
+    _pil(c,lambda im:j.leg(im,hip,ank,_t,j.TONE[who][far],FOOT+(30 if ank[1]>FOOT-3 else 0)-1))
 def arm(c,s,e,h,far):
-    up=not far and h[0]<s[0] and h[1]<s[1]+5;_pil(c,lambda im:a.armour(im,s,e,h,bool(far) or up))
-SK=[(k,v) for k,v in(('g','f0cda1'),('t','c99a73'))]
+    up=not far and h[0]<s[0] and h[1]<s[1]+5;_pil(c,lambda im:a.armour(im,s,e,h,bool(far) or up,bool(far)))
 def hand(c,h,far):
-    if a.WHO=='woman':return _pil(c,lambda im:a.hand(im,h))
-    c.draw(lambda D,k:(D.ellipse([(h[0]-4.4)*S,(h[1]-4.2)*S,(h[0]+4.4)*S,(h[1]+4.4)*S],fill=k('c99a73')),D.ellipse([(h[0]-3.6)*S,(h[1]-4.2)*S,(h[0]+4.4)*S,(h[1]+3.1)*S],fill=k('f0cda1'))))
+    hands.fist(c,now,h,far,RAMP)
+FRONT=(4,6.2)
+def grip(c,s,e,h,v,vk):
+    """arm, hand and sword in one: pommel and blade, the arm, the fist closed round the handle, and before it the guard, unbroken. vk<.8: the blade points at us, and is before the hand"""
+    d=hands.unit(v);k=max(.12,vk);x,y=h;_,fa=hands.palm(e,h);toward=vk<.8 and h[0]<s[0]+14;at=(x,y);pen=hands.Pen(c)
+    P=lambda t,w:((x+d[0]*t-d[1]*w)*S,(y+d[1]*t+d[0]*w)*S);G,T=('e6b972','c99a73') if a.WHO=='man' else ('eec963','bd8342');low=1 if d[0]>=0 else -1
+    def pommel(D,q):
+        D.polygon([P(-6.4*k,-1),P(4,-1),P(4,1),P(-6.4*k,1)],fill=q('4c281f'));r=1.75;X_,Y_=x-d[0]*6.9*k,y-d[1]*6.9*k;D.ellipse([(X_-r)*S,(Y_-r)*S,(X_+r)*S,(Y_+r)*S],fill=q(T));D.rectangle([(X_-r*.8)*S,(Y_-r*.8)*S,X_*S,Y_*S],fill=q(G))
+    def blade():_pil(c,lambda im:a.sword(im,at,(d[0]*k,d[1]*k),grip=False,start=4.6))
+    def guard(D,q):
+        D.polygon([P(4.1,-5.4),P(5.9,-5.4),P(5.9,5.4),P(4.1,5.4)],fill=q(G));w=low*1.8;D.polygon([P(4.1,w),P(5.9,w),P(5.9,low*5.4),P(4.1,low*5.4)],fill=q(T))
+    if not toward:blade()
+    c.draw(pommel);arm(c,s,e,h,0);hands.fist(c,now,h,0,RAMP)
+    if toward:blade()
+    c.draw(guard)
+RAMP=('c08a63','d9ab7f','f0cda1','f7dcb8')
 def sword(c,h,v,vk):
     k=max(.12,vk);d=(math.cos(math.radians(v))*k,math.sin(math.radians(v))*k);_pil(c,lambda im:a.sword(im,h,d))
 def ranged(c,h,v,P=None,loaded=True):
@@ -97,21 +116,23 @@ def ranged(c,h,v,P=None,loaded=True):
     c.draw(lambda D,k:[D.line([P_(*p),P_(*q)],fill=k('aeb1bd'),width=int(2.3*S)) for p,q in zip(bow,bow[1:])]+[D.line([P_(p[0]+.5,p[1]),P_(q[0]+.5,q[1])],fill=k('e1e7ee'),width=int(.9*S)) for p,q in zip(bow[:3],bow[1:4])])
     c.draw(lambda D,k:(D.line([P_(11.5,-12.5),P_(5 if loaded else 11,-3.6),P_(11.5,8)],fill=k('ead6a7'),width=int(.9*S))),line=False)
     if loaded:c.draw(lambda D,k:(D.line([P_(5,-4.6),P_(20,-4.6)],fill=k('e0b375'),width=int(1.4*S)),D.polygon([P_(19,-6.4),P_(23.4,-4.6),P_(19,-2.8)],fill=k('e1e7ee'))))
-def shield(c,P,at,turn,flat):c.turn(P['shield'],turn,(W/2,64),at,kx=max(.4,flat*(.74 if a.WHO=='man' else .86)))
+def shield(c,P,at,turn,flat):c.turn(P['shield'],turn,(W/2,64),at,kx=max(.4,flat*(.92 if a.WHO=='man' else .86)))
 def scabbard(c,p):
     """on his left hip, behind him: the hilt looks out before the belt, the end below the cape"""
     q=p.q
     x,y=p.at(66,80);v=math.radians(p.r+122+q['co']*.35);ux,uy=math.cos(v),math.sin(v);nx,ny=-uy,ux;P=lambda s,w:((x+ux*s+nx*w)*S,(y+uy*s+ny*w)*S)
     def fn(D,k):
-        D.polygon([P(1,-2),P(33,-1.7),P(35.5,0),P(33,1.7),P(1,2)],fill=k('4c281f'));D.polygon([P(1,-2),P(33,-1.7),P(33,-.3),P(1,-.3)],fill=k('854f2e'));D.polygon([P(30,-2),P(35.5,-1),P(35.5,1),P(30,2)],fill=k('e0b375'))
+        D.polygon([P(1,-2),P(24,-1.7),P(26.5,0),P(24,1.7),P(1,2)],fill=k('4c281f'));D.polygon([P(1,-2),P(24,-1.7),P(24,-.3),P(1,-.3)],fill=k('854f2e'));D.polygon([P(21,-2),P(26.5,-1),P(26.5,1),P(21,2)],fill=k('e0b375'))
     def hilt(D,k):D.polygon([P(-.6,-4.6),P(1.4,-4.6),P(1.4,4.6),P(-.6,4.6)],fill=k('e0b375'));D.polygon([P(-7,-1.2),P(-.6,-1.2),P(-.6,1.2),P(-7,1.2)],fill=k('854f2e'));D.ellipse([P(-7,0)[0]-1.7*S,P(-7,0)[1]-1.7*S,P(-7,0)[0]+1.7*S,P(-7,0)[1]+1.7*S],fill=k('e0b375'))
     c.draw(fn);c.draw(hilt)
 def behind(c,part,p):
-    """what is on his back and at his side: the sword in its sheath, the shield when it is not in his hand, the pack, the cape"""
-    q=p.q;a.use(p.who)
+    """what is on his back and at his side: the sword in its sheath, and the cape"""
+    global now
+    now=p;q=p.q;a.use(p.who)
     if q['hold']!='sword':scabbard(c,p)
-    if not has_shield(q):x,y=p.at(33,72);shield(c,p.P,(x,y),p.r+14,1)
-    part('pack',p.r,(57,91),p.hip);part('cape',p.r+max(-16,min(20,q['co']*.4)),(46,64),p.at(46,64))
+    if p.out>.4:          # who stands has the inside of the cape between his legs
+        z=min(1,(p.out-.4)*4);x,y=p.hip;c.draw(lambda D,k:D.polygon([(u*S,v*S) for u,v in((x-9,y),(x+8,y),(x+8,y+1+13*z),(x-1,y+14*z),(x-9,y+13*z))],fill=k('%02x%02x%02x'%a.C['D'][:3])))
+    part('cape',p.r+max(-16,min(20,q['co']*.4))-3*p.out,(46,64),p.at(46,64))
 def trunk(part,p,sunk):
     q,r,he=p.q,p.r,p.he
     part('tail',he+q['ta'],(47,55),p.on(47,55))

@@ -8,7 +8,7 @@ Right is his right. Pixels, y down, degrees clockwise; what a pose does not say 
   r, l   the hands from the middle of the feet    rf, lf   the arm is before him, so the body hides it         rb, lb   which way the elbow goes
   hold   sword, cheer (nothing), shot: what is shot with, in his left hand        v   its angle, vk how much of its length is seen, sv the same for what is shot with
   shield side: at his arm (who always carries one); up: held against what comes   sx, sy  where, up         lift  off the ground        trail   the white trail of the blade"""
-import sys,json,importlib,os
+import hands,limbs,sys,json,importlib,os
 from rig import *
 import hero_rig as hr
 from outfit_check import *
@@ -29,6 +29,24 @@ def recolour(a,m):
     o=a.copy()
     for k,v in m.items():o[(a[...,:3]==hexa(k)).all(-1)&(a[...,3]>0),:3]=hexa(v)
     return o
+def coat(b,who):
+    """the pirate's coat from behind, as from the side: one piece from the shoulders to the hem, a little closer at the waist, with the gold edge along the hem and the slit. b: the painted one, of
+    which the collar stays"""
+    from outfit_pirate import NAVY,BREECH
+    k,t,neck=(1,0,49) if who=='man' else (.93,2.4,50);c=Canvas(68,128,128);X=lambda x:34+(x-34)*k;Y_=lambda y:y+t*max(0,min(1,(62-y)/14));P=lambda l:[(X(x)*S,Y_(y)*S) for x,y in l];both=lambda l:l+[(68-x,y) for x,y in l[::-1]]
+    side=[(25,43.5),(19.5,46),(19.5,52),(21,60),(20.6,66),(18.4,74),(15.4,84),(11.6,96)];hem=[(12,98),(17,99.6),(22,98.6),(27,99.8),(31.2,99)];slit=[(32,92),(34,80)]
+    e=lambda l,d:[(x+d,y) for x,y in l]
+    def fn(D,z):
+        D.polygon(P(both(side+hem+slit)),fill=z(GOLD[1]))
+        inner=side[:-1]+[(12.2,94.6),(12.6,96.4),(17,98),(22,97),(27,98.2),(30,97.4),(31,91),(34,77.5)];D.polygon(P(both(inner)),fill=z(NAVY[1]))
+        D.polygon(P(both([(25.5,45),(22,47),(22.4,53),(24.4,60),(24,66),(22.4,74),(20,84),(17.6,96.6),(20,96.8),(23,88),(26,78),(27,88),(26.4,97),(29.4,96.8),(30.2,90),(34,75.5)])),fill=z(NAVY[2]))
+        D.polygon(P(both([(27,58),(34,60.6),(34,63),(26,63.4)])),fill=z(NAVY[1]))          # the small of his back
+    c.draw(fn)
+    def strap(D,z):D.polygon(P(both([(27.6,65),(27.6,69),(34,69)])),fill=z(NAVY[2]))
+    c.draw(strap)
+    for x in(29,38):c.a[int(Y_(67)),round(X(x))]=hexa(GOLD[1])+(255,)
+    j,i=np.mgrid[0:128,0:68];gap=(c.a[...,3]==0)&(j>=78)&(j<=95)&(abs(i-33.5)<4);c.a[gap]=hexa(BREECH[0][0])+(255,)          # through the slit one sees the breeches
+    y=slice(0,neck);m=(b[y,:,3]>0)&(abs(i[y]-33.5)<11);c.a[y][m]=b[y][m];return c.a
 def pieces(n):
     outfit,who=n.split('-')
     if outfit in cb.OF:return cb.pieces(n)
@@ -55,12 +73,15 @@ def pieces(n):
         slit=body&(Y>=80)&(X>=29)&(X<=38)&(raw[...,:3].max(-1)<36);b[slit]=hexa('2a1714')+(255,);b[body&(Y>=94)&(X>=29)&(X<=38)&(raw[...,:3].max(-1)<36)]=0
     if outfit=='pirate':          # what is left of the old hands and cuffs
         for k in('f2b084','c47b5a','926142','ecd5a0','be9d7b'):b[(raw[...,:3]==hexa(k)).all(-1)&(Y>60)&(Y<90)]=0
-    P['body']=b
+    P['body']=coat(b,who) if outfit=='pirate' else b
     for k,m in(('ll',X<34),('rl',X>=34)):
         g=cut(a,legs&m);r=g[100].copy();cols=np.nonzero(r[:,3])[0]
         for y in range(84,100):
             for x in range(cols[0]+1,cols[-1]):
                 if g[y,x,3]==0:g[y,x]=hexa('2a1a1c' if outfit=='knight' else '2a1714')+(255,)
+        if outfit=='pirate':          # breeches as from the side, and boots without the red of the old picture
+            from outfit_pirate import BREECH
+            up=(Y<101)&(g[...,3]>0);g[up]=hexa(BREECH[0][1])+(255,);lit=up&(X-cols[0]>1)&(X-cols[0]<6);g[lit]=hexa(BREECH[0][2])+(255,);red=(g[...,0]>100)&(g[...,1]<50)&(g[...,3]>0);g[red]=hexa('543226')+(255,)
         P[k]=g
     if outfit=='knight':
         t=42 if who=='man' else 45
@@ -71,22 +92,16 @@ def arm(c,o,n,s,h,bend,sleeve=True):
     outfit,who=n.split('-');e,h=hr.elbow(s,h,0,15,14.5) if not bend else hr.elbow(s,h,bend,15,14.5)
     if not bend:          # as it falls: away from the body
         a,_=hr.elbow(s,h,1,15,14.5);b,_=hr.elbow(s,h,-1,15,14.5);out=1 if s[0]>OX else -1;e=max(a,b,key=lambda v:v[0]*out)
+    hands.BEHIND.update(elbow=e,v=hands.BEHIND.get('held'),who=who)
     if outfit in cb.OF:cb.arm(c,n,s,e,h);return h
-    d=math.dist(e,h) or 1;ux,uy=(h[0]-e[0])/d,(h[1]-e[1])/d;nx,ny=-uy,ux
-    if nx>0:nx,ny=-nx,-ny
-    Q=lambda t,w:((e[0]+ux*t+nx*w)*S,(e[1]+uy*t+ny*w)*S);th=1 if who=='man' else .88
-    if outfit=='pirate':
-        nv=('1a1c3c','262a56','3e4886');c.limb([s,e],[5.6*th,5*th],nv)
-        c.limb([e,(e[0]+ux*(d-6),e[1]+uy*(d-6))],[4.9*th,4.6*th],nv)
-        def cuff(D,k):
-            r=5.9*th;D.polygon([Q(d-10,-r),Q(d-2.4,-r),Q(d-2.4,r),Q(d-10,r)],fill=k(nv[1]));D.polygon([Q(d-10,0),Q(d-2.4,0),Q(d-2.4,r-1),Q(d-10,r-1)],fill=k(nv[2]));D.polygon([Q(d-10.4,-r),Q(d-8.9,-r),Q(d-8.9,r),Q(d-10.4,r)],fill=k('fad268'))
-        c.draw(cuff);c.draw(lambda D,k:(D.ellipse([(h[0]-4)*S,(h[1]-4)*S,(h[0]+4)*S,(h[1]+4)*S],fill=k('543226')),D.ellipse([(h[0]-3.2)*S,(h[1]-3.4)*S,(h[0]+2)*S,(h[1]+1.4)*S],fill=k('764830'))))
-        return h
-    st=('5d5a66','8b8698','aeb1bd');c.limb([s,e],[5*th,4.4*th],('36234a','4e2d5a','794880'))
-    c.limb([e,(e[0]+ux*(d-3),e[1]+uy*(d-3))],[4.4*th,3.9*th],('2d1812','4c281f','854f2e'));c.draw(lambda D,k:(D.polygon([Q(2,1),Q(d-4,1),Q(d-4,4.7*th),Q(2,5*th)],fill=k(st[1])),D.polygon([Q(3,2.8),Q(d-5,2.8),Q(d-5,4*th),Q(3,4.2*th)],fill=k('e1e7ee'))))
-    r=4.9*th;c.draw(lambda D,k:(D.ellipse([(e[0]-r)*S,(e[1]-r)*S,(e[0]+r)*S,(e[1]+r)*S],fill=k(st[1])),D.ellipse([(e[0]-r+.8)*S,(e[1]-r+.6)*S,(e[0]+1.4)*S,(e[1]+1.2)*S],fill=k(st[2])),D.ellipse([(e[0]-2.8)*S,(e[1]-3)*S,(e[0]-.4)*S,(e[1]-.8)*S],fill=k('e1e7ee'))))
-    c.draw(lambda D,k:(D.ellipse([(h[0]-3.9)*S,(h[1]-3.9)*S,(h[0]+3.9)*S,(h[1]+3.9)*S],fill=k('c99a73')),D.ellipse([(h[0]-3.2)*S,(h[1]-3.6)*S,(h[0]+3)*S,(h[1]+2)*S],fill=k('f0cda1'))))
+    if outfit=='pirate':o.now=cb.NOW(who);o.arm(c,s,e,h,'back');glove(c,n,h);return h
+    knight_arm(c,who,s,e,h);glove(c,n,h)
     return h
+def knight_arm(c,who,s,e,h):
+    """sleeve and cuff as from the side (attack.armour), in one piece; the guard on the shoulder is painted"""
+    import attack as a
+    pen=hands.Pen(c);man=who=='man';R,r,n=a.ARM[who];L=limbs.Line(s,e,h,0,drop=0);I={k:'%02x%02x%02x'%v[:3] for k,v in a.C.items()};dim=dict(P='D',c='t',S='s' if man else 'k',s='s' if man else 'k',w='S',k='k')
+    ink=lambda S_:([(I[k],t) for k,t in S_],[I[dim[k]] for k,_ in S_]);limbs.sleeve(pen,L,max(2,L.len-5-n),R-.5,*ink(a.SLEEVE));limbs.cuff(pen,L,3.9,n,r,*ink(a.STEEL if man else a.CUFF))
 def shield_up(c,outfit,at,turn):
     """the inside of the shield, held against what comes: boards, the rim, and the straps for the arm"""
     cs,sn=math.cos(math.radians(turn)),math.sin(math.radians(turn));T=lambda x,y:((at[0]+x*cs-y*sn)*S,(at[1]+x*sn+y*cs)*S)
@@ -105,14 +120,16 @@ def picture(o,P,n,q,path=None):
     def body(x,y):v=spin((x)*q['k'],y+31,q['b']);return hip[0]+v[0],hip[1]+v[1]
     sx,sy=SH[outfit];sx*=f;sy*=(.97 if who=='woman' else 1);rs,ls=body(sx,sy),body(-sx,sy);T=lambda p:(OX+q['x']+p[0],FOOT+q['y']+p[1])
     rh,lh=T(q['r']),T(q['l']);left_hand=None
+    hands.BEHIND.update(o=o,who=who,vk=q['vk'],v=None,held=None)          # nothing is left of the picture before
     def pauldron(k,s):
         if k in P:m=P[k].a[...,3]>0;ys,xs=np.nonzero(m);c.turn(P[k],q['b'],((xs.min()+xs.max()+1)/2,(ys.min()+ys.max()+1)/2),(s[0]+(1.4 if k=='rp' else -1.4),s[1]+.5),kx=min(1,q['k']+.1))
     def right():
         h=arm(Canvas(W,H,FOOT),o,n,rs,rh,q['rb'])
         if q['hold']=='torch':torch(c,h);arm(c,o,n,rs,rh,q['rb'])
         elif q['hold']=='sword':
-            if q['rf']:o.sword(c,h,q['v'],q['vk']);arm(c,o,n,rs,rh,q['rb'])
-            else:arm(c,o,n,rs,rh,q['rb']);z=Canvas(W,H,FOOT);o.sword(z,h,q['v'],q['vk']);c.over(z.a);grip(c,n,h)
+            hands.BEHIND.update(o=o,who=who,vk=q['vk'])
+            if q['rf']:z=Canvas(W,H,FOOT);o.sword(z,h,q['v'],q['vk']);c.over(z.a);hands.BEHIND['held']=q['v'];arm(c,o,n,rs,rh,q['rb']);hands.BEHIND['held']=None;hands.before(o,c,z,h,q['v'],q['vk'])
+            else:arm(c,o,n,rs,rh,q['rb']);z=Canvas(W,H,FOOT);o.sword(z,h,q['v'],q['vk']);c.over(z.a);hands.BEHIND['v']=q['v'];grip(c,n,h);hands.BEHIND['v']=None;hands.before(o,c,z,h,q['v'],q['vk'])
         else:arm(c,o,n,rs,rh,q['rb'])
         pauldron('rp',rs);return h
     def left():
@@ -123,7 +140,9 @@ def picture(o,P,n,q,path=None):
     if q['shield']=='up':shield_up(c,outfit,T((q['sx'],q['sy'])),-8+q['b'])
     if q['rf']:right()
     if q['lf']:left()
-    for k,s in(('ll',-1),('rl',1)):c.turn(P[k],0,(34,121),(OX+q[k][0],FOOT-q[k][1]))
+    for k,s in(('ll',-1),('rl',1)):
+        if k in P:c.turn(P[k],0,(34,121),(OX+q[k][0],FOOT-q[k][1]));continue          # the painted ones
+        limbs.behind(c,cb.SIDE[outfit],who,s,body(s*4.6*f,-33),(OX+s*8.4+q[k][0],FOOT-6.6-q[k][1]))
     b=P['body'];sway=q['sw']
     if sway:
         z=np.zeros_like(b.a)
@@ -133,7 +152,7 @@ def picture(o,P,n,q,path=None):
     if not q['lf']:left()
     if not q['rf']:right()
     nk=body(0,-(121-44)*(1 if who=='man' else .97));nk=(nk[0],nk[1]+q['hy']);np_=(34,44 if who=='man' else 46);he=q['b']+q['h']
-    if 'tail' in P:c.turn(P['tail'],he+q['t'],(34,42 if outfit=='pirate' else 46),(nk[0],nk[1]+(-4 if outfit=='pirate' else 0)))
+    if 'tail' in P:c.turn(P['tail'],he+q['t'],(34,46),nk)
     c.turn(P['head'],he,np_,nk,kx=min(1,q['k']+.05))
     if q['trail'] and path:
         t=Canvas(W,H,FOOT);hr.arc(t,path,o.BLADE*.95,**(dict(cols=o.trail()) if hasattr(o,'trail') else {}));on=c.a[...,3]>0;m=(t.a[...,3]>0)&~on;c.a[m]=t.a[m]
@@ -146,16 +165,18 @@ def picture(o,P,n,q,path=None):
 def torch(c,h):
     """a burning match on a stick, for the cannon"""
     c.draw(lambda D,k:D.line([((h[0])*S,(h[1]+4)*S),((h[0]+2)*S,(h[1]-15)*S)],fill=k('764830'),width=int(2.4*S)));c.draw(lambda D,k:(D.polygon([((h[0]+x)*S,(h[1]+y)*S) for x,y in((-1.6,-15),(-2,-19),(2,-26),(5.6,-19),(5,-15))],fill=k('e27a22')),D.polygon([((h[0]+x)*S,(h[1]+y)*S) for x,y in((0,-15.5),(0,-18),(2,-22),(4,-18),(3.6,-15.5))],fill=k('ffd65a'))))
+def glove(c,n,h):hands.fist(c,None,h,False,('38201c','4c2d22','543226','764830') if n.startswith('pirate') else ('c08a63','d9ab7f','f0cda1','f7dcb8'))
 def grip(c,n,h):
     if n.split('-')[0] in cb.OF:return cb.hand(c,n,h)
-    a,b=('543226','764830') if n.startswith('pirate') else('c99a73','f0cda1');c.draw(lambda D,k:(D.ellipse([(h[0]-3.4)*S,(h[1]-3.4)*S,(h[0]+3.4)*S,(h[1]+3.4)*S],fill=k(a)),D.ellipse([(h[0]-2.8)*S,(h[1]-3)*S,(h[0]+2)*S,(h[1]+1.4)*S],fill=k(b))))
+    glove(c,n,h)
 def moves():
     """name: ([(pose, ms, pictures, way)], loops). hit, release: the picture in which it happens"""
-    up=dict(shield='up',lf=1,l=(-17,-84),y=5,hy=2,k=.96,r=(27,-38),v=78,sw=0,ll=(-3,0),rl=(3,0));shot=dict(hold='shot',shield='off',r=(23,-41))
+    up=dict(shield='up',lf=1,lb=-1,l=(-18,-66),sx=-14,sy=-66,y=6,hy=3,b=2,k=.95,r=(27,-40),v=66,sw=0,ll=(-3,0),rl=(3,0));shot=dict(hold='shot',shield='off',r=(23,-41))
     aim=dict(shot,l=(-27,-86),lf=0,sv=-84,k=.95,b=-2);M={}
     def m(n,keys,loop=False,**k):M[n]=(keys,loop,k)
     m('idle',[(dict(),420),(dict(y=.6,sw=1,t=1),300),(dict(y=1,sw=1.6,t=2,r=(23,-40),l=(-23,-40)),420),(dict(y=.6,sw=0,t=0),300)],True)
-    m('ready',[(dict(y=3,ll=(-4,0),rl=(4,0),r=(27,-46),v=-38,b=1),260),(dict(y=4,sw=2,t=2,r=(27,-45),v=-36),260),(dict(y=3.6,sw=1,t=1),260)],True)
+    # the arm goes forward: the elbow at the side, the hand before it, and the blade away from us and up
+    fw=dict(y=3,ll=(-4,0),rl=(4,0),r=(25,-60),v=-70,vk=.75,rb=1,b=1);m('ready',[(fw,260),(dict(fw,y=4,sw=2,t=2,r=(25,-59),v=-67),260),(dict(fw,y=3.6,sw=1,t=1),260)],True)
     step=[]
     for i in range(8):
         a=math.tau*i/8;s=math.sin(a);step.append((dict(y=1.5-abs(s)*2.2,b=s*1.6,ll=(1.5,max(0,s)*9),rl=(-1.5,max(0,-s)*9),r=(23-s*2,-42+s*5),l=(-23-s*2,-42-s*5),v=66+s*8,sw=-s*4,t=-s*7,k=.98),95))
@@ -166,7 +187,7 @@ def moves():
     m('swipe2',[(dict(over,trail=0,r=(-10,-74),v=214,b=-7,y=2,sw=-3),95,2),(dict(over,trail=0,r=(-11,-78),v=226,b=-8,y=2),70),(dict(over,r=(12,-80),v=286,b=0,trail=1),45),(dict(over,r=(38,-62),rf=0,v=366,b=8,sw=8,t=9,ll=(-4,0),rl=(8,0),trail=1),80),(dict(over,r=(39,-58),rf=0,v=374,b=7,sw=5,trail=0,rl=(8,0)),90),(dict(fresh=1,v=422),80,2)],hit=3)
     m('heavy',[(dict(r=(27,-98),v=-60,y=-1,b=3,sw=1,l=(-26,-60)),90,2),(dict(r=(13,-108),v=-112,y=-2,b=2,l=(12,-104),rf=0,lf=0,sw=2,t=4,shield='off'),150),(dict(r=(12,-88),v=-90,vk=.8,rf=1,lf=1,l=(4,-86),y=4,b=0,trail=0,lift=5),50),(dict(r=(5,-70),v=-84,vk=.55,rf=1,lf=1,l=(-2,-68),y=9,hy=4,b=-1,sw=-3,t=-6,lift=0,ll=(-7,0),rl=(7,0)),120),(dict(y=6,hy=2,sw=0),110),(dict(fresh=1),80,2)],hit=5)
     m('guard',[(up,50,3)]);m('held',[(dict(up,sw=1),220),(dict(up,sw=3,t=2,y=5.6),220),(dict(up,sw=2,t=1),220)],True)
-    m('blocked',[(dict(up,x=4,y=8,hy=3,b=4,sx=-15,sy=-84,l=(-13,-77),sw=6,t=8),60),(dict(up,x=3,y=7,b=3,sx=-16,sy=-87,sw=4,t=4),90),(up,70)]);m('lower',[(dict(up),40),(dict(fresh=1),60,2)])
+    m('blocked',[(dict(up,x=4,y=8,hy=3,b=4,sx=-11,sy=-63,l=(-15,-63),sw=6,t=8),60),(dict(up,x=3,y=7,b=3,sx=-12,sy=-65,sw=4,t=4),90),(up,70)]);m('lower',[(dict(up),40),(dict(fresh=1),60,2)])
     M['guard'][2]['base']=dict();M['blocked'][2]['base']=up;M['lower'][2]['base']=up;M['held'][2]['base']=up
     m('parry',[(dict(r=(8,-88),rf=1,v=192,vk=.95,b=-2,y=2,k=.95),55,2),(dict(r=(4,-94),v=200,b=-4,sw=3,trail=1),100),(dict(r=(30,-90),rf=0,v=290,b=3,trail=1,sw=-3),70),(dict(fresh=1,v=422),80,2)],hit=2)
     m('hurt',[(dict(x=-3,y=2,b=-9,h=-8,r=(33,-62),l=(-36,-60),v=20,sw=6,t=-14,lift=3,shield='off' ),70),(dict(x=-5,y=7,b=-12,h=-10,r=(34,-52),l=(-37,-48),v=30,sw=9,t=-10,ll=(-8,0),rl=(2,0),lift=0),110),(dict(x=-4,y=9,b=-6,h=4,hy=4,r=(25,-40),l=(-27,-38),v=64,sw=3,t=4,ll=(-6,0)),130),(dict(x=-1,y=4,b=-2,h=2,sw=0,t=0),90),(dict(fresh=1),90)])
@@ -185,7 +206,9 @@ def moves():
 Pside=None
 def make(n):
     global Pside
-    outfit,who=n.split('-');o=importlib.import_module('outfit_'+outfit);Pside=o.pieces(who);P=pieces(n);fr=[];data={};box=None
+    outfit,who=n.split('-');o=importlib.import_module('outfit_'+outfit);Pside=o.pieces(who);P=pieces(n);
+    if n=='pirate-woman':P['tail']=Part(cb.hair.braid(pieces('knight-woman')['tail'].a))          # the same braid in every outfit
+    fr=[];data={};box=None
     if outfit=='knight':o.size(H)
     if outfit in cb.OF:cb.ready(outfit,who,Pside)
     for k,(keys,loop,info) in moves().items():
@@ -201,8 +224,9 @@ def make(n):
         data[k]=dict(f=f,ms=ms,loop=loop,**{a:b for a,b in info.items() if a!='base'})
     return fr,data
 if __name__=='__main__':
+    out=os.environ.get('OUT') or 'heroes';os.makedirs(out,exist_ok=True)
     names=[a for a in sys.argv[1:]] or ['knight','pirate','caveman','scifi','snow','desert','candy','mystic','diver','ki']
     for outfit in names:
         for who in('man','woman'):
             n=f'{outfit}-{who}';fr,data=make(n);A=np.max([np.asarray(f)[...,3] for f in fr],0);ys,xs=np.nonzero(A);l=int(min(xs.min(),2*OX-xs.max()-1));t=int(ys.min());b=(l,t,2*OX-l,FOOT);im=[f.crop(b) for f in fr]
-            sheet(im,14).save(f'heroes/back-{n}.png',optimize=True);json.dump(dict(cols=14,n=len(im),w=b[2]-b[0],h=b[3]-b[1],x=OX-l,foot=FOOT-t,moves=data),open(f'heroes/back-{n}.json','w'),separators=(',',':'));print(n,len(im),im[0].size)
+            sheet(im,14).save(f'{out}/back-{n}.png',optimize=True);json.dump(dict(cols=14,n=len(im),w=b[2]-b[0],h=b[3]-b[1],x=OX-l,foot=FOOT-t,moves=data),open(f'{out}/back-{n}.json','w'),separators=(',',':'));print(n,len(im),im[0].size)

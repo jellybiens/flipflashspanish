@@ -6,7 +6,7 @@ import { rolldown } from 'rolldown';
 const [, , folder, to] = process.argv;
 const made = await (await rolldown({ input: path.join(folder, 'game.js') })).generate({ format: 'esm' });
 // the heroes from behind go into the page
-const from = path.join(folder, '..', '_sprites', 'heroes'), names = ['knight-man', 'knight-woman', 'pirate-man', 'pirate-woman'];
+const from = process.env.HEROES || path.join(folder, '..', '_sprites', 'heroes'), names = ['knight-man', 'knight-woman', 'pirate-man', 'pirate-woman'];
 const heroes = Object.fromEntries(names.map((n) => [n, { data: JSON.parse(fs.readFileSync(path.join(from, `back-${n}.json`), 'utf8')), png: `data:image/png;base64,${fs.readFileSync(path.join(from, `back-${n}.png`)).toString('base64')}` }]));
 // the bosses, their crews and their places too
 const bosses = path.join(folder, '..', '_sprites', 'bosses'), pictures = Object.fromEntries(fs.readdirSync(bosses).filter((f) => f.endsWith('.png')).map((f) => { const n = f.slice(0, -4), more = path.join(bosses, `${n}.json`); return [n, { data: fs.existsSync(more) ? JSON.parse(fs.readFileSync(more, 'utf8')) : null, png: `data:image/png;base64,${fs.readFileSync(path.join(bosses, f)).toString('base64')}` }]; }));

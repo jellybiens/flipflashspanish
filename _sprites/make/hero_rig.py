@@ -8,6 +8,7 @@ A pose is a dictionary; what it does not say is as in REST. Pixels, y down, degr
   bend, fbend  which way the elbow goes: 0 as it falls, 1 and -1 the two sides      front   1: near hand before the arm, 2: far arm before the body
   hold     what the near hand has: sword, pistol, bottle, cracker, hat; v its angle, vk how much of its length is seen; fhold, fv: the far hand
   shield   (x, y, turn, flat) of its middle from the far hand; block 1: every outfit shows its shield, not only who always carries one
+  out      how far the near leg is turned out, 0 to 1; what is not said comes from the pose (Pose.turnout)
   spent    it has been fired: there is no bolt on it
   belt     what is shot with is in the belt      hat, hup   0: no hat; hup: so high above the head       face   shut, glad, smile, o, ouch, grit
   fe, ta, co, co2   feathers, hair or kerchief, near and far tail of the coat or the cape: they come after        lift, roll, flip (1 all of him, head only that), trail, fx, rim, low
@@ -16,7 +17,7 @@ from rig import *
 W,H,OX,FOOT=208,168,92,142                # the picture; where the middle of the feet is; the row below the soles
 RIM=14                                    # from the middle of the feet to the far edge of a hole, on which one hangs
 HIPX,HIPY=1,-32                           # the hips at rest, from the middle of the feet and the row below the soles
-REST=dict(b=0,x=0,y=0,h=0,nl=(-12,0,0),fl=(10,0,0),arm=(-5.5,22),farm=(4.5,22),bend=0,fbend=0,hold=None,v=22,vk=1,belt=1,fe=0,ta=0,co=0,co2=0,face='',hat=1,roll=0,lift=0,trail=0,hup=None,fx=None,front=0,fhold=None,flip=0,fv=0,na=None,fa=None,ne=None,fl_e=None,rim='',low=10,shield=None,block=0,spent=0)
+REST=dict(b=0,x=0,y=0,h=0,nl=(-12,0,0),fl=(12,0,0),arm=(-5.5,22),farm=(4.5,22),bend=0,fbend=0,hold=None,v=22,vk=1,belt=1,fe=0,ta=0,co=0,co2=0,face='',hat=1,roll=0,lift=0,trail=0,hup=None,fx=None,front=0,fhold=None,flip=0,fv=0,na=None,fa=None,ne=None,fl_e=None,rim='',low=10,shield=None,block=0,spent=0,out=None)
 MAYBE=('hold','fx','fhold','na','fa','ne','fl_e','shield')
 def elbow(s,h,bend,A1=12,A2=11.5):
     x,y=h[0]-s[0],h[1]-s[1];d=math.hypot(x,y) or .1
@@ -53,13 +54,19 @@ class Pose:
         s.nh=(s.ns[0]+q['arm'][0]*k,s.ns[1]+q['arm'][1]*k);s.fh=(s.fs[0]+q['farm'][0]*k,s.fs[1]+q['farm'][1]*k)
         if q['na']:s.nh=(OX+q['na'][0],FOOT+q['na'][1])
         if q['fa']:s.fh=(OX+q['fa'][0],FOOT+q['fa'][1])
+        s.out=s.turnout() if q['out'] is None else q['out']
         s.ne,s.fe=((OX+v[0],FOOT+v[1]) if v else None for v in(q['ne'],q['fl_e']))
     def at(s,x,y):          # a point of the body, as it lies in the standing picture
         v=spin(x-s.J['hip'][0],y-s.J['hip'][1],s.r);return s.hip[0]+v[0],s.hip[1]+v[1]
     def on(s,x,y):          # a point of the head
         v=spin(x-s.J['neck'][0],y-s.J['neck'][1],s.he);return s.neck[0]+v[0],s.neck[1]+v[1]
-    def foot(s,l):
-        x,hh,t=l;low=max(spin(u+1,v+5.6,t)[1] for u,v in((-4.8,0),(7.8,0),(-4.8,-5)));return (OX+x,FOOT-1-low-hh),t
+    def turnout(s):
+        """who stands on the near leg has it turned out; the more he leans, sinks or lifts the foot the less"""
+        q=s.q;x,up,t=q['nl']
+        if q['rim'] or q['roll']:return 0
+        z=lambda v,a:max(0,1-abs(v)/a);return .95*z(up,3)*z(t,16)*min(1,1.25*z(q['b'],22))*min(1,1.5*z(q['y'],16))
+    def foot(s,l,far=0):
+        x,hh,t=l;hh=max(hh,far);low=max(spin(u+1,v+5.6,t)[1] for u,v in((-4.8,0),(7.8,0),(-4.8,-5)));return (OX+x,FOOT-1-low-hh),t
     def elbow(s,sh,h,bend,at):return (at,h) if at else elbow(sh,h,bend,*s.J['arm'])
 def picture(o,P,who,q):
     """o: the outfit; P: its parts"""
@@ -72,7 +79,7 @@ def picture(o,P,who,q):
         if q['flip']=='head' and n.split('-')[0] in('head','bare','hat','feather','tail','mane'):       # he looks behind him: the head the other way round
             z=Part(P[n].a[:,::-1]) if hasattr(P[n],'a') else None;return c.turn(z,deg,(P[n].a.shape[1]-pin[0],pin[1]),(2*(p.neck[0])-to[0],to[1]))
         c.turn(P[n],deg,pin,to)
-    e,h=p.elbow(p.ns,p.nh,q['bend'],p.ne);fe,fh=p.elbow(p.fs,p.fh,q['fbend'],p.fe);p.h,p.f=h,fh
+    e,h=p.elbow(p.ns,p.nh,q['bend'],p.ne);fe,fh=p.elbow(p.fs,p.fh,q['fbend'],p.fe);p.h,p.f=h,fh;p.nj,p.fj=(e,h),(fe,fh)          # where hand and elbow are, for the hands
     def held(k,at,v,far):
         if k=='sword':o.sword(c,at,v,q['vk'])
         elif k=='pistol':o.ranged(c,at,v,P,not q['spent'])
@@ -82,15 +89,18 @@ def picture(o,P,who,q):
     def far():o.arm(c,p.fs,fe,fh,1);held(q['fhold'],fh,q['fv'],1);o.hand(c,fh,1)
     sunk('b',lambda:o.behind(c,part,p))
     if not q['front']&2:sunk('a',far)
-    fa_,ft=p.foot(q['fl']);sunk('f',lambda:o.leg(c,p.at(*p.J['fleg']),fa_,ft,1));na_,nt=p.foot(q['nl']);sunk('n',lambda:o.leg(c,p.at(*p.J['nleg']),na_,nt,0))
+    fa_,ft=p.foot(q['fl'],0 if q['rim'] else 1);sunk('f',lambda:o.leg(c,p.at(*p.J['fleg']),fa_,ft,1));na_,nt=p.foot(q['nl']);sunk('n',lambda:o.leg(c,p.at(*p.J['nleg']),na_,nt,0))
     o.trunk(part,p,sunk)
     if q['front']&2:far()
     if o.has_shield(q):
         x,y,t,flat=q['shield'] or o.SHIELD_AT;s=Canvas(W,H,FOOT);o.shield(s,P,(fh[0]+x,fh[1]+y),t,flat);c.over(s.a)
     near=lambda cv:(o.arm(cv,p.ns,e,h,0))
     toward=w=='sword' and o.TOWARD and q['vk']<.8 and h[0]<p.ns[0]+14        # the blade points at us: it is nearer than the hand
+    import hands
     def front():
-        if q['front']&1:held(w,h,q['v'],0);near(c);o.hand(c,h,0)
+        if w=='sword' and hasattr(o,'grip'):o.grip(c,p.ns,e,h,q['v'],q['vk'])
+        elif w=='sword':hands.wield(o,c,lambda:near(c),h,q,toward)
+        elif q['front']&1:held(w,h,q['v'],0);near(c);o.hand(c,h,0)
         elif toward:near(c);o.hand(c,h,0);held(w,h,q['v'],0)
         elif o.HILT_FIRST and w=='sword':held(w,h,q['v'],0);near(c);o.hand(c,h,0)
         else:near(c);held(w,h,q['v'],0);o.hand(c,h,0)
@@ -99,6 +109,8 @@ def picture(o,P,who,q):
     if q['roll']:k=Part(c.a);b=Canvas(W,H,FOOT);b.turn(k,q['roll'],p.hip,p.hip);c=b
     c.clean(ground=not q['rim'])
     if q['rim']:c.a[FOOT+q['low']:]=0
+    if not hasattr(o,'beat'):          # no pin holes: one or two empty pixels with him all round (what glows has gaps of its own)
+        hole=c.a[...,3]==0;count=lambda m:sum(shift(m,i,j).astype(int) for i,j in((1,0),(-1,0),(0,1),(0,-1)));n=count(hole);one=hole&(n==1);c.a[hole&(n==0)|one&(count(one)==1)]=K+(255,)
     if q['trail']:
         f=q['_from'];path=[];n0,h0=p.J['near'],p.J['hip'];k=p.J.get('reach',1)
         for i in range(25):

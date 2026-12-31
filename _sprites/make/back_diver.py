@@ -13,7 +13,6 @@ def pieces(who,hair):
     pen.shape([(24,63),(44,63),(44,66.4),(24,66.4)],S);pen.shape([(31.6,62),(36.4,62),(36.4,67.4),(31.6,67.4)],BRASS)
     pen.shape([(24,45.4),(28,43),(40,43),(44,45.4),(43,49),(25,49)],BRASS);P['body']=Part(c.a)
     c,q=new();q.limb((34,53.4),(34,55),5.2,5,NAVY);q.stamp(31,51,('...w...','..w.w..','.wwwww.','...w...','w..w..w','.wwwww.','...w...'),dict(w=CREAM[3]),False);P['rp']=Part(c.a);P['lp']=Part(c.a[:,::-1])
-    legs(P,.93 if w else 1,CREAM,BOOT,106,lambda pen:pen.shape([(20.8,103.6),(31.6,103.6),(31.2,106.8),(20.8,106.8)],BRASS))
     c,pen=new();x,y=pen.X+.5-34,pen.Y+.5-30;d=np.hypot(x,y);pen.limb((32,16),(36,16),2.3,2.3,BRASS)
     for i in(-1,1):pen.limb((34+i*13.6,31),(34+i*14,31),3.4,3.4,BRASS)
     pen.shape([(25,42),(43,42),(44.6,46.4),(34,48.4),(23.4,46.4)],BRASS);l=1.02-.0042*((x-2)**2+(y+6)**2);pen.fill(d<14,np.where(l<.2,0,np.where(l<.55,1,np.where(l<.93,2,3))),BRASS)

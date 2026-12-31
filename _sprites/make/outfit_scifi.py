@@ -2,9 +2,11 @@
 under the soles; his mark is orange, hers purple. Goggles that can come off, a sword of light, a shield, a blaster. Every picture is drawn anew (drawn.py), like the
 caveman's; the head is the hero's own, with the jaw and the loose hair of outfit_caveman.py"""
 from drawn import *
+import limbs
+import hands
 import outfit_knight as knight,outfit_caveman as cave
 NAVY=('1a2044','2a3566','3d4c85','5566a4');WHITE=('8a87a4','c2c4d6','e9ebf2','ffffff');LIGHT=('0d6ea8','16b4ea','7feaff','f0ffff');GREY=('33364e','565a76','8488a2','b4b8cc');MARK=dict(man=('8a4412','c9661a','f28f22','ffbb55'),woman=('42207a','6a32a8','9a50d6','c58af2'))
-BLADE=37;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];joints=cave.joints;now=None
+FRONT=(3.6,10);BLADE=37;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];joints=cave.joints;now=None
 ABOUT=dict(name=('Sci-fi','Ciencia ficción'),after=None,gear=dict(melee='sword of light; only its hilt hangs at the belt',block='shield, only seen when it is needed',ranged='blaster, only seen when it is needed'),
     loose=('tail',),own='lies flat, as there is no pack on his back',swaps=('head: a face for every mood',),back=False)
 GOGGLES=('..........#####..####..','.###.....#wwwwm##wwm##.','#sgg#####wcccwm#wccwm#.','#sggggggmwcbccwm#cbcw#.','.###ggggmwcccbwm#ccbw#.','....#####wccccm##ccwm#.','........##mwwm#.#wwm#..','..........####...###...')
@@ -19,24 +21,22 @@ def pieces(who):
     for k in [k for k in P if k.startswith('bare')]:a=P[k].a.copy();a[m]=g[m];P['head'+k[4:]]=Part(a)
     P['hat']=Part(g);return P
 def leg(c,hip,ank,turn,far):
-    pen=Pen(c);w=now.who=='woman';kn,ank=knee(hip,ank);k=.92 if w else 1;t=pen.limb(hip,kn,5.7*k,4.7*k,NAVY,far=far);old=c.a.copy();pen.limb(kn,ank,4.5*k,3.7*k,NAVY,far=far);j=t&dark(c.a);c.a[j]=old[j]
-    dx,dy=ank[0]-kn[0],ank[1]-kn[1];d=math.hypot(dx,dy) or 1;ux,uy=dx/d,dy/d;q=lambda s,u:(kn[0]+ux*u-uy*s,kn[1]+uy*u+ux*s)          # s below 0: his front
-    boot_(pen,ank,turn,far)
-    m=pen.shape([q(-5.4,-3.4),q(-1,-4.6),q(2.6,-2.4),q(2.4,2),q(1.4,d-3),q(-4.4,d-3),q(-5.6,2)],WHITE,far=far);pen.across(q(-1.6,0),q(-1.6,d),3.4,2.6/d,WHITE[0],m)
+    l=limbs.Leg(c,now,hip,ank,turn,far);f=l.foot(WHITE);l.rows(0,1,LIGHT,np.where((l.pen.X+l.pen.Y)%7==0,2,1));l.rows(1,2,NAVY,0);l.cloth(NAVY,5,up=5)
+    b,a=(l.wide(10)+.3,l.wide(6)+.4);g=-.9 if l.stand and not far else -.45;m=l.pen.shape([l.at(b*g,19),l.at(b*.3,20.2),l.at(b,18.6),l.at(b+.3,14),l.at(a,6),l.at(a*g,6),l.at(b*g-.4,13)],WHITE,far=far);l.ring(14.6,WHITE[0],m)          # the plate on his shin
 def boot_(pen,ank,turn,far):
     P=lambda l:[tuple(a+b for a,b in zip(ank,spin(x,y,turn))) for x,y in l]
     f=boot(pen,ank,turn,WHITE,far);s=inside(P([(-5.4,3),(9.2,3),(9.2,6),(-5.4,6)]),pen.c.w,pen.c.h)&f;pen.fill(s,np.where((pen.X+pen.Y)%7==0,2,1),LIGHT,far,line=False)
     a,b=P([(-4.8,2.3),(8.4,2.3)]);n=int(math.dist(a,b)*2)
     for i in range(n+1):pen.dot(*map(math.floor,between(a,b,i/n)),NAVY[0],f)
 def arm(c,s,e,h,far):
-    pen=Pen(c);w=now.who=='woman';k=.8 if w else 1;pen.limb(s,e,(3.8 if far else 4.5)*k,4.2*k,NAVY,far=far);M=MARK[now.who]
-    a,b=between(s,e,.5),between(s,e,.92);old=np.ones((c.h,c.w),bool)&~dark(c.a);pen.across(a,b,2.2*k,.2,M[1 if far else 2],old);pen.across(a,b,2.2*k,.45,M[1 if far else 2],old)
-    pen.limb(between(e,h,-.02),between(e,h,.3),3.9*k,3.9*k,NAVY,far=far,ends=(1,0));m=pen.limb(between(e,h,.12),between(e,h,.8),4.7*k,4.3*k,WHITE,far=far,ends=(0,0));pen.across(e,h,4.7*k,.68,WHITE[0],m)
+    w=now.who=='woman';M=MARK[now.who];a=limbs.Arm(c,s,e,h,far,now.who);pen=a.pen;m=a.on(0,3,4.6,4.2,NAVY,top=3)
+    for t in(7,9.4):a.ring(0,M[1 if far else 2],m,t)
+    m=a.cuff(3.8,6.6,4.9,4.4,WHITE);a.ring(5.6,WHITE[0],m)
     if not far:
         x,y=s;r=now.r;lean=math.degrees(math.atan2(e[0]-s[0],e[1]-s[1]))*-.3;z=lambda x,y:tuple(a+b for a,b in zip(s,spin(x*(.86 if w else 1),y*(.86 if w else 1),r*.7+lean)))
         m=pen.shape([z(-5.6,-3),z(-2.4,-6),z(3.4,-6.2),z(6.6,-3.4),z(6.8,1.4),z(4.6,4.2),z(-4,4),z(-6.4,1)],WHITE);q=z(.6,-.8);pen.fill(m&(np.hypot(pen.X+.5-q[0],pen.Y+.5-q[1])<2.7),np.where(pen.Y+.5<q[1],2,1),M,line=False)
 def hand(c,h,far):
-    pen=Pen(c);x,y=round(h[0]),round(h[1]);m=np.hypot(pen.X-x+.5,pen.Y-y)<(4.7 if now.who=='man' else 4.15);l=1-.055*np.hypot(pen.X-x-.6,pen.Y-y+1)**1.75;pen.fill(m,np.minimum(2,pen.light(np.maximum(l,.2))),NAVY,far)
+    hands.fist(c,now,h,far,NAVY)
     if not far:cave.soften(c)
 def frame(at,v,k=1):
     """x along a thing that is held, y down its lower side"""

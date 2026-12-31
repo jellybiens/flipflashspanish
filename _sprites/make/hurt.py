@@ -86,16 +86,11 @@ def look_back(b,who):
         if p[x,n-1][3] and p[x,n-1]!=a.C['#'] and not p[x,n][3]:p[x,n]=a.C['#']
     return o
 def torso(who,k,closed,arm=True):
-    """the body, and what of it is in front of the legs, with the strap; no shield. arm: his arm hangs down as at rest"""
+    """the body, and what of it is in front of the legs; no shield. arm: his arm hangs down as at rest"""
     B=j.cape(a.BODY[k])
     if closed:shut(B,who,k)
-    front=Image.new('RGBA',(a.W0,H),a.none);front.paste(B.crop((45,0,a.W0,97)),(45,0));big=Image.new('RGBA',(W,H),a.none)
-    def strap(D,c):
-        q=[(50.5,64),(53.2,69),(53.8,75),(51.5,79.2),(47.5,81.5),(42,82.2),((36.5,80.5) if k==4 else (34,80.5))]
-        for w,col,o in((3,'b',.4),(1.6,'B',-.3)):
-            for e,b in zip(q,q[1:]):
-                for n in range(31):x,y=e[0]+(b[0]-e[0])*n/30-o*.5,e[1]+(b[1]-e[1])*n/30+o;D.ellipse([(x-w/2)*S,(y-w/2)*S,(x+w/2)*S,(y+w/2)*S],fill=c(col))
-    a.draw(big,strap);front.alpha_composite(big.crop((0,0,a.W0,H)));f=front.load()
+    front=Image.new('RGBA',(a.W0,H),a.none);front.paste(a.cp.front(B,who),(0,0))
+    f=front.load()
     if who=='man' and not arm:
         for q in(B.load(),f):
             for y in range(69,90):

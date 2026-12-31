@@ -1,9 +1,11 @@
 """the hero for the snow, man and woman: a thick coat of pale fur, after the suits the owner chose to keep (source/outfits/snow-1.png), dark trousers, mittens; a fur hat that
 can come off, an axe, a round shield, a sling with snowballs. Drawn anew in every picture (drawn.py), with head and skirt of outfit_caveman.py"""
 from drawn import *
+import limbs
+import hands
 import outfit_knight as knight,outfit_caveman as cave
 FUR=('8d6f52','bd9d75','e3cda3','f5e8c8');WH=('9c93a0','cdc6cc','ece8e8','ffffff');TR=('2a1914','432820','5d3a2d','78503e');BR=('432417','6a3e24','8a5530','ac7544');IRON=('4a4d60','7b8094','aab0c0','dfe4ec');WOOD=cave.WOOD
-BLADE=36;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];joints=cave.joints;now=None
+SHOOTS='stick';BLADE=36;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];joints=cave.joints;now=None
 ABOUT=dict(name=('Snow','Nieve'),after=None,gear=dict(melee='axe with two blades, only seen when it is needed',block='round shield, only seen when it is needed',ranged='sling with snowballs, only seen when it is needed'),
     loose=('tail',),own='lies flat, as there is no pack on his back',swaps=('head: a face for every mood','coat: drawn round both thighs'),back=False)
 HAT=('.......##########.......','.....##llllllmmmd##.....','....#lllllllmmmmmdd#....','...#lllllllmmmmmmmdd#...','...#llllllmmmmmmmddd#...','..##w##w##ww##w##w###...','..#wwwfwwwfwwwfwwwffw#..','..#wwffwwffwwffwwffwf#..',
@@ -19,17 +21,14 @@ def pieces(who):
     for k in [k for k in P if k.startswith('bare')]:a=P[k].a.copy();a[gone]=0;a[m]=t[m];P['head'+k[4:]]=Part(a)
     P['hat']=Part(t);return P
 def leg(c,hip,ank,turn,far):
-    pen=Pen(c);kn,ank=knee(hip,ank);now.knees[far]=(hip,kn);t=pen.limb(hip,kn,6,5.3,TR,far=far);old=c.a.copy();pen.limb(kn,ank,5.2,4.6,TR,far=far);j=t&dark(c.a);c.a[j]=old[j]
-    pen.limb(between(kn,ank,.5),ank,4.6,4.3,BR,far=far);boot(pen,ank,turn,BR,far,8.8,-5.2)
-    joint=inside([tuple(a+b for a,b in zip(ank,spin(x,y,turn))) for x,y in((-3.4,-7),(3.4,-7),(3.2,-1.4),(-3.6,-1.4))],c.w,c.h);j=dark(c.a);c.a[joint&j]=tuple(int(v*(.88 if far else 1)) for v in hexa(BR[1]))+(255,)
-    dx,dy=ank[0]-kn[0],ank[1]-kn[1];d=math.hypot(dx,dy) or 1;ux,uy=dx/d,dy/d;q=lambda s,t:(kn[0]+ux*t-uy*s,kn[1]+uy*t+ux*s);pen.shape([q(6,2.4),q(-6,2.4)]+ragged(q(-6.5,6.6),q(6.5,6.6),4,(2.8,1.4,2.6,1.2),(ux,uy)),FUR,'fur',q(0,2),far)
+    l=limbs.Leg(c,now,hip,ank,turn,far);l.cloth(TR,9,more=.4);l.foot(BR,8.8,-5.2);l.shaft(11,BR,(.4,.4))
+    a=l.wide(12)+1.4;l.pen.shape([l.at(-a+.4,15),l.at(a-.4,15)]+ragged(l.at(a+.2,11.2),l.at(-a-.2,11.2),4,(2.8,1.4,2.6,1.2),l.way(11)),FUR,'fur',l.at(0,12),far)
 def arm(c,s,e,h,far):
-    pen=Pen(c);w=now.who=='woman';k=.88 if w else 1;pen.limb(s,e,(4.6 if far else 5.4)*k,5.4*k,FUR,'fur',far=far);old=c.a.copy();t=dark(old);m=pen.limb(e,between(e,h,.6),5.4*k,5*k,FUR,'fur',far=far,ends=(1,0))
-    d=math.dist(e,h) or 1;ux,uy=(h[0]-e[0])/d,(h[1]-e[1])/d;q=lambda x,t:(e[0]+ux*t-uy*x,e[1]+uy*t+ux*x);pen.shape([q(5.4*k,d*.42),q(-5.4*k,d*.42)]+ragged(q(-5.8*k,d*.7),q(5.8*k,d*.7),3,(2.2,1,2),(ux,uy)),WH,'fur',e,far)
+    w=now.who=='woman';k=.88 if w else 1;a=limbs.Arm(c,s,e,h,far,now.who);pen=a.pen;a.on(0,6,5.2,5.3,FUR,'fur',top=3);pen.shape([a.at(5.6,8.4),a.at(-5.6,8.4)]+ragged(a.at(-6,5.4),a.at(6,5.4),3,(2.2,1,2),a.way(6)),WH,'fur',a.at(0,7),far)
     if not far:
         r=now.r;lean=math.degrees(math.atan2(e[0]-s[0],e[1]-s[1]))*-.25;z=lambda x,y:tuple(a+b for a,b in zip(s,spin(x*k,y*k,r*.7+lean)));pen.shape([z(-3,-6.6),z(4.5,-7),z(8.4,-4)]+ragged(z(8,3.6),z(-7.4,4),4,(3.8,2.2,4,2.6),spin(0,1,r*.7+lean))+[z(-6.2,-2.6)],FUR,'fur',s)
 def hand(c,h,far):
-    pen=Pen(c);x,y=round(h[0]),round(h[1]);m=np.hypot(pen.X-x+.5,pen.Y-y)<(4.9 if now.who=='man' else 4.4);l=1.02-.055*np.hypot(pen.X-x-.6,pen.Y-y+1)**1.75;pen.fill(m,np.minimum(2,pen.light(np.maximum(l,.2))),BR,far)
+    hands.fist(c,now,h,far,BR)
     if not far:cave.soften(c)
 def axe(c,at,v,k):
     pen=Pen(c);u=(math.cos(math.radians(v)),math.sin(math.radians(v)));n=1 if u[0]>=0 else -1;q=lambda t,x:(at[0]+u[0]*t*k-u[1]*x*n,at[1]+u[1]*t*k+u[0]*x*n)

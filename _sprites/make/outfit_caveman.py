@@ -2,9 +2,10 @@
 on her arm; a skull on the head that can come off, a club with stones, the shell of a turtle, a sling. Every picture is drawn anew (drawn.py); head, face and hair are the
 hero's own (outfit_knight.py), only the jaw is drawn here, as no scarf hides it"""
 from drawn import *
-import outfit_knight as knight
+import limbs
+import hands,hair,outfit_knight as knight
 OR=('7d4217','a9601f','cf7e2c','e29a48');CR=('a07c55','cdaa78','eed9a6','f8edca');BR=('432417','5f3822','80502c','a06c3e');SPOT='6b3519';SEAM='3a1f14'
-BLADE=35;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];now=None
+SHOOTS='stick';BLADE=35;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];now=None
 BONE=('b79c6e','d8c49a','efe4c4','fbf3dc');STONE=('5d5968','8b8698','aeabb8','d9d6de');SHELL=('2f3a14','4f5c1d','6f7d29','929f3c');WOOD=('4a2816','6e3f22','955a30','b97a45')
 ABOUT=dict(name=('Caveman','Cavernícola'),after=None,gear=dict(melee='club',block='shell of a turtle, only seen when it is needed',ranged='sling, only seen when it is needed'),
     loose=('tail',),own='lies flat, as there is no pack on his back',swaps=('head: a face for every mood','skirt: drawn round both thighs'),back=False)
@@ -22,10 +23,8 @@ def joints(who):
 JAW=dict(man=((59,57,'l'),(60,56,'nnnlssssss#'),(61,56,'nnnnllsss#..'),(62,56,'nnnnnnll#')),woman=((59,57,'lss'),(60,57,'nlssssssss##'),(61,57,'nnllsssss##.'),(62,57,'nnnnll###')))
 def strands(P,who):
     """his own hair with a few loose tufts, now that no hat holds it down"""
-    D_,M_,L_=knight.HAIR[who]
-    T=[((52,41.5),(48.5,39),(56,39),M_),((57,39),(56,35.5),(62,38),L_),((63,38.5),(67,37),(68,41),L_)] if who=='woman' else [((50,47),(45.5,45.5),(50,42),M_),((49.5,52),(45,51.5),(49.5,47),D_),((52,41.5),(49,37.5),(56,39),M_),((57,39),(57,34.5),(62,38),L_),((62,38.5),(65.5,35.5),(67,40),M_),((50,58),(46,59.5),(50,54),D_)]
     for n in [k for k in P if k.startswith('bare')]:
-        a=P[n].a;h,w=a.shape[:2];c=Canvas(w,h,h);c.draw(lambda D,k:[D.polygon([(x*S,y*S) for x,y in t[:3]],fill=k(t[3])) for t in T]);o=c.a;hard=(o[...,3]>0)&(a[...,:3].max(-1)<40);m=(a[...,3]>0)&~hard;o[m]=a[m]
+        o=hair.crown(P[n].a,who);h,w=o.shape[:2]
         Y,X=np.mgrid[0:h,0:w];o[(Y>=61)|(Y>=60)&(X<56)&(o[...,:3].max(-1)>150)]=0
         C={'s':hexa(SKIN[2]),'l':hexa('b98460'),'n':hexa(SKIN[1]),'#':K}
         for y,x,row in JAW[who]:
@@ -42,24 +41,18 @@ def pieces(who):
         a=P[k].a.copy();a[gone]=0;m=sk[...,3]>0;a[m]=sk[m];P['head'+k[4:]]=Part(a)
     P['hat']=Part(sk);P['body']=Part(np.zeros((h,w,4),np.uint8));return P
 def leg(c,hip,ank,turn,far):
-    pen=Pen(c);w=now.who=='woman';kn,ank=knee(hip,ank);now.knees[far]=(hip,kn)
-    t=pen.limb(hip,kn,5.5,4.9,SKIN,far=far);old=c.a.copy();pen.limb(kn,between(kn,ank,.5),4.9,4.6,SKIN,far=far);k=t&(c.a[...,:3].max(-1)<30);c.a[k]=old[k]          # no line across the knee
-    top=between(kn,ank,.4);m=pen.limb(top,ank,4.2,3.9,BR,far=far)
-    f=boot(pen,ank,turn,BR,far)
-    joint=inside([tuple(a+b for a,b in zip(ank,spin(x,y,turn))) for x,y in((-3.4,-7),(3.2,-7),(3.2,-1.4),(-3.6,-1.4))],c.w,c.h);k=c.a[...,:3].max(-1)<30;c.a[joint&k]=tuple(int(v*(.84 if far else 1)) for v in hexa(BR[1]))+(255,)
-    a,b=(tuple(p+q for p,q in zip(ank,spin(x,1.1,turn))) for x in(-4.8,7.2));n=int(math.dist(a,b)*2)
-    for i in range(n+1):pen.dot(*map(math.floor,between(a,b,i/n)),SEAM,f)
-    # the fur below the knee
-    dx,dy=ank[0]-kn[0],ank[1]-kn[1];d=math.hypot(dx,dy) or 1;ux,uy=dx/d,dy/d;q=lambda s,t:(kn[0]+ux*t-uy*s,kn[1]+uy*t+ux*s);pen.shape([q(5.2,1.4),q(-5.2,1.4)]+ragged(q(-5.7,5),q(5.7,5),4,(2.6,1.2,2.4,1),(ux,uy)),CR,'fur',q(0,2),far)
+    l=limbs.Leg(c,now,hip,ank,turn,far);l.cloth(SKIN,9);f=l.foot(BR);l.rows(1,2,(SEAM,)*4,0);l.shaft(11,BR)
+    a=l.wide(12)+1;l.pen.shape([l.at(-a+.4,14.6),l.at(a-.4,14.6)]+ragged(l.at(a+.2,11.4),l.at(-a-.2,11.4),4,(2.6,1.2,2.4,1),l.way(11)),CR,'fur',l.at(0,12),far)          # the fur round the top of the boot
+NEAR=(1.2,2)
 def arm(c,s,e,h,far):
-    pen=Pen(c);old=c.a.copy();w=now.who=='woman';pen.limb(s,e,(3.7 if far else 4.5) if not w else 3.4,4.3 if not w else 3.1,SKIN,far=far)
-    if w and not far:
-        n=(c.a[...,:3].max(-1)<30)&(old[...,:3].max(-1)>=30)&(old[...,3]>0)&(np.hypot(pen.X-s[0],pen.Y-s[1])<8);c.a[n]=hexa('b98460')+(255,)          # bare shoulder on bare neck: a shadow, not a line
-        a,b=between(s,e,.42),between(s,e,.8);pen.limb(a,b,3.7,3.6,BR,ends=(0,0))
-    d=math.dist(e,h) or 1;ux,uy=(h[0]-e[0])/d,(h[1]-e[1])/d;q=lambda x,t:(e[0]+ux*t-uy*x,e[1]+uy*t+ux*x);g=1 if not w else .82;m=pen.limb(between(e,h,.15),between(e,h,.86),4.4 if not w else 3.6,4.1 if not w else 3.3,BR,far=far,ends=(0,1));pen.across(e,h,4.6,.66,SEAM,m)
-    pen.shape([q(5*g,-.8),q(-5*g,-.8)]+ragged(q(-5.4*g,2.4),q(5.4*g,2.4),3,(2.4,1.2,2.2),(ux,uy)),CR,'fur',e,far)
+    w=now.who=='woman';n=getattr(now,'neck',(c.w/2,s[1]-5));a=limbs.Arm(c,limbs.closer(s,n,*NEAR) if w and not far else s,e,h,far,now.who,w);pen=a.pen
+    if w:
+        a.skin(n,2.5,4,3.5,SKIN,3.4)
+        if not far or far=='back' and s[0]>c.w/2:limbs.tube(pen,a.L,6.5,10,3.9,3.8,BR)
+    else:a.on(0,2.5,4.5,3.9,SKIN,top=3)
+    m=a.cuff(3.7,6,4.5,4.1,BR);a.ring(5.6,SEAM,m);pen.shape([a.at(5,11.6),a.at(-5,11.6)]+ragged(a.at(-5.4,8.8),a.at(5.4,8.8),3,(2.4,1.2,2.2),a.way(9)),CR,'fur',a.at(0,10),far)
     if not w and not far:
-        r=now.r;z=lambda x,y:tuple(a+b for a,b in zip(s,spin(x,y,r)));lean=math.degrees(math.atan2(e[0]-s[0],e[1]-s[1]))*-.25;z=lambda x,y,k=0:tuple(a+b for a,b in zip(s,spin(x,y,r*.7+lean)))
+        r=now.r;lean=math.degrees(math.atan2(e[0]-s[0],e[1]-s[1]))*-.25;z=lambda x,y,k=0:tuple(a+b for a,b in zip(s,spin(x,y,r*.7+lean)))
         pen.shape([z(-2,-6),z(4.5,-6.6),z(8,-4)]+ragged(z(7.4,3),z(-6.6,3.4),4,(3.6,2.2,3.8,2.4),spin(0,1,r*.7+lean))+[z(-5.4,-2.6)],CR,'fur',s)
 def soften(c):
     """behind the neck the lines of hair, tail and shoulder meet: what is thicker than a line there takes the colour of the hair"""
@@ -69,7 +62,7 @@ def soften(c):
         if not m.any():break
         c.a[m]=col
 def hand(c,h,far):
-    pen=Pen(c);x,y=round(h[0]),round(h[1]);m=np.hypot(pen.X-x+.5,pen.Y-y)<(4.75 if now.who=='man' else 4.2);l=1.02-.055*np.hypot(pen.X-x-.6,pen.Y-y+1)**1.75*1.0;pen.fill(m,np.minimum(2,pen.light(np.maximum(l,.2))),SKIN,far)
+    hands.fist(c,now,h,far,SKIN)
     if not far:soften(c)
 def club(c,at,v,k):
     """wood that gets thicker, with stones in it; the grip is wound with cord. k: how much of its length is seen"""
@@ -118,7 +111,7 @@ def behind(c,part,p):
     part('tail',p.he+p.q['ta'],(47,55),p.on(47,55 if p.who=='man' else 56.2))
 def trunk(part,p,sunk):
     cv=lambda:next(x.cell_contents for x in part.__closure__ if isinstance(x.cell_contents,Canvas));sunk('b',lambda:body(cv(),p))
-    n='head' if p.q['hat'] else 'bare';part(n+('-'+p.q['face'] if p.q['face'] else ''),p.he,(59,61),p.neck)
+    n='head' if p.q['hat'] else 'bare';hair.shown(part,p,n+('-'+p.q['face'] if p.q['face'] else ''),cv())
     if p.q['hup'] is not None:z=p.on(59,45);part('hat',p.he,(59,45),(z[0],z[1]-p.q['hup']))
 def skirt(pen,p,k,ramp,trim,L=8.2,stuff='',wide=0):
     """it hangs so far (L) below the belt; gives its mask, its hem, and what is needed to put marks on it"""

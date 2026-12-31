@@ -22,22 +22,19 @@ def twist(who,closed,back):
     b=j.cape(a.BODY[5])
     if closed:u.shut(b,who,5)
     head=u.look_back(b,who) if back else b;n=62 if who=='woman' else 61;o=Image.new('RGBA',(a.W0,H),a.none)
-    o.paste(b.crop((0,80,a.W0,H)),(0,80));o.alpha_composite(b.crop((12,n,45,80)),(23,n))     # hips and cape stay; the pack is behind the back now
+    o.paste(b.crop((0,80,a.W0,H)),(0,80));o.alpha_composite(b.crop((12,n,45,80)),(23,n))     # hips and cape stay; the cape is behind the back now
     big=Image.new('RGBA',(W,H),a.none);S=a.S
     def chest(D,c):
         P=lambda *q:[(x*S,y*S) for x,y in q]
         D.polygon(P((44.5,65),(50,62.5),(64,62.5),(68.6,65),(68.8,72),(68.4,79.6),(48.6,79.6),(46,72)),fill=c('P'))
         D.polygon(P((64.5,63),(68.6,65),(68.8,72),(68.4,79.6),(63,79.6),(65.5,74)),fill=c('D'));D.polygon(P((48.6,77.8),(68.4,77.8),(68.4,79.6),(48.6,79.6)),fill=c('D'))
-    def straps(D,c):
-        for x0,x1 in((51,52.5),(64,63.3)):
-            for w,col,e in((3.2,'b',0),(1.5,'B',-.5)):D.line([((x0+e)*S,63*S),((x1+e)*S,78.5*S)],fill=c(col),width=int(w*S))
     def scarf(D,c):
         x=0 if back else 4
         D.polygon([(X*S,Y*S) for X,Y in((48+x,n-1),(63+x,n-1),(64.5+x,64.5),(58+x,68.4),(53+x,68),(47+x,64.5))],fill=c('r'))
         D.line([(q*S) for q in(49+x,63.6,56+x,66,63+x,63.4)],fill=c('b'),width=int(1.2*S))
-    for f in(chest,straps,scarf):a.draw(big,f)
+    for f in(chest,scarf):a.draw(big,f)
     o.alpha_composite(big.crop((0,0,a.W0,H)));h=Image.new('RGBA',(a.W0,H),a.none);h.paste(head.crop((0,0,a.W0,n)),(0,0));o.alpha_composite(h)
-    front=Image.new('RGBA',(a.W0,H),a.none);front.paste(o.crop((44,0,a.W0,97)),(44,0));return o,front
+    front=Image.new('RGBA',(a.W0,H),a.none);front.paste(a.cp.front(o,a.WHO),(0,0));return o,front
 def foot(p):
     """from X, how high, turn; the foot stays where it is on the ground while the world goes by"""
     p%=1

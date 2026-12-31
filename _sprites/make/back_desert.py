@@ -12,7 +12,7 @@ def pieces(who,hair):
         m=pen.shape([(27.4,44.4),(40.6,44.4),(45.4,48.4),(43,53),(34,55.4),(25,53),(22.6,48.4)],BLUE)
         for x in range(24,45):pen.dot(x,52.6-abs(x-34)*.18,GOLD[2],m)
     if w:pouch(pen,BROWN[1],BROWN[2],BROWN[0],GOLD[2])
-    P['body']=Part(c.a);legs(P,.9 if w else .98,TR,BROWN,116,lambda pen:pen.stamp(22,115,('ssssss','bbbbbb'),dict(s=SKIN[1],b=BROWN[1]),False))
+    P['body']=Part(c.a)
     def band(pen):
         pen.shape([(21.4,25.4),(28,27),(40,27),(46.6,25.4),(46.8,29),(40,30.6),(28,30.6),(21.2,29)],CREAM if not w else BLUE)
         if w:[pen.dot(x,28.6-abs(x-34)*.05,GOLD[2]) for x in range(22,47)]

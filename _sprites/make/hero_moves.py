@@ -21,20 +21,20 @@ def cycle(n,ms,fn):return [(fn(i/n),ms) for i in range(n)]
 def walk(hold=None,**k):
     def f(t):
         s=math.cos(math.tau*(t-.03));n,fa=WALK(t),WALK(t+.5);y=1.2-1.2*math.cos(2*math.tau*(t-.02));y=1.4*abs(math.sin(math.tau*(t-.27)))
-        d=dict(nl=(n[0]-5,n[1],n[2]),fl=(fa[0]+6,fa[1]+1,fa[2]),y=1.6*math.cos(2*math.tau*(t-.04)),b=2,h=-2,arm=(-5-8*s,21.5),farm=(6+7*s,20),fe=3*math.sin(2*math.tau*t),ta=5*math.sin(2*math.tau*t+1),co=3+4*math.sin(2*math.tau*t+.5),co2=-3*s,hold=hold,v=24+8*s);d.update(k);return d
+        d=dict(out=.2,nl=(n[0]-5,n[1],n[2]),fl=(fa[0]+6,fa[1]+1,fa[2]),y=1.6*math.cos(2*math.tau*(t-.04)),b=2,h=-2,arm=(-5-8*s,21.5),farm=(6+7*s,20),fe=3*math.sin(2*math.tau*t),ta=5*math.sin(2*math.tau*t+1),co=3+4*math.sin(2*math.tau*t+.5),co2=-3*s,hold=hold,v=24+8*s);d.update(k);return d
     return cycle(16,71,f)
 def run(hold=None,**k):
     def f(t):
-        s=math.cos(math.tau*(t-.05));n,fa=RUN(t),RUN(t+.5);d=dict(nl=(n[0]-4,n[1],n[2]),fl=(fa[0]+6,fa[1]+1,fa[2]),y=1.5+2.2*math.cos(2*math.tau*(t-.18)),x=3,b=15,h=-11,arm=(1-9*s,14+2.5*s),farm=(5+8*s,13-2.5*s),bend=1,fbend=1,fe=9+5*math.sin(2*math.tau*t),ta=22+8*math.sin(2*math.tau*t+1),co=24+7*math.sin(2*math.tau*t+.5),co2=16,hold=hold,v=10-14*s)
+        s=math.cos(math.tau*(t-.05));n,fa=RUN(t),RUN(t+.5);d=dict(out=0,nl=(n[0]-4,n[1],n[2]),fl=(fa[0]+6,fa[1]+1,fa[2]),y=1.5+2.2*math.cos(2*math.tau*(t-.18)),x=3,b=15,h=-11,arm=(1-9*s,14+2.5*s),farm=(5+8*s,13-2.5*s),bend=1,fbend=1,fe=9+5*math.sin(2*math.tau*t),ta=22+8*math.sin(2*math.tau*t+1),co=24+7*math.sin(2*math.tau*t+.5),co2=16,hold=hold,v=10-14*s)
         if hold=='sword':d['arm']=(-1-5*s,16+s)
         d.update(k);return d
     return cycle(12,42,f)
 READY=dict(b=3,h=-3,y=3,x=1,nl=(-15,0,0),fl=(14,0,0),arm=(7,18),hold='sword',v=-24,farm=(9,15),co=3)
 AIR=dict(y=0,nl=(-10,14,34),fl=(14,12,4),arm=(6,14),farm=(12,8),co=26,ta=20,fe=12,b=8,h=-6)
 def blink(b,k=0):return [({**b},300,3,'io',150),({**b,'face':'shut'},90),({**b},420)]
-B1=dict(y=1,arm=(-5.5,22),fe=3,ta=3);LIE=dict(b=-78,h=16,x=-14,y=23,nl=(26,0,-58),fl=(18,0,0),arm=(-13,10),farm=(-3,14),face='shut',co=60,co2=60,fe=-22,ta=-20)
+B1=dict(y=1,arm=(-5.5,22),fe=3,ta=3);LIE=dict(b=-44,h=2,x=-17,y=20.5,nl=(5.5,0,-46),fl=(1.5,1,0),arm=(-11,14.5),farm=(6,14),face='shut',co=50,co2=30,fe=-10,ta=-10)          # propped up on his hand, as the knight in the first world (hurt.py)
 PULL=dict(farm=(20,-4),fhold='pistol',fv=0,belt=0,front=0,arm=(-6,19),hold='sword',v=34,vk=1,nl=(-15,0,0),fl=(15,0,0),y=3,x=0,b=-2,h=0,co=6,face='grit')
-CHEER=dict(arm=(-9,-20),face='glad',y=-1,b=-3,h=-5)
+CHEER=dict(arm=(-13,-16),bend=-1,face='glad',y=-1,b=-3,h=-5)
 def moves():
     M={}
     m=lambda n,k,base=REST,loop=False,**a:M.__setitem__(n,dict(f=tween(base,k,REST),loop=loop,**a))
@@ -52,13 +52,13 @@ def moves():
     m('slash3',[(dict(b=-8,h=4,x=-3,y=5,arm=(-4,-18),v=-160,vk=.9,nl=(-16,0,0),fl=(10,0,0),face='grit',farm=(2,-15),co=-8),150,3,'out',45),(dict(b=2,y=-3,x=4,arm=(9,-20),v=-70,vk=1,lift=6,nl=(-14,0,30),fl=(16,3,-6)),50),(dict(b=20,h=-10,x=9,y=9,lift=0,arm=(20,4),farm=(3,10),v=14,fl=(24,0,0),nl=(-17,0,24),trail=1,co=22),45),(dict(b=24,arm=(13,14),v=52,trail=1),45),(dict(trail=0),220),({**READY,'face':''},70,3)],READY)
     m('parry',[(dict(b=-6,h=4,x=-4,y=5,arm=(20,-6),v=-112,farm=(5,17),fl=(13,0,0),nl=(-18,0,0),face='grit'),160,2,'out',40),(dict(b=-9,x=-7,arm=(18,-8),v=-118),60),(dict(b=8,x=3,arm=(20,-6),v=-38,fl=(18,0,0)),90,2,'out',40),({**READY,'face':''},60,2)],READY)
     m('miss',[WIND,(dict(b=16,h=-6,x=8,y=6,arm=(20,8),v=20,vk=1,fl=(22,0,0),nl=(-16,0,20),trail=1,co=14,face='o'),60),(dict(b=20,arm=(12,16),v=60,trail=1),60),(dict(trail=0,b=12,x=6,h=-14,arm=(8,19),v=50),220)],READY)
-    KNOCK=[(dict(b=-16,h=14,x=-5,y=0,nl=(-13,1,8),fl=(9,4,-24),arm=(10,-6),farm=(14,-4),face='ouch',fx=('flash',),fe=16,ta=16,co=-10,belt=1),70),(dict(b=-38,h=16,x=-9,y=-3,nl=(-2,8,-18),fl=(13,15,-38),arm=(6,-14),farm=(12,-12),fx=None,co=-26),90),(dict(b=-64,h=14,x=-12,y=12,nl=(14,14,-50),fl=(20,20,-60),arm=(-4,-16),farm=(6,-16),co=10,fe=26),80),({**LIE,'y':22,'nl':(24,12,-66),'fl':(20,17,-62),'arm':(-15,2),'face':'ouch'},90),({**LIE},110)]
-    m('hurt',KNOCK);m('lie',[({**LIE,'y':23+(i in(3,4,5)),'fx':('stars',i)},110) for i in range(8)],{**REST,**LIE},True)
-    UP=[({**LIE},60),(dict(b=-40,h=20,x=-10,y=21,nl=(14,0,0),fl=(20,0,0),arm=(-12,14),farm=(6,14),co=50,co2=30),140,2),(dict(b=24,h=-14,x=-4,y=17,nl=(-10,0,20),fl=(12,0,0),arm=(4,19),farm=(5,18),co=10,co2=0,fe=0,ta=0),130,2),(dict(b=10,h=-10,x=-1,y=6,nl=(-12,0,0),face=''),90),(dict(fresh=1),100,2)]
+    KNOCK=[(dict(b=-16,h=14,x=-5,y=0,nl=(-13,1,8),fl=(9,4,-24),arm=(10,-6),farm=(14,-4),face='ouch',fx=('flash',),fe=16,ta=16,co=-10,belt=1),70),(dict(b=-38,h=16,x=-9,y=-3,nl=(-2,8,-18),fl=(13,15,-38),arm=(6,-14),farm=(12,-12),fx=None,co=-26),90),(dict(b=-46,h=10,x=-13,y=9,nl=(3,12,-42),fl=(11,19,-54),arm=(-13,-6),farm=(9,-12),co=10,fe=22),80),({**LIE,'b':-52,'y':20,'nl':(3,5,-60),'fl':(10,17,-70),'arm':(-15,8),'farm':(8,4),'face':'ouch'},90),({**LIE},110)]
+    m('hurt',KNOCK);m('lie',[({**LIE,'b':-44+1.5*(i in(3,4,5)),'fx':('stars',i)},110) for i in range(8)],{**REST,**LIE},True)
+    UP=[({**LIE},60),(dict(b=-24,h=4,x=-13,y=18,nl=(2,0,0),fl=(6,0,0),arm=(-2,22),farm=(7,14),co=36,co2=20),140,2),(dict(b=24,h=-14,x=-4,y=17,nl=(-10,0,20),fl=(12,0,0),arm=(4,19),farm=(5,18),co=10,co2=0,fe=0,ta=0),130,2),(dict(b=10,h=-10,x=-1,y=6,nl=(-12,0,0),face=''),90),(dict(fresh=1),100,2)]
     m('getup',UP,{**REST,**LIE})
-    HV=[-66,-104,-150,-172,-174];SW=dict(hold='sword',v=-174,vk=1,arm=(-14,2))
-    m('hurtsword',[({**k[0],'hold':'sword','v':v,**({'arm':(-14,2)} if v==-174 else {})},*k[1:]) for k,v in zip(KNOCK,HV)],READY);m('liesword',[({**LIE,**SW,'y':23+(i in(3,4,5)),'fx':('stars',i)},110) for i in range(8)],{**REST,**LIE,**SW},True)
-    m('upsword',[({**k[0],'v':v},*k[1:]) for k,v in zip(UP[:4],(-174,-120,-20,-16))]+[({**READY,'face':''},110,2)],{**REST,**LIE,**SW})
+    HV=[-66,-104,-150,-174,-188];SW=dict(hold='sword',v=-188,vk=1)
+    m('hurtsword',[({**k[0],'hold':'sword','v':v},*k[1:]) for k,v in zip(KNOCK,HV)],READY);m('liesword',[({**LIE,**SW,'b':-44+1.5*(i in(3,4,5)),'fx':('stars',i)},110) for i in range(8)],{**REST,**LIE,**SW},True)
+    m('upsword',[({**k[0],'v':v},*k[1:]) for k,v in zip(UP[:4],(-188,-120,-20,-16))]+[({**READY,'face':''},110,2)],{**REST,**LIE,**SW})
     m('dodgesword',[(dict(b=-22,h=14,x=-8,y=4,arm=(2,17),v=-66,farm=(-2,18),nl=(-18,0,0),fl=(10,2,-18),face='o',co=-14),240,2,'out',40),({**READY,'face':''},110,3)],READY)
     m('parrymiss',[(dict(b=-6,h=4,x=-4,y=5,arm=(20,-6),v=-112,farm=(5,17),fl=(13,0,0),nl=(-18,0,0),face='grit'),120,2,'out',40),(dict(arm=(-2,-20),v=-168,vk=.9,b=-14,h=8,x=-8,face='o',farm=(14,-2),fl=(12,3,-16),co=-12),60),(dict(arm=(-10,-14),v=-190,b=-16),70)],READY,hit=2)
     m('dodgemiss',[(dict(b=-10,h=8,x=-4,y=5,arm=(4,17),v=-50,farm=(4,16),nl=(-17,0,0),fl=(11,1,-10),face='o',co=-8),130,2,'out',40),(dict(b=-13,h=12,x=-6,y=8,arm=(8,2),v=-96,farm=(12,-6),face='ouch'),90)],READY)
@@ -109,8 +109,8 @@ def moves():
     m('bottle',thrown('bottle'),release=5);m('cracker',[({**k[0],'hat':0},*k[1:]) for k in thrown('cracker')],dict(REST,hat=0),release=5);m('toss',thrown('cracker'),release=5)
     D=dict(b=34,h=8,y=17,x=-3,nl=(-13,0,24),fl=(13,0,0),arm=(9,-9),farm=(2,-12),face='shut',front=2,co=-14,bend=1)
     m('duck',[(D,90,2,'out'),(dict(y=18),130),(dict(y=17),130),(dict(y=18),130)],back=1);m('ducked',[(dict(D),130),(dict(D,y=18,x=-2),130)],{**REST,**D},True)
-    m('cheer',[(dict(y=6,b=6,arm=(-6,16),farm=(6,16),face='glad'),80,2),({**CHEER,'lift':10,'farm':(12,-17),'nl':(-12,6,30),'fl':(12,8,10),'co':16,'ta':-14,'fe':-10},120,2,'out'),(dict(lift=11),70),(dict(CHEER,lift=0,y=5,nl=(-12,0,0),fl=(10,0,0),farm=(9,-14),co=-6,fe=10,ta=10),80),(dict(CHEER,y=0,farm=(7,14),co=0,fe=0,ta=0),130),(dict(arm=(-14,-17)),130),(dict(arm=(-6,-21)),130),(dict(arm=(-14,-17)),160),(dict(fresh=1),160,3)])
-    m('cheersword',[(dict(y=6,b=6,arm=(2,18),face='glad'),80,2),({**CHEER,'hold':'sword','v':-84,'lift':9,'farm':(12,-12),'nl':(-12,6,30),'fl':(12,8,10),'co':16},120,2,'out'),(dict(CHEER,lift=0,y=4,nl=(-13,0,0),fl=(11,0,0),farm=(8,15),v=-80,co=0),90),(dict(y=0,arm=(-6,-21),v=-70),140),(dict(arm=(-12,-18),v=-104),140),(dict(arm=(-6,-21),v=-70),140),(dict(arm=(-4,18),v=60,b=0,face='smile'),140,3),({**READY,'face':''},120,2)],READY)
+    m('cheer',[(dict(y=6,b=6,arm=(-6,16),farm=(6,16),face='glad'),80,2),({**CHEER,'lift':10,'farm':(12,-17),'nl':(-12,6,30),'fl':(12,8,10),'co':16,'ta':-14,'fe':-10},120,2,'out'),(dict(lift=11),70),(dict(CHEER,lift=0,y=5,nl=(-12,0,0),fl=(10,0,0),farm=(9,-14),co=-6,fe=10,ta=10),80),(dict(CHEER,y=0,farm=(7,14),co=0,fe=0,ta=0),130),(dict(arm=(-16,-12)),130),(dict(arm=(-11,-17)),130),(dict(arm=(-16,-12)),160),(dict(fresh=1),160,3)])
+    m('cheersword',[(dict(y=6,b=6,arm=(2,18),face='glad'),80,2),({**CHEER,'hold':'sword','v':-84,'lift':9,'farm':(12,-12),'nl':(-12,6,30),'fl':(12,8,10),'co':16},120,2,'out'),(dict(CHEER,lift=0,y=4,nl=(-13,0,0),fl=(11,0,0),farm=(8,15),v=-80,co=0),90),(dict(y=0,arm=(-11,-17),v=-70),140),(dict(arm=(-15,-13),v=-104),140),(dict(arm=(-11,-17),v=-70),140),(dict(arm=(-4,18),v=60,b=0,bend=0,face='smile'),140,3),({**READY,'face':''},120,2)],READY)
     # the hat, the parrot, the egg
     U=dict(hat=0,arm=(-7,-16),farm=(8,-15),face='o',b=-6,h=-4)
     m('robbed',[(dict(hat=0,h=10,y=4,face='shut'),90),(U,120,2,'out'),(dict(arm=(-13,-15),farm=(14,-13)),110),(dict(arm=(-7,-17),farm=(8,-16)),110),(dict(arm=(-13,-15),farm=(14,-13)),110),(dict(fresh=1,hat=0),130,3)])
@@ -126,12 +126,12 @@ def moves():
     # the chest
     m('stomp',[(dict(y=4,arm=(-15,4),farm=(14,4),face='grit',b=2),70),(dict(y=-2,lift=5,arm=(-13,-6),farm=(13,-7),nl=(-9,6,0),fl=(9,2,0)),80,2,'out'),(dict(y=7,lift=0,arm=(-14,10),farm=(14,9),nl=(-9,0,0),fl=(9,0,0),b=6),70)],{**REST,'nl':(-9,0,0),'fl':(9,0,0)},True)
     m('reach',[(dict(b=6,face='smile'),140),(dict(b=26,h=-16,y=6,x=3,nl=(-14,0,16),fl=(17,0,0),farm=(17,6),arm=(-9,17),face='o'),400,4)],hold=1)
-    X=dict(b=22,h=-10,y=6,x=3,nl=(-14,0,16),fl=(17,0,0),farm=(18,9),arm=(-12,2),face='ouch')
+    X=dict(out=0,b=22,h=-10,y=6,x=3,nl=(-14,0,16),fl=(17,0,0),farm=(18,9),arm=(-12,2),face='ouch')
     m('bitten',[(X,60),(dict(x=6,b=30,h=-20,y=3,nl=(-12,3,20),arm=(-14,-6)),60),(dict(x=-2,b=12,h=4,y=8,fl=(14,2,-10),nl=(-15,0,0),arm=(-8,8)),60),(dict(x=5,b=28,h=-16,y=4,fl=(17,0,0),arm=(-13,-8)),60)],{**REST,**X},True)
     # hit by the ball, by the bomb: black with smoke
     m('blasted',[({**k[0],**({'fx':('soot',)} if i else {})},*k[1:]) for i,k in enumerate(KNOCK)])
     m('sootyup',[({**k[0],'fx':('soot',)},*k[1:]) for k in UP],{**REST,**LIE,'fx':('soot',)})
-    m('sooty',[(dict(fx=('soot',),h=12,b=10,y=3,face='shut'),160),(dict(h=2,b=2),90),(dict(h=14,b=12),90),(dict(h=2,b=2),90),(dict(h=14,b=12),200),(dict(h=0,b=0,y=0,face=''),260,2)],{**REST,'fx':('soot',)})
+    m('sooty',[(dict(fx=('soot',),out=.9,h=12,b=10,y=3,face='shut'),160),(dict(h=2,b=2),90),(dict(h=14,b=12),90),(dict(h=2,b=2),90),(dict(h=14,b=12),200),(dict(h=0,b=0,y=0,face=''),260,2)],{**REST,'fx':('soot',)})
     KN=dict(b=14,h=14,y=18,x=-1,nl=(-15,0,52),fl=(12,0,0),arm=(15,8),hold='sword',v=88,farm=(8,15),face='shut',co=-10)
     m('beaten',[(dict(b=-8,h=12,y=4,arm=(-4,20),v=60,face='ouch'),140,2),(KN,300,4)],READY);m('breath',[(KN,300),(dict(y=19,h=17,b=16),300,3,'io',120),(dict(y=18,h=14,b=14),200,3,'io',120)],{**REST,**KN},True)
     m('look',[(dict(flip=0,h=-6),160),(dict(flip=1,h=0,face='o',y=3),420),(dict(flip=0,face=''),200)])
@@ -140,6 +140,14 @@ def moves():
     up,down=dict(arm=(0,-22)),dict(arm=(-4,-19));m('confused',[(Q,130,2,'out'),(up,90),(down,90),(up,90),({**down,'h':-4,'b':-2,'face':'shut','fe':-4,'ta':-4},130,2),({**up,'face':'o'},110),(down,110),(up,110),({**down,'h':9,'b':2,'fe':4,'ta':4},150,2)],REST,True)
     m('duckball',[(D,60,2,'out'),(dict(y=19),300),(dict(fresh=1),110,3)])
     m('dodge',[(dict(b=-22,h=14,x=-8,y=4,arm=(-14,8),farm=(-2,18),nl=(-18,0,0),fl=(10,2,-18),face='o',co=-14),240,2,'out',40),(dict(fresh=1),110,3)])
+    # from standing to running, before the run comes round (`into`: with which of its pictures). The near foot is already where the run has it a quarter of a step further on, so it stays on the
+    # ground and nothing slides; it turns from the front by way of half to the side. The feet go with the way, as in the run: it takes no time of its own
+    def start(stand,go):
+        L=[]
+        for i,(w,out) in enumerate(((.2,.45),(.5,0),(.78,0),(.94,0)),3):
+            a,b={**REST,**stand},{**REST,**go[i][0]};q={k:(a[k] if w<.4 else b[k]) if k in SWITCH or a[k] is None or b[k] is None or isinstance(a[k],(str,bool)) else mix(a[k],b[k],w) for k in REST};n=b['nl'];t=n[2]*(0 if i==3 else .6 if i==4 else 1);q.update(nl=(n[0],n[1],t),out=out,bend=b['bend'] if w>.6 else 0,fbend=b['fbend'] if w>.6 else 0);L.append((q,go[i][1]))
+        return dict(f=L,loop=False,step=28/.34/12,into=7)
+    M['start']=start({},M['run']['f']);M['startsword']=start(dict(hold='sword',v=33,arm=(-3.5,22.5),farm=(7,14)),M['runsword']['f'])
     # what he does to pass the time while he stands there (rests in the game); each begins and ends as he stands
     G=dict(b=5,h=-5,x=2,farm=(13,-12.5),fbend=-1,arm=(-7,20),nl=(-13,0,0),fl=(12,0,0))
     m('gaze',[(dict(flip='head',b=-2),130),(dict(face='shut'),90),(dict(face='',y=1),460),(dict(face='shut'),80),(dict(flip=0,face='',b=0,y=0),90),(G,170,2,'io'),(dict(b=8,x=3,y=1),320,2,'io'),(dict(face='shut'),90),(dict(face=''),380),(dict(fresh=1),180,3,'io')])
@@ -152,7 +160,7 @@ def moves():
     m('twirl',[(dict(REACH,face=''),110,2,'out',45),(dict(hold='sword',v=132,vk=.45,arm=(15,12)),60),(dict(T,v=100,vk=.8,face=''),60),(dict(v=20,vk=1),60)]+[(dict(v=20-45*k,arm=(15+math.sin(k*.8),1-1.5*math.sin(k*.8))),55) for k in range(1,11)]+[(dict(v=-70-360,arm=(14,4),h=-4,face='smile'),420,2)]
       +[(dict(arm=(13,-9),v=60-360,vk=.9,face='',h=0),70),(dict(arm=(15,0),v=122-360,vk=.8,b=3,h=-4),70),(dict(arm=(15,12),v=132-360,vk=.45),70),(dict(hold=None,arm=(15,14)),90),(dict(fresh=1),170,3)])
     # the same for the knight of the first world, who stands there with his sword and shield in his hands (k-: only made for him)
-    I=dict(hold='sword',v=33,vk=1,block=1,arm=(-3,17),farm=(7,14),shield=(2,3,0,1),nl=(-12,0,0),fl=(10,0,0));IB={**REST,**I};n=lambda name,k:m('k-'+name,k,IB)
+    I=dict(hold='sword',v=33,vk=1,block=1,arm=(-3.5,22.5),farm=(7,14),shield=(4,3,0,1),nl=(-12,0,0),fl=(12,0,0));IB={**REST,**I};n=lambda name,k:m('k-'+name,k,IB)
     M['k-idle']=dict(f=tween(IB,brea(I),REST),loop=True)
     n('gaze',[(dict(I),90),(dict(flip='head',b=-2,v=50),130),(dict(face='shut'),90),(dict(face='',y=1),460),(dict(face='shut'),80),(dict(flip=0,face='',b=0,y=0,v=40),90),(dict(b=8,h=-5,x=3,y=1,v=64,arm=(-6,17),farm=(10,12),nl=(-13,0,0),fl=(12,0,0)),240,3,'io'),(dict(face='shut'),90),(dict(face=''),420),(dict(fresh=1,**I),180,3,'io')])
     n('stretch',[(dict(I,y=3,b=5,h=4,face='shut'),170,2,'io'),(dict(I,b=-7,h=-8,y=-3,arm=(-7,-20),v=-112,farm=(12,-17),shield=(3,-2,20,1),face='o',nl=(-12,0,16),fl=(10,0,8),co=8,ta=-8),260,4,'io'),(dict(b=-9,arm=(-9,-19),v=-124),220,2,'io'),(dict(b=-5,arm=(-5,-21),v=-104),240,2,'io'),(dict(face='shut',b=-7),150),(dict(I,y=4,b=4,h=4,v=20,arm=(-7,17),co=-5,ta=6,fe=6),190,3,'io'),(dict(y=2,face='glad'),260),(dict(fresh=1,**I),170,3,'io')])

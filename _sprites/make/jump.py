@@ -26,39 +26,13 @@ AIR=(3,7)      # pictures in the air
 def rot(x,y,d):
     c,s=math.cos(math.radians(d)),math.sin(math.radians(d));return x*c-y*s,x*s+y*c
 def leg(im,hip,ankle,turn,tone,floor):
-    """thigh, shin and boot; the knee bends forward"""
-    (HX,HY),(ax,ay)=hip,ankle;tr,bt=tone;dx,dy=ax-HX,ay-HY;d=math.hypot(dx,dy)
-    if d>L1+L2-.05:k=(L1+L2-.05)/d;ax,ay=HX+dx*k,HY+dy*k;dx,dy=ax-HX,ay-HY;d=L1+L2-.05
-    t=math.atan2(dy,dx);k=math.acos(max(-1,min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));kx,ky=HX+L1*math.cos(t-k),HY+L1*math.sin(t-k)
-    lx=HX+(ax-HX)*.5;kx=lx+(kx-lx)*.8
-    L=Image.new('L',(W*S,H*S),0);D=ImageDraw.Draw(L)
-    def cap(x0,y0,r0,x1,y1,r1,v):
-        for i in range(25):
-            u=i/24;X,Y,R=x0+(x1-x0)*u,y0+(y1-y0)*u,r0+(r1-r0)*u;D.ellipse([(X-R)*S,(Y-R)*S,(X+R)*S,(Y+R)*S],fill=v)
-    def side(x0,y0,x1,y1,o):      # a point pair moved to the front of the limb by o
-        l=math.hypot(x1-x0,y1-y0) or 1;nx,ny=(y1-y0)/l,-(x1-x0)/l;return x0+nx*o,y0+ny*o,x1+nx*o,y1+ny*o
-    cap(HX,HY,5,kx,ky,4.4,2);cap(kx,ky,4.4,ax,ay,3.6,2)
-    for (p,q,r,s_,R) in((HX,HY,kx,ky,3.7),(kx,ky,ax,ay,3)):
-        x0,y0,x1,y1=side(p,q,r,s_,-R);cap(x0,y0,1.2,x1,y1,1.1,1)
-        x0,y0,x1,y1=side(p,q,r,s_,.9);cap(x0+(x1-x0)*.35,y0+(y1-y0)*.35,1.2,x0+(x1-x0)*.85,y0+(y1-y0)*.85,1.2,3)
-    l=math.hypot(kx-ax,ky-ay) or 1;ux,uy=(kx-ax)/l,(ky-ay)/l;nx,ny=-uy,ux
-    B=lambda s,w:((ax+ux*s+nx*w)*S,(ay+uy*s+ny*w)*S);F=lambda x,y:(lambda q:((ax+q[0])*S,(ay+q[1])*S))(rot(x+1,y+5.6,turn))
-    D.polygon([B(-2,-4),B(6,-4.8),B(6,4.8),B(-2,4)],fill=5);D.polygon([B(1,.2),B(5,.2),B(5,3.4),B(1,3)],fill=6)
-    D.polygon([F(*v) for v in((-4.8,-.6),(-4.8,-5),(-4,-6.5),(3.4,-6.5),(5,-5.4),(6.8,-4.6),(7.6,-3.2),(7.6,-.6),(6.6,0),(-4,0))],fill=5)
-    D.polygon([F(.6,-1.4),F(.6,-3.8),F(4.6,-4.4),F(6.4,-3.6),F(6.4,-1.4)],fill=6);D.polygon([F(-4.8,0),F(-4.8,-1.1),F(7.6,-1.1),F(7.6,0)],fill=4)
-    for p,q in((B(6.2,-5),B(6.2,5)),(F(-4.6,-5.7),F(4.6,-5.7))):D.line([p,q],fill=7,width=int(S*1.35))
-    pal={1:tr[0],2:tr[1],3:tr[2],4:bt[0],5:bt[1],6:bt[2],7:a.C['#']};s=L.load();f={};p=im.load();bx=L.getbbox()
-    if not bx:return          # it is out of the picture
-    for y in range(bx[1]//S,min(H-1,bx[3]//S+1)):
-        for x in range(bx[0]//S,min(W-1,bx[2]//S+1)):
-            n={}
-            for j in range(S):
-                for i in range(S):v=s[x*S+i,y*S+j];n[v]=n.get(v,0)+1
-            if n.pop(0,0)<=S*S/2:f[x,y]=pal[max(n,key=n.get)]
-    for x,y in f:
-        for i,j in N4:
-            if (x+i,y+j) not in f and y+j<=floor:p[x+i,y+j]=a.C['#']
-    for q,c in f.items():p[q]=c if q[1]<floor else a.C['#']
+    """thigh, shin and boot; the knee bends forward (limbs.py)"""
+    import limbs
+    old=im.copy();limbs.knight(im,hip,ankle,turn,tone,floor+1,a.WHO=='woman')
+    if floor+1<im.height:im.paste(old.crop((0,floor+1,im.width,im.height)),(0,floor+1))
+    p,q=im.load(),old.load()
+    for x in range(im.width):
+        if floor<im.height and p[x,floor]!=q[x,floor]:p[x,floor]=a.C['#']
 def legs(who,i):
     def fn(lean,step,dip):
         im=Image.new('RGBA',(W,H),a.none);_,_,_,near,far,*_=P[i]

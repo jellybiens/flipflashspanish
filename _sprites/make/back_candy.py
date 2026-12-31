@@ -13,10 +13,6 @@ def pieces(who,hair):
     P['body']=Part(c.a);c,q=new();y0=48.6;q.shape([(27,51),(30,y0),(36,y0-.4),(40.6,51),(41.4,55)]+drop((41.4,56),(26.4,56),4),ICE)
     for (x,y),t in zip(((30.4,52),(35.4,51),(37.4,55),(32,56)),SPR):q.stamp(x,y,('aa',),dict(a=t),False)
     P['rp']=Part(c.a);P['lp']=Part(c.a[:,::-1])
-    def more(pen):
-        if w:pen.stamp(22,109,('pp.pp','ppdpp','pp.pp'),dict(p=PINK[2],d=PINK[1]))
-        else:pen.shape([(21.4,101),(32,101)]+drop((32,104),(20.8,104),3),ICE);pen.shape([(20.8,109),(30.4,109),(30.2,112),(20.8,112)],GOLD)
-    legs(P,.9 if w else 1,BOOT if w else CHOC,BOOT,106,more,ICE)
     def top(pen):
         if w:pen.shape([(24.6,21),(28,17),(40,17),(43.6,21),(42,25)]+drop((42,25),(26,25),4,(2.4,1.2)),ICE);pen.stamp(30,8,('..ggg...','.ggggg..','rrrgrrrr','rhrrrhrr','rrrrrrrd','.rrhrrd.','..rrrd..','...rd...'),dict(g='80a75d',r=RED[2],h=RED[3],d=RED[1]));P_=((27,20),(40,21))
         else:pen.shape([(21,24.6),(22,19.6),(25.6,15.6),(30,14),(34,12.4),(38,14),(42.4,15.6),(46,19.6),(47,24.6)]+drop((47,25),(21,25),6,(4,1.8,3,1.4)),ICE);P_=((26,19),(32,16),(40,18),(43,23),(35,22),(28,24),(38,25),(24,23))

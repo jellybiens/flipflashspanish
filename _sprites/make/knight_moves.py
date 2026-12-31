@@ -33,12 +33,12 @@ def moves():
         J.append((q,ms))
     for i in(2,3,4,5,6):J[i][0]['farm']=(10,10)
     put('jump',J,air=j.AIR,up=38)
-    # ---- hurt.py: who has nothing hard on his back lies flat
+    # ---- hurt.py: propped up on the hand, as he is
     H=[]
     for i,p in enumerate(u.P):
         if p is None:continue
-        k,d,hx,up,near,far,hd,v,ms=p;fl=max(0,min(1,(d-15)/30));b=d+fl*30;up=up-fl*3;h0,h1=joint(hx,up,d,0),joint(hx,up,d,1)
-        q=dict(b=-b,h=16*fl,x=hx,y=30-up,nl=air(h0,*near),fl=air(h1,*far),arm=(hd[0],hd[1]) if fl<.6 else (-14,2),farm=(12,-6) if i<4 else (-3,14) if fl>.6 else (6,14),hold='sword',**deg(v),face='ouch' if i<4 else 'shut' if i<10 else '',co=(-12,-26,-40,50,60)[i-1] if i<6 else 60 if i<10 else 12,fe=16 if i<4 else -20*fl,ta=-20*fl)
+        k,d,hx,up,near,far,hd,v,ms=p;fl=max(0,min(1,(d-15)/30));b=d;h0,h1=joint(hx,up,d,0),joint(hx,up,d,1)
+        q=dict(b=-b,h=4*fl,x=hx,y=30-up,nl=air(h0,*near),fl=air(h1,*far),arm=(-11,14.5) if 5<=i<10 else (-15,8) if i==4 else hd,farm=(12,-6) if i<4 else (6,14),hold='sword',**deg(v),face='ouch' if i<4 else 'shut' if i<10 else '',co=(-12,-26,-40,50,60)[i-1] if i<6 else 60 if i<10 else 12,fe=16 if i<4 else -10*fl,ta=-10*fl)
         if i in u.STARS:q['fx']=('stars',u.STARS[i]*2)
         H.append((q,ms))
     for n,k in u.MOVES.items():put(n,[H[i-1] for i in k],**({'loop':True} if n=='dazed' else {}))
@@ -67,7 +67,7 @@ def moves():
             if i in o.WIND:q['fx']=('wind',o.WIND[i]);q['co']=34;q['ta']=20;q['fe']=12
             if i in(10,11):q['fx']=('bang',4 if i==10 else 7);q['flip']='head';q['face']='o'
         N.append((q,ms))
-    for n,k in o.MOVES.items():put(n,[N[i] for i in k],**({'loop':True,'step':o.STEP} if n=='march' and hasattr(o,'STEP') else {}))
+    for n,k in o.MOVES.items():put(n,[({**N[i][0],'out':.2},N[i][1]) if n=='march' else N[i] for i in k],**({'loop':True,'step':o.STEP} if n=='march' and hasattr(o,'STEP') else {}))
     # He never puts the sword away in the first world, so nobody does: standing, walking, passing the time (k-… in hero_moves.py, for them without a shield), and at the hole
     import hero_moves as hm
     H=hm.moves();own=dict(block=0,shield=None)

@@ -2,9 +2,10 @@
 leaves or a flower that can come off, a staff of wood with a crystal, a pointed shield, magic from the bare hand. Drawn anew in every picture (drawn.py, wear.py)"""
 import sys
 from wear import *
+import limbs
 CREAM=('8b755d','c4a982','e9d3a9','fff0ca');GREEN=('1d3a30','2f5a41','4b7d50','86a862');PURP=('3f2250','6a3b83','9258aa','bd86cf');ROSE=('9c386e','d35c91','ef92b9','ffd0e1');WOOD=('4a2a1a','7a4c2c','a8713c','d29c58');LEAF=('34502b','568044','83a65a','b8ce79')
 MAGE=dict(man=('5c2c91','9854db','cf8dff','f8e8ff'),woman=('9d246d','e34ba8','ff89d3','fff0fa'));VEST=('151d2c','24324a','3a4c68','5b7090');TR=('2e1a14','4c2d20','6b4330','8a5b40')
-BLADE=42;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];now=None
+SHOOTS='open';BLADE=42;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];now=None
 ABOUT=dict(name=('Mystic Mage','Mago místico'),after=None,gear=dict(melee='staff with a crystal, only seen when it is needed',block='pointed shield, only seen when it is needed',ranged='magic in the bare hand, only seen when it is needed'),
     loose=('tail',),own='the cape hangs behind',swaps=('head: a face for every mood','skirt: drawn round both thighs'),back=False)
 WREATH=('..............###......','....###..###.#ggh#.....','...#ggh##ggh#ggho#.....','..#gggo#ggoo#goo##.....','.##ooo##ooo##o#ggh#....','#ggh##o##o#oo##goo#....','#gooo###o#..##.###.....','.#oo#..##..............','..##...................')
@@ -14,11 +15,10 @@ def hat(who):
     return lambda h,w:rows(FLOWER,dict(p=ROSE[2],h=ROSE[3],y='ffe080',g=LEAF[1],l=LEAF[2]),(45,37),h,w)
 def pieces(who):return heads(who,hat(who))
 def leg(c,hip,ank,turn,far):
-    pen=Pen(c);w=now.who=='woman';kn,ank,q=thigh_shin(pen,now,hip,ank,far,(5.6,4.9,4.5,3.9) if not w else (5.2,4.5,4.2,3.6),TR);k=1 if not w else .9
-    pen.limb(between(kn,ank,.3),ank,4.9*k,4.3*k,BROWN,far=far);boot(pen,ank,turn,BROWN,far);ankle(c,ank,turn,BROWN[1],far);m=pen.limb(between(kn,ank,.2),between(kn,ank,.42),5.2*k,5.1*k,BROWN,far=far,ends=(0,0));pen.across(kn,ank,5*k,.24,GOLD[2],m)
+    l=limbs.Leg(c,now,hip,ank,turn,far);l.cloth(TR,10);l.foot(BROWN);l.shaft(11,BROWN);m=l.shaft(13.6,BROWN,(.7,.7),10);l.ring(12.6,GOLD[2],m)
 def arm(c,s,e,h,far):
-    pen=Pen(c);w=now.who=='woman';k=.84 if w else 1;pen.limb(s,e,(3.9 if far else 4.5)*k,4.7*k,CREAM,far=far);old=c.a.copy();pen.limb(e,between(e,h,.72),4.7*k,4.3*k,CREAM,far=far,ends=(1,0));m=pen.limb(between(e,h,.5),between(e,h,.82),4.6*k,4.4*k,BROWN if not w else GOLD,far=far,ends=(0,0))
-    if not w:pen.across(e,h,4.5,.54,GOLD[2],m)
+    w=now.who=='woman';a=limbs.Arm(c,s,e,h,far,now.who);pen=a.pen;a.on(0,8,4.6,4.9,CREAM,top=3);m=a.cuff(3.8,5.4,4.6,4.2,BROWN if not w else GOLD)
+    if not w:a.ring(8.2,GOLD[2],m)
     if not far:          # the cape lies over the shoulder
         z=shoulder(now,s,e,.86 if w else 1);R=GREEN if not w else PURP;old=c.a.copy();m=pen.shape([z(-5.4,-3.4),z(-1,-5.8),z(5,-6),z(8.6,-3),z(6.4,3.4),z(2,7),z(-3,7.4),z(-6.4,4)],R);g=m&~inside([z(-12,-9),z(12,-9),z(6.6,.8),z(1.6,4.8),z(-2.8,5.2),z(-9,2)],c.w,c.h);pen.fill(g,np.where((pen.X-pen.Y)%7<2,3,2),GOLD,line=False)
 def hand(c,h,far):fist(c,now,h,far,VEST if now.who=='man' else SKIN)

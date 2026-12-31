@@ -3,25 +3,24 @@ on the head that can come off. No weapon: light grows out of the hand into a wil
 Drawn anew in every picture (drawn.py, wear.py)"""
 import sys
 from wear import *
+import limbs
 WHITE=('77717e','b8b3bd','e8e4e6','ffffff');COAL=('1b1c28','343542','4d4d5c','72717f');YEL=('80521a','c98c24','f5c03e','ffe879');KI=dict(man=('075a9a','159ee0','64d9ff','f0ffff'),woman=('9b286f','e54da9','ff8ed8','fff4fc'));FIRE=KI
-BLADE=39;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];now=None
+SHOOTS='open';LIGHT_BLADE=1;BLADE=39;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];now=None
 ABOUT=dict(name=('Ki User','Guerrero de energía'),after=None,gear=dict(melee='a blade of light out of the hand, only seen when it is needed',block='ring of light, only seen when it is needed',ranged='a ball of light at the hand, only seen when it is needed'),
     loose=('tail',),own='the hood lies on the back',swaps=('head: a face for every mood',),back=False)
 BAND=('..............####...','.........#####lklk#..','....#####wwwwwkhkm#..','.####wwwwwwwwwlkmd#..','#lwwwwwwllllll#dd#...','#dllllldd######.##...','.#ddd###.............','..###................')
 def pieces(who):M=KI[who];return heads(who,lambda h,w:rows(BAND,dict(w=COAL[2],l=COAL[1],d=COAL[0],k=M[2],h=M[3],m=M[1]),(49,41),h,w))
 def leg(c,hip,ank,turn,far):
-    pen=Pen(c);w=now.who=='woman';k=.92 if w else 1;kn,ank,q=thigh_shin(pen,now,hip,ank,far,(6*k,5.6*k,5.4*k,4.6*k),COAL)
+    w=now.who=='woman';l=limbs.Leg(c,now,hip,ank,turn,far);pen=l.pen;f=l.foot(WHITE);l.rows(0,1,COAL,1);l.side or pen.fill(f&inside(limbs.foot_box(l.ank,turn,[(.6,-1.6),(3,-1.2),(2,3.6),(-.8,3.6)]),c.w,c.h),np.full(f.shape,2),YEL,far,line=False)
+    l.shaft(8,WHITE,(0,0));m=l.cloth(COAL,7.4,more=.5,up=5);o=-3 if l.side<0 else 2 if l.side else -2.4 if l.stand else -.6
     if not far:
-        m=np.ones((c.h,c.w),bool)&~dark(c.a);a,b=between(hip,kn,.5),kn;d=math.dist(a,b) or 1;n=[-(b[1]-a[1])/d,(b[0]-a[0])/d]
-        for x,y,g in((a,b,1.6),(kn,between(kn,ank,.62),1.6)):
-            z=math.dist(x,y) or 1;o=(-(y[1]-x[1])/z*-1*g,(y[0]-x[0])/z*-1*g)
-            for i in range(int(z*2)+1):u,v=between(x,y,i/(z*2));[pen.dot(math.floor(u+o[0]+j),math.floor(v+o[1]),YEL[2-j],m) for j in(0,1)]
-        g=between(hip,kn,.82);pen.shape([tuple(u+v for u,v in zip(g,spin(x,y,math.degrees(math.atan2(hip[0]-kn[0],kn[1]-hip[1]))))) for x,y in((-5.4,-4),(-.6,-4),(-.6,3.4),(-5.4,3.4))],COAL if not w else WHITE)
-    pen.limb(between(kn,ank,.6),between(kn,ank,.8),4.7*k,4.4*k,COAL,far=far,ends=(0,0))
-    f=boot(pen,ank,turn,WHITE,far);P=foot_frame(ank,turn);pen.fill(f&inside(P([(-6,3.6),(10,3.6),(10,7),(-6,7)]),c.w,c.h),np.full(f.shape,1),COAL,far,line=False);pen.fill(f&inside(P([(0,-1.6),(3,-1),(1.6,3),(-1.4,3)]),c.w,c.h),np.full(f.shape,2),YEL,far,line=False)
+        T,N=l.L.at(pen.X,pen.Y);b=m&(T>l.len*.25)&(T<l.T(9.6));c.a[b&(abs(N-o-1)<=.5)]=hexa(YEL[2])+(255,);c.a[b&(abs(N-o)<=.5)]=hexa(YEL[1])+(255,)          # the stripe down his side
+        if l.side:l.shaft(9.4,COAL,(.6,.6),7.2);return
+        t=l.T(17.4);g=l.L.at(pen.X,pen.Y);j=m&(abs(T-t)<3.4)&(N>o+2.4);n=grow(j)&m&~j;c.a[n]=K+(255,);pen.fill(j,np.where(N<2,2,1),COAL if not w else WHITE,line=False)
+    l.shaft(9.4,COAL,(.6,.6),7.2)
 def arm(c,s,e,h,far):
-    pen=Pen(c);w=now.who=='woman';k=.86 if w else 1;pen.limb(between(s,e,.6),h,3.7*k,3.5*k,SKIN,far=far);pen.limb(s,e,(4 if far else 4.8)*k,5.2*k,WHITE,far=far);old=c.a.copy();pen.limb(e,between(e,h,.34),5.2*k,4.7*k,WHITE,far=far,ends=(1,0));m=pen.limb(between(e,h,.3),between(e,h,.42),4.6*k,4.5*k,COAL,far=far,ends=(0,0))
-    m=pen.limb(between(e,h,.62),between(e,h,.84),3.9*k,3.9*k,COAL,far=far,ends=(0,0));x,y=between(e,h,.73);pen.dot(x,y,KI[now.who][2]);pen.dot(x+1,y,KI[now.who][2])
+    w=now.who=='woman';k=.86 if w else 1;a=limbs.Arm(c,s,e,h,far,now.who);pen=a.pen;a.on(a.len*.5,2.5,3.9,3.7,SKIN);m=a.on(0,8.4,4.8,5.3,WHITE,top=3);a.ring(9.2,COAL[1],m,long=1.6)
+    m=a.cuff(3.7,3,4.1,4,COAL);x,y=a.at(-.5,5);pen.dot(x,y,KI[now.who][2]);pen.dot(x+1,y,KI[now.who][2])
     if not far:
         z=shoulder(now,s,e,k);m=pen.shape([z(-5.4,-2.8),z(-2,-5.6),z(3.8,-5.8),z(6.6,-3),z(6,2.6),z(2,4.6),z(-3,4.4),z(-5.8,2)],COAL if not w else WHITE);b=m&inside([z(-9,.4),z(9,.4),z(9,2.4),z(-9,2.4)],c.w,c.h);pen.fill(b,np.full(b.shape,2),YEL,line=False)
 beat=0          # how far the light is through its pulse, 0 to 1 (hero_rig.beats)
@@ -46,11 +45,12 @@ def light(c):
     if s>.3:c.a[two&((X+Y)%2==0)]=hexa(M[1] if s>.8 else M[0])+(255,)
     if s>.8:c.a[three&((X+Y)%2==0)&((X//2+Y)%2==0)]=hexa(M[0])+(255,)
 def hand(c,h,far):
-    """the light wraps the fist out of which the blade grows"""
-    if now.q['hold']!='sword' or far:return fist(c,now,h,far,SKIN)
-    lit_(c,h,now.q['v'])
-def lit_(c,h,v):
-    pen=Pen(c);x,y=round(h[0]),round(h[1]);u=math.radians(v);d=np.hypot(pen.X-x+.5,pen.Y-y);r=(5.2 if now.who=='man' else 4.7)+swell()*.9;e=np.hypot(pen.X-x+.5-2.6*math.cos(u),pen.Y-y-2.6*math.sin(u));glow(pen,d<r,np.where(e<2.9+swell(),3,np.where(e<5.2,2,1)),KI[now.who])
+    """his fist, and the light that runs round it where the blade grows out of it"""
+    m=fist(c,now,h,far,SKIN)
+    if now.q['hold']=='sword' and not far:lit_(c,h,now.q['v'],m)
+def lit_(c,h,v,m):
+    """the edge of the fist glows, brightest towards the blade; the hand itself stays a hand"""
+    pen=Pen(c);u=hands.unit(v);t=(pen.X+.5-h[0])*u[0]+(pen.Y+.5-h[1])*u[1];e=grow(m)&~m;g=(grow(e|m,True)&~m)&((t>-1-swell())|e);glow(pen,g,np.where(e&(t>0),3,np.where(e|(t>2),2,1)),KI[now.who])
 def flame(L,r):
     """half the outline of the blade, from the hand to the tip: tongues that run outwards with the beat. r: how thick"""
     def side(o):

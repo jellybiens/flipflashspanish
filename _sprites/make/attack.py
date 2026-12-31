@@ -137,32 +137,45 @@ def limb(im,a,b,r0,r1,stripes):
                     if q>p:D.line([(x+nx*p)*S,(y+ny*p)*S,(x+nx*q)*S,(y+ny*q)*S],fill=c(k),width=3)
             s+=.12
     draw(im,fn)
-def armour(im,s,e,h,up=False):
-    """shoulder guard, sleeve, cuff. up: the arm is held up on his right, we see its inner side and the upper arm hides the shoulder and its guard"""
-    limb(im,s,e,5,4.7,SLEEVE)
-    d=math.hypot(h[0]-e[0],h[1]-e[1]) or 1;k=min(1,2.5/d);limb(im,(e[0]+(h[0]-e[0])*k,e[1]+(h[1]-e[1])*k),h,4,3.6,CUFF)
-    if not up:guard(im,s,e)
-def sword(im,h,v,grip=True):
-    """v: one pixel of the sword as we see it; shorter than 1 when it points at us or away"""
+# half the width of the sleeve and of the cuff, and how long the cuff is: as painted
+ARM=dict(man=(5.9,4.1,6),woman=(5.8,3.6,5));STEEL=(('s',.13),('S',.3),('c',.56),('S',.86),('s',1))          # his cuff as painted: steel that shines like cream
+def armour(im,s,e,h,up=False,far=False):
+    """sleeve, cuff, shoulder guard on an arm in one piece (limbs.py). up: the arm is held up on his right, we see its inner side and the upper arm hides the shoulder and its guard"""
+    import hands,limbs,numpy as np
+    HOLD['e']=e;c=hands.Canvas(im.width,im.height,FLOOR+1);c.a=np.array(im);pen=hands.Pen(c);him=WHO=='man';I={k:'%02x%02x%02x'%v[:3] for k,v in C.items()};R,r,n=ARM[WHO]
+    if far:R-=.9;r-=.3
+    dim=dict(P='D',c='t',S='s' if him else 'k',s='s' if him else 'k',w='S',k='k');ink=lambda S:([(I[k],t) for k,t in S],[I[dim[k]] for k,_ in S]);L=limbs.Line(s,e,h)
+    limbs.sleeve(pen,L,max(2,L.len-5-n),R,*ink(SLEEVE));limbs.cuff(pen,L,3.9,n,r,*ink(STEEL if him else CUFF))
+    if not up:guard(pen,s,L,I)
+    im.paste(Image.fromarray(c.a),(0,0))
+def guard(pen,s,L,I):
+    """the shoulder guard: a broad flat cap with a gold edge below, which turns a little with the upper arm"""
+    import limbs,numpy as np
+    x,y=L.P[6]-L.P[0];t=max(-1.2,min(1.2,math.atan2(-x,y)))*.55;ux,uy=-math.sin(t),math.cos(t);X=pen.X+.3-s[0];Y=pen.Y+.9-s[1];v=X*ux+Y*uy;w=X*uy-Y*ux
+    dome=(w/4.8)**2+(v/3.6)**2<=1;rim=((w-.5)/5.5)**2+((v-.9)/3.9)**2<=1;m=limbs.tidy(dome|rim);lv=np.where(dome,1,3)
+    lv[dome&((w/4.8+.12)**2+((v+.9)/3.6)**2>.8)&(v>-1.5)]=0;lv[dome&(abs(X-1.1)<1.1)&(abs(Y+1.2)<1.1)]=2;lv[~dome&(v>3.4)&(w>1.5)]=4
+    limbs.put(pen,m,[I['s' if WHO=='man' else 'k'],I['S'],I['w'],I['g'],I['t']],lv)
+def sword(im,h,v,grip=True,start=None):
+    """v: one pixel of the sword as we see it; shorter than 1 when it points at us or away. start: only the blade, from so far before the hand; whoever calls draws the guard"""
+    if not start:HOLD.update(h=h,v=v)
     X,Y=v;k=math.hypot(X,Y);ux,uy=X/k,Y/k;nx,ny=-uy,ux
     if ny<0:nx,ny=-nx,-ny          # n points down: the shaded side
-    P=lambda s,w:((h[0]+X*s+nx*w)*S,(h[1]+Y*s+ny*w)*S);ln=33;g=5/max(k,.7);t=2.2/max(k,.5)
+    P=lambda s,w:((h[0]+X*s+nx*w)*S,(h[1]+Y*s+ny*w)*S);ln=33;g=start/k if start else 5/max(k,.7);t=2.2/max(k,.5)
     m=1+max(0,.75-k)*.9        # towards us the blade grows broader to its tip
     def blade(D,c):
         D.polygon([P(g,-2.3),P(ln,-2.3*m),P(ln+4,0),P(ln,2.3*m),P(g,2.3)],fill=c('S'))
         D.polygon([P(g,-2.3),P(ln,-2.3*m),P(ln+4,0),P(g,-.7)],fill=c('w'));D.polygon([P(g,.9),P(ln,.9),P(ln+3,.6),P(ln,2.3*m),P(g,2.3)],fill=c('s'))
     draw(im,blade)
-    if grip and WHO=='man':draw(im,lambda D,c:(D.polygon([P(-6,-1.2),P(g,-1.2),P(g,1.2),P(-6,1.2)],fill=c('B')),D.ellipse([(h[0]-X*6.5-1.6)*S,(h[1]-Y*6.5-1.6)*S,(h[0]-X*6.5+1.6)*S,(h[1]-Y*6.5+1.6)*S],fill=c('g'))))
-    draw(im,lambda D,c:(D.polygon([P(g-1,-5.2),P(g-1+t,-5.2),P(g-1+t,5.2),P(g-1,5.2)],fill=c('g')),D.polygon([P(g-1,1.5),P(g-1+t,1.5),P(g-1+t,5.2),P(g-1,5.2)],fill=c('t'))))
-def guard(im,s,e):
-    """the shoulder guard sits on the upper arm and goes with it: gold edge towards the elbow"""
-    d=math.hypot(e[0]-s[0],e[1]-s[1]) or 1;ux,uy=(e[0]-s[0])/d,(e[1]-s[1])/d;c0=(s[0]+ux*.4,s[1]+uy*.4)
-    def el(D,x,y,r,f):D.ellipse([(x-r)*S,(y-r)*S,(x+r)*S,(y+r)*S],fill=f)
-    def fn(D,c):
-        el(D,c0[0]+ux*.9,c0[1]+uy*.9,4.9,c('g'));x,y=c0[0]-ux*.5-.2,c0[1]-uy*.5-.2;el(D,x,y,4.4,c('s'));el(D,x+.4,y-.5,3.6,c('S'));el(D,x+1.4,y-.4,1.5,c('w'))
-    draw(im,fn)
+    if grip:draw(im,lambda D,c:(D.polygon([P(-6,-1.2),P(g,-1.2),P(g,1.2),P(-6,1.2)],fill=c('B')),D.ellipse([(h[0]-X*6.5-1.6)*S,(h[1]-Y*6.5-1.6)*S,(h[0]-X*6.5+1.6)*S,(h[1]-Y*6.5+1.6)*S],fill=c('g'))))
+    if not start:HOLD['guard']=lambda im:draw(im,lambda D,c:(D.polygon([P(g-1,-5.2),P(g-1+t,-5.2),P(g-1+t,5.2),P(g-1,5.2)],fill=c('g')),D.polygon([P(g-1,1.5),P(g-1+t,1.5),P(g-1+t,5.2),P(g-1,5.2)],fill=c('t'))));HOLD.update(near=(g-1)*k);HOLD['guard'](im)
+HOLD={}          # the sword and the elbow that were drawn last
 def hand(im,h):
-    draw(im,lambda D,c:(D.ellipse([(h[0]-4.4)*S,(h[1]-4.2)*S,(h[0]+4.4)*S,(h[1]+4.4)*S],fill=c(HAND[0])),D.ellipse([(h[0]-3.6)*S,(h[1]-4.2)*S,(h[0]+4.4)*S,(h[1]+3.1)*S],fill=c(HAND[1]))))
+    """the fist of hands.py at the end of the arm that was drawn last; round the handle, and the guard before it, when the sword is in this hand"""
+    import hands,numpy as np
+    c=hands.Canvas(im.width,im.height,FLOOR+1);c.a=np.array(im);it=HOLD.get('h')==h;v=HOLD['v'] if it else None
+    hands.fist_(hands.Pen(c),HOLD['e'],h,math.degrees(math.atan2(v[1],v[0])) if it else None,WHO,hands.tones(('c08a63','d9ab7f','f0cda1','f7dcb8'),WHO),False,'guard' if it else None,max(2.5,min(9,HOLD['near']-.4)) if it else 9)
+    im.paste(Image.fromarray(c.a),(0,0))
+    if it:HOLD['guard'](im)
 def arc(im,path):
     """the trail of the blade through path [(hand, direction)], from thin to thick"""
     L=Image.new('L',(W*S,H*S),0);D=ImageDraw.Draw(L);n=len(path)-1;Q=[]
@@ -240,13 +253,7 @@ def picture(i,trail=True):
     if POSE[i] is None:im.paste(REST,(OX,0));clean(im);return im
     k,lean,dip,step,_,tr,_=POSE[i];sh,E_,Hd,v=arm(i)
     lay=Image.new('RGBA',(W,H),none);lay.paste(BODY[k],(OX+lean,dip));im.alpha_composite(lay);im.alpha_composite(LEGS(lean,step,dip))
-    t=Image.new('RGBA',(W,H),none);t.paste(BODY[k].crop((45,0,W0,97)),(OX+lean+45,dip));im.alpha_composite(t)
-    def strap(D,c):         # the strap of the backpack: over the shoulder, down the chest and under the arm back to the pack, over the cape
-        q=[(OX+lean+x,dip+y) for x,y in((50.5,64),(53.2,69),(53.8,75),(51.5,79.2),(47.5,81.5),(42,82.2),((36.5,80.5) if k==4 else (34,80.5)))]
-        for w,col,o in((3,'b',.4),(1.6,'B',-.3)):
-            for a,b in zip(q,q[1:]):
-                for n in range(31):x,y=a[0]+(b[0]-a[0])*n/30+o*-.5,a[1]+(b[1]-a[1])*n/30+o;D.ellipse([(x-w/2)*S,(y-w/2)*S,(x+w/2)*S,(y+w/2)*S],fill=c(col))
-    draw(im,strap)
+    t=Image.new('RGBA',(W,H),none);t.paste(cp.front(BODY[k],WHO),(OX+lean,dip));im.alpha_composite(t)
     b=im.load()             # his arm that holds the shield, in the shade
     for y in range(68,90 if WHO=='man' else 0):
         for x in range(69,73):b[OX+lean+x,y+dip]=C['#'] if y in(68,89) else C['P'] if x<71 and y<76 else C['D']
@@ -275,6 +282,8 @@ import attack_woman as aw
 HIS={v:k for k,v in C.items()};HIS_LEGS=legs(0,0,0);HIM=dict(C=dict(C),BODY=BODY,SHIELD=SHIELD,REST=F[0],LEGS=legs,HAND=HAND,SHOULDER=SHOULDER,SLEEVE=SLEEVE,CUFF=CUFF)
 r=Image.new('RGBA',(W0,H),none);r.paste(aw.black(aw.stand),(13,27));HER_BOOTS=aw.boots()
 HER=dict(C=aw.C,BODY={k:aw.body(BODY[k],k,HIM['C']) for k in BODY},SHIELD=aw.shield(),REST=r,LEGS=her_legs,HAND=aw.HAND,SHOULDER=aw.SHOULDER,SLEEVE=aw.SLEEVE,CUFF=aw.CUFF)
+import cape as cp
+for w_,s_ in(('man',HIM),('woman',HER)):s_['BODY']={k:cp.off(b,k,s_['C'],w_) for k,b in s_['BODY'].items()}          # no backpack: the cape alone
 def use(who):
     """draw him, or her"""
     globals().update(HER if who=='woman' else HIM);globals()['WHO']=who

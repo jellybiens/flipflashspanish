@@ -1,18 +1,28 @@
 """the pirate, man and woman, for the rig (hero_rig.py). The standing pictures (drafts/pirates/) are cut into head, body, coat tails and feathers; arms, legs, sword,
 pistol and the small round shield are drawn at every place"""
 from hero_rig import *
+import limbs,cape
+from drawn import Pen as Pen_
+import hands
+tone_=hands.tone
 OFF=dict(man=0,woman=-1)          # she stands one pixel further to the left in her picture
 NAVY=('1a1c3c','262a56','3e4886');CREAM='cdb698'
-BREECH=(('24130f','38201c','4a2a22'),('1a0d0b','2a1714','38201c'));BOOT=(('38201c','543226','764830'),('28160f','402519','5a3626'))
+BREECH=(('43342a','62503f','7e6950'),('2d231c','43342a','574637'));BOOT=(('38201c','543226','764830'),('28160f','402519','5a3626'))
 GLOVE=(('38201c','543226','764830'),('28160f','38201c','543226'));SKIN=dict(man='f6c89c',woman='f8c99d')
 L1,L2=13.2,13.2
 ABOUT=dict(name=('Pirate','Pirata'),after='w1',gear=dict(melee='cutlass',block='small round shield, only seen when it is needed',ranged='pistol, in the belt'),
-    loose=('feather','tail','coat','coat2'),own='lies flat, as there is no pack on his back; swings the pistol round his finger',
-    swaps=('coat: two tails that turn by themselves','head: a face for every mood; the other way round when he looks behind him'),back=False)
-BLADE=38;TOWARD=HILT_FIRST=False;SHIELD_AT=(4,1,0,1)
+    loose=('feather','tail','coat2'),own='swings the pistol round his finger',
+    swaps=('coat: its near side is drawn at its place, from the shoulder to the hem; the far tail turns by itself','head: a face for every mood; the other way round when he looks behind him'),back=False)
+now=None;BLADE=38;TOWARD=HILT_FIRST=False;SHIELD_AT=(4,1,0,1)
 JOINTS=dict(hip=(43,72),near=(33.5,51.5),far=(53.5,51.5),neck=(45,45),fleg=(48,73),nleg=(36.5,73),arm=(12,11.5))
 def joints(who):return dict(JOINTS,hat=(44+OFF[who],27))
 has_shield=lambda q:q['block']
+TAN=(('f6c89c','f0cda1'),('f8c99d','f0cda1'),('dea076','c99a73'))          # the skin of his picture: that of the knight
+def same_face(a,k,who):
+    """the knight's face, from the ear to the line of the cheek, in the place of the one in the pirate's picture, which was broader: what is before it moves up to it"""
+    x,y,x0,x1,y0,y1=(-17,-19,57,69,52,62) if who=='man' else (-18,-18,59,70,50,62);gone=2 if who=='man' else 1;w=a.shape[1];e=x1+x
+    for j in range(y0,y1):
+        r=a[j+y];s=k[j,x0:x1];m=s[:,3]>0;r[x0+x+gone:e+gone][m]=s[m]
 def pieces(who):
     a=load(f'drafts/pirates/{who}.png');h,w=a.shape[:2];o=OFF[who];Y,X=np.mgrid[0:h,0:w];X=X-o;P={};on=a[...,3]>0
     # the head: all above the collar, with what hangs from it
@@ -37,23 +47,21 @@ def pieces(who):
     P['pistol_belt']=cut(a,pistol&~((X==42)&(Y<62)))
     c=Canvas(w,h,h);q=lambda x,y:((x+o)*S,y*S)
     def back(D,k):
-        D.polygon([q(*v) for v in((29,47),(33,45),(41,45),(43,62),(57,60),(57,77),(46,81),(29,81),(27,62),(27,52))],fill=k(NAVY[1]))
-        D.polygon([q(*v) for v in((36,70),(56,70),(56,79),(50,81),(36,81))],fill=k(BREECH[0][1]))
-        D.polygon([q(*v) for v in((29,47),(32,46),(32,62),(29,64),(27,56))],fill=k(NAVY[2]))
+        D.polygon([q(*v) for v in((30,47),(33,45),(41,45),(43,62),(57,60),(57,77),(50,79),(48,70),(32,70),(31,62),(29,52))],fill=k(NAVY[0]))          # the coat itself lies over it: coat()
+        D.polygon([q(*v) for v in((31.5,65),(37,65),(37,68.6),(31.5,68.6))],fill=k(BOOT[0][1]))          # the belt goes on round him
     c.draw(back);b=c.a;m=B[...,3]>0;b[m]=B[m]
+    # a plain shirt with a row of small folds down the middle, and lapels without specks
+    v=b.astype(int);seen=(b[...,3]>0)&(v[...,:3].max(-1)>45);shirt=(X>=43)&(X<=50)&(Y>=49)&(Y<=62)&seen&(v[...,0]<=v[...,2]+90)|(X>=43)&(X<=50)&(Y>=52)&(Y<=61)&(b[...,3]>0)
+    red=(v[...,0]>120)&(v[...,1]<70);shirt&=~red;b[shirt]=hexa('f3e4c4')+(255,);b[shirt&((X>=49)|(Y>=61)|((X==46)&(Y%3==0)))]=hexa(CREAM)+(255,)
+    gold=(v[...,0]>200)&(v[...,1]>170)&(v[...,2]<140);lapel=((X<=42)&(Y<=58)|(X>=51)&(X<=56)&(Y<=64))&(Y>=46)&seen&~red&~gold&(v[...,0]>v[...,2]+8);b[lapel]=hexa(NAVY[1])+(255,)
+    b[(Y>=70)&(v[...,:3].min(-1)>120)]=0
     # her own colours at the edge of the far lapel: a line where the sleeve was
-    e=(X==57)&(Y>=46)&(Y<=68);b[e&(b[...,3]>0)]=K+(255,);P['body']=b
-    c=Canvas(w,h,h)                      # the near tail of the coat
-    def tail(D,k):
-        D.polygon([q(*v) for v in((29,60),(40,60),(40,70),(36,78),(27,93),(22,95),(15,89),(16,82),(23,72))],fill=k(GOLD[1]))
-        D.polygon([q(*v) for v in((29,60),(38.6,60),(38.4,70),(34.5,77.500),(25.4,91),(22,92.500),(15,87),(16,82),(23,72))],fill=k(NAVY[1]))
-        D.polygon([q(*v) for v in((29,60),(34,60),(31,74),(23,88),(19,86),(19,81),(25,71))],fill=k(NAVY[2]))
-    c.draw(tail);P['coat']=c.a
+    e=(X==57)&(Y>=46)&(Y<=68);b[e&(b[...,3]>0)]=K+(255,);b[70:,:50+o]=0;P['body']=b          # below the belt: hips()
     c=Canvas(w,h,h)                      # the far one, behind the legs
     def far(D,k):
-        D.polygon([q(*v) for v in((50,60),(57,60),(60,74),(64,90),(60,94),(55,88),(52,76))],fill=k(GOLD[0]))
-        D.polygon([q(*v) for v in((50,60),(57,60),(59.5,74),(62.6,88),(60,91),(56,86),(53.5,75))],fill=k(NAVY[1]))
-        D.polygon([q(*v) for v in((50,60),(54,60),(57,76),(59,88),(56,84),(53,74))],fill=k(NAVY[0]))
+        D.polygon([q(*v) for v in((50,60),(57,60),(59.6,71),(62.4,83),(59.4,86.4),(55,81),(52,73))],fill=k(GOLD[0]))
+        D.polygon([q(*v) for v in((50,60),(57,60),(59,71),(61,81.6),(59.2,83.8),(56,79.4),(53.5,72))],fill=k(NAVY[1]))
+        D.polygon([q(*v) for v in((50,60),(54,60),(56.4,72),(58,81),(56,78),(53,71))],fill=k(NAVY[0]))
     c.draw(far);P['coat2']=c.a
     # without the hat: the kerchief goes over the head
     c=Canvas(w,h,h);cx=46+o;bt=29
@@ -87,46 +95,39 @@ def pieces(who):
     for n in('head','bare'):
         s=P[n]
         P[n+'-shut']=face(s,'shut');P[n+'-glad']=mouth(face(s,'glad'),'smile');P[n+'-smile']=mouth(s,'smile');P[n+'-o']=mouth(s,'o');P[n+'-ouch']=mouth(face(s,'shut'),'grit');P[n+'-grit']=mouth(s,'grit')
+    import outfit_knight as knight
+    own=knight.pieces(who)
+    for n in P:
+        if n.split('-')[0] in('head','bare'):same_face(P[n],own['head'+n[4:]].a,who)
+        for a_,b_ in TAN:P[n][(P[n][...,:3]==hexa(a_)).all(-1)]=hexa(b_)+(255,)
     return {k:Part(v) for k,v in P.items()}
 def leg(c,hip,ank,turn,far):
     """breeches, boot with a turned-down top and a strap with a gold buckle"""
-    br,bt=BREECH[far],BOOT[far];(HX,HY),(ax,ay)=hip,ank;dx,dy=ax-HX,ay-HY;d=math.hypot(dx,dy) or .1
-    if d>L1+L2-.05:k=(L1+L2-.05)/d;ax,ay=HX+dx*k,HY+dy*k;dx,dy=ax-HX,ay-HY;d=L1+L2-.05
-    t=math.atan2(dy,dx);k=math.acos(max(-1,min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));kx,ky=HX+L1*math.cos(t-k),HY+L1*math.sin(t-k);mx=HX+(ax-HX)*.5;kx=mx+(kx-mx)*.85
-    c.limb([(HX,HY),(kx,ky)],[5.4,5],br,light=(.3,-.5));l=math.hypot(kx-ax,ky-ay) or 1;ux,uy=(kx-ax)/l,(ky-ay)/l;nx,ny=-uy,ux
-    B=lambda s,w:((ax+ux*s+nx*w)*S,(ay+uy*s+ny*w)*S)
-    def F(x,y):q=spin(x+1,y+5.6,turn);return (ax+q[0])*S,(ay+q[1])*S
-    top=min(l+1.5,12.5)
-    def boot(D,k):
-        D.polygon([F(*v) for v in((-4.8,-.4),(-4.8,-5),(-4,-7),(3.4,-7),(5,-5.4),(6.8,-4.6),(7.8,-3),(7.8,-.6),(6.6,0),(-4,0))],fill=k(bt[1]));D.polygon([B(-2,-4.2),B(top,-4.6),B(top,4.6),B(-2,4.2)],fill=k(bt[1]))
-        D.polygon([B(1,.4),B(top,.4),B(top,2.6),B(1,2.4)],fill=k(bt[2]));D.polygon([F(1,-1.4),F(1,-4),F(4.6,-4.4),F(6.4,-3.4),F(6.4,-1.4)],fill=k(bt[2]));D.polygon([F(-4.8,0),F(-4.8,-1.2),F(7.8,-1.2),F(7.8,0)],fill=k(bt[0]))
-        D.polygon([B(1.6,-4.4),B(1.6,4.4),B(.2,4.4),B(.2,-4.4)],fill=k(bt[0]))
-    c.draw(boot)
-    def cuff(D,k):D.polygon([B(top-4.6,-5.2),B(top+.4,-5.8),B(top+.4,5.8),B(top-4.6,5.2)],fill=k(bt[1]));D.polygon([B(top-4,0),B(top,0),B(top,3.6),B(top-4,3.2)],fill=k(bt[2]));D.polygon([B(top-4.6,-5.2),B(top+.4,-5.8),B(top+.4,-3),B(top-4.6,-2.8)],fill=k(bt[0]))
-    c.draw(cuff)
-    c.draw(lambda D,k:D.polygon([B(-.4,.6),B(-.4,3.8),B(2.2,3.8),B(2.2,.6)],fill=k(GOLD[1])),line=False)
+    if not hasattr(now,'knees'):now.knees={}
+    if not hasattr(now,'thigh'):now.thigh={}
+    f=lambda r:(r[0],r[1],r[2],r[2]);l=limbs.Leg(c,now,hip,ank,turn,0 if not far else 1);l.pen=Pen_(c);l.far=0;br,bt=f(BREECH[far]),f(BOOT[far])
+    m=l.cloth(br,11);now.thigh[far]=(m,c.a.copy(),l);l.foot(bt,7.8,-4.8);l.rows(0,1,bt,0);l.shaft(12,bt);m=l.shaft(14.4,bt,(1.1,.7),9.6);l.ring(10.4,bt[0],m)
+    x,y=l.at(1.2,6.4);l.pen.stamp(x-1,y-1,('gg','gg'),dict(g=GOLD[1]),False)
 def arm(c,s,e,h,far):
-    nv=(NAVY[0],NAVY[0],NAVY[1]) if far else NAVY;gd=(GOLD[0],GOLD[0]) if far else (GOLD[1],CREAM)
-    c.limb([s,e],[5.2,4.7],nv);d=math.dist(e,h) or 1;ux,uy=(h[0]-e[0])/d,(h[1]-e[1])/d;nx,ny=-uy,ux
-    if ny>0:nx,ny=-nx,-ny
-    P=lambda t,w:((e[0]+ux*t+nx*w)*S,(e[1]+uy*t+ny*w)*S);r=4.9
-    def fn(D,k):
-        D.ellipse([(e[0]-4.4)*S,(e[1]-4.4)*S,(e[0]+4.4)*S,(e[1]+4.4)*S],fill=k(nv[1]));D.polygon([P(0,-r),P(d-3.2,-r-.3),P(d-3.2,r+.3),P(0,r)],fill=k(nv[1]));D.polygon([P(0,.4),P(d-3.2,.4),P(d-3.2,3.6),P(0,3.4)],fill=k(nv[2]))
-        D.polygon([P(0,-r),P(1.3,-r),P(1.3,r),P(0,r)],fill=k(gd[0]));D.polygon([P(d-4.4,-r-.4),P(d-3,-r-.4),P(d-3,r+.4),P(d-4.4,r+.4)],fill=k(gd[1]))
-    c.draw(fn)
+    """the sleeve of the coat, with its cuff turned back above the wrist"""
+    back=far=='back';far=far and not back;a=limbs.Arm(c,s,e,h,0,now.who,back);nv=(NAVY[0],NAVY[0],NAVY[1],NAVY[1]) if far else (NAVY[0],NAVY[1],NAVY[2],NAVY[2]);a.k=(.95 if now.who=='woman' else 1)*(.94 if far else 1)
+    a.on(0 if not back else -5,4,5.1 if not back else 5.4,4.9,nv,top=3 if not back else 5);m=a.cuff(3.9,7,5.6,5.2,nv);a.ring(10.4,(GOLD[0] if far else GOLD[1]),m)
 def hand(c,h,far):
-    g=GLOVE[far];c.draw(lambda D,k:(D.ellipse([(h[0]-3.9)*S,(h[1]-3.9)*S,(h[0]+3.9)*S,(h[1]+3.9)*S],fill=k(g[0] if far else g[1])),D.ellipse([(h[0]-2.6)*S,(h[1]-3)*S,(h[0]+2.4)*S,(h[1]+1.6)*S],fill=k(g[1] if far else g[2]))))
-def sword(c,h,v,vk):
+    g=GLOVE[bool(far)];hands.fist(c,now,h,False,(g[0],tone_(g[1],.82),tone_(g[2],.86),tone_(g[2],1.12)))
+FRONT=(3.6,6)
+def guard(c,h,v,vk):sword(c,h,v,vk,True)
+def sword(c,h,v,vk,bow_only=False):
     ux,uy=math.cos(math.radians(v)),math.sin(math.radians(v));n=1 if ux>=0 else -1;nx,ny=-uy*n,ux*n;X=vk
     P=lambda s,w:((h[0]+ux*s*X+nx*w)*S,(h[1]+uy*s*X+ny*w)*S);L=38
     # the back of the blade is nearly straight, the edge swells and curves up to the point
     back=[(4,-2.2),(14,-2.4),(24,-2.4),(32,-3),(L,-4.4)];edge=[(L-2,-1),(33,1.6),(26,2.7),(16,2.6),(4,2)]
     def fn(D,k):D.polygon([P(*q) for q in back+edge],fill=k('a0a8b8'));D.polygon([P(*q) for q in back]+[P(L-3,-2.4),P(31,-1.1),P(24,-.7),P(14,-.7),P(4,-.7)],fill=k('e2e8f0'))
-    c.draw(fn)
+    if not bow_only:c.draw(fn)
     def bow(D,k):          # the gold guard round the hand
-        q=[P(-6/max(X,.45),2),P(-4/max(X,.45),6.2),P(1,6.6),P(4.6,4)]
+        q=[P(-6/max(X,.45),2),P(-4/max(X,.45),6.2),P(1,6.8),P(4.9,5)]
         for a,b in zip(q,q[1:]):D.line([a,b],fill=k(GOLD[1]),width=int(1.9*S))
-        D.polygon([P(2.6,-4.4),P(4.8,-4.4),P(4.8,5),P(2.6,5)],fill=k(GOLD[1]));D.polygon([P(-7.4/max(X,.45),-1.6),P(-4.6,-1.6),P(-4.6,1.8),P(-7.4/max(X,.45),1.8)],fill=k(GOLD[1]))
+        D.polygon([P(4,-4.8),P(5.8,-4.8),P(5.8,5),P(4,5)],fill=k(GOLD[1]))
+        if not bow_only:D.polygon([P(-7.4/max(X,.45),-1.6),P(-4.6,-1.6),P(-4.6,1.8),P(-7.4/max(X,.45),1.8)],fill=k(GOLD[1]))
     c.draw(bow)
 def ranged(c,h,v,P=None,loaded=True):
     """as the captain's, smaller: v the way it points"""
@@ -146,11 +147,46 @@ def shield(c,P,at,turn,flat):
             y=math.sqrt(max(0,1-(x*k/(r*k-2.2))**2))*(r-2.4);D.line([((at[0]+x*k*cs+y*sn)*S,(at[1]+x*k*sn-y*cs)*S),((at[0]+x*k*cs-y*sn)*S,(at[1]+x*k*sn+y*cs)*S)],fill=q('38201c'),width=int(S*.9))
         oval(D,3.2*k,3.2,q('6a7286'));oval(D,2.3*k,2.3,q('e2e8f0'),-.4,-.5)
     c.draw(fn)
-def behind(c,part,p):part('coat2',p.r+p.q['co2'],(54+OFF[p.who],64),p.at(54,64))
+# The near side of the coat is one piece: from the shoulder, where the sleeve is sewn on, down to the hem in the line of the knight's cape; and its edge runs from the lapel above the belt straight
+# to the back corner of the hem. What is above the belt stays on the body, what hangs swings. OUT, EDGE: x for every row, in the standing picture
+OUT=cape.line([(31,46),(28,50),(27,56),(25,62),(22,69),(18,76),(14,82),(11,87)]);EDGE=cape.line([(38,59),(34,65),(29,72),(23,80),(18,87)]);ROWS=range(46,88)
+def hang(p):
+    """where a point of the coat is in this pose"""
+    turn=max(-16,min(20,p.q['co']*.4))-3*p.out
+    def at(x,y):v=spin(x-32,y-50,turn*max(0,min(1,(y-52)/14)));return p.at(32+v[0],50+v[1])
+    return at
+def coat(p,inside=False):
+    at=hang(p);c=Canvas(W,H,FOOT);P=lambda l:[(x*S,y*S) for x,y in(at(*v) for v in l)];half=lambda y,u:OUT[y]+(EDGE.get(y,37.5)-OUT[y])*u
+    def lining(D,k):D.polygon(P([(33,58),(EDGE[66]-2,66),(EDGE[86],86),(33,85),(46,81),(47,66),(42,58)]),fill=k(NAVY[0]))
+    def cloth(D,k):
+        front=[(37.5,46)]+[(EDGE[y]+1,y) for y in range(59,88)];D.polygon(P([(OUT[y],y) for y in ROWS]+front[::-1]),fill=k(GOLD[1]))
+        D.polygon(P([(OUT[y],y) for y in ROWS if y<86]+[(EDGE[y]-(.5 if y>60 else 0),y) for y in range(85,58,-1)]+[(37.5,59),(37.5,46)]),fill=k(NAVY[1]))
+        D.polygon(P([(OUT[y],y) for y in ROWS if y<85]+[(half(y,.5),y) for y in reversed(ROWS) if y<85]),fill=k(NAVY[2]))
+    c.draw(lining if inside else cloth);return Part(c.a)
+def hull(l):
+    l=sorted(set(l));r=[]
+    for l_ in(l,l[::-1]):
+        k=[]
+        for v in l_:
+            while len(k)>1 and (k[-1][0]-k[-2][0])*(v[1]-k[-2][1])-(k[-1][1]-k[-2][1])*(v[0]-k[-2][0])<=0:k.pop()
+            k.append(v)
+        r+=k[:-1]
+    return r
+def hips(p):
+    """the breeches from the belt into the thighs: one cloth, with one line round both and none between them"""
+    c=Canvas(W,H,FOOT);m,a,l=p.thigh[0];h=l.len+l.low-7.5;w=l.wide(h)+.4;at=p.at
+    s=inside(hull([at(*v) for v in((31.5,65),(31.8,70),(44,65),(45,76))]+[l.at(-w,h),l.at(w,h)]),W,H)|inside([at(*v) for v in((40,65),(56,65),(56,73),(52,78),(45,79),(40,76))],W,H)
+    keep=np.zeros((H,W),bool)
+    for n in p.thigh:keep|=p.thigh[n][0]&~dark(p.thigh[n][1])
+    t=grow(s)&~s&~keep;c.a[t]=K+(255,);c.a[s]=hexa(BREECH[0][1])+(255,);z=m&s&~dark(a);c.a[z]=a[z];return Part(c.a)
+def behind(c,part,p):
+    global now
+    now=p;o=OFF[p.who];part('coat2',p.r+max(-16,min(20,p.q['co2']*.4)),(54+o,64),p.at(54,64));p.P['coat']=coat(p,True);part('coat',0,(0,0),(0,0))          # it swings as the knight's cape does
 def trunk(part,p,sunk):
-    q,o,r,he,man=p.q,OFF[p.who],p.r,p.he,p.who=='man';hs=(43+o,72);sunk('b',lambda:part('coat',r+q['co'],(34+o,64),p.at(34,64)))
-    part('tail',he+q['ta'],(32+o,34) if man else (33+o,35),p.on(32,34) if man else p.on(33,35));sunk('b',lambda:part('body',r,hs,p.hip))
+    q,o,r,he,man=p.q,OFF[p.who],p.r,p.he,p.who=='man';hs=(43+o,72)
+    part('tail',he+q['ta'],(32+o,34) if man else (33+o,35),p.on(32,34) if man else p.on(33,35));p.P['hips']=hips(p);sunk('b',lambda:part('hips',0,(0,0),(0,0)));sunk('b',lambda:part('body',r,hs,p.hip))
     if q['belt']:sunk('b',lambda:part('pistol_belt',r,hs,p.hip))
+    p.P['coat']=coat(p);sunk('b',lambda:part('coat',0,(0,0),(0,0)))
     if q['hat']:part('feather',he+q['fe'],(32+o,20),p.on(32,20))
     n='head' if q['hat'] else 'bare';part(n+('-'+q['face'] if q['face'] else ''),he,(45+o,45),p.neck)
     if q['hup'] is not None:z=p.on(44+o,27);part('hat',he,(44+o,27),(z[0],z[1]-q['hup']))

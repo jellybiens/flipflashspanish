@@ -1,8 +1,9 @@
 """wanderers of the desert, man and woman, after source/outfits/new-1.png and the spec of 30 December 2026: cream cloth, blue panels with gold, brown leather, sandals. A band with
 a gem on the head that can come off, a curved sword, a round shield with an ankh, throwing knives. Drawn anew in every picture (drawn.py, wear.py)"""
 from wear import *
+import limbs
 CREAM=('8b704e','c7a77a','ead3a3','fff0c7');BLUE=('17243d','29466a','3e6790','658bb2');STEEL=('55545d','8b8b94','c9cbd1','f4f3e8');GEM=('12496d','247ca5','48b9df','a4efff');TR=('2e1a12','4c2d1e','6b4229','87573a')
-BLADE=38;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];now=None
+SHOOTS='throw';FRONT=(3.4,7.4);BLADE=38;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];now=None
 ABOUT=dict(name=('Desert Wanderer','Explorador del desierto'),after=None,gear=dict(melee='curved sword, only seen when it is needed',block='round shield with an ankh, only seen when it is needed',ranged='throwing knives, only seen when they are needed'),
     loose=('tail',),own='the shawl hangs behind him',swaps=('head: a face for every mood','skirt: drawn round both thighs'),back=False)
 BAND=dict(man=('..............####...','.........#####ooog#..','....#####wwwwwogbbo#.','.####wwwwwwwmmogbco#.','#mwwwwwmmmmmdd#ogg#..','#dmmmmmdd######.##...','.#ddd###.............','..###................'),
@@ -10,18 +11,19 @@ BAND=dict(man=('..............####...','.........#####ooog#..','....#####wwwwwog
 def band(who):return lambda h,w:rows(BAND[who],dict(w=CREAM[3],m=CREAM[2],d=CREAM[1] if who=='man' else GOLD[1],o=GOLD[2],g=GOLD[3],b=GEM[2],c=GEM[3],u=BLUE[1]) if who=='man' else dict(d=GOLD[1],o=GOLD[2],g=GOLD[3],b=GEM[1],c=GEM[3],u=BLUE[2]),(49,41),h,w)
 def pieces(who):return heads(who,band(who))
 def leg(c,hip,ank,turn,far):
-    pen=Pen(c);w=now.who=='woman';old=None
-    kn,ank=knee(hip,ank);now.knees[far]=(hip,kn);u=between(kn,ank,.62);pen.limb(u,ank,3.7,3.3,SKIN,far=far)
-    f=pen.shape(foot_frame(ank,turn)([(-3.6,-4),(3.2,-4),(3.8,-.8),(7,.6),(8.4,2.4),(8.4,4),(-4.8,4),(-4.8,1)]),SKIN,far=far);ankle(c,ank,turn,SKIN[2],far)
-    pen.shape(foot_frame(ank,turn)([(-5,3.6),(8.8,3.6),(8.8,5.6),(-5,5.6)]),BROWN,far=far);P=foot_frame(ank,turn);pen.shape(P([(-3.9,-3.4),(3.6,-3.4),(3.8,-1.2),(-4.2,-1.2)]),BROWN,far=far,line=False);pen.shape(P([(2.4,.6),(5,-.2),(7,4),(4.4,4)]),BROWN,far=far,line=False)
-    r=(5.9,6.1,6.1,5) if not w else (5.6,5.2,5.2,4.4);t=pen.limb(hip,kn,r[0],r[1],TR,far=far);old=c.a.copy();pen.limb(kn,between(kn,ank,.6),r[2],r[3],TR,far=far);j=t&dark(c.a);c.a[j]=old[j]
+    w=now.who=='woman';l=limbs.Leg(c,now,hip,ank,turn,far);f=l.foot(SKIN);l.rows(0,2,BROWN,1);l.side or l.pen.fill(f&inside(limbs.foot_box(l.ank,turn,[(1.4,-.2),(4.4,-.6),(6,4),(3.4,4)]),c.w,c.h),np.full(f.shape,2),BROWN,far,line=False);l.shaft(9,SKIN,(-.4,-.6))
+    m=l.shaft(6.4,BROWN,(-.3,-.3),4.6);l.cloth(TR,7.6 if not w else 9,more=.7 if not w else 0)
+NEAR=(2.4,3)
 def arm(c,s,e,h,far):
-    pen=Pen(c);w=now.who=='woman';pen.limb(s,e,(3.7 if far else 4.2) if not w else 3.4,3.9 if not w else 3.1,SKIN,far=far)
-    if w and not far:pen.limb(between(s,e,.5),between(s,e,.72),3.7,3.6,GOLD,ends=(0,0))
-    m=pen.limb(between(e,h,.06),between(e,h,.8),4.3 if not w else 3.6,4 if not w else 3.4,BROWN if not w else GOLD,far=far,ends=(0,0))
-    if not w:
-        for t in(.12,.72):pen.across(e,h,4.4,t,GOLD[2],m)
-    else:pen.across(e,h,3.8,.42,GOLD[0],m)
+    w=now.who=='woman';n=getattr(now,'neck',(c.w/2,s[1]-5));a=limbs.Arm(c,limbs.closer(s,n,*NEAR) if w and not far else s,e,h,far,now.who,w);pen=a.pen
+    if w:
+        old=c.a.copy();a.skin(n,2.5,3.9,3.8,SKIN,3.4)
+        if hasattr(now,'ruff') and not far:v=spin(e[0]-s[0],e[1]-s[1],-now.r);k=now.ruff&(a.L.at(pen.X,pen.Y)[0]<(7 if v[0]<.5*math.hypot(*v) else -9));c.a[k]=old[k]          # the ruff is over the shoulder, but an arm that goes across the chest is over the ruff
+    else:a.on(0,2.5,4.4,3.9,SKIN,top=3)
+    if w and not far:limbs.tube(pen,a.L,6,9,4,3.9,GOLD)
+    m=a.cuff(3.7,6,4.5,4.2,BROWN if not w else GOLD)
+    if not w:a.ring(4.6,GOLD[2],m);a.ring(8.8,GOLD[2],m)
+    else:a.ring(6.8,GOLD[0],m)
     if not far:
         z=shoulder(now,s,e,.86 if w else 1)
         if not w:
@@ -57,14 +59,18 @@ def body(c,p):
     else:
         m,hem,at=skirt(pen,p,BLUE,15,1.4,trim=GOLD,deep=2);panel(pen,at,.62,.96,1.12,CREAM,GOLD)
     m=pen.shape(T([(32,88),(33.4,85.6),(39,84.6),(47,86),(53,87.4),(53.4,89),(52.4,93),(51-k,97),(50-k,103.5),(35+k,103.5),(35+k,99),(33,93)]),CREAM)
-    if w:pen.shape(T([(33,88),(34,84.6),(39,81),(47,81),(52.6,85.6),(53,88),(46,90.4),(36,91)]),SKIN,line=False)
+    if w:
+        z=pen.shape(T([(33,88),(34,84.6),(39,81),(47,81),(52.6,85.6),(53,88),(46,90.4),(36,91)]),SKIN,line=False);c.a[grow(z)&~z&m]=K+(255,)          # the edge of the dress: seen when the ruff is pushed aside
     pen.shape(T([(34.4+k,99.6),(50.6-k,99.6),(50.9-k,103.8),(34.2+k,103.8)]),BROWN);q=T([(46.4,101.8)])[0];pen.stamp(q[0]-2,q[1]-2,('.gg.','gwog','good','.dd.'),dict(g=GOLD[2],w=GOLD[3],o=GOLD[2],d=GOLD[1]))
     q=T([(37.4,106.6)])[0];pen.stamp(q[0]-3,q[1]-3,('mmmmmm','mlllmm','mmggmm','mmmmmm','dmmmmd','.dddd.'),dict(m=BROWN[1],l=BROWN[2],d=BROWN[0],g=GOLD[2]))
 def collar(c,p):
     pen=Pen(c);T=T_(p)
     if p.who=='woman':
-        m=pen.shape(T([(34,85.4),(38,83),(44,84.4),(48.6,83.6),(52.6,84.4),(53.4,87.4),(49,90.4),(43,91.4),(36.6,89.6)]),BLUE);b=m&~inside(T([(33,84),(38,81),(44,82),(52,81),(54,86),(49,88.6),(43,89.6),(36,87.6)]),c.w,c.h);pen.fill(b,np.full(b.shape,2),GOLD,line=False)
-        for x in(39,43,47):q=T([(x,86.6)])[0];pen.stamp(q[0],q[1],('g','g'),dict(g=GOLD[2]),False)
+        # the ruff lies on her shoulder while the arm hangs; the higher the arm, the more it is pushed towards the neck
+        a,b=p.ns,p.nj[0];v=spin(b[0]-a[0],b[1]-a[1],-p.r);u=float(limbs.smooth_((.3-v[1]/(math.hypot(*v) or 1))/.8));q=lambda z,w:between(z,w,u)
+        m=pen.shape(T([q((34,85.4),(37.6,84.8)),q((38,83),(39,83)),(44,84.4),(48.6,83.6),(52.6,84.4),(53.4,87.4),(49,90.4),q((43,91.4),(45,91.4)),q((36.6,89.6),(41,89.4))]),BLUE);p.ruff=grow(m);b=m&~inside(T([(33,84),(38,81),(44,82),(52,81),(54,86),(49,88.6),q((43,89.6),(45,89.6)),q((36,87.6),(39.6,87))]),c.w,c.h);pen.fill(b,np.full(b.shape,2),GOLD,line=False)
+        for x in(39,43,47):
+            if x>39 or u<.4:z=T([(x,86.6)])[0];pen.stamp(z[0],z[1],('g','g'),dict(g=GOLD[2]),False)
     else:
         m=pen.shape(T([(33,87),(35.6,83),(40,81.6),(44.6,83.8),(49.4,82.4),(53,83.4),(55.4,87),(53.6,91.4),(48,93),(41,92),(35,90)]),CREAM);b=m&~inside(T([(30,87),(35,79),(56,79),(57,86),(52.4,89),(47.6,90.4),(41,89.6),(34,87)]),c.w,c.h);pen.fill(b,np.full(b.shape,1),BLUE,line=False);g=b&inside(T([(30,88.6),(35,88.8),(41,90.8),(47.8,91.6),(53,90),(57,87),(57,80),(30,80)]),c.w,c.h);pen.fill(g,np.full(b.shape,2),GOLD,line=False)
         a,b_=T([(38,86.4)])[0],T([(49.4,86.8)])[0];n=30

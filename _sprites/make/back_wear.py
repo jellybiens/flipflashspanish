@@ -1,18 +1,9 @@
-"""what the figures from behind share from desert on (back_desert … back_ki.py), for hero_back.py by way of back_drawn.py: legs, trunk, skirt and cape; arms and hands are those of the
+"""what the figures from behind share from desert on (back_desert … back_ki.py), for hero_back.py by way of back_drawn.py: trunk, skirt and cape; arms and hands are those of the
 figure from the side. Pixels as in back_drawn.py: the middle is x 34, shoulders y 48, belt y 73, ground y 121"""
 from drawn import *
 SIZE=(68,128);SHOULDER=(15,-70)
 def new():c=Canvas(*SIZE,SIZE[1]);return c,Pen(c)
 def both(l):return l+[(68-x,y) for x,y in l[::-1]]
-def legs(P,k,cloth,shoe,top,extra=None,toe=None):
-    """top: where the shaft of the boot begins, 116 for a low shoe"""
-    c,pen=new();pen.limb((29.6,88),(26.4,104),5.7*k,4.9*k,cloth);old=c.a.copy();t=old[...,3]>0;pen.limb((26.4,104),(25.4,115),4.7*k,4.1*k,cloth);j=dark(c.a)&t&~dark(old);c.a[j]=old[j]
-    if top<114:pen.limb((26.4-(top-104)*.1,top),(25.4,115),4.8*k,4.4*k,shoe,ends=(0,1))
-    f=pen.shape([(20.8,113),(29.6,113),(30.8,117),(30.8,120.6),(19.6,120.6),(19.6,117)],shoe);j=inside([(22,110),(29,110),(29,114.6),(22,114.6)],*SIZE)
-    if top<114:c.a[j&dark(c.a)]=hexa(shoe[1])+(255,)
-    pen.fill(f&(pen.Y>=118),np.full(f.shape,1),toe or shoe,line=False)
-    if extra:extra(pen)
-    c.a[121:]=0;P['ll']=Part(c.a);P['rl']=Part(c.a[:,::-1])
 def trunk(pen,cloth,hips,k=0):
     """hips and chest; open below"""
     pen.shape(both([(24.6,74),(23,81),(23,96)]),hips);pen.c.a[88:]=0

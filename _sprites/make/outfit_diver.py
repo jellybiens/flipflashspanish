@@ -3,6 +3,7 @@ suit with cream sleeves, heavy boots; a harpoon that is swung, a round shield wi
 Drawn anew in every picture (drawn.py, wear.py)"""
 import sys
 from wear import *
+import limbs
 NAVY=('182238','293953','40566f','647c91');BRASS=('714017','a96324','d7943d','ffd071');CREAM=('8a765e','bba486','dfc9a5','f5e4c2');RUB=('1d2130','343a4c','4f576a','737d90');STEEL=('555963','858d98','bcc4cb','f1f3ee');STRAP=dict(man=('16474c','24686c','37908f','62b8b2'),woman=('7c3d4c','b0566a','dc8090','f3b0b2'));BOOT=('2a1d1c','46322d','6a4c40','8d6a57')
 BLADE=42;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];now=None
 ABOUT=dict(name=('Deep Sea Diver','Buzo de aguas profundas'),after=None,gear=dict(melee='harpoon, only seen when it is needed',block='round shield with an octopus, only seen when it is needed',ranged='harpoon gun, only seen when it is needed'),
@@ -26,11 +27,10 @@ def pieces(who):
         a=P[k].a.copy();a[e>=WR]=0;b=t.copy();m=(e<WR);b[m]=hexa(NAVY[0])+(255,);on=(a[...,3]>0)&m;b[on]=a[on];P['head'+k[4:]]=Part(b)
     P['hat']=Part(helmet(h,w,True));return P
 def leg(c,hip,ank,turn,far):
-    pen=Pen(c);w=now.who=='woman';k=.93 if w else 1;kn,ank,q=thigh_shin(pen,now,hip,ank,far,(5.8*k,5*k,4.7*k,4.2*k),CREAM);pen.limb(between(kn,ank,.42),ank,5*k,4.6*k,BOOT,far=far);f=boot(pen,ank,turn,BOOT,far,8.8,-5.2);ankle(c,ank,turn,BOOT[1],far)
-    P=foot_frame(ank,turn);b=inside(P([(4.4,.4),(9.6,1),(9.6,7),(4.4,7)]),c.w,c.h)&f;pen.fill(b,np.where(pen.Y%4==0,3,2),BRASS,far,line=False);sole(pen,ank,turn,f,NAVY[0])
-    m=pen.limb(between(kn,ank,.36),between(kn,ank,.5),5.2*k,5.1*k,BRASS,far=far,ends=(0,0))
+    l=limbs.Leg(c,now,hip,ank,turn,far);pen=l.pen;l.cloth(CREAM,9.6,more=.2,up=5);f=l.foot(BOOT,8.8,-5.2);a=(4.6,9.6) if far or not l.stand else (-9,9);b=f&inside(limbs.foot_box(l.ank,turn,[(a[0],2),(a[1],2),(a[1],7),(a[0],7)]),c.w,c.h);l.side or pen.fill(b,np.where(pen.Y%4==0,3,2),BRASS,far,line=False)
+    l.rows(0,1,NAVY,0);l.shaft(11,BOOT,(.4,.4));l.shaft(12.6,BRASS,(.7,.7),10.2)
 def arm(c,s,e,h,far):
-    pen=Pen(c);w=now.who=='woman';k=.86 if w else 1;pen.limb(s,e,(4 if far else 4.7)*k,4.9*k,CREAM,far=far);pen.limb(e,between(e,h,.6),4.8*k,4.4*k,CREAM,far=far,ends=(1,0));pen.limb(between(e,h,.46),h,4.5*k,4.3*k,RUB,far=far,ends=(0,1));pen.limb(between(e,h,.42),between(e,h,.6),4.8*k,4.8*k,BRASS,far=far,ends=(0,0))
+    w=now.who=='woman';k=.86 if w else 1;a=limbs.Arm(c,s,e,h,far,now.who);pen=a.pen;a.on(0,8,4.7,4.9,CREAM,top=3);a.cuff(2.5,6,4.4,4.2,RUB);a.cuff(8,2,5,5,BRASS)
     if not far:
         z=shoulder(now,s,e,k);m=pen.shape([z(-5.6,-3),z(-2,-5.8),z(3.6,-6),z(6.6,-3.2),z(6.6,2.6),z(4,5.4),z(-3,5.6),z(-6,3)],NAVY);q=z(.4,-.2);pen.stamp(q[0]-3.5,q[1]-3.5,('...w...','..w.w..','.wwwww.','...w...','w..w..w','.wwwww.','...w...'),dict(w=CREAM[3]),False,only=m)
 def hand(c,h,far):fist(c,now,h,far,RUB)

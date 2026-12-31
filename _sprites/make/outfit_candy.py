@@ -2,6 +2,7 @@
 strawberry in cream (she) that can come off, a lollipop, a cupcake on a stick, a round biscuit with a heart, a candy blaster. Drawn anew in every picture (drawn.py, wear.py)"""
 import sys
 from wear import *
+import limbs
 CHOC=('3b1b20','5f2f2f','86483f','ad6a55');ICE=('a67b71','dcb5a4','f7e2cf','fff8ea');PINK=('8e234b','c63e70','ed75a1','ffb5cc');RED=('7d1928','b62d3e','e84d58','ff8490');COOK=('865025','b8793b','e1a65d','ffd18a');BOOT=('2a1316','46232a','6b3a34','90584a')
 SPR=('ed75a1','48b9df','ffd050','80b05d')
 BLADE=36;TOWARD=HILT_FIRST=True;SHIELD_AT=(4,1,0,1);has_shield=lambda q:q['block'];now=None
@@ -13,19 +14,16 @@ def hat(who):
     C=dict(w=ICE[3],i=ICE[1],p=SPR[0],b=SPR[1],y=SPR[2],g='80a75d',r=RED[2],h=RED[3],d=RED[1]);return lambda h,w:rows(CREAM if who=='man' else BERRY,C,(47,34) if who=='man' else (45,31),h,w)
 def pieces(who):return heads(who,hat(who),(lambda X,Y:(Y<=39)) if who=='man' else None)
 def leg(c,hip,ank,turn,far):
-    pen=Pen(c);w=now.who=='woman';kn,ank,q=thigh_shin(pen,now,hip,ank,far,(5.7,5,4.6,4) if not w else (5.2,4.5,4.2,3.6),CHOC if not w else BOOT)
-    if not w:pen.limb(between(kn,ank,.45),ank,4.5,4.2,BOOT,far=far)
-    f=boot(pen,ank,turn,BOOT,far);ankle(c,ank,turn,BOOT[1],far);sole(pen,ank,turn,f,ICE[1])
+    w=now.who=='woman';l=limbs.Leg(c,now,hip,ank,turn,far);l.cloth(CHOC if not w else BOOT,5);l.foot(BOOT);l.rows(0,1,ICE,1);l.shaft(10.4 if not w else 8,BOOT)
     if not w:
-        m=pen.limb(between(kn,ank,.62),between(kn,ank,.78),4.6,4.6,GOLD,far=far,ends=(0,0));pen.shape([q(5.6,-1.6),q(0,-3),q(-5.8,-1.6)]+drips(q(-5.8,3),q(5.4,3),3,(3,1.6,2.6),spin(0,1,math.degrees(math.atan2(kn[0]-ank[0],ank[1]-kn[1])))),ICE,far=far)
+        l.shaft(11.6,GOLD,(.4,.4),9.4);a=l.wide(17)+.8;x,y=l.way(17);l.pen.shape([l.at(a,20),l.at(0,21),l.at(-a,20)]+drips(l.at(-a,16.6),l.at(a,16.6),3,(3,1.6,2.6),(x,y)),ICE,far=far)
     else:
-        x,y=foot_frame(ank,turn)([(1.4,-2.6)])[0];pen.stamp(x-3,y-1.5,('pp.pp','ppdpp','pp.pp'),dict(p=PINK[2],d=PINK[1]))
+        x,y=limbs.foot_box(l.ank,turn,[(1.4 if not l.stand or far else .2,-2.6 if not l.side else -6)])[0];l.pen.stamp(x-3,y-1.5,('pp.pp','ppdpp','pp.pp'),dict(p=PINK[2],d=PINK[1]))
 def arm(c,s,e,h,far):
-    pen=Pen(c);w=now.who=='woman';k=.82 if w else 1
-    if w:pen.limb(s,e,3.4,3.2,SKIN,far=far);pen.limb(between(s,e,.3),between(s,e,.8),3.9,3.7,CHOC,far=far,ends=(0,0));pen.limb(e,h,3.4,3.1,PINK,far=far)
-    else:
-        pen.limb(s,e,(3.8 if far else 4.5),4.2,CHOC,far=far);old=c.a.copy();pen.limb(e,h,4.2,3.8,CHOC,far=far)
-    d=math.dist(e,h) or 1;ux,uy=(h[0]-e[0])/d,(h[1]-e[1])/d;q=lambda x,t:(e[0]+ux*t-uy*x,e[1]+uy*t+ux*x);pen.shape([q(5.2*k,d*.3),q(-5.2*k,d*.3)]+drips(q(-5.6*k,d*.52),q(5.6*k,d*.52),3,(2.8,1.4,2.4),(ux,uy)),ICE,far=far)
+    w=now.who=='woman';a=limbs.Arm(c,s,e,h,far,now.who);pen=a.pen
+    if w:a.on(0,9,4.2,4,SKIN,top=3);limbs.tube(pen,a.L,5,9,3.9,3.8,CHOC,far=far);a.on(a.len*.55,3,3.9,3.7,PINK)
+    else:a.on(0,3.6,4.6,4.3,CHOC,top=3)
+    q=10 if w else 8;pen.shape([a.at(5.1,q+1),a.at(-5.1,q+1)]+drips(a.at(-5.5,q-2),a.at(5.5,q-2),3,(2.8,1.4,2.4),a.way(q-2)),ICE,far=far)
     if not far:
         z=shoulder(now,s,e,.84 if w else 1);o=spin(0,1,now.r*.7);m=pen.shape([z(-5,-3),z(-1.6,-6),z(4,-6.2),z(7.4,-3.4)]+drips(z(7.4,1),z(-6,1.2),4,(3,1.6,3.4,1.8),o),ICE)
         for (x,y),t in zip((z(-2,-2.6),z(2.6,-3.4),z(4.6,0)),SPR):pen.stamp(x-.5,y-.5,('aa',),dict(a=t),False)
