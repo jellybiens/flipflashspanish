@@ -183,7 +183,11 @@ chMapEls.sheet.addEventListener('click', (e) => {
     if (meta) (chLeaveMap(), chStart(meta));
   } else if ((b = hit('[data-start-boss]'))) {
     const boss = chBossById(b.dataset.startBoss);
-    if (boss && boss.appears && chHasFight(boss)) (chClosePanel(), chBossFight(boss, chBossTitle(boss), () => chMapEls.world.querySelector(`[data-boss="${boss.id}"]`)?.focus({ preventScroll: true })));
+    if (boss && boss.appears && chHasFight(boss)) (chClosePanel(), chBossFight(boss, chBossTitle(boss), ({ won, shown }) => {
+      if (!shown) return (chLeaveMap(), chStart(chOpenBoss(boss)));
+      if (won) chOpenMap(boss.id);
+      chMapEls.world.querySelector(`[data-boss="${boss.id}"]`)?.focus({ preventScroll: true });
+    }));
     else if (boss && boss.appears) (chLeaveMap(), chStart(chOpenBoss(boss)));
   } else if ((b = hit('[data-open-boss]'))) chOpenPanel(chBossPanel(chBossById(b.dataset.openBoss)), chWorld.spots[b.dataset.openBoss] || null, chMapEls.world.querySelector(`[data-boss="${b.dataset.openBoss}"]`));
   else if ((b = hit('[data-open-chest]'))) {

@@ -1,12 +1,13 @@
 // Makes one HTML file of a demo folder: node _boss-demos/make-one-file.mjs _boss-demos <where to>
 // For the game: node _boss-demos/make-one-file.mjs _boss-demos assets/bosses   a folder: the page, and the pictures as files beside it, for every outfit
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { rolldown } from 'rolldown';
 
 const [, , folder, to] = process.argv, apart = !to.endsWith('.html');
 if (apart) { fs.rmSync(to, { recursive: true, force: true }); fs.mkdirSync(to, { recursive: true }); }
-const picture = (dir, file) => { if (apart) { fs.copyFileSync(path.join(dir, file), path.join(to, file)); return file; } return `data:image/png;base64,${fs.readFileSync(path.join(dir, file)).toString('base64')}`; };
+const picture = (dir, file) => { if (apart) { fs.copyFileSync(path.join(dir, file), path.join(to, file)); return `${file}?v=${createHash('sha256').update(fs.readFileSync(path.join(dir, file))).digest('hex').slice(0, 8)}`; } return `data:image/png;base64,${fs.readFileSync(path.join(dir, file)).toString('base64')}`; };
 const made = await (await rolldown({ input: path.join(folder, 'game.js') })).generate({ format: 'esm' });
 // the heroes from behind go into the page
 const from = process.env.HEROES || path.join(folder, '..', '_sprites', 'heroes'), names = apart ? fs.readdirSync(from).filter((f) => /^back-.*\.png$/.test(f)).map((f) => f.slice(5, -4)) : ['knight-man', 'knight-woman', 'pirate-man', 'pirate-woman'];

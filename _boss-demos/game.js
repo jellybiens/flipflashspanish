@@ -13,6 +13,7 @@ import { DRAGON, FOREMAN, GHOSTS, KING, KRAKEN, WAVES } from './sentences.js';
 import { hear, music, sound, turn } from './sounds.js';
 import { CLIPS } from './clips.js';
 import { speaker } from './voice.js';
+import { inSpanish, t } from './texts.js';
 import { CH_SIGNS } from '../src/features/adventure/arcade/challenges.js';
 import { MEDIEVAL } from '../_audio-studio/compositions/medieval.js';
 
@@ -268,13 +269,13 @@ const lock = (on) => { game.busy = on; $('words').classList.toggle('is-busy', on
 function hud() {
   const g = game;
   $('life').innerHTML = Array.from({ length: g.of }, (_, i) => `<i class="${i < g.of - g.beaten ? '' : 'is-out'}"></i>`).join('');
-  $('life').setAttribute('aria-label', `${g.name}: ${g.of - g.beaten} of ${g.of} left`);
+  $('life').setAttribute('aria-label', t('%0: %1 of %2 left', g.name, g.of - g.beaten, g.of));
   $('hearts').innerHTML = Array.from({ length: HEARTS }, (_, i) => `<svg viewBox="0 0 9 8" class="${i < g.hearts ? '' : 'is-out'}"><path d="M1 1h3v1h1V1h3v1h1v3H8v1H7v1H6v1H3V7H2V6H1V5H0V2h1z"/></svg>`).join('');
-  $('hearts').setAttribute('aria-label', `You have ${g.hearts} of ${HEARTS} hearts`);
+  $('hearts').setAttribute('aria-label', t('You have %0 of %1 hearts', g.hearts, HEARTS));
 }
 function shout(text, at, cls = '') {
   const el = document.createElement('b'), box = canvas.getBoundingClientRect(), k = box.width / WIDE;
-  el.className = `shout ${cls}`; el.textContent = text;
+  el.className = `shout ${cls}`; el.textContent = t(text);
   el.style.left = `${Math.max(46, Math.min(box.width - 46, at[0] * k))}px`; el.style.top = `${at[1] * (box.height / H)}px`;
   $('game').append(el);
   setTimeout(() => el.remove(), 1000);
@@ -385,7 +386,7 @@ const SIGNS = { dodge: CH_SIGNS.dash, shield: CH_SIGNS.shield, jump: CH_SIGNS.up
 function dodges(is, call, secs, show, way = 1) {
   const mine = round, el = document.createElement('button');
   let u = 0, ok = false, now = false;
-  el.type = 'button'; el.className = 'tap'; el.innerHTML = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"${way < 0 ? ' style="transform:scaleX(-1)"' : ''}>${SIGNS[is]}</svg><span>${call}</span>`;
+  el.type = 'button'; el.className = 'tap'; el.innerHTML = `<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"${way < 0 ? ' style="transform:scaleX(-1)"' : ''}>${SIGNS[is]}</svg><span>${t(call)}</span>`;
   const press = () => { if (ok) return; if (now) { ok = true; el.classList.add('is-done'); hear('press'); navigator.vibrate?.(18); } else shout('Too early!', [WIDE / 2, H - 96], 'is-bad'); };
   let touched = -1e4;
   el.addEventListener('pointerdown', (e) => { e.preventDefault(); touched = performance.now(); press(); });
@@ -500,7 +501,7 @@ function bonus(list, call, shown = 3) {
     const close = () => { if (shut || busy) return; shut = true; g.runs = false; off(); done(cut); };
     const show = () => {
       const one = queue.shift(), el = document.createElement('button'), k = { el, at: one.at, mark: true, cut: null }, i = list.length - queue.length;
-      el.type = 'button'; el.className = g.boss ? 'mark' : 'mark is-red'; el.style.setProperty('--turn', `${[-32, 28, -14, 40][i % 4]}deg`); el.innerHTML = '<i></i>'; el.setAttribute('aria-label', 'Slash here');
+      el.type = 'button'; el.className = g.boss ? 'mark' : 'mark is-red'; el.style.setProperty('--turn', `${[-32, 28, -14, 40][i % 4]}deg`); el.innerHTML = '<i></i>'; el.setAttribute('aria-label', t('Slash here'));
       k.cut = async () => {
         if (k.gone || shut) return;
         k.gone = true; el.remove(); busy++; cut++; g.slashes++;
@@ -680,7 +681,7 @@ async function comesOut() {
   const g = game, h = horizon(), crew = crewOf(), start = crew.boss === 'king' ? 0.32 : 0.36;
   g.foes = [];
   g.boss = { kind: crew.boss, G: h + 10, m: {}, S: start, to: start };
-  $('words').innerHTML = ''; $('en').textContent = crew.comes; $('said').innerHTML = '';
+  $('words').innerHTML = ''; $('en').textContent = t(crew.comes); $('said').innerHTML = '';
   $('boss').textContent = crew.name;
   lock(true);
   const at = standsAt();
@@ -695,37 +696,50 @@ async function comesOut() {
 }
 async function start(kind) {
   still = 0; round++; deep.leave(); acts.clear(); [sparks, cuts, piles].forEach((a) => (a.length = 0));
-  game = { kind, name: { dragon: 'The dragon', mine: 'The old mine', kraken: 'The Kraken', skull: 'Skull Island' }[kind], beaten: 0, of: kind === 'kraken' ? KRAKEN.length : kind === 'dragon' ? DRAGON.length : CREWS[kind].rows.length + CREWS[kind].last.length, hearts: HEARTS, wrong: 0, late: 0, turns: 0, left: 0, all: 0, runs: false, points: 0, slashes: 0, open: 0, words: [], marks: [], foes: [], queue: [], shots: [], rows: null, k: { pose: 'idle', u: 0, no: 0, x: WIDE / 2, y: 0, s: 1 }, busy: true };
+  game = { kind, name: t({ dragon: 'The dragon', mine: 'The old mine', kraken: 'The Kraken', skull: 'Skull Island' }[kind]), beaten: 0, of: kind === 'kraken' ? KRAKEN.length : kind === 'dragon' ? DRAGON.length : CREWS[kind].rows.length + CREWS[kind].last.length, hearts: HEARTS, wrong: 0, late: 0, turns: 0, left: 0, all: 0, runs: false, points: 0, slashes: 0, open: 0, words: [], marks: [], foes: [], queue: [], shots: [], rows: null, k: { pose: 'idle', u: 0, no: 0, x: WIDE / 2, y: 0, s: 1 }, busy: true };
   document.body.dataset.at = kind;
   $('menu').hidden = $('done').hidden = true; $('game').hidden = false;
   $('boss').textContent = game.name; $('words').innerHTML = ''; $('said').innerHTML = '';
   $('time').hidden = false; points(0);
-  if (kind === 'kraken') { deep.enter(heroName(kind)); game.boss = { kind: 'kraken', m: { rise: 0, worn: 0, broken: 0, arms: [] } }; $('en').textContent = 'The sea goes quiet…'; }
+  if (kind === 'kraken') { deep.enter(heroName(kind)); game.boss = { kind: 'kraken', m: { rise: 0, worn: 0, broken: 0, arms: [] } }; $('en').textContent = t('The sea goes quiet…'); }
   hud(); size(); Object.assign(game.k, home());
   music(tunes[kind][picked[kind]]); tuneName(); $('tune').textContent = '';
   if (kind === 'kraken') { lock(true); await deep.begin(); return next(); }
-  if (crewOf()) { $('en').textContent = crewOf().dark; lock(true); await wait(1); return next(); }
+  if (crewOf()) { $('en').textContent = t(crewOf().dark); lock(true); await wait(1); return next(); }
   game.boss = { kind: 'dragon', G, m: { rear: 1 }, S: 1, to: 1 };
   measure(true);
-  $('en').textContent = 'He has seen you!'; lock(true);
+  $('en').textContent = t('He has seen you!'); lock(true);
   hear('roar', { up: 0.85 });
   await over(1.5, (u) => { const m = game.boss.m; m.rear = 1 - u; m.jaw = Math.sin(u * Math.PI); m.wing = Math.sin(u * Math.PI); shake = 0.5 * (1 - u); });
   next();
 }
 async function end(won) {
   const g = game;
-  $('words').innerHTML = '';
+  $('words').innerHTML = ''; $('gain').textContent = '';
+  if (inGame) parent.postMessage({ bossFight: 'over', won }, location.origin); // written down at once, so that leaving now loses nothing
   if (won) { g.k.pose = 'win'; hear('won'); } else { music(failed[0]); g.k.pose = 'down'; hear('collapse'); over(0.9, (u) => (g.k.u = u)); }
   await wait(won ? 1.6 : 1.4);
   $('done').hidden = false;
-  $('result').textContent = won ? { dragon: 'The dragon is dust', mine: 'The mine is quiet again', skull: 'Skull Island is free', kraken: 'The sea is calm again' }[g.kind] : g.kind === 'kraken' ? 'The Kraken holds the sea' : 'You are down';
-  $('detail').textContent = won ? `${g.of} sentences, ${g.wrong ? `${g.wrong} wrong word${g.wrong > 1 ? 's' : ''}` : 'not one wrong word'}${g.late ? `, ${g.late} time${g.late > 1 ? 's' : ''} too slow` : ''}. ${g.points} points, with ${g.slashes} of ${g.open} extra slashes.` : `${g.beaten} of ${g.of} sentences done.${g.need[g.done] ? ` The word that was next: ${g.need[g.done]}.` : ""}`;
+  $('result').textContent = t(won ? { dragon: 'The dragon is dust', mine: 'The mine is quiet again', skull: 'Skull Island is free', kraken: 'The sea is calm again' }[g.kind] : g.kind === 'kraken' ? 'The Kraken holds the sea' : 'You are down');
+  const slips = g.wrong === 1 ? t('1 wrong word') : g.wrong ? t('%0 wrong words', g.wrong) : t('not one wrong word'), late = g.late === 1 ? t(', 1 time too slow') : g.late ? t(', %0 times too slow', g.late) : '';
+  $('detail').textContent = won ? `${t('%0 sentences', g.of)}, ${slips}${late}. ${t('%0 points, with %1 of %2 extra slashes.', g.points, g.slashes, g.open)}` : `${t('%0 of %1 sentences done.', g.beaten, g.of)}${g.need[g.done] ? ` ${t('The word that was next: %0.', g.need[g.done])}` : ''}`;
   $('again').focus({ preventScroll: true });
 }
 let nameGone = 0; // the tune's name shows only when it was changed, and not for long, as it would lie over the words
 const tuneName = () => { clearTimeout(nameGone); nameGone = setTimeout(() => { $('tune').textContent = ''; }, 2500); const k = game?.kind, t = k && tunes[k][picked[k]]; $('tune').textContent = t ? `${t.id.replace('W1-', '')}: ${t.name}` : ''; $('music').setAttribute('aria-pressed', sound.music); $('effects').setAttribute('aria-pressed', sound.effects); $('voice').setAttribute('aria-pressed', sound.voice); };
 // Inside the game (src/features/adventure/lessons/boss-fight.js) the page is asked for one fight, and leaving it goes back to the map.
 const asked = new URLSearchParams(location.search), inGame = asked.get('fight') in tunes ? asked.get('fight') : '';
+// in the language, and with the sounds, that were chosen in the game
+function page() {
+  if (asked.get('lang') === 'es') { inSpanish(); document.documentElement.lang = 'es'; }
+  if (asked.get('sounds') === '0') sound.effects = sound.music = false;
+  if (asked.get('voice') === '0') sound.voice = false;
+  if (asked.get('haptics') === '0') Object.defineProperty(navigator, 'vibrate', { value: undefined });
+  $('other').hidden = asked.get('dev') !== '1'; // for choosing the music, which is the owner's to do
+  [['effects', 'Sounds'], ['music', 'Music'], ['voice', 'Voice'], ['other', 'Other tune'], ['again', 'Again'], ['home', 'Back to the map']].forEach(([id, text]) => ($(id).textContent = t(text)));
+  $('leave').setAttribute('aria-label', t('Leave the fight')); $('score').setAttribute('aria-label', t('Points'));
+  addEventListener('message', (e) => { if (e.source === parent && e.data?.bossFight === 'paid') $('gain').textContent = e.data.lines.join('\n'); });
+}
 function leave() { if (inGame) { round++; music(null); return parent.postMessage({ bossFight: 'left' }, location.origin); } round++; deep.leave(); acts.clear(); game = null; music(null); document.body.dataset.at = ''; $('game').hidden = $('done').hidden = true; $('menu').hidden = false; }
 
 const deep = krakenFight({ game: () => game, who: () => heroName(), over, wait, hear, burst, chips, calm, home, piles, hurt, dodges, bonus, slash, shout, points, hud, end, next, lively: () => sparks.length + cuts.length > 0, trails: (c, dt) => { sparks.forEach((s) => spark(c, s, dt)); for (let i = sparks.length; i--; ) if (sparks[i].t >= sparks[i].life) sparks.splice(i, 1); trails(c, dt); }, shake: (v) => (shake = Math.max(shake, v)), flash: (v) => (flash = v), still: (v) => (still = calm ? 0 : v) });
@@ -747,7 +761,7 @@ $('effects').addEventListener('click', () => { turn('effects'); tuneName(); });
 $('voice').addEventListener('click', () => { turn('voice'); tuneName(); });
 $('other').addEventListener('click', () => { const k = game.kind; picked[k] = (picked[k] + 1) % tunes[k].length; if (!sound.music) turn('music'); music(tunes[k][picked[k]]); tuneName(); });
 addEventListener('resize', () => { if (game) { size(); if (game.boss && !game.boss.gone && game.kind !== 'kraken') game.boss.G = game.boss.kind === 'dragon' ? G : standsAt(); measure(true); Object.assign(game.k, home()); } });
-if (inGame) { who = asked.get('who') === 'woman' ? 'woman' : 'man'; outfit = asked.get('outfit') || ''; $('home').textContent = 'Back to the map'; start(inGame); addEventListener('keydown', (e) => e.key === 'Escape' && leave()); }
+if (inGame) { who = asked.get('who') === 'woman' ? 'woman' : 'man'; outfit = asked.get('outfit') || ''; page(); start(inGame); addEventListener('keydown', (e) => e.key === 'Escape' && leave()); }
 // the pictures of the menu
 if (!inGame) { const v = $('pic-kraken'), show = (l) => v.getContext('2d').drawImage(l, 0, -100); v.width = 240; v.height = 210; show(deep.picture(240, 330, show)); }
 // the others from their own pictures, as soon as those are there

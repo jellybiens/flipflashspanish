@@ -20,15 +20,17 @@ self.addEventListener('activate', (e) => {
 // files it asks for are here too, so a connection that drops half way never leaves an app that can't start.
 async function page(req) {
   const c = await caches.open(CACHE);
+  // the page of the boss fights is one page, whichever fight it is asked for; without it the app shows the plain boss
+  const fights = new URL(req.url).pathname.endsWith('assets/bosses/index.html'), name = fights ? 'assets/bosses/index.html' : req;
   try {
     const r = await fetch(req, { cache: 'no-store' });
     if (!r.ok) throw new Error(String(r.status));
     const files = [...(await r.clone().text()).matchAll(/(?:src|href)="(?:\.\/)?(app\/[^"]+)"/g)].map((m) => m[1]);
     await Promise.all(files.map(async (f) => (await c.match(f)) || c.add(f)));
-    await c.put(req, r.clone());
+    await c.put(name, r.clone());
     return r;
   } catch (error) {
-    return (await c.match(req)) || (await c.match('index.html')) || Response.error();
+    return (await c.match(name)) || (!fights && (await c.match('index.html'))) || Response.error();
   }
 }
 

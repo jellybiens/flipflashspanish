@@ -183,6 +183,7 @@ export function chOpenBoss(b) {
     seconds: cfg.seconds,
     returnTo: 'map',
     title: `${chBossIcon(b)} ${chBossTitle(b)}`,
+    begin: run.reset, // for a fight that brings its own sentences
     makeSession: () => {
       run.reset();
       return { items: chBossItems(b), pool: chWordPool(), fallback: [], hearing: chHearing('boss', b.world) };

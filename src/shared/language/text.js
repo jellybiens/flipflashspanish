@@ -282,6 +282,7 @@ const CH_S = {
   diff3: ['Advanced', 'Avanzado'],
   about: [(n) => `About ${n} questions`, (n) => `Unas ${n} preguntas`],
   questionsHurry: [(n) => `${n} questions, a few seconds for each`, (n) => `${n} preguntas, unos segundos para cada una`],
+  fightSentences: [(n) => `A fight of ${n} sentences, 3 hearts`, (n) => `Una pelea de ${n} frases, 3 corazones`],
   questionsTime: [(n, t) => `${n} questions in ${t}`, (n, t) => `${n} preguntas en ${t}`],
   masteryLabel: [(a, b) => `Mastery: ${a} / ${b} forms`, (a, b) => `Dominio: ${a} / ${b} formas`],
   upToCoins: [(c) => `Up to ${c} coins`, (c) => `Hasta ${c} monedas`],

@@ -16,7 +16,7 @@ The owner's list. When the owner asks what else we have been working on or what 
 
 ## Made, but not in the game yet
 
-1. **Boss fights:** the dragon, mine and ogre, Kraken, and Skull Island and king can be played from the map, but only in Developer Mode with the arcade lessons. The new king and ogre moves are approved (1 January 2027). Still to do: the owner's further changes, sentences from the course instead of fixed ones, and coins and progress for a win.
+1. **Boss fights:** in the game for everyone since 1 January 2027, and a win counts. Still to do: the owner's further changes, and sentences from the course instead of fixed ones.
 2. **Music for World 1:** 22 tunes are in the audio studio, waiting for the owner to choose.
 3. **Arcade lessons:** Worlds 1 and 2 are playable, but only through Developer Mode. The outfits and endless runs are hidden with them. Players still get the plain lessons.
 
@@ -46,5 +46,6 @@ The 3D models, the new base body and the Knight turnaround.
 
 - 31 December 2026: **new hero sprites**, all ten outfits redrawn, in the arcade lessons (Developer Mode).
 - 1 January 2027: **the Knights' faces and hair** for every outfit, also without a hat and from behind; **the legs** come from under the belt.
+- 1 January 2027: **the boss fights of Worlds 1 and 2 for every player**: the win counts, pays coins and opens the next world.
 
-**Suggested order:** 1 with 4, then 2, then switch on 3 for everyone. That finishes Worlds 1 and 2 before World 3 starts.
+**Suggested order:** 4 with the rest of 1, then 2, then switch on 3 for everyone. That finishes Worlds 1 and 2 before World 3 starts.

@@ -58,7 +58,7 @@ canvas { image-rendering: pixelated; display: block; width: 100%; }
 @keyframes fall { 20% { opacity: 1; } to { transform: var(--at) var(--to); opacity: 0; } }
 .shout { position: absolute; z-index: 4; transform: translate(-50%, -50%); font-size: 30px; white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px var(--ink), 0 3px 0 var(--ink), 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 -2px 0 var(--ink); animation: up 1s ease-out forwards; } .is-good { color: var(--ember); } .is-bad { color: #ff9d86; } @keyframes up { 0% { opacity: 0; margin-top: 14px; } 15%, 70% { opacity: 1; margin-top: 0; } 100% { opacity: 0; margin-top: -26px; } }
 .side { position: absolute; z-index: 3; left: 8px; right: 8px; bottom: 8px; display: flex; justify-content: space-between; align-items: end; gap: 6px; pointer-events: none; font-size: 14px; } .side button { pointer-events: auto; padding: 0 10px; background: rgb(36 16 44 / .85); } .side div { display: grid; gap: 6px; } #tune { max-width: 92px; text-align: right; line-height: 1.15; text-shadow: 0 1px 0 var(--ink), 0 0 4px var(--ink); font-size: 13px; }
-#done { position: absolute; inset: auto 16px 24%; z-index: 5; background: var(--cream); color: var(--ink); border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 5px 0 var(--ink); } #done h2 { font-size: 30px; } #done p { margin: 8px 0 16px; } #done button { padding: 0 20px; background: var(--ember); margin: 0 4px; } #home { background: #e0cda0 !important; }
+#done { position: absolute; inset: auto 16px 24%; z-index: 5; background: var(--cream); color: var(--ink); border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 5px 0 var(--ink); } #done h2 { font-size: 30px; } #done p { margin: 8px 0 16px; } #done #gain { font-weight: 700; white-space: pre-line; } #gain:empty { display: none; } #done button { padding: 0 20px; background: var(--ember); margin: 0 4px; } #home { background: #e0cda0 !important; }
 /* the Kraken: the stage is as wide as the screen, and the sentence takes less of it */
 [data-at] #game { width: 100vw; }
 [data-at] #words button:not(.mark, .tap) { font-size: 16px; padding: 0 9px; }
@@ -89,7 +89,7 @@ canvas { image-rendering: pixelated; display: block; width: 100%; }
   <div class="top"><div class="name"><h1 id="boss"></h1><output id="score" aria-label="Points"></output></div><div id="hearts" role="img"></div><button type="button" id="leave" aria-label="Leave the fight">×</button><div id="life" role="img"></div><div class="ask" aria-live="polite"><p id="en"></p><div id="said" lang="es"></div></div><div id="time" hidden><i></i></div></div>
   <div id="words"></div>
   <div class="side"><div><button type="button" id="effects" aria-pressed="true">Sounds</button><button type="button" id="music" aria-pressed="true">Music</button></div><div><span id="tune"></span><button type="button" id="voice" aria-pressed="true">Voice</button><button type="button" id="other">Other tune</button></div></div>
-  <div id="done" role="dialog" aria-labelledby="result" hidden><h2 id="result"></h2><p id="detail"></p><button type="button" id="again">Again</button><button type="button" id="home">Other fight</button></div>
+  <div id="done" role="dialog" aria-labelledby="result" hidden><h2 id="result"></h2><p id="detail"></p><p id="gain" aria-live="polite"></p><button type="button" id="again">Again</button><button type="button" id="home">Other fight</button></div>
 </section>
 <script type="module" src="game.js"></script>
 </body>

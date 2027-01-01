@@ -29,8 +29,9 @@ function installable() {
         .map((f) => resolve(f.parentPath, f.name).slice(root.length + 1).replaceAll('\\', '/'))
         .map((f) => Object.values(bundle).map((b) => b.code && b.code.includes(`${f}?v=`) && f + b.code.split(f)[1].slice(0, 11)).find(Boolean)) // only what the app shows
         .filter((f) => f && !/(caveman|candy|scifi|mystic|desert|diver|snow|ki)-(wo)?man/.test(f)) // big, and few wear them: kept when they are first seen
+        .concat([...readFileSync(resolve(root, 'assets/bosses/index.html'), 'utf8').matchAll(/"([\w-]+\.png\?v=\w{8})"/g)].map((m) => `assets/bosses/${m[1]}`).filter((f) => !/back-(?!knight-man)/.test(f)))
         .sort();
-      const shell = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', ...built.sort()];
+      const shell = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'assets/bosses/index.html', ...built.sort()];
       const hash = createHash('sha256').update(readFileSync(resolve(dir, 'index.html')));
       [...shell.slice(2), ...art].forEach((f) => hash.update(f).update(readFileSync(resolve(dir, f.split('?')[0]))));
       const sw = readFileSync(resolve(root, 'src/sw.js'), 'utf8');

@@ -1,6 +1,7 @@
 // Skull Island: the king of the ghost pirates fences. His great blow is met with one's own blade, and then his guard is open: a riposte.
 // At the very end he goes for his pistol. Whoever strikes it out of his hand in time has won; whoever does not, is shot, and he tries again.
 import { ease } from './pix.js';
+import { t } from './texts.js';
 
 export function kingFight(on) {
   const { over, wait, hear, burst, dodges, bonus, weak, hurt, shout, green } = on, g = () => on.game(), m = () => g().boss.m;
@@ -45,7 +46,7 @@ export function kingFight(on) {
   async function pistol() {
     const st = m(), game = g();
     game.words.forEach((w) => w.el.remove());
-    document.getElementById('en').textContent = 'He goes for his pistol!';
+    document.getElementById('en').textContent = t('He goes for his pistol!');
     await wait(0.3);
     hear('ghost-king', { up: 0.9 });
     await over(0.5, (u) => { st.roar = Math.sin(u * Math.PI); });

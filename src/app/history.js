@@ -1,5 +1,6 @@
 // The phone's back button and back gesture.
 
+import { chInFight, chLeaveFight } from '../features/adventure/lessons/boss-fight.js';
 import { chExit } from '../features/adventure/lessons/play.js';
 import { chClosePanel } from '../features/adventure/map/panel.js';
 import { chAskExit } from '../features/adventure/map/panels.js';
@@ -40,6 +41,7 @@ el.setupBackButton.addEventListener('click', onSetupBack);
 document.getElementById('ch-map-back').addEventListener('click', () => onSetupBack());
 
 function viewDepth() {
+  if (chInFight()) return 2;
   if (!el.challengeScreen.hidden || !el.stepChShop.hidden) return 2;
   if (!el.stepChMap.hidden) return chMapEls.sheet.hidden ? 1 : 2;
   if (!el.completeScreen.hidden || !el.sessionScreen.hidden) return 3;
@@ -63,6 +65,7 @@ function syncHistory() {
 
 whenMoved(syncHistory);
 function appBack() {
+  if (chInFight()) return chLeaveFight();
   if (!el.challengeScreen.hidden) return chExit();
   if (!el.stepChMap.hidden && !chMapEls.sheet.hidden) return chClosePanel();
   if (!el.completeScreen.hidden || !el.sessionScreen.hidden) returnToLastMenu();

@@ -7,6 +7,7 @@ import { escapeHtml } from '../../../shared/dom.js';
 import { chName, chs } from '../../../shared/language/text.js';
 import { CH_ECON } from '../curriculum/economy.js';
 import { chIcon } from '../../../shared/icons.js';
+import { CH_FIGHT_SENTENCES } from '../lessons/boss-fight.js';
 import { chClock } from '../lessons/state.js';
 import { chQuestionCount } from '../questions/session.js';
 import { chLearnFirst } from '../learn-offer.js';
@@ -122,7 +123,7 @@ export function chBossPanel(b) {
   const f = b.defeated ? CH_ECON.coins.replayFactor : 1;
   let h = `<h3 data-no-i18n>${chBossIcon(b)} ${escapeHtml(chBossTitle(b))}</h3><p class="ch-panel-obj">${escapeHtml(chs({ mini: 'miniBossWhy', final: 'worldBossWhy' }[b.kind]))}</p>`;
   h += `<p class="ch-panel-tags">${b.defeated ? chBadge('complete', 'bossDefeated') : b.appears ? chBadge('available', 'bossWaiting') : chBadge('locked', 'stLocked')}<span class="ch-badge">${escapeHtml(chs(opt ? 'optionalBoss' : 'neededForWorld'))}</span></p>`;
-  h += chChips([chs('questionsTime', cfg.questions, chClock(cfg.seconds * 1000)), chs('upTo', Math.round(cfg.xp * f), Math.round(cfg.coins * f))]);
+  h += chChips([CH_FIGHT_SENTENCES[b.id] ? chs('fightSentences', CH_FIGHT_SENTENCES[b.id]) : chs('questionsTime', cfg.questions, chClock(cfg.seconds * 1000)), chs('upTo', Math.round(cfg.xp * f), Math.round(cfg.coins * f))]);
   if (!b.appears) return h + chNeedList([b.kind === 'mini' ? chs('needGroup', chName(chLesson(b.after))) : chs('worldBossNeeds')]);
   return h + `<button type="button" class="primary-button ch-go" data-start-boss="${b.id}">${escapeHtml(chs(b.defeated ? 'replay' : 'start'))}</button>`;
 }
