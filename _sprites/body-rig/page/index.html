@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skeleton workshop</title>
+<meta name="claude:search" content="A workshop for a pixel-art figure on a skeleton. Drag the joints on each of 16 drawings, pose the figure by pulling its hands, feet and head, play its moves from any side, check every picture for faults and download spritesheets.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7ee,#1b1416);--ink:light-dark(#2c140f,#fdeadb);--soft:light-dark(#f6e1cd,#33252a);--stage:#8fb4c4;--go:light-dark(#a63d1f,#f4a47f);--goink:light-dark(#fff,#2c140f);--line:light-dark(#d9b797,#5a4044)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pixelify Sans","Trebuchet MS",sans-serif;overflow-x:clip}
+body{font-family:"Nunito Sans","Trebuchet MS",sans-serif}
+main{max-width:1180px;margin:auto;padding:12px 14px 40px;display:grid;gap:12px}
+h1{font:700 27px/1.05 "Pixelify Sans","Trebuchet MS",sans-serif;margin:2px 0 0}
+button,select{font:inherit;color:inherit;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:6px 13px;cursor:pointer}
+button[aria-pressed=true],button[aria-selected=true],.main{background:var(--go);color:var(--goink);border-color:var(--go)}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.tabs button{padding:6px 2px}
+.stage{position:relative;background:var(--stage);border-radius:14px;overflow:hidden;touch-action:none;aspect-ratio:1/1.02;max-height:70vh;margin:auto;width:100%}
+canvas{display:block;image-rendering:pixelated}#c{width:100%;height:100%;touch-action:none}
+.turn{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}.turn button{padding:0}
+input[type=range]{width:100%;height:44px;accent-color:var(--go);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.panel{display:grid;gap:12px;align-content:start}.panel[hidden]{display:none}
+p{margin:0;max-width:66ch}.note{font-size:15px}
+.nudge{display:grid;grid-template-columns:repeat(4,48px);gap:6px}.nudge button{padding:0}
+label.s{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:15px}label.s span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pre{background:var(--stage);border-radius:10px;width:150px;height:150px}
+#where,#saved{font-size:15px}#faults{display:grid;gap:6px}#faults button{text-align:left}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}header,.tabs{grid-column:1/-1}.stage{max-height:76vh}}
+#live{margin:0;font-weight:700}#live[data-bad='1']{color:#ff8ad8}#vers button{min-width:3rem}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700&family=Pixelify+Sans:wght@700&display=swap">
+</head><body><main>
+<header><h1>Skeleton workshop</h1><span id="saved" role="status">Loading the figure</span></header>
+<div class="tabs" role="tablist"><button role="tab" data-t="fit">Fit</button><button role="tab" data-t="pose">Pose</button><button role="tab" data-t="move">Moves</button><button role="tab" data-t="test">Check</button></div>
+<section class="left panel"><div class="row" id="vers"><span>Version</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div><p class="note" id="vnote"></p><div class="stage"><canvas id="c" aria-label="The figure with its skeleton"></canvas></div>
+<div class="turn"><button id="prev" aria-label="Turn left">◀</button><input type="range" id="turn" min="0" max="29" value="0" aria-label="Turn the figure"><button id="next" aria-label="Turn right">▶</button></div>
+<p id="live" role="status"></p><div class="row"><span id="where"></span><button id="bones" aria-pressed="true">Skeleton</button><button id="tint" aria-pressed="false">Parts in colours</button></div></section>
+<section class="right">
+<div class="panel" id="fit"><p>Drag a joint to where it belongs on this drawing. Your finger can stay beside it: the joint moves by as much as you move. The small figure shows at once how it moves with your change.</p>
+<div class="row"><canvas class="pre" id="pv" width="96" height="96"></canvas><div class="panel"><b id="jn">No joint chosen</b><div class="nudge"><button data-n="-.5,0" aria-label="Left">◀</button><button data-n="0,-.5" aria-label="Up">▲</button><button data-n="0,.5" aria-label="Down">▼</button><button data-n=".5,0" aria-label="Right">▶</button></div></div></div>
+<p class="note" id="armnote" hidden>Here the arm points towards or away from you, so its elbow and wrist come from a drawing that shows it at full length. Only the shoulder counts.</p>
+<div class="row"><button id="undo">Undo</button><button id="redo">Redo</button><button id="reset">Reset this drawing</button><button id="both" aria-pressed="false">Move left and right together</button></div>
+<p class="note" id="changed"></p></div>
+<div class="panel" id="pose" hidden><p>Pull a hand, elbow, foot, knee, the head or the chest. Pull the hips to move the whole figure.</p>
+<div class="row"><select id="preset" aria-label="Start from a pose"></select><button id="undo2">Undo</button><button id="redo2">Redo</button><button id="save" class="main">Save this pose</button></div><div id="sl"></div><div class="row" id="poses"></div></div>
+<div class="panel" id="move" hidden><div class="row"><select id="mv" aria-label="Move"></select><button id="play" aria-pressed="true">Play</button><button id="step">Next picture</button></div>
+<label class="s"><span>Speed</span><input type="range" id="speed" min="10" max="200" value="100"><span id="sp">100%</span></label>
+<div class="row"><select id="size" aria-label="Size of the download"><option value="1">Real size</option><option value="4">4 times</option></select><button id="sheet" class="main">Download spritesheet</button></div><p class="note" id="dl">One row of pictures, 96 × 112 pixels each, with a clear background, from the side shown now.</p></div>
+<div class="panel" id="test" hidden><p>Looks at every picture of every move and every test pose from this side, for gaps, holes, loose pieces, broken or double outlines, wrong colours and changed sizes.</p><div class="row"><button id="run" class="main">Check this side</button><button id="runall">Check all sides</button></div><b id="res" role="status"></b><div id="faults"></div></div>
+</section></main>
+<script src="poses1.js"></script><script>const VER = {}; VER[1] = { P: globalThis.Poses }; VER[2] = { P: globalThis.Poses };</script><script src="poses3.js"></script><script>VER[3] = { P: globalThis.Poses }; VER[4] = { P: globalThis.Poses };</script>
+<script src="rig1.js"></script><script>VER[1].R = globalThis.Rig;</script><script src="rig2.js"></script><script>VER[2].R = globalThis.Rig;</script><script src="rig3.js"></script><script>VER[3].R = globalThis.Rig;</script><script src="rig4.js"></script><script>VER[4].R = globalThis.Rig;</script><script src="check.js"></script>
+<script>
+{
+const $ = (i) => document.getElementById(i), c = $('c'), g = c.getContext('2d'), off = document.createElement('canvas'), pv = $('pv').getContext('2d');
+const JN = { neck: 'Neck', chest: 'Chest', waist: 'Waist', pelvis: 'Hips', sh: 'shoulder', el: 'elbow', wr: 'wrist', ti: 'fingertips', hi: 'hip', kn: 'knee', an: 'ankle', to: 'toes', head: 'Head' };
+const nameOf = (k) => JN[k] || `${k.slice(-1) === 'R' ? 'Right' : 'Left'} ${JN[k.slice(0, -1)]}`;
+const BONES = [['neck', 'chest'], ['chest', 'waist'], ['waist', 'pelvis'], ['neck', 'head'], ...['R', 'L'].flatMap((s) => [['chest', 'sh' + s], ['sh' + s, 'el' + s], ['el' + s, 'wr' + s], ['wr' + s, 'ti' + s], ['pelvis', 'hi' + s], ['hi' + s, 'kn' + s], ['kn' + s, 'an' + s], ['an' + s, 'to' + s]])];
+const PARTC = ['#ffd166', '#7b4bd1', '#3a86ff', '#ef476f', '#06b6a4', '#e85d04', '#2f9e44', '#9b2226', '#1b5e20'];
+const S = { tab: 'fit', turn: 0, pose: {}, mv: 'walk', k: 0, play: true, sel: null, edits: {}, both: false, bones: true, tint: false, ver: 4 };
+let D, R, P, frame, undo = [], undoP = [], redo = [], redoP = [], live = [], liveT = 0, sizes = {}, neigh = {}, db = null, box = { z: 4, x: 0, y: 0 }, drag = null, fault = null, saved = [], t0 = 0;
+const copy = (o) => JSON.parse(JSON.stringify(o)), deg = () => R.turn[S.turn], vi = () => R.pick(deg());
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function paint(ctx, f, tint) { const im = ctx.createImageData(R.W, R.H); for (let k = 0; k < f.px.length; k++) { const q = f.px[k]; if (q < 0) continue; let a = P[q]; if (tint && f.who[k] >= 0 && f.inner[k] >= 0) { const b = hex(PARTC[f.who[k]]); a = a.map((v, i) => v * .35 + b[i] * .65); } im.data.set([...a, 255], k * 4); } ctx.putImageData(im, 0, 0); }
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+function now() { if (S.tab === 'fit') return { view: deg() }; if (S.tab === 'move') { const m = Poses.MOVES[S.mv], p = m.f(S.k / m.n); return m.spin ? p : { ...p, view: deg() }; } if (S.tab === 'test' && fault) return { ...fault.pose, view: fault.view }; return { ...S.pose, view: deg() }; }
+const SMALL = ['speck', 'square corner', 'stray dark pixel'];
+const VN = { 1: 'The first one, exactly as you liked it.', 2: 'Version 1, with only the bit that stuck out from the shorts repaired.', 3: 'The full cleanup: calmer shading, smoother edges, clean faces when the head tilts.', 4: 'All the shading and detail of version 1, with the repairs of version 3.' };
+function version(n) { S.ver = VER[n] ? n : 4; globalThis.Rig = VER[S.ver].R; globalThis.Poses = VER[S.ver].P; try { localStorage.setItem('skeleton-version-4', S.ver); } catch { /* private window */ } document.querySelectorAll('[data-v]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.v === S.ver)); $('vnote').textContent = VN[S.ver]; fault = null; if (D) refit(); }
+// the check that runs by itself after every change, with the pictures before and after in a move
+function inspect() {
+  const v = frame.head.deg, hs = sizes[v] ??= R.render({ view: v }).J.size; live = Check.check(frame, R.W, R.H, hs);
+  if (S.tab === 'move' && !Poses.MOVES[S.mv].spin) { const m = Poses.MOVES[S.mv], id = (k) => [S.mv, S.turn, k].join(), count = (k) => neigh[id(k)] ??= R.render({ ...m.f(k / m.n), view: deg() }).inner.reduce((a, c) => a + (c >= 0), 0), a = count((S.k + m.n - 1) % m.n), b = count(S.k), e = count((S.k + 1) % m.n); if ((b > a * 1.12 && b > e * 1.12) || (b < a * .88 && b < e * .88)) live.push({ what: 'size jumps against the pictures beside it', px: [] }); }
+  const big = live.filter((q) => !SMALL.includes(q.what)), names = [...new Set(live.map((q) => q.what))].join(', ');
+  $('live').textContent = big.length ? `Look at this: ${names}` : live.length ? `Checked. Small specks only (${names})${S.ver < 3 ? ', version 3 cleans these' : ''}` : 'Cleaned and checked: no faults'; $('live').dataset.bad = big.length ? 1 : 0;
+}
+function draw() {
+  if (!R) return; frame = R.render(now()); if (S.tab === 'fit') { const J = R.joints(vi().i), f = vi().flip; for (const k in J) { const n = f && /[RL]$/.test(k) ? k.slice(0, -1) + (k.slice(-1) === 'R' ? 'L' : 'R') : k; frame.J[n] = [f ? R.W - J[k][0] : J[k][0], J[k][1]]; } delete frame.J.head; }
+  const playing = S.tab === 'move' && S.play; if (S.tab === 'fit') { live = []; $('live').textContent = 'The drawing itself, never changed'; $('live').dataset.bad = 0; } else if (!playing && !drag) inspect(); else { live = []; clearTimeout(liveT); if (drag) liveT = setTimeout(() => { inspect(); draw2(); }, 120); else if (performance.now() - t1 > 250) { t1 = performance.now(); inspect(); } }
+  draw2();
+}
+let t1 = 0;
+function draw2() {
+  const dpr = Math.min(3, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  off.width = R.W; off.height = R.H; paint(off.getContext('2d'), frame, S.tint);
+  const view = [14, 20, 69, 84], z = Math.max(1, Math.floor(Math.min(c.width / view[2], c.height / view[3]))); box = { z: z / dpr, x: (c.width - R.W * z) / 2 / dpr, y: (c.height - (view[1] * 2 + view[3]) * z) / 2 / dpr };
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#8fb4c4'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false; g.drawImage(off, Math.round(box.x * dpr), Math.round(box.y * dpr), R.W * z, R.H * z);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); const at = (k) => [box.x + frame.J[k][0] * box.z, box.y + frame.J[k][1] * box.z];
+  for (const q of live) if (!SMALL.includes(q.what)) { g.fillStyle = '#ff00c8'; for (const [x, y] of q.px) g.fillRect(box.x + x * box.z, box.y + y * box.z, box.z, box.z); }
+  if (fault && S.tab === 'test') { g.fillStyle = '#ff00c8'; for (const [x, y] of fault.px) g.fillRect(box.x + x * box.z, box.y + y * box.z, box.z, box.z); }
+  if (S.bones) {
+    g.lineCap = 'round'; const hid = S.tab === 'fit' && far();
+    for (const [w2, col] of [[5, '#14202b'], [2.5, '#fff']]) { g.lineWidth = w2; g.strokeStyle = col; for (const [a, b] of BONES) { if (!frame.J[a] || !frame.J[b] || (hid && /^(el|wr)/.test(a + b) )) continue; g.beginPath(); g.moveTo(...at(a)); g.lineTo(...at(b)); g.stroke(); } }
+    for (const k of handles()) { const [x, y] = at(k), on = S.sel === k; g.beginPath(); g.arc(x, y, on ? 9 : 6, 0, 7); g.fillStyle = on ? '#ffe14d' : k.endsWith('R') && k.length === 3 ? '#ff7a59' : k.endsWith('L') && k.length === 3 ? '#3fb6ff' : '#fff'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#14202b'; g.stroke(); }
+  }
+  $('where').textContent = `${vi().deg}°${vi().flip ? ', mirrored' : ''}`; $('armnote').hidden = !(S.tab === 'fit' && far()); texts();
+}
+const far = () => { const i = vi().i; return i > 3 && i < 13; };
+function handles() { if (!frame) return []; if (S.tab === 'move' || S.tab === 'test') return Object.keys(frame.J).filter((k) => k !== 'size'); if (S.tab === 'fit') return Object.keys(frame.J).filter((k) => k !== 'size' && k !== 'pelvis' && !(far() && /^(el|wr)/.test(k))); return ['head', 'chest', 'pelvis', ...['R', 'L'].flatMap((s) => ['el' + s, 'wr' + s, 'ti' + s, 'kn' + s, 'an' + s])]; }
+function texts() { const n = Object.keys(S.edits).length; $('jn').textContent = S.sel && S.tab === 'fit' ? nameOf(S.sel) : 'No joint chosen'; $('changed').textContent = n ? `Changed drawings: ${Object.keys(S.edits).map((i) => i * 11.25 + '°').join(', ')}.` : 'No drawing changed yet.'; $('undo').disabled = !undo.length; $('undo2').disabled = !undoP.length; $('redo').disabled = !redo.length; $('redo2').disabled = !redoP.length; $('reset').disabled = !S.edits[vi().i]; }
+// ---- fit
+const store = (k) => (vi().flip && /[RL]$/.test(k) && k.length === 3 ? k.slice(0, -1) + (k.slice(-1) === 'R' ? 'L' : 'R') : k);
+function shift(k, x, y, from) { const i = vi().i, f = vi().flip, key = store(k), e = S.edits[i] ??= {}, r = (v) => Math.round(v * 2) / 2; e[key] = [r(from[0] + (f ? -x : x)), r(from[1] + y)]; return key; }
+function refit() { sizes = {}; neigh = {}; R = Rig.make(D, S.edits); draw(); }
+function saveFit(i) { try { localStorage.setItem('skeleton-edits', JSON.stringify(S.edits)); } catch { /* private window */ } put('joints/v' + i, { view: i, deg: i * 11.25, j: S.edits[i] || {}, at: new Date().toISOString() }); }
+const queue = {}; async function put(path, data) { if (!db) { $('saved').textContent = 'Kept in this browser only'; return; } if (queue[path]) { queue[path] = data; return; } queue[path] = data; while (queue[path]) { const d = queue[path]; queue[path] = null; $('saved').textContent = 'Saving'; try { await db.doc(path).set(d); $('saved').textContent = 'Saved, Claude can read it'; } catch { $('saved').textContent = 'Not saved, try again'; } } delete queue[path]; }
+// ---- pose: turns the joints until the pulled one is where the finger is
+const VARS = { el: ['a', 'f'], wr: ['a', 'f', 'e', 'v'], ti: ['a', 'f', 'e', 'v', 'h'], kn: ['hf', 'ha'], an: ['hf', 'k', 'ha'] };
+function pull(k, tx, ty) {
+  const p = Rig.full(S.pose), th = vi().deg * Math.PI / 180, pr = (q) => [q[0] * Math.cos(th) + q[2] * Math.sin(th), -q[1]], s = k.slice(-1), kind = k.slice(0, -1);
+  if (k === 'pelvis') { p.x = Math.round(drag.p.x + tx - drag.j[0]); p.y = Math.round(drag.p.y - (ty - drag.j[1])); S.pose = p; return; }
+  const limb = VARS[kind], root = limb ? (kind === 'kn' || kind === 'an' ? 'hi' : 'sh') + s : k === 'head' ? 'neck' : 'waist', vars = limb || (k === 'head' ? ['tilt', 'nod'] : ['roll', 'pitch']), o = limb ? p[s] : p;
+  const rel = (q) => { const J = Rig.space(q), a = pr(J[k]), b = pr(J[root]); return [a[0] - b[0], a[1] - b[1]]; }, c0 = rel(drag.p), cor = [drag.j[0] - drag.r[0] - c0[0], drag.j[1] - drag.r[1] - c0[1]], want = [tx - drag.r[0] - cor[0], ty - drag.r[1] - cor[1]], was = { ...(limb ? drag.p[s] : drag.p) };
+  if (limb && /^(wr|ti)/.test(k) && Math.abs(o.v) < 1 && Math.abs(Math.cos(th)) > .6) o.v = 45;
+  const cost = () => { const a = rel(p); let m = 0; for (const v of vars) m += (o[v] - was[v]) ** 2 * .0006; return (a[0] - want[0]) ** 2 + (a[1] - want[1]) ** 2 + m; };
+  let best = cost(); for (const st of [20, 9, 4, 2, 1]) for (let n = 0; n < 5; n++) for (const v of vars) for (const d of [st, -st]) { const old = o[v], [lo, hi] = Rig.LIMITS[v]; o[v] = Math.max(lo, Math.min(hi, old + d)); const q = cost(); if (q < best) best = q; else o[v] = old; }
+  S.pose = p;
+}
+const SL = [['R', 'a', 'Right arm, up and down'], ['R', 'f', 'Right arm, forwards'], ['R', 'e', 'Right elbow'], ['L', 'a', 'Left arm, up and down'], ['L', 'f', 'Left arm, forwards'], ['L', 'e', 'Left elbow'], ['R', 'hf', 'Right leg, forwards'], ['R', 'ha', 'Right leg, outwards'], ['R', 'k', 'Right knee'], ['R', 'p', 'Right ankle'], ['L', 'hf', 'Left leg, forwards'], ['L', 'ha', 'Left leg, outwards'], ['L', 'k', 'Left knee'], ['L', 'p', 'Left ankle'], ['', 'turn', 'Head, turn'], ['', 'nod', 'Head, nod'], ['', 'tilt', 'Head, tilt'], ['', 'twist', 'Body, turn'], ['', 'pitch', 'Body, bend forwards'], ['', 'roll', 'Body, bend sideways']];
+function sliders() { const p = Rig.full(S.pose); SL.forEach(([s, v], i) => { const o = s ? p[s] : p, e = $('s' + i); e.value = o[v]; e.nextElementSibling.textContent = Math.round(o[v]) + '°'; }); }
+function setPose(p, keep = true) { if (keep) { undoP.push(copy(S.pose)); redoP = []; if (undoP.length > 60) undoP.shift(); } S.pose = copy(p); sliders(); draw(); }
+// ---- pointer
+const spot = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left - box.x) / box.z, (e.clientY - r.top - box.y) / box.z]; };
+c.addEventListener('pointerdown', (e) => {
+  if (!R || (S.tab !== 'fit' && S.tab !== 'pose')) return; const [x, y] = spot(e); let m = 1e9, k = null; for (const q of handles()) { const d = Math.hypot(frame.J[q][0] - x, frame.J[q][1] - y); if (d < m) { m = d; k = q; } }
+  if (m * box.z > 46) { if (!S.sel || S.tab === 'pose') return; k = S.sel; } S.sel = k; c.setPointerCapture(e.pointerId);
+  if (S.tab === 'fit') { const o = other(k); drag = { k, x, y, old: copy(S.edits), from: R.joints(vi().i)[store(k)], o, of: o && R.joints(vi().i)[store(o)] }; }
+  else { const root = /^(el|wr|ti)/.test(k) ? 'sh' + k.slice(-1) : /^(kn|an)/.test(k) ? 'hi' + k.slice(-1) : k === 'head' ? 'neck' : 'waist'; drag = { k, x, y, old: copy(S.pose), p: Rig.full(frame.pose), j: frame.J[k].slice(0, 2), r: frame.J[root].slice(0, 2) }; }
+  draw();
+});
+const other = (k) => (S.both && /[RL]$/.test(k) && k.length === 3 ? k.slice(0, -1) + (k.slice(-1) === 'R' ? 'L' : 'R') : null);
+c.addEventListener('pointermove', (e) => { if (!drag) return; const [x, y] = spot(e), dx = x - drag.x, dy = y - drag.y; if (!drag.go && Math.hypot(dx, dy) * box.z < 4) return; drag.go = true; if (S.tab === 'fit') { shift(drag.k, dx, dy, drag.from); if (drag.o) shift(drag.o, -dx, dy, drag.of); refit(); } else { pull(drag.k, drag.j[0] + dx, drag.j[1] + dy); sliders(); draw(); } });
+const drop = () => { if (!drag) return; if (drag.go) { if (S.tab === 'fit') { undo.push(drag.old); redo = []; saveFit(vi().i); } else { undoP.push(drag.old); redoP = []; } } drag = null; draw(); }; c.addEventListener('pointerup', drop); c.addEventListener('pointercancel', drop);
+document.querySelectorAll('[data-n]').forEach((b) => b.addEventListener('click', () => { if (!S.sel || S.tab !== 'fit') return; const [x, y] = b.dataset.n.split(',').map(Number); undo.push(copy(S.edits)); redo = []; const o = other(S.sel), J = R.joints(vi().i); shift(S.sel, x, y, J[store(S.sel)]); if (o) shift(o, -x, y, J[store(o)]); refit(); saveFit(vi().i); }));
+const back = (from, to) => { const b = S.edits; to.push(copy(b)); S.edits = from.pop(); for (const i of new Set([...Object.keys(b), ...Object.keys(S.edits)])) if (JSON.stringify(b[i]) !== JSON.stringify(S.edits[i])) saveFit(+i); refit(); }; $('undo').onclick = () => back(undo, redo); $('redo').onclick = () => back(redo, undo);
+const backP = (from, to) => { to.push(copy(S.pose)); S.pose = from.pop(); sliders(); draw(); }; $('undo2').onclick = () => backP(undoP, redoP); $('redo2').onclick = () => backP(redoP, undoP);
+$('reset').onclick = () => { undo.push(copy(S.edits)); redo = []; const i = vi().i; delete S.edits[i]; saveFit(i); refit(); };
+const flag = (id, k) => $(id).addEventListener('click', () => { S[k] = !S[k]; $(id).setAttribute('aria-pressed', S[k]); draw(); }); flag('both', 'both'); flag('bones', 'bones'); flag('tint', 'tint');
+document.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => version(+b.dataset.v)));
+// ---- turning, tabs
+const turn = (n) => { S.turn = (n + 30) % 30; $('turn').value = S.turn; fault = null; draw(); };
+$('turn').oninput = (e) => turn(+e.target.value); $('prev').onclick = () => turn(S.turn - 1); $('next').onclick = () => turn(S.turn + 1);
+function tab(t) { S.tab = t; S.sel = null; document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', b.dataset.t === t)); for (const q of ['fit', 'pose', 'move', 'test']) $(q).hidden = q !== t; draw(); }
+document.querySelectorAll('[data-t]').forEach((b) => b.addEventListener('click', () => tab(b.dataset.t)));
+// ---- moves
+function loop(t) { const m = Poses.MOVES[S.tab === 'fit' ? 'walk' : S.mv]; if (R && !document.hidden && t - t0 > m.ms * 100 / $('speed').value) { t0 = t; if (S.tab === 'move' && S.play) { S.k = (S.k + 1) % m.n; draw(); } if (S.tab === 'fit' && !drag && !calmMotion) small(); } requestAnimationFrame(loop); }
+let pk = 0; function small() { const L = ['walk', 'arms'], M = Poses.MOVES[L[Math.floor(pk / 48) % 2]]; pk++; const f = R.render({ ...M.f(pk % M.n / M.n), view: deg() }), o = document.createElement('canvas'); o.width = R.W; o.height = R.H; paint(o.getContext('2d'), f); pv.fillStyle = '#8fb4c4'; pv.fillRect(0, 0, 96, 96); pv.drawImage(o, 0, -12); }
+$('play').onclick = () => { S.play = !S.play; $('play').textContent = S.play ? 'Pause' : 'Play'; $('play').setAttribute('aria-pressed', S.play); }; $('step').onclick = () => { if (S.play) $('play').click(); S.k = (S.k + 1) % Poses.MOVES[S.mv].n; draw(); };
+$('speed').oninput = (e) => { $('sp').textContent = e.target.value + '%'; }; $('mv').onchange = (e) => { S.mv = e.target.value; S.k = 0; draw(); };
+$('sheet').onclick = async () => { const m = Poses.MOVES[S.mv], z = +$('size').value, o = document.createElement('canvas'), a = document.createElement('canvas'); a.width = R.W; a.height = R.H; o.width = R.W * m.n * z; o.height = R.H * z; const q = o.getContext('2d'); q.imageSmoothingEnabled = false; for (let k = 0; k < m.n; k++) { const p = m.f(k / m.n); paint(a.getContext('2d'), R.render(m.spin ? p : { ...p, view: deg() })); q.drawImage(a, R.W * k * z, 0, R.W * z, R.H * z); }
+  const b = await new Promise((r) => o.toBlob(r, 'image/png')), d = await window.claude?.use?.('downloads'); if (!d) { $('dl').textContent = 'Downloads do not work in this view.'; return; } try { await d.save({ filename: `${S.mv}-${vi().deg}.png`, data: b }); $('dl').textContent = 'The spritesheet is ready.'; } catch { $('dl').textContent = 'The download did not go through.'; } };
+// ---- check
+async function check(list) { const F = []; let n = 0; $('faults').textContent = ''; fault = null; const names = [...Object.entries(Poses.TESTS).map(([k, p]) => [k, p]), ...Object.values(Poses.MOVES).filter((m) => !m.spin).flatMap((m) => Array.from({ length: m.n }, (_, i) => [`${m.name}, picture ${i + 1}`, m.f(i / m.n)]))]; $('run').disabled = $('runall').disabled = true; const size = {}; for (const v of R.turn) size[v] = R.render({ view: v }).J.size;
+  let last = performance.now(); for (const v of list) for (const [k, p] of names) { const f = R.render({ ...p, view: v }); n++; for (const b of Check.check(f, R.W, R.H, size[f.head.deg])) F.push({ k, view: v, pose: p, ...b }); if (performance.now() - last > 60) { $('res').textContent = `${n} of ${names.length * list.length} pictures looked at, ${F.length} faults`; await new Promise((r) => setTimeout(r)); last = performance.now(); } }
+  $('res').textContent = `${n} pictures looked at: ${F.length ? F.length + ' faults' : 'no faults'}.`; $('run').disabled = $('runall').disabled = false; for (const q of F.slice(0, 40)) { const b = document.createElement('button'); b.textContent = `${q.k}, ${q.view}°: ${q.what}`; b.onclick = () => { fault = q; S.turn = R.turn.indexOf(q.view); $('turn').value = S.turn; draw(); }; $('faults').append(b); } }
+$('run').onclick = () => check([deg()]); $('runall').onclick = () => check(R.turn);
+// ---- saved poses
+function list() { $('poses').textContent = ''; saved.forEach((q) => { const b = document.createElement('button'); b.textContent = q.name; b.onclick = () => { S.turn = Math.max(0, R.turn.indexOf(q.view)); $('turn').value = S.turn; setPose(q.pose); }; $('poses').append(b); }); }
+$('save').onclick = () => { const n = Math.max(0, ...saved.map((q) => q.n || 0)) + 1, q = { n, name: 'Pose ' + n, view: deg(), pose: Rig.full(S.pose), at: new Date().toISOString() }; saved.push(q); list(); put('poses/p' + n, q); };
+// ---- start
+(async () => {
+  D = await (await fetch('body.json')).json(); P = D.pal.map(hex); try { S.edits = JSON.parse(localStorage.getItem('skeleton-edits')) || {}; } catch { /* none */ }
+  const keep = window.claude?.hot?.data; if (keep?.S) Object.assign(S, keep.S); window.claude?.hot?.snapshot?.(() => ({ S: { ...S, sel: null } }));
+  for (const k in Poses.TESTS) $('preset').add(new Option(k, k)); for (const k in Poses.MOVES) $('mv').add(new Option(Poses.MOVES[k].name, k)); $('mv').value = S.mv; $('preset').value = 'Arms hanging'; $('preset').onchange = (e) => setPose(Poses.TESTS[e.target.value]);
+  SL.forEach(([s, v, t], i) => { const l = document.createElement('label'); l.className = 's'; const a = document.createElement('span'), e = document.createElement('input'), b = document.createElement('span'); a.textContent = t; e.type = 'range'; e.id = 's' + i; [e.min, e.max] = Rig.LIMITS[v]; e.addEventListener('pointerdown', () => (undoP.push(copy(S.pose)), redoP = [])); e.oninput = () => { const p = Rig.full(S.pose); (s ? p[s] : p)[v] = +e.value; S.pose = p; b.textContent = e.value + '°'; draw(); }; l.append(a, e, b); $('sl').append(l); });
+  let sv = S.ver; try { sv = +localStorage.getItem('skeleton-version-4') || sv; } catch { /* none */ } version(sv); $('turn').value = S.turn; if (!Object.keys(S.pose).length) S.pose = copy(Poses.TESTS['Arms hanging']); sliders(); tab(S.tab); $('play').textContent = S.play ? 'Pause' : 'Play'; $('saved').textContent = 'Ready'; new ResizeObserver(draw).observe(c); requestAnimationFrame(loop);
+  db = await window.claude?.use?.('db') || null; if (!db) return; try { const a = await db.collection('joints').get(), b = await db.collection('poses').get(); if (!undo.length && !drag) { const e = {}; a.docs.forEach((d) => { const q = d.data(); if (q.j && Object.keys(q.j).length) e[q.view] = copy(q.j); }); const have = new Set(a.docs.map((d) => String(d.data().view))), mine = Object.keys(S.edits).filter((i) => !have.has(i) && Object.keys(S.edits[i]).length); for (const i of mine) e[i] = S.edits[i]; S.edits = e; refit(); mine.forEach((i) => saveFit(+i)); } saved = b.docs.map((d) => d.data()).sort((x, y) => x.n - y.n); list(); } catch { $('saved').textContent = 'Saved work could not be read'; }
+})();
+}
+</script></body></html>

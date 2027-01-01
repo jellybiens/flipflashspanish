@@ -14,16 +14,17 @@ The owner's list. When the owner asks what else we have been working on or what 
 5. **Hero upgrade, later stages:** clothing materials, then weapons and shields.
 6. **Two sounds:** moving a word and opening an explanation are still silent.
 7. **Small screens:** at the last check, long sentences covered the hero's head on small or sideways phones.
+8. **New body on a skeleton:** four versions in the Skeleton workshop; the owner picks one. Clothes and the game come after that.
 
 ## Planned, not started
 
-8. **Worlds 3 to 10:** the lessons and outfits exist, but not the painted maps, arcade enemies or bosses. Worlds 1 and 2 are finished first.
-9. **Music for the Pirate world.**
+9. **Worlds 3 to 10:** the lessons and outfits exist, but not the painted maps, arcade enemies or bosses. Worlds 1 and 2 are finished first.
+10. **Music for the Pirate world.**
 
 ## Needs a real person
 
-10. **A native Spanish speaker** to read through the course.
-11. **Testing on a real phone:** touch, sound and difficulty.
+11. **A native Spanish speaker** to read through the course.
+12. **Testing on a real phone:** touch, sound and difficulty.
 
 ## Dropped
 
@@ -32,6 +33,6 @@ The 3D models, the new base body and the Knight turnaround.
 ## Done
 
 - 31 December 2026: **new hero sprites**, all ten outfits redrawn, in the arcade lessons (Developer Mode).
-- 1 January 2027: **the Knights' faces and hair** for every outfit, also without a hat and from behind.
+- 1 January 2027: **the Knights' faces and hair** for every outfit, also without a hat and from behind; **the legs** come from under the belt.
 
 **Suggested order:** 1 with 4, then 2, then switch on 3 for everyone. That finishes Worlds 1 and 2 before World 3 starts.

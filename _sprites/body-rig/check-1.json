@@ -1,0 +1,11 @@
+{
+ "pictures": 8040,
+ "exact": 30,
+ "faulty": 2711,
+ "faults": {
+  "speck": 810,
+  "square corner": 1715,
+  "stray dark pixel": 331,
+  "spike": 190
+ }
+}
