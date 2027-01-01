@@ -1,6 +1,7 @@
 # Boss fights: demos
 
-Four fights to try out, apart from the game. The game does not use them yet.
+Four fights. The game shows them in Developer Mode with the arcade lessons (`docs/arcade.md`); after a change, build them again for it:
+`node _boss-demos/make-one-file.mjs _boss-demos assets/bosses`.
 
 - `fire.js`: the breath of the dragon; on the shield it splits to the sides, else it closes over the knight.
 - `game.js`: the rules, the words, what happens when. `sentences.js`: the sentences.

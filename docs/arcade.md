@@ -12,7 +12,8 @@ if it breaks the lesson goes on without it. There is no second set of questions 
 
 How a lesson ended is written down at the last answer (`chRecord` in `lessons/play.js`), before the last animation.
 
-Bosses keep the plain screen (`chIsArcade` in `lessons/state.js`).
+The bosses of Worlds 1 and 2 have fights of their own, also only with this switch: `lessons/boss-fight.js` shows the page of `_boss-demos/` over the whole screen, in the clothes that are worn. After a change there:
+`node _boss-demos/make-one-file.mjs _boss-demos assets/bosses`. They have their own sentences and hearts, and nothing of them is written down yet. All other bosses keep the plain screen (`chIsArcade` in `lessons/state.js`).
 
 ## The screen
 

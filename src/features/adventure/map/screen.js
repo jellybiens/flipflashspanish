@@ -7,8 +7,9 @@ import { chs } from '../../../shared/language/text.js';
 import { showSetupStep } from '../../../shared/navigation.js';
 import { chIcon } from '../../../shared/icons.js';
 import { chOpenLearn, chWelcome, chWelcomeId } from '../learn-offer.js';
+import { chBossFight, chHasFight } from '../lessons/boss-fight.js';
 import { chStart, chWhenLeft } from '../lessons/play.js';
-import { chBossById, chBosses, chBossesAvailable, chWorldInfo, chWorldReached } from '../rules/bosses.js';
+import { chBossById, chBosses, chBossesAvailable, chBossTitle, chWorldInfo, chWorldReached } from '../rules/bosses.js';
 import {
   chCurriculum, chLeft, chLesson, chLessonProgress, chLessonStatus, chWorlds,
 } from '../rules/lessons.js';
@@ -182,7 +183,8 @@ chMapEls.sheet.addEventListener('click', (e) => {
     if (meta) (chLeaveMap(), chStart(meta));
   } else if ((b = hit('[data-start-boss]'))) {
     const boss = chBossById(b.dataset.startBoss);
-    if (boss && boss.appears) (chLeaveMap(), chStart(chOpenBoss(boss)));
+    if (boss && boss.appears && chHasFight(boss)) (chClosePanel(), chBossFight(boss, chBossTitle(boss), () => chMapEls.world.querySelector(`[data-boss="${boss.id}"]`)?.focus({ preventScroll: true })));
+    else if (boss && boss.appears) (chLeaveMap(), chStart(chOpenBoss(boss)));
   } else if ((b = hit('[data-open-boss]'))) chOpenPanel(chBossPanel(chBossById(b.dataset.openBoss)), chWorld.spots[b.dataset.openBoss] || null, chMapEls.world.querySelector(`[data-boss="${b.dataset.openBoss}"]`));
   else if ((b = hit('[data-open-chest]'))) {
     const c = chOpenChest(b.dataset.openChest);

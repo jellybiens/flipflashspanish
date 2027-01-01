@@ -269,3 +269,7 @@ body:has(.challenge-screen:not([hidden]) > .ch-play:not([hidden])) { overflow: h
 .ch-play .is-heard .ch-ask { display: none; }
 .ch-play .is-heard .ch-dir { display: block; }
 .ch-tip-card .ch-hear-row { margin: 4px 0 14px; }
+
+/* a boss fight of its own, over everything (boss-fight.js) */
+.ch-boss-fight { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #1f1a3c; overflow: hidden; }
+.ch-boss-fight iframe { display: block; width: 100%; height: 100%; border: 0; }

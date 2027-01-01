@@ -28,7 +28,8 @@ const map = writes('chWorld', 'Only features/adventure/map/ changes what the map
 const cards = writes('state', 'Only features/flashcards/state.js changes the session: add a named action there.');
 
 export default [
-  { ignores: ['dist/', 'dist-test/', 'dist-tester/', 'dist-reach/', 'build/', 'app/', 'index.html', 'sw.js'] },
+  { ignores: ['dist/', 'dist-test/', 'dist-tester/', 'dist-reach/', 'build/', 'app/', 'index.html', 'sw.js',
+    '_sprites/body-rig/page/rig[123].js', 'assets/bosses/'] }, // the finished versions of the skeleton are never touched again; the boss page is built
   js.configs.recommended,
   {
     plugins: { 'import-x': importX },
@@ -50,6 +51,7 @@ export default [
   { files: ['src/core/**', 'src/data/**'], languageOptions: { globals: Object.fromEntries(Object.keys(globals.browser).map((g) => [g, 'off'])) } },
   // the scripts that make the pixel art
   { files: ['_sprites/**'], languageOptions: { globals: globals.node } },
+  { files: ['_sprites/body-rig/**'], languageOptions: { globals: { Rig: 'readonly', Poses: 'readonly', Check: 'readonly' } } }, // plain scripts, for the page and for the checks
   // the audio studio is a page of its own, not a part of the game
   { files: ['_audio-studio/**', '_sprite-picker/*.js', '_animation-tester/*.js', '_outfit-tester/*.js', '_pirate-tester/*.js', '_boss-demos/**/*.js', '_pirate-demo/**/*.js'], languageOptions: { globals: globals.browser } },
   { files: ['_boss-demos/*.mjs'], languageOptions: { globals: globals.node } },

@@ -4,7 +4,7 @@ The owner's list. When the owner asks what else we have been working on or what 
 
 ## Made, but not in the game yet
 
-1. **Boss fights:** the dragon, mine and ogre, Kraken, and Skull Island and king can all be played in the demo. They still need the owner's verdict on the new king and ogre moves.
+1. **Boss fights:** the dragon, mine and ogre, Kraken, and Skull Island and king can be played from the map, but only in Developer Mode with the arcade lessons. The new king and ogre moves are approved (1 January 2027). Still to do: the owner's further changes, sentences from the course instead of fixed ones, and coins and progress for a win.
 2. **Music for World 1:** 22 tunes are in the audio studio, waiting for the owner to choose.
 3. **Arcade lessons:** Worlds 1 and 2 are playable, but only through Developer Mode. The outfits and endless runs are hidden with them. Players still get the plain lessons.
 
@@ -14,7 +14,7 @@ The owner's list. When the owner asks what else we have been working on or what 
 5. **Hero upgrade, later stages:** clothing materials, then weapons and shields.
 6. **Two sounds:** moving a word and opening an explanation are still silent.
 7. **Small screens:** at the last check, long sentences covered the hero's head on small or sideways phones.
-8. **New body on a skeleton:** four versions in the Skeleton workshop; the owner picks one. Clothes and the game come after that.
+8. **New body on a skeleton:** version 4 is the one to build on. Next: every move of the game, made anew for it. Clothes and the game come after that.
 
 ## Planned, not started
 

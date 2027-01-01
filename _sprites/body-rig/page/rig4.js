@@ -2,7 +2,7 @@
 // Limbs are sausages round a bent line, joints are balls; every pixel is looked up in the drawing (never blended).
 (function (root) {
   const CH = '.0123456789abcdefghijklmnop', rad = Math.PI / 180;
-  const SKIN = [0, 1, 2, 3, 4, 5], LINE = 5, GREY = [12, 13, 14, 15], INK = 17;
+  const LINE = 5, GREY = [12, 13, 14, 15], INK = 17;
   const TORSO = 0, HEAD = 1, PELVIS = 2, ARM = { R: 3, L: 4 }, LEG = { R: 5, L: 6 }, FOOT = { R: 7, L: 8 };
   const NAMES = ['body', 'head', 'hips', 'right arm', 'left arm', 'right leg', 'left leg', 'right foot', 'left foot'];
   // the one skeleton, in pixels: x = his left, y = up, z = forwards
@@ -91,11 +91,11 @@
     const neckY = Math.round(J.neck[1]), hipY = Math.round((J.hiR[1] + J.hiL[1]) / 2), waist = Math.round(J.waist[1]);
     const fist = i === 8;
     const row = (y) => { let a = -1, b = -1; for (let x = 0; x < W; x++) if (src[y * W + x] >= 0) { if (a < 0) a = x; b = x; } return [a, b]; };
-    const chest = row(neckY + 10), ref = J.chest[0] - D.views[i].j.chest[0];
+    const chest = row(neckY + 10);
     for (let y = 0; y < H; y++) {
       const c0 = v.split[y - 72], moved = (J.knR[0] + J.knL[0] - v.j.knR[0] - v.j.knL[0]) / 2;
       for (let x = 0; x < W; x++) {
-        const k = y * W + x, c = src[k]; if (c < 0) continue; const X = x + .5; let q = TORSO;
+        const k = y * W + x, c = src[k]; if (c < 0) continue; const X = x + .5; let q;
         if (y < neckY) q = HEAD;
         else if (y < hipY) {
           q = y >= waist ? PELVIS : TORSO;
@@ -154,7 +154,7 @@
   }
 
   function make(D, edits = {}) {
-    const W = D.w, H = D.h, N = D.views.length, V = [], S = 1;
+    const W = D.w, H = D.h, V = [], S = 1;
     const joints = (i) => { const o = {}; for (const k in D.views[i].j) o[k] = (edits[i] && edits[i][k]) || D.views[i].j[k]; return o; };
     const view = (i) => V[i] || (V[i] = bind(D, i, joints(i)));
     const pick = (deg) => { let n = ((Math.round(deg / D.step) % 32) + 32) % 32; if (n === 7 || n === 25) n += n === 7 ? 1 : -1; return n > 16 ? { i: 32 - n, flip: true, deg: n * D.step } : { i: n, flip: false, deg: n * D.step }; };
@@ -320,7 +320,7 @@
     for (let k = 0; k < W * H; k++) if (out[k] > 11 && out[k] < 16 && !core[k]) cut.push(k); for (const k of cut) { out[k] = -1; who[k] = -1; }
   }
   function dents(out, who, made, W, H, calm) {      // a shallow dent of one to three pixels in a straight edge is filled, a bump of one or two goes
-    const f = (k) => out[k] >= 0, limb = (k) => (who[k] > 2 && who[k] < 7) || (who[k] === PELVIS && !calm), ok = (k) => (made[k] || who[k] === PELVIS) && limb(k), ok0 = (k) => made[k] && limb(k);
+    const f = (k) => out[k] >= 0, limb = (k) => (who[k] > 2 && who[k] < 7) || (who[k] === PELVIS && !calm), ok = (k) => (made[k] || who[k] === PELVIS) && limb(k);
     for (const [a, b] of [[W, 1], [W, -1], [1, W], [1, -W]]) {     // along the edge, and from the body outwards
       const put = []; for (let y = 5; y < H - 5; y++) for (let x = 5; x < W - 5; x++) { const k = y * W + x;
         if (!f(k) && f(k - a) && f(k - b) && !f(k + b) && ok(k - b)) { let n = 1; while (n < 4 && !f(k + a * n) && f(k + a * n - b)) n++; if (n < 4 && f(k + a * n) && f(k + a * n - b) && who[k - a] !== HEAD && who[k + a * n] !== HEAD) for (let i = 0; i < n; i++) put.push([k + a * i, out[k + a * i - b], who[k + a * i - b]]); }

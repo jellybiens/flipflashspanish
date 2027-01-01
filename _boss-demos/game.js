@@ -724,7 +724,9 @@ async function end(won) {
 }
 let nameGone = 0; // the tune's name shows only when it was changed, and not for long, as it would lie over the words
 const tuneName = () => { clearTimeout(nameGone); nameGone = setTimeout(() => { $('tune').textContent = ''; }, 2500); const k = game?.kind, t = k && tunes[k][picked[k]]; $('tune').textContent = t ? `${t.id.replace('W1-', '')}: ${t.name}` : ''; $('music').setAttribute('aria-pressed', sound.music); $('effects').setAttribute('aria-pressed', sound.effects); $('voice').setAttribute('aria-pressed', sound.voice); };
-function leave() { round++; deep.leave(); acts.clear(); game = null; music(null); document.body.dataset.at = ''; $('game').hidden = $('done').hidden = true; $('menu').hidden = false; }
+// Inside the game (src/features/adventure/lessons/boss-fight.js) the page is asked for one fight, and leaving it goes back to the map.
+const asked = new URLSearchParams(location.search), inGame = asked.get('fight') in tunes ? asked.get('fight') : '';
+function leave() { if (inGame) { round++; music(null); return parent.postMessage({ bossFight: 'left' }, location.origin); } round++; deep.leave(); acts.clear(); game = null; music(null); document.body.dataset.at = ''; $('game').hidden = $('done').hidden = true; $('menu').hidden = false; }
 
 const deep = krakenFight({ game: () => game, who: () => heroName(), over, wait, hear, burst, chips, calm, home, piles, hurt, dodges, bonus, slash, shout, points, hud, end, next, lively: () => sparks.length + cuts.length > 0, trails: (c, dt) => { sparks.forEach((s) => spark(c, s, dt)); for (let i = sparks.length; i--; ) if (sparks[i].t >= sparks[i].life) sparks.splice(i, 1); trails(c, dt); }, shake: (v) => (shake = Math.max(shake, v)), flash: (v) => (flash = v), still: (v) => (still = calm ? 0 : v) });
 const duel = kingFight({ game: () => game, over, wait, hear, burst, dodges, bonus, weak, hurt, shout, points, hud, end, next, slain, calm, green: true, greens: GREEN, before, at: bossAt, wide: () => WIDE, shake: (v) => (shake = Math.max(shake, v)), flash: (v) => (flash = v), still: (v) => (still = calm ? 0 : v) });
@@ -745,10 +747,12 @@ $('effects').addEventListener('click', () => { turn('effects'); tuneName(); });
 $('voice').addEventListener('click', () => { turn('voice'); tuneName(); });
 $('other').addEventListener('click', () => { const k = game.kind; picked[k] = (picked[k] + 1) % tunes[k].length; if (!sound.music) turn('music'); music(tunes[k][picked[k]]); tuneName(); });
 addEventListener('resize', () => { if (game) { size(); if (game.boss && !game.boss.gone && game.kind !== 'kraken') game.boss.G = game.boss.kind === 'dragon' ? G : standsAt(); measure(true); Object.assign(game.k, home()); } });
+if (inGame) { who = asked.get('who') === 'woman' ? 'woman' : 'man'; outfit = asked.get('outfit') || ''; $('home').textContent = 'Back to the map'; start(inGame); addEventListener('keydown', (e) => e.key === 'Escape' && leave()); }
 // the pictures of the menu
-{ const v = $('pic-kraken'), show = (l) => v.getContext('2d').drawImage(l, 0, -100); v.width = 240; v.height = 210; show(deep.picture(240, 330, show)); }
+if (!inGame) { const v = $('pic-kraken'), show = (l) => v.getContext('2d').drawImage(l, 0, -100); v.width = 240; v.height = 210; show(deep.picture(240, 330, show)); }
 // the others from their own pictures, as soon as those are there
 async function menuPicture(id, kind, down, go) {
+  if (inGame) return;
   const l = layer(240, 330), v = $(id);
   heroSheet(heroName(kind));
   await Promise.all([heroSheet(heroName(kind)).loaded, place(PLACE[kind]).loaded, ...(kind === 'dragon' ? ['dragon'] : kind === 'mine' ? ['trolls-flat', 'ogre-moves'] : ['ghosts-flat', 'king-moves']).map((n) => figure(n).loaded)]);
