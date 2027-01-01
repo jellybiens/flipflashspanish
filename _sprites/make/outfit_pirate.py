@@ -1,7 +1,7 @@
 """the pirate, man and woman, for the rig (hero_rig.py). The standing pictures (drafts/pirates/) are cut into head, body, coat tails and feathers; arms, legs, sword,
 pistol and the small round shield are drawn at every place"""
 from hero_rig import *
-import limbs,cape
+import limbs,cape,hair as locks
 from drawn import Pen as Pen_
 import hands
 tone_=hands.tone
@@ -23,6 +23,17 @@ def same_face(a,k,who):
     x,y,x0,x1,y0,y1=(-17,-19,57,69,52,62) if who=='man' else (-18,-18,59,70,50,62);gone=2 if who=='man' else 1;w=a.shape[1];e=x1+x
     for j in range(y0,y1):
         r=a[j+y];s=k[j,x0:x1];m=s[:,3]>0;r[x0+x+gone:e+gone][m]=s[m]
+def same_hair(a,k,who):
+    """what one sees of the hair under hat or kerchief: the knight's own. a: the pirate's head, k: the knight's without a hat"""
+    dx,dy=(-15,-19) if who=='man' else (-17,-18);b=a[...,:3].astype(int);r,g,l=(b[...,i] for i in range(3));h,w=a.shape[:2]
+    cloth=(a[...,3]>0)&((r>g*2.3)&(r>120)|(l>r+15)&(l>50));hat=np.zeros((h,w),bool)
+    for q in groups(cloth,True):
+        if len(q[0])>12:hat[q]=True
+    for x in range(48+dx,75+dx):
+        col=np.flatnonzero(hat[:40,x]);top=col.max()+2 if len(col) else 50+dy
+        for y in range(max(top,46+dy),60+dy):
+            q=k[y-dy,x-dx]
+            if q[3] or x-dx>=68:a[y,x]=q if q[3] else 0
 def pieces(who):
     a=load(f'drafts/pirates/{who}.png');h,w=a.shape[:2];o=OFF[who];Y,X=np.mgrid[0:h,0:w];X=X-o;P={};on=a[...,3]>0
     # the head: all above the collar, with what hangs from it
@@ -98,7 +109,7 @@ def pieces(who):
     import outfit_knight as knight
     own=knight.pieces(who)
     for n in P:
-        if n.split('-')[0] in('head','bare'):same_face(P[n],own['head'+n[4:]].a,who)
+        if n.split('-')[0] in('head','bare'):same_hair(P[n],own['bare'+n[4:]].a,who);same_face(P[n],own['head'+n[4:]].a,who)
         for a_,b_ in TAN:P[n][(P[n][...,:3]==hexa(a_)).all(-1)]=hexa(b_)+(255,)
     return {k:Part(v) for k,v in P.items()}
 def leg(c,hip,ank,turn,far):
@@ -183,10 +194,10 @@ def behind(c,part,p):
     global now
     now=p;o=OFF[p.who];part('coat2',p.r+max(-16,min(20,p.q['co2']*.4)),(54+o,64),p.at(54,64));p.P['coat']=coat(p,True);part('coat',0,(0,0),(0,0))          # it swings as the knight's cape does
 def trunk(part,p,sunk):
-    q,o,r,he,man=p.q,OFF[p.who],p.r,p.he,p.who=='man';hs=(43+o,72)
+    q,o,r,he,man=p.q,OFF[p.who],p.r,p.he,p.who=='man';hs=(43+o,72);cv=lambda:next(x.cell_contents for x in part.__closure__ if isinstance(x.cell_contents,Canvas))
     part('tail',he+q['ta'],(32+o,34) if man else (33+o,35),p.on(32,34) if man else p.on(33,35));p.P['hips']=hips(p);sunk('b',lambda:part('hips',0,(0,0),(0,0)));sunk('b',lambda:part('body',r,hs,p.hip))
     if q['belt']:sunk('b',lambda:part('pistol_belt',r,hs,p.hip))
     p.P['coat']=coat(p);sunk('b',lambda:part('coat',0,(0,0),(0,0)))
     if q['hat']:part('feather',he+q['fe'],(32+o,20),p.on(32,20))
-    n='head' if q['hat'] else 'bare';part(n+('-'+q['face'] if q['face'] else ''),he,(45+o,45),p.neck)
+    n='head' if q['hat'] else 'bare';locks.shown(part,p,n+('-'+q['face'] if q['face'] else ''),cv(),he,(45+o,45),(-15,-19) if man else (-17,-18))
     if q['hup'] is not None:z=p.on(44+o,27);part('hat',he,(44+o,27),(z[0],z[1]-q['hup']))

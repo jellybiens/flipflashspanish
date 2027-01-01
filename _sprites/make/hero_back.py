@@ -63,6 +63,8 @@ def pieces(n):
     if n in TAIL:under&=~blue|grow(hair&tail)
     hat=33 if who=='man' else 36
     P['head']=cut(np.where((Y>=hat)[...,None],fair,a),on&(Y<=neck)&(X>=(20 if Y is not None else 0))&(X<=48)|on&(Y<=hat));P['head'][(Y>neck-3)&((X<=22)|(X>=47))]=0
+    if who=='man':          # his hair in the tones it has from the side
+        q=P['head'];r,g,l=(q[...,i].astype(int) for i in range(3));m=(q[...,3]>0)&(Y>=32)&(Y<=42)&(X>=24)&(X<=43)&(r<160)&(r>36)&(l<=r+8)&(r<g*2.1);q[m]=hexa('2d1812')+(255,);q[m&(r+g+l>150)]=hexa('4f2f1b')+(255,)
     body=inside(poly,68,128)&on;legs=on&(Y>=94)&(X>=13)&(X<=55)&~((Y<100)&((raw[...,2]>raw[...,0]+8)&(raw[...,2]>60)|(raw[...,0]>150)|(outfit=='knight')&(raw[...,2]>80)))
     if outfit=='knight':legs=on&(Y>=95)&(X>=17)&(X<=51)&((raw[...,:3]==hexa('2f2b31')).all(-1)|(raw[...,:3]==hexa('1c1823')).all(-1)|(Y>=99))
     else:legs=on&(Y>=97)&(X>=18)&(X<=50)&((raw[...,:3]==hexa('2f2b31')).all(-1)|(raw[...,:3]==hexa('1c1823')).all(-1)|(raw[...,:3]==hexa('101022')).all(-1)|(Y>=101))

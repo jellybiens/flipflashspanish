@@ -8,7 +8,7 @@ def pieces(n):
     import hero_back as hb
     outfit,who=n.split('-');P={};man=who=='man';kn=hb.pieces('knight-'+who);w,h=SIZE;Y,X=np.mgrid[0:h,0:w]
     # his own hair, all of it: what the knight shows under his hat, and a dome above that
-    hat=38 if man else 41;H=kn['head'].a.copy();low=H.copy();low[Y<hat]=0;low[(low[...,2].astype(int)>low[...,1].astype(int)+12)&(low[...,2]>50)]=0;P['bare']=Part(hair.behind(low,who))
+    hat=33 if man else 41;H=kn['head'].a.copy();low=H.copy();low[Y<hat]=0;low[(low[...,2].astype(int)>low[...,1].astype(int)+12)&(low[...,2]>50)]=0;P['bare']=Part(hair.behind(low,who))
     if not man:P['tail']=Part(hair.braid(kn['tail'].a))
     return OF[outfit].pieces(who,P)
 def ready(outfit,who,P):o=SIDE[outfit];o.now=NOW(who)

@@ -70,7 +70,7 @@ def pieces(who):
         return z
     for n in('head','bare'):
         s=P[n];P[n+'-shut']=face(s,'shut');P[n+'-glad']=mouth(face(s,'glad'),'smile');P[n+'-smile']=mouth(s,'smile');P[n+'-o']=mouth(s,'o');P[n+'-ouch']=mouth(face(s,'shut'),'grit');P[n+'-grit']=mouth(s,'grit')
-    for n in [n for n in P if n.startswith('bare')]:P[n]=locks.face(locks.crown(P[n],who),P['head'+n[4:]])          # his own hair and face, as in every outfit
+    for n in [n for n in P if n.startswith('bare')]:P[n]=locks.crown(P['head'+n[4:]],who)          # his own hair and face, as in every outfit
     # the whole shield: hers for both, as in his own moves where it is seen from the front (fall.py)
     z=fl.shield((W/2,64),0,1,True);q=np.asarray(z);P['shield']=q.copy();size(H)
     return {k:Part(v) for k,v in P.items()}

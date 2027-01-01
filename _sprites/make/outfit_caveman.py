@@ -24,7 +24,7 @@ JAW=dict(man=((59,57,'l'),(60,56,'nnnlssssss#'),(61,56,'nnnnllsss#..'),(62,56,'n
 def strands(P,who):
     """his own hair with a few loose tufts, now that no hat holds it down"""
     for n in [k for k in P if k.startswith('bare')]:
-        o=hair.crown(P[n].a,who);h,w=o.shape[:2]
+        o=P[n].a.copy();h,w=o.shape[:2]
         Y,X=np.mgrid[0:h,0:w];o[(Y>=61)|(Y>=60)&(X<56)&(o[...,:3].max(-1)>150)]=0
         C={'s':hexa(SKIN[2]),'l':hexa('b98460'),'n':hexa(SKIN[1]),'#':K}
         for y,x,row in JAW[who]:
