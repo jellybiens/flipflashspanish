@@ -8,15 +8,17 @@
   // the one skeleton, in pixels: x = his left, y = up, z = forwards
   const B = { shX: 6.5, shY: 44.5, neckY: 49, chestY: 41, waistY: 33, hipX: 4.3, hipY: 30, kneeY: 15.5, ankY: 6, up: 7.8, fore: 6.1, hand: 4.6, head: 15 };
   const other = { R: 'L', L: 'R' };
-  const REST = { view: 0, x: 0, y: 0, pitch: 0, roll: 0, twist: 0, turn: 0, nod: 0, tilt: 0, ground: 1,
+  const REST = { view: 0, yaw: 0, x: 0, y: 0, side: 0, ahead: 0,      // yaw: he turns round himself; side, ahead: steps to his left, forwards
+    pitch: 0, roll: 0, twist: 0, turn: 0, nod: 0, tilt: 0, ground: 1,
     R: { a: 0, f: 0, h: 0, e: 0, w: 0, v: 0, hf: 0, ha: 0, k: 0, p: 0 }, L: { a: 0, f: 0, h: 0, e: 0, w: 0, v: 0, hf: 0, ha: 0, k: 0, p: 0 } };
-  const LIMITS = { a: [-90, 80], f: [-60, 170], h: [-25, 110], e: [0, 145], w: [-60, 60], v: [-90, 90], hf: [-50, 110], ha: [-8, 75], k: [0, 140], p: [-45, 45], pitch: [-25, 60], roll: [-30, 30], twist: [-45, 45], turn: [-80, 80], nod: [-35, 35], tilt: [-30, 30] };
+  const LIMITS = { a: [-90, 80], f: [-60, 170], h: [-25, 110], e: [0, 145], w: [-60, 60], v: [-90, 90], hf: [-50, 110], ha: [-8, 75], k: [0, 140], p: [-45, 45], pitch: [-52, 62], roll: [-30, 30], twist: [-45, 45], turn: [-80, 80], nod: [-35, 35], tilt: [-30, 30] };
+  const WIDE = { ...LIMITS, a: [-90, 90], h: [-180, 180], e: [0, 150], v: [-180, 180], k: [0, 145], hf: [-60, 140], ha: [-8, 100], p: [-78, 60] };      // for poses4.js, which works its angles out from places
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
   function full(p = {}) {
     const o = { ...REST, ...p, R: { ...REST.R, ...p.R }, L: { ...REST.L, ...p.L } };
     for (const k of ['pitch', 'roll', 'twist', 'turn', 'nod', 'tilt']) o[k] = clamp(o[k], ...LIMITS[k]);
-    for (const s of 'RL') for (const k in o[s]) o[s][k] = clamp(o[s][k], ...LIMITS[k]);
+    const A = o.wide ? WIDE : LIMITS; for (const s of 'RL') for (const k in A) if (k in o[s]) o[s][k] = clamp(o[s][k], ...A[k]);
     return o;
   }
   const mix = (a, b, t) => { a = full(a); b = full(b); const o = { R: {}, L: {} }; for (const k in a) if (k !== 'R' && k !== 'L') o[k] = a[k] + (b[k] - a[k]) * t; for (const s of 'RL') for (const k in a[s]) o[s][k] = a[s][k] + (b[s][k] - a[s][k]) * t; o.view = t < .5 ? a.view : b.view; return o; };
@@ -39,7 +41,7 @@
       const sh = add(J.chest, up([m * B.shX, B.shY - B.chestY + (lift > 0 ? 1.6 : .6) * lift, 0]));
       const d = [m, 0, 0], b = [0, Math.sin(q.v * rad), Math.cos(q.v * rad)], at = (e) => turn(add(d.map((x) => x * Math.cos(e * rad)), b, Math.sin(e * rad)));
       J['sh' + s] = sh; J['el' + s] = add(sh, at(0), B.up); J['wr' + s] = add(J['el' + s], at(q.e), B.fore); J['ti' + s] = add(J['wr' + s], at(q.e + q.w), B.hand);
-      const hip = [m * B.hipX, B.hipY, 0], leg = (v) => rz(rx(v, -q.hf), m * q.ha);      // thigh forwards, then out
+      const hip = [m * B.hipX, B.hipY - (p.wide ? 4.5 * clamp((q.hf - 50) / 35, 0, 1) : 0), 0], leg = (v) => rz(rx(v, -q.hf), m * q.ha);      // thigh forwards, then out
       const th = leg([0, -1, 0]), sn = leg([0, -Math.cos(q.k * rad), -Math.sin(q.k * rad)]);
       J['hi' + s] = hip; J['kn' + s] = add(hip, th, B.hipY - B.kneeY); J['an' + s] = add(J['kn' + s], sn, B.kneeY - B.ankY);
       const fo = leg(rx([0, 0, 1], q.p + q.k)); J['to' + s] = add(add(J['an' + s], fo, 7), sn, 3); J['he' + s] = add(add(J['an' + s], fo, -2), sn, 5);
@@ -160,27 +162,32 @@
     const pick = (deg) => { let n = ((Math.round(deg / D.step) % 32) + 32) % 32; if (n === 7 || n === 25) n += n === 7 ? 1 : -1; return n > 16 ? { i: 32 - n, flip: true, deg: n * D.step } : { i: n, flip: false, deg: n * D.step }; };
     const fx = (x, f) => f ? W - x : x;
 
+    const sole = (g) => { for (let y = H - 1; y > 0; y--) for (let x = 0; x < W; x++) if (g[y * W + x] >= 0) return y; return 0; };
     function render(pose, opt = {}) {
+      if (pose.land) { const f = draw(pose, opt), d = sole(f.inner) - sole(view(f.view.i).src); if (d) { for (const k of ['px', 'inner', 'who', 'made']) { const a = f[k], b = a.slice().fill(k === 'made' ? 0 : -1); if (d > 0) b.set(a.subarray(d * W)); else b.set(a.subarray(0, a.length + d * W), -d * W); f[k] = b; } for (const k in f.J) if (Array.isArray(f.J[k])) f.J[k] = [f.J[k][0], f.J[k][1] - d, f.J[k][2]]; f.pins = f.pins.map((k) => k - d * W); f.dy -= d; } return f; }
+      return draw(pose, opt);
+    }
+    function draw(pose, opt = {}) {
       const { p, note } = opt.free ? { p: full(pose), note: [] } : clear(pose);
-      const low = pick(p.view), J3 = space(p), R3 = space(full({}));
+      const low = pick(p.view + p.yaw), J3 = space(p), R3 = space(full({}));
       const th = low.deg * rad, co = Math.cos(th), si = Math.sin(th), pr = (q) => [q[0] * co + q[2] * si, -q[1], q[2] * co - q[0] * si];
       // the lowest sole stands on the ground
-      let dy = 0; if (p.ground) { const lo = (J) => Math.min(J.toR[1], J.toL[1], J.heR[1], J.heL[1]); dy = Math.round(lo(J3) - lo(R3)); } dy -= Math.round(p.y); const dx = Math.round(p.x);
+      let dy = 0; if (p.ground) { const lo = (J) => Math.min(J.toR[1], J.toL[1], J.heR[1], J.heL[1]); dy = Math.round(lo(J3) - lo(R3)); } dy -= Math.round(p.y); const dx = Math.round(p.x + p.side * co + p.ahead * si);
       const A = view(low.i), name = (s, f) => f ? other[s] : s, at = (v, k, f) => { const s = k.slice(-1), q = v.J[/[RL]$/.test(k) ? k.slice(0, -1) + name(s, f) : k]; return [fx(q[0], f), q[1]]; };
       const Pj = {}, put = (k, v, f) => { const a = at(v, k, f), n = pr(J3[k]), o = pr(R3[k]); return [a[0] + n[0] - o[0] + dx, a[1] + n[1] - o[1] + dy, n[2]]; };
       const still = (o, ks) => ks.every((k) => Math.abs(o[k]) < .01);
       const bodyStill = still(p, ['pitch', 'roll', 'twist']), up = bodyStill ? low : pick(low.deg + p.twist), U = view(up.i), hd = pick(low.deg + p.twist + p.turn), Hd = view(hd.i), headStill = bodyStill && still(p, ['turn', 'nod', 'tilt']);
-      const out = new Int8Array(W * H).fill(-1), who = new Int8Array(W * H).fill(-1), dep = new Float32Array(W * H).fill(-99), soft = new Uint8Array(W * H), made = new Uint8Array(W * H);
-      const set = (x, y, c, q, z, link, m) => { const k = y * W + x; if (x < 0 || y < 0 || x >= W || y >= H || c < 0) return; if (z > dep[k] || who[k] < 0) { dep[k] = z; out[k] = c; who[k] = q; soft[k] = link; made[k] = m; } };
+      const out = new Int8Array(W * H).fill(-1), who = new Int8Array(W * H).fill(-1), dep = new Float32Array(W * H).fill(-99), soft = new Uint8Array(W * H), made = new Uint8Array(W * H), fore = new Uint8Array(W * H);
+      const set = (x, y, c, q, z, link, m, b = 0) => { const k = y * W + x; if (x < 0 || y < 0 || x >= W || y >= H || c < 0) return; if (z > dep[k] || who[k] < 0) { dep[k] = z; out[k] = c; who[k] = q; soft[k] = link; made[k] = m; fore[k] = b; } };
       const stamp = (v, q, f, z, pure) => { const sx = dx, sy = dy; const g = ((q === TORSO || q === PELVIS) && !pure ? v.soft : v.parts)[q].one; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = g[y * W + x]; if (c >= 0) { const X = f ? W - 1 - x : x; const vis = v.own[y * W + x] === q; if (vis || !pure) set(X + sx, y + sy, c, lab(q, f), vis && z.rest ? z.rest : z.z, 0, vis ? 0 : 1); } } };
       const lab = (q, f) => !f || q < 3 ? q : q % 2 ? q + 1 : q - 1;
       // a sausage: every pixel looks for the nearest place on the line and takes its colour from that place in the drawing
       const tube = (v, q, f, rest, pts, z, o = {}) => {
         const C = curve(pts, o.bend ?? 3), w = o.w ?? 5, src = v.soft[o.src ?? q], L = rest.length - 1;
         const xs = pts.map((a) => a[0]), ys = pts.map((a) => a[1]), x0 = Math.floor(Math.min(...xs) - w - 2), x1 = Math.ceil(Math.max(...xs) + w + 2), y0 = Math.floor(Math.min(...ys) - w - 2), y1 = Math.ceil(Math.max(...ys) + w + 2);
-        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        for (const half of o.two ? [0, 1] : [-1]) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
           const X = x + .5, Y = y + .5; let m = 1e9, c = null;
-          for (const e of C) { const d = (e.x - X) ** 2 + (e.y - Y) ** 2; if (d < m) { m = d; c = e; } }
+          for (const e of C) { if (half >= 0 && (e.b > 0) !== (half > 0)) continue; const d = (e.x - X) ** 2 + (e.y - Y) ** 2; if (d < m) { m = d; c = e; } }
           const d = Math.sqrt(m), s = (X - c.x) * -c.dy + (Y - c.y) * c.dx, ahead = (X - c.x) * c.dx + (Y - c.y) * c.dy; if (d > w + 1) continue;
           const first = c === C[0], last = c === C[C.length - 1], A0 = rest[c.b], A1 = rest[c.b + 1], l = Math.hypot(A1[0] - A0[0], A1[1] - A0[1]) || 1, ux = (A1[0] - A0[0]) / l, uy = (A1[1] - A0[1]) / l;
           let along = c.t * l; if ((first && ahead < 0) || (last && ahead > 0)) along += ahead; void L;
@@ -192,10 +199,11 @@
           }
           if (col < 0 || (o.top !== undefined && c.b === 0 && c.t < .45 && Y < o.top)) continue;
           const link = o.link && Math.hypot(X - pts[0][0], Y - pts[0][1]) < o.link ? 1 : 0;
-          set(x, y, o.tint ? o.tint(col) : col, lab(q, f), z(c), link, m2 ? 1 : 2);
+          set(x, y, o.tint ? o.tint(col) : col, lab(q, f), z(c), link, m2 ? 1 : 2, half > 0 ? 1 : 0);
         }
         return C;
       };
+      const fronts = p.wide && Math.abs(co) > .9 && Math.min(p.R.hf, p.L.hf) > 45 && Math.max(p.R.hf, p.L.hf) > 58;      // he sits, seen from the front or from behind: dark specks between arms and legs become shorts
       const flesh = (u) => u < -.35 ? 0 : u < .45 ? 0 : u < .8 ? 1 : 2;
 
       // hips
@@ -240,18 +248,21 @@
         const rest = ['sh', 'el', 'wr', 'ti'].map((m) => at(T, m + s, f));
         // the hand keeps its size, also when it points at us
         const hl = Math.hypot(P[3][0] - P[2][0], P[3][1] - P[2][1]); if (hl < 2.2) { const e = [P[2][0] - P[1][0], P[2][1] - P[1][1]], l = Math.hypot(...e); const u = l > .5 ? [e[0] / l, e[1] / l] : [0, 1]; P[3] = [P[2][0] + u[0] * 2.2, P[2][1] + u[1] * 2.2, P[3][2]]; }
-        tube(T, ARM[ss], f, rest, P, (c) => (c.z > 5 ? 1 + c.z * .02 : c.z > -2.6 ? .5 + c.z * .005 : -1 + c.z * .02), { w: 5, r: [2.9, 2.5, 2.3, 2.6], fill: flesh, link: 4.6, bend: 2.6 });
+        tube(T, ARM[ss], f, rest, P, (c) => (c.z > 5 ? 1 + c.z * .02 : c.z > -2.6 ? .5 + c.z * .005 : -1 + c.z * .02), { w: 5, r: [2.9, 2.5, 2.3, 2.6], fill: flesh, link: 4.6, bend: 2.6, two: p.wide });
       }
       // legs and feet
       for (const s of 'RL') {
         const q = p[s], f = low.flip, n = name(s, f), calm = still(q, ['hf', 'ha', 'k', 'p']), nearSide = pr(R3['hi' + s])[2];
         const P = ['hi', 'kn', 'an'].map((k) => { const t = pr(J3[k + s]), o = pr(J3['hi' + s]), a = put('hi' + s, A, f); return [a[0] + t[0] - o[0], a[1] + t[1] - o[1], t[2]]; });
-        const rz0 = nearSide * .02 + (n === 'R' ? .05 : 0), depth = (c) => .25 + rz0 + (c.z - nearSide) * .004;
+        const rz0 = nearSide * .02 + (n === 'R' ? .05 : 0), depth = (c) => p.wide && c.z - nearSide < -7 ? -.3 + c.z * .004 : .25 + rz0 + (c.z - nearSide) * .004;
         const far = A.hidden && n === 'L', src = far ? 'R' : n, shift = far ? 0 : 0; void shift;
         const jj = (k) => { const a = A.J[k + src]; return [fx(a[0], f), a[1]]; }, rest = ['hi', 'kn', 'an'].map(jj);
         // correct the drawn slant of the leg at rest, as far as the leg still hangs
         const dr = ['hi', 'kn', 'an'].map((k) => { const a = at(A, k + s, f), h = at(A, 'hi' + s, f), t = pr(R3[k + s]), o = pr(R3['hi' + s]); return [a[0] - h[0] - t[0] + o[0], a[1] - h[1] - t[1] + o[1]]; });
         const hang = clamp(1 - (Math.abs(q.hf) + Math.abs(q.ha) + Math.abs(q.k)) / 60, 0, 1); P.forEach((a, m) => { a[0] += dr[m][0] * hang; a[1] += dr[m][1] * hang; });
+        // heel up, seen from the front or from behind: on his toes the foot reaches further down than flat, lying on its back less far
+        let low3 = 0; if (p.wide && !calm) { const T0 = q.p + q.k - q.hf, T = T0 * rad, a = Math.sin(T), b = Math.cos(T), lies = clamp((T0 - 80) / 35, 0, 1), m = Math.abs(co);
+          P[2][1] += low3 = clamp(Math.max(8 * a + 5 * b, 5 * b - 2.5 * a, 2.8) - 5, 0, 4) * (1 - lies) * m * clamp(Math.abs(T) * 3, 0, 1); const up3 = 4.6 * lies * m * m; P[1][1] -= up3; P[2][1] -= up3; P[1][1] -= Math.max(0, P[1][1] - P[2][1] + 3.5) * m ** 6 * clamp((T0 - 40) / 25, 0, 1); }
         ['hi', 'kn', 'an'].forEach((k, m) => { Pj[k + s] = P[m]; });
         const cs = (calm && far) ? null : calm;
         if (calm && (!far || calmLegs)) { stamp(A, LEG[n], f, { rest: .25 + rz0, z: .25 + rz0 }); stamp(A, FOOT[n], f, { rest: .25 + rz0, z: .25 + rz0 }); const a = at(A, 'to' + s, f); Pj['to' + s] = [a[0] + dx, a[1] + dy]; continue; } void cs;
@@ -262,10 +273,12 @@
         void C;
         // the thigh points away from us: what we see is the seat of the shorts
         const away = P[0][2] - P[1][2], sr = clamp((away - 7) / 7, 0, 1) * 4.8; if (sr > 2) { const cx = P[0][0], cy = P[0][1] + 2; for (let y = Math.floor(cy - 7); y <= cy + 7; y++) for (let x = Math.floor(cx - 7); x <= cx + 7; x++) { const u = (x + .5 - cx) / sr, v = (y + .5 - cy) / (sr + .6); if (u * u + v * v < 1 && y > P[0][1] - 1) set(x, y, v > .55 ? 13 : 12, lab(LEG[n], f), .3, 0, 1); } }
+        // the thigh points at us: what we see is the knee
+        const near = P[1][2] - P[0][2], kr = p.wide ? clamp((near - 8) / 5, 0, 1) * 4.1 : 0; if (kr > 2.4) { const cx = P[1][0], cy = P[1][1] + .6; for (let y = Math.floor(cy - 6); y <= cy + 6; y++) for (let x = Math.floor(cx - 6); x <= cx + 6; x++) { const u = (x + .5 - cx) / kr, v = (y + .5 - cy) / (kr + .5); if (u * u + v * v < 1) set(x, y, v > .62 && Math.abs(u) < .6 ? 2 : flesh(Math.abs(u) * .9), lab(LEG[n], f), depth({ z: P[1][2] }) + .002, 0, 1); } }
         // the foot: whole, turned at the ankle
-        const a = P[1], b = P[2], ra = rest[1], rb = rest[2], l2 = Math.hypot(b[0] - a[0], b[1] - a[1]), l3 = Math.hypot(rb[0] - ra[0], rb[1] - ra[1]), w = clamp((l2 / l3 - .25) / .35, 0, 1);
-        let an = (Math.atan2(rb[0] - ra[0], rb[1] - ra[1]) - Math.atan2(b[0] - a[0], b[1] - a[1])); an = Math.atan2(Math.sin(an), Math.cos(an)) * w; an += q.p * rad * si;
-        if (Math.abs(an) < .04) an = 0; const c = Math.cos(an), d = Math.sin(an), g = A.parts[FOOT[src]], ox = an ? b[0] : Math.round(b[0] - rb[0]) + rb[0], oy = an ? b[1] : Math.round(b[1] - rb[1]) + rb[1], zf = calm ? .24 + rz0 : depth({ z: b[2] }) + .001;
+        const a = P[1], b = [P[2][0], P[2][1] - low3, P[2][2]], ra = rest[1], rb = rest[2], l2 = Math.hypot(b[0] - a[0], b[1] - a[1]), l3 = Math.hypot(rb[0] - ra[0], rb[1] - ra[1]), w = clamp((l2 / l3 - .25) / .35, 0, 1);
+        let an = (Math.atan2(rb[0] - ra[0], rb[1] - ra[1]) - Math.atan2(b[0] - a[0], b[1] - a[1])); an = Math.atan2(Math.sin(an), Math.cos(an)) * w; an += q.p * rad * si; if (p.wide) { const m = .3 + 4 * (1 - Math.abs(co)); an = clamp(an, -m, m); }      // seen from the front a foot does not roll sideways
+        if (Math.abs(an) < .04) an = 0; const c = Math.cos(an), d = Math.sin(an), g = A.parts[FOOT[src]], ox = an ? b[0] : Math.round(b[0] - rb[0]) + rb[0], oy = an ? b[1] + low3 : Math.round(b[1] + low3 - rb[1]) + rb[1], zf = calm ? .24 + rz0 : depth({ z: b[2] }) + .001;
         for (let y = Math.floor(oy) - 13; y < oy + 14; y++) for (let x = Math.floor(ox) - 14; x < ox + 15; x++) {
           const X = x + .5 - ox, Y = y + .5 - oy, sx = X * c + Y * d + rb[0], sy = -X * d + Y * c + rb[1]; let col = an ? look(g, fx(sx, f), sy) : g.one[Math.floor(sy) * W + Math.floor(fx(sx, f) - (f ? .01 : 0))] ?? -1, m = 0;
           if (col < 0 && Math.hypot(X, Y) < 2.9) { col = flesh(X / 3); m = 1; }
@@ -276,6 +289,17 @@
       const allStill = bodyStill && headStill && still(p.R, Object.keys(REST.R).filter((k) => k !== 'v')) && still(p.L, Object.keys(REST.L).filter((k) => k !== 'v'));
       const legsStill = ['hf', 'ha', 'k', 'p'].every((k) => !p.R[k] && !p.L[k]);
       if (!allStill) { if (!calmLegs) spikes(out, who, made, W, H); tidy(out, who, made, W, H); gaps(out, who, made, W, H); dents(out, who, made, W, H, calmLegs); corners(out, who, made, W, H); tidy(out, who, made, W, H); corners(out, who, made, W, H); crumbs(out, who, W, H); hem(out, who, made, W, H); specks(out, who, made, W, H); }
+      // behind a hand or forearm the body is plain skin with a shadow under the arm: the folds that are drawn there belong to arms that hang down
+      if (p.wide) { const skin = (c) => c >= 0 && c < 6, L = []; for (let y = 5; y < H - 5; y++) for (let x = 5; x < W - 5; x++) { const k = y * W + x; if (!skin(out[k]) || fore[k] || (who[k] !== TORSO && who[k] !== ARM.R && who[k] !== ARM.L)) continue; let near = false, rim = false, under = false;
+        for (let v = -5; v < 6; v++) for (let u = -5; u < 6; u++) { const m = k + v * W + u; if (fore[m] && dep[m] > dep[k] + .012) { near = true; if (!u && (v === -2)) under = true; } if (out[m] < 0 && Math.abs(u) + Math.abs(v) < 3) rim = true; }
+        if (near) L.push([k, under ? 2 : rim ? Math.min(out[k], 2) : 0]); } for (const [k, c] of L) out[k] = c; }
+      // flecks of the shorts that show through beside a leg or under the belly take the colour of the skin round them
+      if (p.wide) { const grey = (k) => out[k] > 11 && out[k] < 16, seen = new Uint8Array(W * H); let most = 0; const L = []; for (let q = W; q < W * H - W; q++) if (grey(q) && !seen[q]) { const st = [q], a = []; seen[q] = 1; while (st.length) { const k = st.pop(); a.push(k); for (const d of [1, -1, W, -W]) if (grey(k + d) && !seen[k + d]) { seen[k + d] = 1; st.push(k + d); } } L.push(a); most = Math.max(most, a.length); }
+        for (const a of L) if (a.length < (fronts ? 5 : 14) && a.length < most) { const S = new Set(a); for (let n = 0; n < 8 && S.size; n++) for (const k of [...S]) { const m = [k + W, k - W, k - 1, k + 1].find((m) => out[m] >= 0 && out[m] < 6 && !S.has(m)); if (m !== undefined) { out[k] = Math.min(out[m], 2); who[k] = who[m]; S.delete(k); } } } }
+      // a gap of a few pixels between belly, arm and thigh is no window: it closes, in the shade
+      if (p.wide) { const seen = new Uint8Array(W * H); for (let q = W; q < W * H - W; q++) if (out[q] < 0 && !seen[q]) { const st = [q], a = []; seen[q] = 1; while (st.length) { const k = st.pop(); a.push(k); for (const d of [1, -1, W, -W]) if (k + d >= 0 && k + d < W * H && out[k + d] < 0 && !seen[k + d]) { seen[k + d] = 1; st.push(k + d); } } if (a.length < 22) for (const k of a) { const m = [k - W, k - 1, k + 1, k + W].find((m) => out[m] >= 0) ?? a.map((z) => z - W).find((m) => out[m] >= 0); if (m === undefined) continue; out[k] = out[m] > 11 && out[m] < 16 ? 14 : 3; who[k] = who[m]; made[k] = 1; } } }
+      // what hangs on nothing goes
+      if (p.wide) { const seen = new Uint8Array(W * H), L = []; for (let q = 0; q < W * H; q++) if (out[q] >= 0 && !seen[q]) { const st = [q], a = []; seen[q] = 1; while (st.length) { const k = st.pop(); a.push(k); for (const d of [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1]) if (out[k + d] >= 0 && !seen[k + d]) { seen[k + d] = 1; st.push(k + d); } } L.push(a); } if (L.length > 1) for (const a of L) if (a.length < 10) for (const k of a) { out[k] = -1; who[k] = -1; } corners(out, who, made, W, H); }
       const inn = out.slice(), edge = [];
       // one outline round the whole body; dark lines only where one part lies over another
       const res = out.slice(), n4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -283,11 +307,26 @@
       const turned = (a) => a === ARM.R || a === ARM.L || a > 4;
       for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
         const k = y * W + x; if (out[k] < 0) continue;
-        for (const [u, v] of n4) { const m = k + v * W + u; if (out[m] < 0 || who[m] === who[k] || kin(who[m], who[k]) || soft[m] || soft[k] || dep[m] <= dep[k] || !(turned(who[m]) || (who[m] === HEAD && (who[k] === ARM.R || who[k] === ARM.L)))) continue; if (isStill(who[m]) && isStill(who[k])) continue; const gg = out[k] > 11 && out[k] < 16 && out[m] > 11 && out[m] < 16; if (gg && (who[k] === PELVIS || who[m] === PELVIS)) continue; edge.push(k); res[k] = gg || (out[k] > 11 && out[k] < 16) ? 15 : who[m] === HEAD || (who[m] > 4 && who[k] > 4) ? INK : LINE; break; }
+        for (const [u, v] of n4) { const m = k + v * W + u; if (out[m] < 0 || who[m] === who[k] || kin(who[m], who[k]) || ((soft[m] || soft[k]) && !fore[m]) || dep[m] <= dep[k] || !(turned(who[m]) || (who[m] === HEAD && (who[k] === ARM.R || who[k] === ARM.L)))) continue; if (isStill(who[m]) && isStill(who[k])) continue; const gg = out[k] > 11 && out[k] < 16 && out[m] > 11 && out[m] < 16; if (gg && (who[k] === PELVIS || who[m] === PELVIS)) continue; edge.push(k); res[k] = gg || (out[k] > 11 && out[k] < 16) ? 15 : (who[m] === HEAD && !p.wide) || (p.wide && who[k] === HEAD && out[k] > 5 && out[k] < 12) || (who[m] > 4 && who[k] > 4) ? INK : LINE; break; }
+      }
+      // a forearm in front of its own upper arm has a line too, away from the elbow
+      const bent = {}; for (const s of 'RL') { const a = Pj['sh' + s], e = Pj['el' + s], h = Pj['ti' + s], u = [e[0] - a[0], e[1] - a[1]], v = [h[0] - e[0], h[1] - e[1]], l = Math.hypot(...v), n = Math.hypot(...u); bent[s] = l < 4.5 || n < 2.5 || (u[0] * v[0] + u[1] * v[1]) / (l * n) < .45; }
+      if (p.wide) for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+        const k = y * W + x, q = who[k]; if (out[k] < 0 || fore[k] || (q !== ARM.R && q !== ARM.L)) continue; const sd = q === ARM.R !== low.flip ? 'R' : 'L', e = Pj['el' + sd]; if (!bent[sd]) continue;
+        if (n4.some(([u, v]) => { const m = k + v * W + u; return who[m] === q && fore[m] && dep[m] - dep[k] > .012 && Math.hypot(x + .5 - e[0], y + .5 - e[1]) > 3.2; })) { edge.push(k); res[k] = LINE; }
       }
       // a line of one or two pixels is a speck, not a line
       { const E = new Set(edge), seen = new Set(); for (const s of edge) { if (seen.has(s)) continue; const st = [s], a = []; seen.add(s); while (st.length) { const k = st.pop(); a.push(k); for (const d of [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1]) if (E.has(k + d) && !seen.has(k + d)) { seen.add(k + d); st.push(k + d); } } if (a.length < 4) for (const k of a) res[k] = out[k]; } }
       if (!allStill) polish(res, out, who, made, W, H);
+      // dark dots inside the body, below the face: gone; where he sits also the remains of the dark hem
+      if (p.wide && !allStill) { const c = Pj.head[1] + 5, most = Math.max(p.R.hf, p.L.hf) > 58 ? (fronts ? 26 : 9) : 2, seen = new Uint8Array(W * H), D8 = [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1], dark = (k) => out[k] >= 0 && (who[k] !== HEAD || k > c * W) && (res[k] === INK || (who[k] === HEAD && res[k] > 5 && res[k] < 12));
+        for (let q = W * 2; q < W * (H - 2); q++) { if (seen[q] || !dark(q)) continue; const st = [q], a = []; seen[q] = 1; while (st.length) { const k = st.pop(); a.push(k); for (const d of D8) if (dark(k + d) && !seen[k + d]) { seen[k + d] = 1; st.push(k + d); } }
+          if (a.length > most || a.some((k) => [1, -1, W, -W].some((d) => out[k + d] < 0 || (who[k + d] === HEAD && k < c * W)))) continue;
+          for (let n = 0; n < 4; n++) for (const k of a) { if (!dark(k)) continue; const t = {}; let b = -1; for (const d of D8) { const m = k + d, r = res[m]; if (r < 0 || dark(m)) continue; t[r] = (t[r] || 0) + (fronts && r > 11 && r < 16 ? 4 : 1); if (b < 0 || t[r] > t[b]) b = r; } if (b >= 0) res[k] = b; } } }
+      // what is left of black lines between his arms and legs, seated and seen from the front: soft lines like the other folds
+      if (fronts && !allStill) for (let q = W * Math.floor(Pj.head[1] + 7); q < W * (H - 2); q++) if (res[q] === INK && who[q] !== HEAD) { let rim = false, g = 0; for (const d of [1, -1, W, -W, W + 1, W - 1, 1 - W, -1 - W]) { if (out[q + d] < 0) rim = true; else if (res[q + d] > 11 && res[q + d] < 16) g++; } if (!rim) res[q] = g > (co < 0 ? 0 : 2) ? 14 : 5; }
+      // one lone fleck in plain cloth
+      if (p.wide && !allStill) for (let q = W; q < W * (H - 1); q++) { const c = res[q + 1]; if (res[q] > 11 && res[q] < 16 && c > 11 && c < 16 && c !== res[q] && res[q - 1] === c && res[q + W] === c && res[q - W] === c) res[q] = c; }
       function isStill(w) { const s = low.flip ? { R: 'L', L: 'R' } : { R: 'R', L: 'L' }; if (w === PELVIS) return true; if (w === HEAD) return headStill; if (w < 2) return bodyStill; const real = w % 2 ? 'R' : 'L'; void s; const q = p[real]; return w < 5 ? bodyStill && still(q, ['a', 'f', 'h', 'e', 'w']) : still(q, ['hf', 'ha', 'k', 'p']); }
       if (legsStill) for (const [x, y] of A.extra) { const X = (low.flip ? W - 1 - x : x) + dx, k = (y + dy) * W + X; if (res[k] < 0 || who[k] >= 5) { if (inn[k] < 0) res[k] = INK; } }
       for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x; if (inn[k] >= 0) continue; let t = false; for (let v = -1; v < 2 && !t; v++) for (let u = -1; u < 2; u++) if (inn[k + v * W + u] >= 0) { t = true; break; } if (t) res[k] = INK; }

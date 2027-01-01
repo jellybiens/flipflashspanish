@@ -10,11 +10,26 @@ The owner's page is the "Skeleton workshop"; its files are in `page/`.
 | 1 | The first one (`rig1.js`, `poses1.js`) | 2,711 of 8,040 |
 | 2 | Version 1, only the shorts changed: nothing sticks out any more (`rig2.js`, `poses1.js`) | 2,745 of 8,040, all single specks or square corners |
 | 3 | The full cleanup (`rig3.js`, `poses3.js`) | 0 of 8,040 |
-| 4 | The shading of version 1 with the repairs of version 3 (`rig4.js`, `poses3.js`) | 0 of 8,040 |
+| 4 | The shading of version 1 with the repairs of version 3 (`rig4.js`, `poses3.js`), and all moves of the game (`poses4.js`, `moves4.js`) | 0 of 57,330 |
 
 Version 3 had evened out the shading on arms, legs and body; version 4 leaves every drawn shade in place (29.6% of the skin is shaded, 29.5% in version 1, 25.5% in version 3). Because that shading is wanted, the check of version 4 does not count single shaded skin pixels as specks or stray dark pixels; black ones still count. New in version 4: a sliver of the far leg beside the near one is merged into it, so no loose black pixels are left there.
 
-Never change a finished version: make a new number.
+Never change a finished version: make a new number. The moves of the game were added to version 4 without changing it: 3,840 pictures of the earlier poses and moves are the same to the pixel.
+
+## The moves of the game
+
+`moves.md` tells in plain words what the hero does in every move of the game. From those words 68 moves (1,640 pictures a side) were built anew; no pose was taken from the game. Hands are empty. `poses4.js` is the language for it (where a hand is, where a foot stands, how far the body leans), `moves4.js` the moves.
+
+Report:
+
+1. **Looked at by the program:** 57,330 pictures: every picture of every move, the 14 test poses and the steps between them, in all 30 directions.
+2. **Found:** about 60 findings by the program along the way (stray dark pixels, specks, square corners), and by eye: legs drawn over the back when sitting, a lump for a foot when kneeling, feet that did not stand level from the front, a foot rolled sideways, a grey block instead of a knee, black dots at the waistband and between arms and legs, hands beside the head instead of on it when ducking.
+3. **Repaired:** all of these. The last count is 0.
+4. **Three rounds:** structure: 0 findings. By eye: every picture from the side, before the last repairs to kneeling and sitting; every second picture from 0, 45, 135 and 180°, every fifth from 22.5, 67.5, 112.5 and 157.5°, and the repaired poses enlarged. Movement: 7,535 pictures compared with the ones before and after; 6 change size for one picture, all in quick turns (shaking off the water, the roundhouse).
+5. **Every picture checked:** by the program yes, by eye no: see 4.
+6. **The T-pose** is the drawing in all 30 directions.
+7. **Gaps, loose or stray pixels:** none left that the program can find, none seen in the pictures looked at.
+8. **Limits:** sitting, seen straight from the front or from behind, the legs point at you or away from you and are hard to read. An arm that points at you is crowded (aiming, drawing the sword). The other directions were checked by the program only.
 
 ## How it works
 
@@ -28,6 +43,8 @@ Never change a finished version: make a new number.
 The result depends only on the pose and the joints, so editing back and forth never wears the drawing down.
 
 ## Checks
+
+`node check.cjs 4 quick` looks at every third direction and writes nothing.
 
 `node check.cjs 3` looks at 14 test poses, three steps between each pair, and every picture of 12 moves, in 30 directions. It looks for: loose pieces, holes, gaps and doubles in the outline, wrong colours, colours on the wrong part, stray dark pixels, specks, square corners, spikes, bone length, shoulder breadth, head size. The workshop runs the same check after every change and marks faults in pink.
 

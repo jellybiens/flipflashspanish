@@ -1,5 +1,5 @@
 // node sheets.cjs 2 out : one spritesheet per move and version: a row per direction (0 to 180 degrees), 96 x 112 a picture, clear background
-const fs=require('fs'),{execFileSync}=require('child_process'),p=__dirname+'/page/',v=process.argv[2],out=process.argv[3];require(p+`poses${v<3?1:3}.js`);require(p+`rig${v}.js`);const D=JSON.parse(fs.readFileSync(p+'body.json')),R=Rig.make(D),T=R.turn.filter(t=>t<=180);fs.mkdirSync(out,{recursive:true});
+const fs=require('fs'),{execFileSync}=require('child_process'),p=__dirname+'/page/',v=process.argv[2],out=process.argv[3];require(p+`poses${v<3?1:3}.js`);if(v>3){require(p+'poses4.js');require(p+'moves4.js')}require(p+`rig${v}.js`);const D=JSON.parse(fs.readFileSync(p+'body.json')),R=Rig.make(D),T=R.turn.filter(t=>t<=180);fs.mkdirSync(out,{recursive:true});
 for(const[k,m]of Object.entries(Poses.MOVES)){const A=[];for(const t of m.spin?[0]:T)for(let i=0;i<m.n;i++){const q=m.f(i/m.n);A.push(...Array.from(R.render(m.spin?q:{...q,view:t}).px,c=>c<0?255:c))}
 execFileSync('python3',['-c',`
 import sys,numpy as np
