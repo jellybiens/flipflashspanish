@@ -26,6 +26,7 @@ world nobody ever puts the weapon away, as the knight does not: standing, walkin
 measure for the others in size, face, hands, outline and shading. Nobody wears a pack any more, only the cape (`cape.py`).
 
 - **Arms, legs and hands** are in one piece each (`limbs.py`, `hands.py`), hair in `hair.py`. The near leg is turned out to us when he stands on it (`out` in a pose).
+- **Thighs** come from under the belt: each goes from there to its foot in one slant. No corner beside the belt, and nothing sticks out behind it when the leg swings forward (`Leg`).
 - **Head** (`hair.py`): one for all. What shows under the knight's hat - fringe, face, ear, nape - is his painting, pixel for pixel, in every outfit; only the crown that the hat hides is
   drawn (`TOP`), in the same three tones and in big calm shapes. Never another hair or face for an outfit. From behind: short and dark with the ears free, or her braid.
 - **A coat** is not a cape: it is sewn on at the shoulder. Its near side is one piece whose edge runs in one line from the lapel to the back corner of the hem; above the belt it stays on

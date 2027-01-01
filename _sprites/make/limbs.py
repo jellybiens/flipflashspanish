@@ -141,8 +141,8 @@ class Leg:
         if s.side:s.behind(hip,ank)
         elif s.stand:
             s.sole=round(ank[1]+5.6);s.x0=round(ank[0])-4;s.Z=SIDE if far else FRONT if now.out>.52 else HALF;x=s.x0+(3.6 if far else 4.2 if now.out>.52 else 4);s.low=4;s.ank=(ank[0],s.sole-5.6)
-            H=(hip[0]+(-2.8 if far else 3),hip[1]);y=s.sole-14.5-max(0,(s.sole-32-H[1])*.4);u=(y-H[1])/(s.sole-4-H[1]);s.L=Line(H,(H[0]+(x-H[0])*u+(1.5 if far else 1.3),y),(x,s.sole-4),0,.45);s.t0=0          # both thighs come from the middle, the knee is bent a little to the front
-        else:hip=(hip[0]+(-1.4 if far else 1.4),hip[1]);kn,a=knee(hip,ank);s.L=Line(hip,kn,a,0,.5);s.low=5.6;s.ank=a;s.t0=0
+            H=(hip[0]+(-2.8 if far else 3),hip[1]);y=s.sole-14.5-max(0,(s.sole-32-H[1])*.4);u=(y-H[1])/(s.sole-4-H[1]);s.L=Line(H,(H[0]+(x-H[0])*u+(1.5 if far else 1.3),y),(x,s.sole-4),0,.45,0);s.t0=0          # (drop 0: a leg begins at the hip, only an arm hangs from beside it) both thighs come from the middle, the knee is bent a little to the front
+        else:hip=(hip[0]+(-1.4 if far else 2.4),hip[1]);kn,a=knee(hip,ank);s.L=Line(hip,kn,a,0,.5,0);s.low=5.6;s.ank=a;s.t0=0
         s.len=s.L.len;s.shoe=None;K_=s.L.mid;s.form=lambda T:s.k*(.75*np.clip(1-T/(K_*.8),0,1)-.55*np.exp(-((T-K_)/2.6)**2)+.4*np.exp(-((T-K_-6)/3)**2)-.35*smooth_((T-s.len+6)/6))          # full thigh, narrow knee, calf, ankle
     def behind(s,hip,ank):
         d=s.side;up=s.c.foot-1-(ank[1]+5.6);s.stand=True;s.sole=round(ank[1]+5.6);s.Z=(LIFT if up>4 else BACK)[d];s.r=(5.2,4.1);s.x0=round(ank[0])-6;x=s.x0+(6 if d<0 else 5.5);s.low=4;s.ank=(x,s.sole-5.6)
@@ -151,6 +151,7 @@ class Leg:
     def wide(s,h):u=max(0,min(1,s.T(h)/s.len));return (s.r[0]+(s.r[1]-s.r[0])*u)*s.k
     def cloth(s,ramp,to=4,stuff='',more=0,up=0):
         """from the hip down to the height `to`; up: so far into the hips, when both are one cloth"""
+        (x0,y0),(x1,y1)=s.L.P[0],s.L.P[4];up*=max(0,1-2.2*max(0,(x1-x0)/(math.hypot(x1-x0,y1-y0) or 1))) if not s.side else 1          # a thigh that goes forward does not stick out behind the belt
         return tube(s.pen,s.L,s.t0-up,s.T(to),s.wide(99)+more,s.wide(to)+more,ramp,stuff,s.far,3,form=s.form)
     def shaft(s,h,ramp,more=(.2,.2),to=None,stuff=''):
         """what covers the shin from the height h down, into the shoe without a line when it goes so far"""
